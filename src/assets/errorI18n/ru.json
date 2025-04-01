@@ -1,0 +1,771 @@
+{
+  "ServiceException": {
+    "type": "error",
+    "errorMessage": "Таймаут сервеса. Пожалуйста, войдите снова."
+  },
+  "InvalidSession": {
+    "type": "error",
+    "errorMessage": "Недопустимая сессия. Повторите попытку."
+  },
+  "SessionTimeout": {
+    "type": "error",
+    "errorMessage": "Таймаут сеанса входа. Повторите попытку."
+  },
+  "NoValidSession": {
+    "type": "error",
+    "errorMessage": "Таймаут сеанса входа. Повторите попытку."
+  },
+  "SessionKickout": {
+    "type": "error",
+    "errorMessage": "Администратор принудительно завершил ваш сеанс."
+  },
+  "SessionRelogin": {
+    "type": "error",
+    "errorMessage": "Выполнен вход в аккаунт с другого устройства."
+  },
+  "SessionChanged": {
+    "type": "error",
+    "errorMessage": "Права пользователя были изменены. Выйдите и войдите в систему повторно."
+  },
+  "SessionLimitExceeded": {
+    "type": "error",
+    "errorMessage": "Достигнуто максимальное количество сеансов."
+  },
+  "InsufficientPrivilege": {
+    "type": "error",
+    "errorMessage": "Недостаточно прав для выполнения операции."
+  },
+  "PropertyModificationNeedPrivilege": {
+    "type": "error",
+    "errorMessage": "Недостаточно прав для выполнения операции."
+  },
+  "AuthorizationFailed": {
+    "type": "error",
+    "attrMessage": "Неверный пароль или аккаунт пользователя заблокирован."
+  },
+  "ReauthFailed": {
+    "type": "error",
+    "attrMessage": "Неверный пароль или аккаунт пользователя заблокирован."
+  },
+  "AuthorizationUserNoAccess": {
+    "type": "error",
+    "errorMessage": "Нет разрешения."
+  },
+  "AuthorizationUserPasswordExpired": {
+    "type": "error",
+    "errorMessage": "Срок действия пароля истек."
+  },
+  "AuthorizationUserRestricted": {
+    "type": "error",
+    "errorMessage": "Запрет входа."
+  },
+  "AuthorizationUserLocked": {
+    "type": "error",
+    "errorMessage": "Аккаунт заблокирован."
+  },
+  "InvalidUserName": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Неверный пароль или аккаунт пользователя заблокирован."
+  },
+  "ResourceAlreadyExists": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Такой пользователь уже существует."
+  },
+  "UserNameIsRestricted": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Такое имя пользователя запрещено."
+  },
+  "InvalidPasswordLength": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Неверный пароль."
+  },
+  "InvalidPassword": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Неверный пароль."
+  },
+  "PasswordComplexityCheckFail": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Пароль не соответствует требованиям сложности."
+  },
+  "PasswordInWeakPWDDict": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Нельзя включить в справочник слабых паролей."
+  },
+  "UserIsLoggingIn": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Пользователь в системе и не может быть изменен."
+  },
+  "PasswordNotSatisfyComplexity": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Новый пароль должен отличаться от старого, как минимум, на два символа."
+  },
+  "PropertyValueExceedsMaxLength": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Неверный пароль."
+  },
+  "DuringMinimumPasswordAge": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "В период минимального срока действия пароля пароль невозможно изменить.。"
+  },
+  "EmergencyLoginUser": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Нельзя изменить пользователя для экстренного входа."
+  },
+  "CannotDisableLastAdministrator": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Последний администратор не может быть отключен."
+  },
+  "CannotDeleteLastAdministrator": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Последний администратор не может быть удален."
+  },
+  "InvalidPasswordSameWithHistory": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Нельзя использовать старый пароль."
+  },
+  "AccountForbidRemoved": {
+    "type": "error",
+    "errorMessage": "Этот пользователь - пользователь для аварийного доступа или пользователь SNMPv3, его нельзя удалить."
+  },
+  "PublicKeyNotExist": {
+    "type": "error",
+    "errorMessage": "Файл открытого ключа не найден."
+  },
+  "PublicKeyImportFailed": {
+    "type": "error",
+    "errorMessage": "Неверный формат открытого ключа."
+  },
+  "DumpExportingErr": {
+    "type": "error",
+    "errorMessage": "Сбор данных… Повторите попытку позже."
+  },
+  "DifferentDriveSectorsSize": {
+    "type": "error",
+    "errorMessage": "Размеры секторов выбранных физических дисков различны."
+  },
+  "InsufficientMemoryErr": {
+    "type": "error",
+    "errorMessage": "Сбой сбора данных. Недостаточно памяти."
+  },
+  "UpgradingErr": {
+    "type": "error",
+    "errorMessage": "Обновление… Повторите попытку позже."
+  },
+  "DisableScreenShotInCurrentState": {
+    "type": "error",
+    "errorMessage": "В приватном режиме KVM создание скриншота вручную не поддерживается."
+  },
+  "ActivePsNotNecessary": {
+    "type": "error",
+    "errorMessage": "Настраивать активный блок питания не требуется."
+  },
+  "ActivePsNecessary": {
+    "type": "error",
+    "errorMessage": "Выберите активный блок питания."
+  },
+  "ActivePsNotPosition": {
+    "type": "error",
+    "errorMessage": "Не обнаружен один или более активных блоков питания."
+  },
+  "NoStandbyPsPosition": {
+    "type": "error",
+    "errorMessage": "Не обнаружен резервный блок питания."
+  },
+  "ActivePsNotHealth": {
+    "type": "error",
+    "errorMessage": "Сбой активного или резервного блока питания."
+  },
+  "CurrentPowerHigh": {
+    "type": "error",
+    "errorMessage": "Текущее энергопотребление превышает 75% мощности всех активных блоков питания."
+  },
+  "ActivePsNotEnough": {
+    "type": "error",
+    "errorMessage": "Активных блоков питания недостаточно."
+  },
+  "PsNotSupport": {
+    "type": "error",
+    "errorMessage": "Данный блок питания не поддерживает работу в активном/резервном режиме."
+  },
+  "ActiveStandbyModeUnsupport": {
+    "type": "error",
+    "errorMessage": "Активный/резервный режим не поддерживается."
+  },
+  "DuplicateExportingErr": {
+    "type": "error",
+    "errorMessage": "Загрузка… Повторите попытку позже."
+  },
+  "ResetOperationFailed": {
+    "type": "error",
+    "errorMessage": "Идет обновление BIOS ..."
+  },
+  "FileNotExist": {
+    "type": "error",
+    "errorMessage": "Видеофайл не найден."
+  },
+  "RecordExceedsMaxNum": {
+    "type": "error",
+    "errorMessage": "Достигнуто максимальное число рабочих записей."
+  },
+  "InvalidRecordId": {
+    "type": "error",
+    "errorMessage": "Рабочая запись не найдена."
+  },
+  "CertificateImportingErr": {
+    "type": "error",
+    "errorMessage": "Выгрузка сертификата… Повторите попытку позже."
+  },
+  "KeyImportError": {
+    "type": "error",
+    "errorMessage": "Некорректный формат ключа."
+  },
+  "FailedEnableTwoFactorCertification": {
+    "type": "error",
+    "errorMessage": "Настройте корневой сертификат и сертификат клиента хотя бы для одного пользователя."
+  },
+  "CertificateQtyReachLimit": {
+    "type": "error",
+    "errorMessage": "Достигнуто максимальное количество сертификатов."
+  },
+  "RootCertificateAlreadyExists": {
+    "type": "error",
+    "errorMessage": "Такой файл уже существует."
+  },
+  "RootCAAlreadyExists": {
+    "type": "error",
+    "errorMessage": "Такой файл уже существует."
+  },
+  "RootCertificateNotExist": {
+    "type": "error",
+    "errorMessage": "Сертификат не найден."
+  },
+  "ClientCertLackProperties": {
+    "type": "error",
+    "errorMessage": "Сбой импорта сертификата клиента для двухуровневой аутентификации из-за отсутствия необходимых прав сертификата."
+  },
+  "ClientCertificateAlreadyExists": {
+    "type": "error",
+    "errorMessage": "Такой файл уже существует."
+  },
+  "ClientCertIssuerMismatch": {
+    "type": "error",
+    "errorMessage": "Не удалось найти корневой сертификат."
+  },
+  "ClientCertQtyExceedLimit": {
+    "type": "error",
+    "errorMessage": "Достигнуто максимальное количество сертификатов."
+  },
+  "ClientCertificateNotExist": {
+    "type": "error",
+    "errorMessage": "Сертификат не найден."
+  },
+  "CertificateFormatError": {
+    "type": "error",
+    "errorMessage": "Неверный формат сертификата."
+  },
+  "RootCertLackProperties": {
+    "type": "error",
+    "errorMessage": "Сбой импорта сертификата клиента для двухуровневой аутентификации из-за отсутствия необходимых прав сертификата."
+  },
+  "RootCertificateMismatch": {
+    "type": "error",
+    "errorMessage": "CRL не соответствует корневому сертификату."
+  },
+  "CrlFileFormatError": {
+    "type": "error",
+    "errorMessage": "Неверный CRL."
+  },
+  "RootCertificateIdInvalid": {
+    "type": "error",
+    "errorMessage": "Неверный идентификатор корневого сертификата."
+  },
+  "MinPwdAgeAndPwdValidityRestrictEachOther": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Значение минимального срока действия пароля должно быть, по меньшей мере, на 10 дней меньше срока действия пароля."
+  },
+  "DisableKVMEncryptionFailed": {
+    "type": "error",
+    "errorMessage": "Перед отключением шифрования KVM отключите шифрование VMM.。"
+  },
+  "KvmInUse": {
+    "type": "error",
+    "errorMessage": "KVM используется. Пожалуйста, попробуйте еще раз по"
+  },
+  "CommunityNameInWeakPWDDict": {
+    "type": "error",
+    "errorMessage": "Нельзя включить в справочник слабых паролей."
+  },
+  "CommunityNameNotContainSpace": {
+    "type": "error",
+    "errorMessage": "Пароль не соответствует требованиям сложности."
+  },
+  "SimpleCommunityName": {
+    "type": "error",
+    "errorMessage": "Пароль не соответствует требованиям сложности."
+  },
+  "SameCommunityName": {
+    "type": "error",
+    "errorMessage": "Имя сообщества только для чтения не может совпадать с именем сообщества чтения-записи."
+  },
+  "EnableVMMEncryptionFailed": {
+    "type": "error",
+    "errorMessage": "Включите шифрование KVM до включения шифрования VMM."
+  },
+  "VncInUse": {
+    "type": "error",
+    "errorMessage": "Сбой настройки шифрования SSL из-за активного VNC. Повторите попытку позже."
+  },
+  "CSRGeneratingErr": {
+    "type": "error",
+    "errorMessage": "Генерация CSR… Повторите попытку позже."
+  },
+  "CSRExportingErr": {
+    "type": "error",
+    "errorMessage": "Генерация CSR… Повторите попытку позже."
+  },
+  "CertMismatch": {
+    "type": "error",
+    "errorMessage": "Не удалось импортировать сертификат из-за неудачной проверки."
+  },
+  "V3UserNameNotUsed": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "NotSupportZhAndEnUninstalled": {
+    "type": "error",
+    "errorMessage": "Китайский и английский языковые пакеты невозможно удалить."
+  },
+  "OnlyOneLanguageInstalled": {
+    "type": "error",
+    "errorMessage": "Это единственный языковой пакет, используемый системой. Удаление невозможно."
+  },
+  "LanguageNotInstalled": {
+    "type": "error",
+    "errorMessage": "Языковой пакет уже удален. Обновите страницу для получения последних данных."
+  },
+  "LicenseInstalling": {
+    "type": "error",
+    "errorMessage": "Это единственный язык, используемый системой. Удаление невозможно."
+  },
+  "CertImportFailed": {
+    "type": "error",
+    "errorMessage": "Не удалось импортировать сертификат."
+  },
+  "LicenseVerifyFailed": {
+    "type": "error",
+    "errorMessage": "Сбой подтверждения лицензии"
+  },
+  "LicenseActivateFailed": {
+    "type": "error",
+    "errorMessage": "Сбой активации лицензии"
+  },
+  "LicenseExporting": {
+    "type": "error",
+    "errorMessage": "Экспорт лицензии… Повторите попытку позже."
+  },
+  "LicenseNotInstall": {
+    "type": "error",
+    "errorMessage": "Лицензии не установлены."
+  },
+  "PortIdModificationFailed": {
+    "type": "error",
+    "errorMessage": "Порт уже используется."
+  },
+  "PropertyUnknown": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "MalformedJSON": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "IncorrectSenderInfo": {
+    "type": "error",
+    "errorMessage": "Неверное имя пользователя, пароль или адрес отправителя."
+  },
+  "SmtpConnectionFailed": {
+    "type": "error",
+    "errorMessage": "Не удалось подключиться к SMTP-серверу, или SMTP-сервер не поддерживает анонимный вход."
+  },
+  "FeatureDisabledAndNotSupportOperation": {
+    "type": "error",
+    "errorMessage": "Текущее состояние не поддерживает эту операцию."
+  },
+  "TrapMemberIDNotExist": {
+    "type": "error",
+    "errorMessage": "Не удалось выполнить тест SNMP, так как сервис SNMP или система управления сетью отключены или адрес пуст."
+  },
+  "SyslogTestFailed": {
+    "type": "error",
+    "errorMessage": "Не удалось выполнить тест системного журнала, так как сервис журнала или сервер журнала отключен или адрес сервера журнала пуст."
+  },
+  "SendingEmailFailed": {
+    "type": "error",
+    "errorMessage": "Не удалось отправить письмо по электронной почте, или адрес получателя неверный."
+  },
+  "TrapSendTestErr": {
+    "type": "error",
+    "errorMessage": "Не удалось выполнить тест SNMP, так как сервис SNMP или система управления сетью отключены или адрес пуст."
+  },
+  "CurrentStatusNotSupportOperation": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "RAIDControllerNotSupported": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "PropertyNotSupportedModificationByCurrentStatus": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "LocatedFailedByPDRebuilding": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "PropertyModificationNotSupportedByPDStatus": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "PropertyModificationFailedByRAIDlevelNotSupported": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "PropertyModificationFailedByIterfaceConflict": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "PropertyModificationFailedByMediaTypeConflict": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "PropertyConflict": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "ModifyfailedWithRAIDCardState": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "ModifyfailedWithCachecade": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "ModifyfailedWithRaidControllerNotSupport": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "ModifyfailedWithSSD": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "InvalidVolumeName": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "InternalError": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "CurrentStatusNotSupport": {
+    "type": "error",
+    "errorMessage": "Данная операция не поддерживается в текущем состоянии."
+  },
+  "OperationNotSupported": {
+    "type": "error",
+    "errorMessage": "Операция не поддерживается."
+  },
+  "StripeSizeError": {
+    "type": "error",
+    "errorMessage": "Размер полосы не поддерживается."
+  },
+  "VolumeCapacityOutRange": {
+    "type": "error",
+    "errorMessage": "Емкость логического диска вне допустимых пределов."
+  },
+  "ArraySpaceInsufficient": {
+    "type": "error",
+    "errorMessage": "Недостаточно места в массиве."
+  },
+  "ArraySpaceNoFree": {
+    "type": "error",
+    "errorMessage": "В массиве нет доступного места."
+  },
+  "NumberofDrivesForEachSpanInvalid": {
+    "type": "error",
+    "errorMessage": "Неверное количество объединений."
+  },
+  "NumberOfSpansInvalid": {
+    "type": "error",
+    "errorMessage": "Количество физических накопителей не соответствует рабочим требованиям."
+  },
+  "StorageMediaInconsistent": {
+    "type": "error",
+    "errorMessage": "У физических накопителей разные типы носителей."
+  },
+  "DriveInterfacesInconsistent": {
+    "type": "error",
+    "errorMessage": "У физических накопителей разные типы интерфейсов."
+  },
+  "DriveStatusNotSupported": {
+    "type": "error",
+    "errorMessage": "Текущий статус физического накопителя не поддерживает данную операцию."
+  },
+  "DriveListDuplicateValue": {
+    "type": "error",
+    "errorMessage": "Список дубликатов физических накопителей."
+  },
+  "RaidControllerLevelInvalid": {
+    "type": "error",
+    "errorMessage": "Уровень RAID не поддерживается."
+  },
+  "RAIDControllerNotSupportedOperation": {
+    "type": "error",
+    "errorMessage": "Плата контроллера RAID не поддерживает данную операцию."
+  },
+  "RAIDReachedVolumesNumberLimit": {
+    "type": "error",
+    "errorMessage": "Достигнуто максимальное количество логических дисков."
+  },
+  "SSDNotExist": {
+    "type": "error",
+    "errorMessage": "Физический накопитель - не SSD."
+  },
+  "PhysicalDiskIdCountError": {
+    "type": "error",
+    "errorMessage": "Неверное количество физических накопителей."
+  },
+  "PhysicalDiskIdInvalid": {
+    "type": "error",
+    "errorMessage": "Неверный ID физического накопителя."
+  },
+  "CryptoEraseNotSupported": {
+    "type": "error",
+    "errorMessage": "Контроллер или физический накопитель не поддерживает данную операцию."
+  },
+  "IncompleteForeignConfig": {
+    "type": "error",
+    "errorMessage": "Внешняя конфигурация неполная."
+  },
+  "NoForeignConfig": {
+    "type": "error",
+    "errorMessage": "Не существует внешней конфигурации."
+  },
+  "ResourceMissingAtURI": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "PropertyValueFormatError": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
+  },
+  "FirmwareUploadError": {
+    "type": "error",
+    "errorMessage": "Не удалось загрузить встроенное ПО. Пожалуйста, повторите попытку позже."
+  },
+  "FirmwareUpgrading": {
+    "type": "error",
+    "errorMessage": "Выполняется обновление. Подождите."
+  },
+  "UploadFileOutRange": {
+    "type": "error",
+    "errorMessage": "Размер файла выше допустимого."
+  },
+  "EmergencyLoginUserSettingFail": {
+    "type": "error",
+    "errorMessage": "Пользователь для экстренного входа должен использовать действующую учетную запись администратора."
+  },
+  "ConflictWithLinuxDefaultUser": {
+    "type": "error",
+    "errorMessage": "Сбой операции.",
+    "attrMessage": "Не удалось установить имя пользователя."
+  },
+  "SpecifiedFileExist": {
+    "type": "error",
+    "errorMessage": "Файл с таким именем уже существует. Измените имя файла и загрузите его еще раз."
+  },
+  "ActionFailedByBbuExist": {
+    "type": "error",
+    "errorMessage": "Принудительный перезапуск недействителен, если включена функция резервного питания."
+  },
+  "ResetOperationNotAllowed": {
+    "type": "error",
+    "errorMessage": "Сбой операции. Эта операция не поддерживается в текущем статусе. Повторите попытку позже."
+  },
+  "TrapV3loginUser": {
+    "type": "error",
+    "errorMessage": "Если SNMP включен, имя пользователя SNMPv3 изменить нельзя."
+  },
+  "CertificateExpired": {
+    "type": "error",
+    "errorMessage": "Срок действия сертификата истек."
+  },
+  "SameRWCommunityName": {
+    "type": "error",
+    "errorMessage": "Имя сообщества чтения-записи не может совпадать с именем сообщества только для чтения."
+  },
+  "SameROCommunityName": {
+    "type": "error",
+    "errorMessage": "Имя сообщества только для чтения не может совпадать с именем сообщества чтения-записи."
+  },
+  "RWCommunitySimilarWithHistory": {
+    "type": "error",
+    "errorMessage": "Новый и старый пароли имени сообщества чтения-записи должны иметь как минимум два разных символа."
+  },
+  "ROCommunitySimilarWithHistory": {
+    "type": "error",
+    "errorMessage": "Новый и старый пароли имени сообщества только для чтения должны иметь как минимум два разных символа."
+  },
+  "TwoFactorCertificationFailedWithTLS": {
+    "type": "error",
+    "errorMessage": "Сбой операции. Убедитесь, что TLS 1.2 включен в разделе «Управление безопасностью»."
+  },
+  "UserLocked": {
+    "type": "error",
+    "errorMessage": "Аккаунт заблокирован."
+  },
+  "IPv4AddressConflict": {
+    "type": "error",
+    "errorMessage": "Сегмент IPv4-адреса конфликтует с другой сетью."
+  },
+  "VlanIdConflict": {
+    "type": "error",
+    "errorMessage": "Идентификатор VLAN совпадает с существующим идентификатором VLAN."
+  },
+  "SystemLockdownForbid": {
+    "type": "error",
+    "errorMessage": "Эта операция запрещена при включении блокировки системы. Обратитесь к администратору."
+  },
+  "TLSFailedWithTwoFactorCertification": {
+    "type": "error",
+    "errorMessage": "Двухфакторная аутентификация включена, TLS 1.2 невозможно выключить."
+  },
+  "CrlIssuingDateInvalid": {
+    "type": "error",
+    "errorMessage": "Не удалось импортировать список аннулированных сертификатов (CRL). CRL с более поздней датой выпуска уже существует."
+  },
+  "LoginUserLocked": {
+    "type": "error",
+    "errorMessage": "Аккаунт заблокирован. Свяжитесь с администратором."
+  },
+  "LDInitInProgress": {
+    "type": "error",
+    "errorMessage": "Сбой операции. Логический диск инициализируется."
+  },
+  "NotSupportZhAndEnDisabled": {
+    "type": "error",
+    "errorMessage": "Невозможно отключить китайский и английский языки."
+  },
+  "OnlyOneLanguageEnabled": {
+    "type": "error",
+    "errorMessage": "Данный язык нельзя отключить, потому что это единственный включенный язык."
+  },
+  "LanguageNotEnabled": {
+    "type": "error",
+    "errorMessage": "Язык уже отключен. Обновите страницу для получения последних данных."
+  },
+  "LanguageNotSupport": {
+    "type": "error",
+    "errorMessage": "Данный язык не поддерживает эту операцию."
+  },
+  "CANotSupportCrlSignature": {
+    "type": "error",
+    "errorMessage": "Корневые сертификаты не поддерживают подписи CRL."
+  },
+  "LanguageNotDisabled": {
+    "type": "error",
+    "errorMessage": "Язык уже включен. Обновите страницу для получения последних данных."
+  },
+  "KeyFileTypeNotSupported": {
+    "type": "error",
+    "errorMessage": "Этот тип файла ключей не поддерживается."
+  },
+  "BodyExceedsMaxLength": {
+    "type": "error",
+    "errorMessage": "Длина информации об активах достигает верхнего предела. Рекомендуемая длина не превышает 300 символов."
+  },
+  "EncryptedCertImportFailed": {
+    "type": "error",
+    "errorMessage": "Не удалось импортировать сертификат шифрования."
+  },
+  "EncryptionAlgorithmIsWeak": {
+    "type": "error",
+    "errorMessage": "Сертификат со слабым алгоритмом подписи (MD5) не поддерживается. Создайте другой сертификат."
+  },
+  "EncryptionAlgorithmSHA1IsWeak": {
+    "type": "error",
+    "errorMessage": "Сертификат со слабым алгоритмом подписи (SHA1) не поддерживается. Создайте другой сертификат."
+  },
+  "ConfigurationExist": {
+    "type": "error",
+    "errorMessage": "Не удалось выполнить операцию из-за существования логических дисков или расширенных физических дисков."
+  },
+  "NoRestorePoint": {
+    "type": "error",
+    "errorMessage": "Точка восстановления не существует."
+  },
+  "VolumeSetSuccessfully": {
+    "type": "success",
+    "message": "Операция завершена. Перезапустите ОС, чтобы настройки вступили в силу."
+  },
+  "Success": {
+    "type": "success",
+    "message": "Операция выполнена успешно."
+  },
+  "RAIDControllerSetSuccessfully": {
+    "type": "success",
+    "message": "Операция завершена. Перезапустите ОС, чтобы настройки вступили в силу."
+  },
+  "VolumeCreationSuccess": {
+    "type": "success",
+    "message": "Операция выполнена успешно."
+  },
+  "FileNameError": {
+    "errorMessage": "Некорректное имя файла."
+  },
+  "SNMPV3TrapUserNameCannotBeChanged": {
+    "errorMessage": "Если включена функция Trap, пользователи TrapV3 не могут изменить имя пользователя."
+  },
+  "RootCertificateInUse": {
+    "errorMessage": "Корневой сертификат не может быть удален во время двухфакторной аутентификации."
+  },
+  "UserNotExist": {
+    "errorMessage": "Пользователь не существует."
+  },
+  "ActionFailedByPowerOff": {
+    "errorMessage": "Окружающая среда не отключена."
+  },
+  "AlreadyInRetire": {
+    "errorMessage": "Уже в процессе утилизации."
+  },
+  "ActionNotSupported": {
+    "errorMessage": "Окружающая среда не отключена."
+  },
+  "InvalidIOPolicy": {
+    "errorMessage": "Операция не выполнена. Текущая политика ввода-вывода не поддерживается."
+  },
+  "ResourceInUse": {
+    "type": "error",
+    "errorMessage": "Выполняется задача SP. Повторите попытку позже."
+  },
+  "PasswordPatternCheckFailed": {
+    "type": "error",
+    "errorMessage": "Сбой подтверждения регулярного выражения пароля."
+  }
+}

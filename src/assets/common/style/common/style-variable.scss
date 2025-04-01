@@ -1,0 +1,18 @@
+body {
+  --el-select-and-input-width: 320px;
+}
+
+:root {
+  // 支持单独定制按钮大圆角设置变量
+  --i-button-border-radius: 2px;
+  --o-color-state-primary: #0077ff;
+  --o-color-state-primary-secondary: #b8d9ff;
+  --o-color-login-card-primary: #ffffff;
+  --o-color-major-secondary: #FDD9BC;
+  --el-color-primary: #0077ff;
+
+  // 覆盖element-plus变量值
+  .el-input, .el-input__inner, .el-input_wrapper {
+    --o-input-border: 0 0 0 1px var(--o-border-color-lighter) inset;
+  }
+}

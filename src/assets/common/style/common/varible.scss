@@ -1,0 +1,45 @@
+/*该文件的内容表示非定制化的变量定义，如涉及到定制化的变量定义，请设置到/public/assets/common-assets/css/varible.css*/
+/*宽度变量定义*/
+$APP-MIN-WIDTH: 1280px;
+$APP-WIDTH-INPUT: 456px;
+$APP-HEIGHT-NAVBAR: 48px;
+
+/*高度变量定义*/
+$APP-INPUT-COMMON-HEIGHT: 48px;
+
+/*背景色变量定义*/
+$APP-BG-BODY: var(--o-bg-color-dark);
+$APP-BG-WHITE: #fff;
+$APP_BG_NAVBAR: var(--o-bg-color-base);
+
+/*字体颜色变量定义*/
+$APP-COLOR-COMMON: #9ea4b3;
+$APP-COLOR-HOVER: var(--o-color-primary-secondary);
+$APP-COLOR-ACTIVE: var(--o-color-primary);
+$APP-COLOR-TEXT: var(--o-text-color-secondary);
+$FONT-COLOR-BLACK: var(--o-text-color-primary);
+$FONT-COLOR-WHITE: #fff;
+$FONT-COLOR-LINK: #6c92fa;
+$FONT-COLOR-LINK-HOVER: #0c4cfb;
+$FONT-COLOR-PLACEHOLDER: #8d98aa;
+$FONT-COLOR-4F5661: #4f5661;
+$FONT-COLOR-4A4A4A: #4a4a4a;
+$FONT-COLOR-NAVBAR: var(--o-text-color-primary);
+$FONT-COLOR-GRAY: var(--o-text-color-tertiary);
+$FONT-COLOR-HELP: #434b58;
+
+/*文字大小变量定义*/
+$FONT-12: 12px;
+$FONT-14: 14px;
+$FONT-16: 16px;
+$FONT-18: 18px;
+$FONT-20: 20px;
+
+/*其他杂项样式变量定义*/
+$APP-COMMON-RADIUS: 4px;
+$APP-INPUT-RADIUS: 2px;
+
+/*边框颜色定义*/
+$APP-BORDER-COLOR-INPUT: #cbd4e2;
+$APP-BORDER-COLOR-LOGIN-OUT: var(--o-border-color-light);
+$APP-BORDER-COLOR-DROP: var(--o-text-color-secondary);

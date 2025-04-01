@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link id="iconLink" rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="version" content="3.0" />
+    <title version="3.0"></title>
+    <script>
+      let ptcInfo = localStorage.getItem('ptc');
+      if (ptcInfo) {
+        let ptcJson = JSON.parse(ptcInfo);
+        if (ptcJson.ico) {
+          document.getElementById('iconLink').setAttribute('href', ptcJson.ico);
+        }
+      }
+
+      let tabs = JSON.parse(localStorage.getItem('tabs'));
+      let tabIsValid = JSON.parse(sessionStorage.getItem('tabIsValid'));
+      if (tabIsValid) {
+        tabs++;
+        localStorage.setItem('tabs', JSON.stringify(tabs));
+      }
+
+      window.onbeforeunload = function () {
+        let tabIsValidUnload = JSON.parse(sessionStorage.getItem('tabIsValid'));
+        if (tabIsValidUnload) {
+          let tabsUnload = JSON.parse(localStorage.getItem('tabs'));
+          tabsUnload--;
+          localStorage.setItem('tabs', JSON.stringify(tabsUnload));
+        }
+      };
+    </script>
+  </head>
+
+  <body>
+    <div id="app" class="zh"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

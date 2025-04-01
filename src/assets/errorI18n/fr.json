@@ -1,0 +1,783 @@
+{
+  "ServiceException": {
+    "type": "error",
+    "errorMessage": "Le service a expiré. Veuillez-vous connecter à nouveau."
+  },
+  "InvalidSession": {
+    "type": "error",
+    "errorMessage": "Session non valide. Veuillez vous reconnecter."
+  },
+  "SessionTimeout": {
+    "type": "error",
+    "errorMessage": "Votre session de connexion a expiré. Veuillez vous reconnecter."
+  },
+  "NoValidSession": {
+    "type": "error",
+    "errorMessage": "Votre session de connexion a expiré. Veuillez vous reconnecter."
+  },
+  "SessionKickout": {
+    "type": "error",
+    "errorMessage": "Vous avez été déconnecté par l\"administrateur système."
+  },
+  "SessionRelogin": {
+    "type": "error",
+    "errorMessage": "Un utilisateur est déjà connecté à votre compte depuis un autre périphérique."
+  },
+  "SessionChanged": {
+    "type": "error",
+    "errorMessage": "Les informations utilisateur ont été modifiées. Veuillez vous reconnecter."
+  },
+  "InsufficientPrivilege": {
+    "type": "error",
+    "errorMessage": "Vous n\"êtes pas autorisé à effectuer cette opération."
+  },
+  "PropertyModificationNeedPrivilege": {
+    "type": "error",
+    "errorMessage": "Vous n\"êtes pas autorisé à effectuer cette opération."
+  },
+  "AuthorizationFailed": {
+    "type": "error",
+    "attrMessage": "Mot de passe incorrect ou compte utilisateur verrouillé."
+  },
+  "ReauthFailed": {
+    "type": "error",
+    "attrMessage": "Mot de passe incorrect ou compte utilisateur verrouillé."
+  },
+  "AuthorizationUserNoAccess": {
+    "type": "error",
+    "attrMessage": "L\"utilisateur ne dispose d\"aucun accès."
+  },
+  "AuthorizationUserPasswordExpired": {
+    "type": "error",
+    "attrMessage": "Le mot de passe a expiré."
+  },
+  "AuthorizationUserRestricted": {
+    "type": "error",
+    "attrMessage": "Connexion restreinte."
+  },
+  "AuthorizationUserLocked": {
+    "type": "error",
+    "attrMessage": "Votre compte a été verrouillé."
+  },
+  "InvalidUserName": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Mot de passe incorrect ou compte utilisateur verrouillé."
+  },
+  "ResourceAlreadyExists": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "L\"utilisateur existe déjà."
+  },
+  "UserNameIsRestricted": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Le nom d\"utilisateur est restreint."
+  },
+  "InvalidPasswordLength": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Mot de passe non valide."
+  },
+  "InvalidPassword": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Mot de passe non valide."
+  },
+  "PasswordComplexityCheckFail": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Le mot de passe ne répond pas aux exigences de complexité du mot de passe."
+  },
+  "PasswordInWeakPWDDict": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Ne peut pas être ajouté au dictionnaire de mots de passe faibles."
+  },
+  "UserIsLoggingIn": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "L\"utilisateur s\"est connecté au système via SSH et ne peut pas être supprimé."
+  },
+  "PasswordNotSatisfyComplexity": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Ajoutez deux nouveaux caractères minimum par rapport au mot de passe précédent."
+  },
+  "PropertyValueExceedsMaxLength": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Mot de passe non valide."
+  },
+  "DuringMinimumPasswordAge": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "La durée de vie du mot de passe est une durée minimum et ne peut être modifiée."
+  },
+  "EmergencyLoginUser": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "L\"utilisateur de connexion d\"urgence ne peut pas être changé."
+  },
+  "CannotDisableLastAdministrator": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Le dernier administrateur ne peut pas être désactivé."
+  },
+  "CannotDeleteLastAdministrator": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Le dernier administrateur ne peut pas être supprimé."
+  },
+  "InvalidPasswordSameWithHistory": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Le mot de passe précédent ne peut pas être utilisé."
+  },
+  "AccountForbidRemoved": {
+    "type": "error",
+    "errorMessage": "Il s'agit d'un utilisateur de connexion d'urgence ou d'un utilisateur SNMPv3 et il ne peut pas être supprimé."
+  },
+  "PublicKeyNotExist": {
+    "type": "error",
+    "errorMessage": "Le fichier de clé publique n\"existe pas."
+  },
+  "PublicKeyImportFailed": {
+    "type": "error",
+    "errorMessage": "Format de la clé publique incorrect"
+  },
+  "DumpExportingErr": {
+    "type": "error",
+    "errorMessage": "Tâche en cours... Patientez."
+  },
+  "DifferentDriveSectorsSize": {
+    "type": "error",
+    "errorMessage": "Les tailles des secteurs des lecteurs physiques sélectionnés sont différentes."
+  },
+  "InsufficientMemoryErr": {
+    "type": "error",
+    "errorMessage": "Impossible de collecter les données. Mémoire insuffisante."
+  },
+  "UpgradingErr": {
+    "type": "error",
+    "errorMessage": "Mise à niveau en cours… Veuillez réessayer plus tard."
+  },
+  "DisableScreenShotInCurrentState": {
+    "type": "error",
+    "errorMessage": "La capture d\"écran manuelle n\"est pas prise en charge lorsque le KVM est en mode privé."
+  },
+  "ActivePsNotNecessary": {
+    "type": "error",
+    "errorMessage": "Vous n\"avez pas besoin de définir le bloc d\"alimentation actif."
+  },
+  "ActivePsNecessary": {
+    "type": "error",
+    "errorMessage": "Sélectionnez le PSU actif."
+  },
+  "ActivePsNotPosition": {
+    "type": "error",
+    "errorMessage": "Aucun bloc d\"alimentation actif n\"est détecté."
+  },
+  "NoStandbyPsPosition": {
+    "type": "error",
+    "errorMessage": "Aucune alimentation de secours n\"est détectée."
+  },
+  "ActivePsNotHealth": {
+    "type": "error",
+    "errorMessage": "Le PSU actif/en veille est endommagé."
+  },
+  "CurrentPowerHigh": {
+    "type": "error",
+    "errorMessage": "La puissance actuelle est 75 % supérieure à la puissance de tous les PSU actifs."
+  },
+  "ActivePsNotEnough": {
+    "type": "error",
+    "errorMessage": "Les PSU actifs sont insuffisants."
+  },
+  "PsNotSupport": {
+    "type": "error",
+    "errorMessage": "Les blocs d\"alimentation ne prennent pas en charge le mode actif/veille."
+  },
+  "ActiveStandbyModeUnsupport": {
+    "type": "error",
+    "errorMessage": "Le mode actif/en veille n\"est pas pris en charge."
+  },
+  "DuplicateExportingErr": {
+    "type": "error",
+    "errorMessage": "Téléchargement en cours.... Veuillez réessayer plus tard."
+  },
+  "ResetOperationFailed": {
+    "type": "error",
+    "errorMessage": "Mise à niveau du BIOS…"
+  },
+  "FileNotExist": {
+    "type": "error",
+    "errorMessage": "Le fichier vidéo n\"existe pas."
+  },
+  "DownFileNotExist": {
+    "type": "error",
+    "errorMessage": "Le fichier à télécharger n\"existe pas."
+  },
+  "RecordExceedsMaxNum": {
+    "type": "error",
+    "errorMessage": "Le nombre d\"enregistrements de travail a atteint son maximum."
+  },
+  "InvalidRecordId": {
+    "type": "error",
+    "errorMessage": "Le fichier vidéo n\"existe pas."
+  },
+  "KeyImportError": {
+    "type": "error",
+    "errorMessage": "Format de clé incorrect."
+  },
+  "CertificateImportingErr": {
+    "type": "error",
+    "errorMessage": "Téléchargement du certificat en cours… Veuillez réessayer plus tard."
+  },
+  "FailedEnableTwoFactorCertification": {
+    "type": "error",
+    "errorMessage": "Configurez les certificats racine et client pour au moins un utilisateur."
+  },
+  "CertificateQtyReachLimit": {
+    "type": "error",
+    "errorMessage": "Le nombre de certificats a atteint son maximum."
+  },
+  "RootCertificateAlreadyExists": {
+    "type": "error",
+    "errorMessage": "Le fichier existe déjà."
+  },
+  "RootCAAlreadyExists": {
+    "type": "error",
+    "errorMessage": "Le fichier existe déjà."
+  },
+  "RootCertificateNotExist": {
+    "type": "error",
+    "errorMessage": "Le certificat n\"existe pas."
+  },
+  "ClientCertLackProperties": {
+    "type": "error",
+    "errorMessage": "N\"a pas réussi à importer le certificat client utilisé pour l\"authentification à deux facteurs parce que le certificat ne possède pas certaines propriétés."
+  },
+  "ClientCertificateAlreadyExists": {
+    "type": "error",
+    "errorMessage": "Le fichier existe déjà."
+  },
+  "ClientCertIssuerMismatch": {
+    "type": "error",
+    "errorMessage": "N\"a pas réussi à trouver le certificat racine."
+  },
+  "ClientCertQtyExceedLimit": {
+    "type": "error",
+    "errorMessage": "Le nombre de certificats a atteint son maximum."
+  },
+  "ClientCertificateNotExist": {
+    "type": "error",
+    "errorMessage": "Le certificat n\"existe pas."
+  },
+  "CertificateFormatError": {
+    "type": "error",
+    "errorMessage": "Format de certificat incorrect."
+  },
+  "RootCertLackProperties": {
+    "type": "error",
+    "errorMessage": "Le certificat n\"est pas un certificat racine."
+  },
+  "RootCertificateMismatch": {
+    "type": "error",
+    "errorMessage": "Le CRL ne se correspond pas au certificate racine."
+  },
+  "CrlFileFormatError": {
+    "type": "error",
+    "errorMessage": "Fichier CRL non valide ou fichier non codé en Base64."
+  },
+  "RootCertificateIdInvalid": {
+    "type": "error",
+    "errorMessage": "ID du certificate racine invalide."
+  },
+  "MinPwdAgeAndPwdValidityRestrictEachOther": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "L\"âge minimum du mot de passe doit être inférieur de 10 jours par rapport à sa période de validité."
+  },
+  "DisableKVMEncryptionFailed": {
+    "type": "error",
+    "errorMessage": "Le cryptage KVM ne peut être désactivé qu\"une fois le cryptage VMM désactivé et enregistré."
+  },
+  "KvmInUse": {
+    "type": "error",
+    "errorMessage": "Le KVM est en cours d\"utilisation. Veuillez réessayer plus tard."
+  },
+  "CommunityNameInWeakPWDDict": {
+    "type": "error",
+    "errorMessage": "Ne peut pas être ajouté au dictionnaire de mots de passe faibles."
+  },
+  "CommunityNameNotContainSpace": {
+    "type": "error",
+    "errorMessage": "Ne répond pas aux exigences de complexité du mot de passe."
+  },
+  "SimpleCommunityName": {
+    "type": "error",
+    "errorMessage": "Ne répond pas aux exigences de complexité du mot de passe."
+  },
+  "EnableVMMEncryptionFailed": {
+    "type": "error",
+    "errorMessage": "Le cryptage VMM ne peut être activé qu\"une fois le cryptage KVM activé et enregistré."
+  },
+  "VncInUse": {
+    "type": "error",
+    "errorMessage": "Le VNC est en cours d\"utilisation. Veuillez réessayer plus tard."
+  },
+  "CSRGeneratingErr": {
+    "type": "error",
+    "errorMessage": "Génération de la CSR en cours… Veuillez réessayer plus tard."
+  },
+  "CSRExportingErr": {
+    "type": "error",
+    "errorMessage": "Génération de la CSR en cours… Veuillez réessayer plus tard."
+  },
+  "CertMismatch": {
+    "type": "error",
+    "errorMessage": "Le certificat à importer ne correspond pas au fichier CSR généré."
+  },
+  "V3UserNameNotUsed": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "InternalError": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "NotSupportZhAndEnUninstalled": {
+    "type": "error",
+    "errorMessage": "Les modules linguistiques chinois et anglais ne peuvent pas être supprimés."
+  },
+  "OnlyOneLanguageInstalled": {
+    "type": "error",
+    "errorMessage": "C\"est la seule langue utilisée par le système et ne peut pas être supprimée."
+  },
+  "LanguageNotInstalled": {
+    "type": "error",
+    "errorMessage": "Le pack de langue est déjà désinstallé. Actualiser la page pour obtenir les dernières données."
+  },
+  "LicenseInstalling": {
+    "type": "error",
+    "errorMessage": "Installation de la licence en cours… Veuillez réessayer plus tard."
+  },
+  "CertImportFailed": {
+    "type": "error",
+    "errorMessage": "Échec de l\"importation du certificat."
+  },
+  "LicenseVerifyFailed": {
+    "type": "error",
+    "errorMessage": "Erreur de vérification de licence."
+  },
+  "LicenseActivateFailed": {
+    "type": "error",
+    "errorMessage": "L\"activation de la licence a échoué."
+  },
+  "LicenseExporting": {
+    "type": "error",
+    "errorMessage": "Exportation de la licence en cours… Veuillez réessayer plus tard."
+  },
+  "LicenseNotInstall": {
+    "type": "error",
+    "errorMessage": "Aucune licence n\"est installée."
+  },
+  "PortIdModificationFailed": {
+    "type": "error",
+    "errorMessage": "Le port est en service."
+  },
+  "PropertyUnknown": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "MalformedJSON": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "IncorrectSenderInfo": {
+    "type": "error",
+    "errorMessage": "Le nom d\"utilisateur, le mot de passe ou l\"adresse de l\"expéditeur sont incorrects."
+  },
+  "SmtpConnectionFailed": {
+    "type": "error",
+    "errorMessage": "Impossible de se connecter au serveur SMTP ou le serveur SMTP ne prend pas en charge la connexion anonyme."
+  },
+  "FeatureDisabledAndNotSupportOperation": {
+    "type": "error",
+    "errorMessage": "L\"état actuel ne prend pas en charge cette opération."
+  },
+  "TrapMemberIDNotExist": {
+    "type": "error",
+    "errorMessage": "Le test SNMP a échoué car le service SNMP ou le système de gestion du réseau est désactivé ou l'adresse est vide."
+  },
+  "SyslogTestFailed": {
+    "type": "error",
+    "errorMessage": "Le test du journal système a échoué car le service de journal système est désactivé ou le serveur ou l\"adresse du serveur est vide."
+  },
+  "SendingEmailFailed": {
+    "type": "error",
+    "errorMessage": "Impossible d\"envoyer un e-mail ou l\"adresse du destinataire est incorrecte."
+  },
+  "TrapSendTestErr": {
+    "type": "error",
+    "errorMessage": "Le test SNMP a échoué car le service SNMP ou le système de gestion du réseau est désactivé ou l'adresse est vide."
+  },
+  "CurrentStatusNotSupportOperation": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "RAIDControllerNotSupported": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "PropertyNotSupportedModificationByCurrentStatus": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "LocatedFailedByPDRebuilding": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "PropertyModificationNotSupportedByPDStatus": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "PropertyModificationFailedByRAIDlevelNotSupported": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "PropertyModificationFailedByIterfaceConflict": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "PropertyModificationFailedByMediaTypeConflict": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "PropertyConflict": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "ModifyfailedWithRAIDCardState": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "ModifyfailedWithCachecade": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "ModifyfailedWithRaidControllerNotSupport": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "ModifyfailedWithSSD": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "InvalidVolumeName": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  " CurrentStatusNotSupport": {
+    "type": "error",
+    "errorMessage": "L\"état actuel ne prend pas en charge cette opération."
+  },
+  "OperationNotSupported": {
+    "type": "error",
+    "errorMessage": "Cette opération n\"est pas prise en charge."
+  },
+  "StripeSizeError": {
+    "type": "error",
+    "errorMessage": "La taille de la bande n\"est pas prise en charge."
+  },
+  "VolumeCapacityOutRange": {
+    "type": "error",
+    "errorMessage": "La capacité du lecteur logique est hors de portée."
+  },
+  "ArraySpaceInsufficient": {
+    "type": "error",
+    "errorMessage": "Espace réseau insuffisant."
+  },
+  "ArraySpaceNoFree": {
+    "type": "error",
+    "errorMessage": "Le tableau n\"a pas d\"espace disponible."
+  },
+  "NumberofDrivesForEachSpanInvalid": {
+    "type": "error",
+    "errorMessage": "Le nombre de portées est invalide."
+  },
+  "NumberOfSpansInvalid": {
+    "type": "error",
+    "errorMessage": "Le nombre de lecteurs physiques ne répond pas aux exigences de service."
+  },
+  "StorageMediaInconsistent": {
+    "type": "error",
+    "errorMessage": "Les lecteurs physiques ont différents types de supports."
+  },
+  "DriveInterfacesInconsistent": {
+    "type": "error",
+    "errorMessage": "Les lecteurs physiques ont différents types d\"interfaces."
+  },
+  "DriveStatusNotSupported": {
+    "type": "error",
+    "errorMessage": "L\"état actuel du lecteur physique ne prend pas en charge cette opération."
+  },
+  "DriveListDuplicateValue": {
+    "type": "error",
+    "errorMessage": "Dupliquer la liste des lecteurs physiques."
+  },
+  "RaidControllerLevelInvalid": {
+    "type": "error",
+    "errorMessage": "Le niveau RAID n\"est pas pris en charge."
+  },
+  "RAIDControllerNotSupportedOperation": {
+    "type": "error",
+    "errorMessage": "La carte contrôleur RAID ne prend pas en charge cette opération."
+  },
+  "RAIDReachedVolumesNumberLimit": {
+    "type": "error",
+    "errorMessage": "Le nombre de lecteurs logiques a atteint son maximum."
+  },
+  "SSDNotExist": {
+    "type": "error",
+    "errorMessage": "Le lecteur physique n\"est pas un SSD."
+  },
+  "PhysicalDiskIdCountError": {
+    "type": "error",
+    "errorMessage": "Le nombre de lecteurs physiques est incorrect."
+  },
+  "PhysicalDiskIdInvalid": {
+    "type": "error",
+    "errorMessage": "L\"ID du lecteur physique est invalide."
+  },
+  "CryptoEraseNotSupported": {
+    "type": "error",
+    "errorMessage": "Le contrôleur ou le lecteur physique ne prend pas en charge cette opération."
+  },
+  "IncompleteForeignConfig": {
+    "type": "error",
+    "errorMessage": "La configuration étrangère est incomplète."
+  },
+  "NoForeignConfig": {
+    "type": "error",
+    "errorMessage": "La configuration étrangère n\"existe pas."
+  },
+  "ResourceMissingAtURI": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "PropertyValueFormatError": {
+    "type": "error",
+    "errorMessage": "Opération a échoué."
+  },
+  "FirmwareUploadError": {
+    "type": "error",
+    "errorMessage": "Impossible de télécharger le firmware. Veuillez réessayer plus tard."
+  },
+  "FirmwareUpgrading": {
+    "type": "error",
+    "errorMessage": "Mise à jour en cours..."
+  },
+  "UploadFileOutRange": {
+    "type": "error",
+    "errorMessage": "La taille du fichier dépasse la limite."
+  },
+  "EmergencyLoginUserSettingFail": {
+    "type": "error",
+    "errorMessage": "L\"utilisateur de connexion d\"urgence doit être un administrateur valide."
+  },
+  "ConflictWithLinuxDefaultUser": {
+    "type": "error",
+    "errorMessage": "Opération a échoué.",
+    "attrMessage": "Impossible de définir le nom d\"utilisateur."
+  },
+  "SpecifiedFileExist": {
+    "type": "error",
+    "errorMessage": "Un fichier portant le même nom existe déjà. Modifiez le nom du fichier et téléchargez à nouveau le fichier."
+  },
+  "ActionFailedByBbuExist": {
+    "type": "error",
+    "errorMessage": "Le redémarrage forcé n\"est pas valable lorsque la fonction d\"alimentation de secours est activée."
+  },
+  "IPv4AddressConflict": {
+    "type": "error",
+    "errorMessage": "Le segment d\"adresse IPv4 est en conflit avec un autre réseau."
+  },
+  "VlanIdConflict": {
+    "type": "error",
+    "errorMessage": "L'ID du VLAN est en conflit avec l'ID du VLAN existant."
+  },
+  "SystemLockdownForbid": {
+    "type": "error",
+    "errorMessage": "Cette opération n'est pas autorisée car le verrouillage du système est activé. Contactez l'administrateur."
+  },
+  "ResetOperationNotAllowed": {
+    "type": "error",
+    "errorMessage": "Échec de l\"opération. Cette opération n\"est pas prise en charge dans l\"état actuel. Réessayez ultérieurement."
+  },
+  "CertificateExpired": {
+    "type": "error",
+    "errorMessage": "Le certificat a expiré."
+  },
+  "CustomFirmwareUploadError": {
+    "type": "error",
+    "errorTips": "Le téléchargement de la clé publique a échoué. Veuillez réessayer plus tard."
+  },
+  "UserLdapAuthFail": {
+    "type": "error",
+    "errorTips": "Nom d\"utilisateur ou mot de passe incorrect. Veuillez le saisir à nouveau. Si la connexion échoue toujours, vérifiez que la version TLS du serveur LDAP n\"est pas antérieure à la version 1.2."
+  },
+  "SameRWCommunityName": {
+    "type": "error",
+    "errorMessage": "Le nom de la communauté en lecture-écriture ne peut pas être le même que celui de la communauté en lecture seule."
+  },
+  "SameROCommunityName": {
+    "type": "error",
+    "errorMessage": "Le nom de la communauté en lecture seule ne peut pas être le même que celui de la communauté en lecture-écriture."
+  },
+  "RWCommunitySimilarWithHistory": {
+    "type": "error",
+    "errorMessage": "Le nouveau et l\"ancien mots de passe de la communauté en lecture-écriture doivent contenir au moins deux caractères différents."
+  },
+  "ROCommunitySimilarWithHistory": {
+    "type": "error",
+    "errorMessage": "Le nouveau et l\"ancien mots de passe de la communauté en lecture seule doivent contenir au moins deux caractères différents."
+  },
+  "TwoFactorCertificationFailedWithTLS": {
+    "type": "error",
+    "errorMessage": "L\"opération a échoué. Veuillez vérifier que TLS 1.2 est activé sur la Gestion de la sécurité."
+  },
+  "TLSFailedWithTwoFactorCertification": {
+    "type": "error",
+    "errorMessage": "L\"authentification à 2 facteurs est activée, et TLS 1.2 ne peut pas être désactivé."
+  },
+  "CrlIssuingDateInvalid": {
+    "type": "error",
+    "errorMessage": "Impossible d\"importer la liste de révocation de certificat (CRL). Une CRL d\"une date ultérieure existe déjà."
+  },
+  "TrapV3loginUser": {
+    "type": "error",
+    "errorMessage": "Lorsque la fonction SNMP est activée, le nom d'utilisateur SNMPv3 ne peut pas être modifié."
+  },
+  "SessionLimitExceeded": {
+    "type": "error",
+    "errorMessage": "Le nombre maximum de sessions a été atteint."
+  },
+  "UserLocked": {
+    "type": "error",
+    "errorMessage": "Votre compte a été verrouillé."
+  },
+  "SameCommunityName": {
+    "type": "error",
+    "errorMessage": "Le nom de la communauté de lecture seule ne peut pas être le même que celui de la communauté en lecture-écriture."
+  },
+  "LoginUserLocked": {
+    "type": "error",
+    "errorMessage": "Votre compte a été verrouillé. Contactez l\"administrateur."
+  },
+  "LDInitInProgress": {
+    "type": "error",
+    "errorMessage": "L\"opération a échoué parce que le lecteur logique est en cours d\"initialisation."
+  },
+  "NotSupportZhAndEnDisabled": {
+    "type": "error",
+    "errorMessage": "Les langues chinoise et anglaise ne peuvent pas être désactivées."
+  },
+  "OnlyOneLanguageEnabled": {
+    "type": "error",
+    "errorMessage": "Cette langue ne peut pas être désactivée, car elle est la seule langue activée."
+  },
+  "LanguageNotEnabled": {
+    "type": "error",
+    "errorMessage": "La langue a été désactivée. Rafraîchissez la page pour obtenir les dernières données."
+  },
+  "LanguageNotSupport": {
+    "type": "error",
+    "errorMessage": "Cette langue ne prend pas en charge cette opération."
+  },
+  "CANotSupportCrlSignature": {
+    "type": "error",
+    "errorMessage": "Les certificats racine ne prennent pas en charge la signature CRL."
+  },
+  "LanguageNotDisabled": {
+    "type": "error",
+    "errorMessage": "La langue est déjà activée. Rafraîchissez la page pour obtenir les dernières données."
+  },
+  "KeyFileTypeNotSupported": {
+    "type": "error",
+    "errorMessage": "Ce type de fichier clé n\"est pas pris en charge."
+  },
+  "BodyExceedsMaxLength": {
+    "type": "error",
+    "errorMessage": "La longueur des informations sur le bien atteint la limite supérieure. La longueur recommandée est de 300 caractères."
+  },
+  "EncryptedCertImportFailed": {
+    "type": "error",
+    "errorMessage": "Échec de l\"importation du certificat de cryptage."
+  },
+  "EncryptionAlgorithmIsWeak": {
+    "type": "error",
+    "errorMessage": "Le certificat avec un algorithme de signature faible (MD5) n\"est pas pris en charge. Générez un autre certificat."
+  },
+  "EncryptionAlgorithmSHA1IsWeak": {
+    "type": "error",
+    "errorMessage": "Le certificat avec un algorithme de signature faible (SHA1) n\"est pas pris en charge. Générez un autre certificat."
+  },
+  "ConfigurationExist": {
+    "type": "error",
+    "errorMessage": "L\"opération a échoué parce qu\"il existe des lecteurs logiques ou des lecteurs physiques améliorés."
+  },
+  "NoRestorePoint": {
+    "type": "error",
+    "errorMessage": "Le point de restauration n\"existe pas."
+  },
+  "VolumeSetSuccessfully": {
+    "type": "success",
+    "message": "L'opération a réussi. Redémarrez le système d'exploitation pour que les réglages prennent effet."
+  },
+  "Success": {
+    "type": "success",
+    "message": "Opération réussie."
+  },
+  "RAIDControllerSetSuccessfully": {
+    "type": "success",
+    "message": "L'opération a réussi. Redémarrez le système d'exploitation pour que les réglages prennent effet."
+  },
+  "VolumeCreationSuccess": {
+    "type": "success",
+    "message": "Opération réussie."
+  },
+  "FileNameError": {
+    "errorMessage": "Nom de fichier incorrect."
+  },
+  "SNMPV3TrapUserNameCannotBeChanged": {
+    "errorMessage": "Lorsque la fonction Trap est activée, les noms d'utilisateur de Trap SNMPv3 ne peuvent pas être modifiés."
+  },
+  "RootCertificateInUse": {
+    "errorMessage": "Le certificat racine ne peut pas être supprimé pendant l'authentification à deux facteurs."
+  },
+  "UserNotExist": {
+    "errorMessage": "Cet utilisateur n'existe pas."
+  },
+  "ActionFailedByPowerOff": {
+    "errorMessage": "L'environnement n'est pas éteint."
+  },
+  "AlreadyInRetire": {
+    "errorMessage": "Déjà dans le processus de mise au rebut."
+  },
+  "ActionNotSupported": {
+    "errorMessage": "L'environnement n'est pas éteint."
+  },
+  "InvalidIOPolicy": {
+    "errorMessage": "Échec de l'opération. La stratégie d'E/S actuelle n'est pas prise en charge."
+  },
+  "ResourceInUse": {
+    "type": "error",
+    "errorMessage": "Une tâche SP est en cours. Veuillez réessayer ultérieurement."
+  },
+  "PasswordPatternCheckFailed": {
+    "type": "error",
+    "errorMessage": "La vérification par expression régulière du mot de passe a échoué."
+  }
+}

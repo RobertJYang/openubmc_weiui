@@ -1,0 +1,783 @@
+{
+  "ServiceException": {
+    "type": "error",
+    "errorMessage": "サービスの応答がタイムアウトになりました。もう一度ログインしてください。"
+  },
+  "SessionTimeout": {
+    "type": "error",
+    "errorMessage": "ログインセッションがタイムアウトしました。再度ログインしてください。"
+  },
+  "InvalidSession": {
+    "type": "error",
+    "errorMessage": "無効なセッションです。再度ログインしてください。"
+  },
+  "NoValidSession": {
+    "type": "error",
+    "errorMessage": "ログインセッションがタイムアウトしました。再度ログインしてください。"
+  },
+  "SessionKickout": {
+    "type": "error",
+    "errorMessage": "システム管理者に強制的にログアウトされました。"
+  },
+  "SessionRelogin": {
+    "type": "error",
+    "errorMessage": "現在のアカウントで別の端末からログインしています。"
+  },
+  "SessionChanged": {
+    "type": "error",
+    "errorMessage": "ユーザー情報が変更されました。再度ログインしてください。"
+  },
+  "InsufficientPrivilege": {
+    "type": "error",
+    "errorMessage": "この操作を実行する権限がありません。"
+  },
+  "PropertyModificationNeedPrivilege": {
+    "type": "error",
+    "errorMessage": "この操作を実行する権限がありません。"
+  },
+  "AuthorizationFailed": {
+    "type": "error",
+    "attrMessage": "パスワードが間違っているか、またはユーザーアカウントがロックされています。"
+  },
+  "ReauthFailed": {
+    "type": "error",
+    "attrMessage": "パスワードが間違っているか、またはユーザーアカウントがロックされています。"
+  },
+  "AuthorizationUserNoAccess": {
+    "type": "error",
+    "attrMessage": "該当ユーザーはアクセス権がありません。"
+  },
+  "AuthorizationUserPasswordExpired": {
+    "type": "error",
+    "attrMessage": "パスワードが有効期限切れです。"
+  },
+  "AuthorizationUserRestricted": {
+    "type": "error",
+    "attrMessage": "ログインが制限されました。"
+  },
+  "AuthorizationUserLocked": {
+    "type": "error",
+    "attrMessage": "アカウントがロックされました。"
+  },
+  "InvalidUserName": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "パスワードが間違っているか、またはユーザーアカウントがロックされています。"
+  },
+  "ResourceAlreadyExists": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "このユーザー名は既に使用されています。"
+  },
+  "UserNameIsRestricted": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "ユーザー名が制限されています。"
+  },
+  "InvalidPasswordLength": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "無効なパスワード。"
+  },
+  "InvalidPassword": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "無効なパスワード。"
+  },
+  "PasswordComplexityCheckFail": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "パスワードが複雑さの要件を満たしていません。"
+  },
+  "PasswordInWeakPWDDict": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "弱いパスワード辞書に含まれることはできません。"
+  },
+  "UserIsLoggingIn": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "このユーザーはSSH経由でシステムにログインしています。削除できません。"
+  },
+  "PasswordNotSatisfyComplexity": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "新しいパスワードにおいて、2つの文字が古いパスワードと異なる場所で使用されていること。"
+  },
+  "PropertyValueExceedsMaxLength": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "パスワードの設定に失敗しました。"
+  },
+  "DuringMinimumPasswordAge": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "パスワードの最小経過期間を経過していないため、パスワードを変更できません。"
+  },
+  "EmergencyLoginUser": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "緊急ログインユーザーは変更できません。"
+  },
+  "CannotDisableLastAdministrator": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "最後の管理者は無効化できません。"
+  },
+  "CannotDeleteLastAdministrator": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "最後の管理者は削除できません。"
+  },
+  "InvalidPasswordSameWithHistory": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "制限される履歴パスワードは使用できません。"
+  },
+  "AccountForbidRemoved": {
+    "type": "error",
+    "errorMessage": "このユーザーは緊急ログインユーザー、またはSNMPv3ユーザーです。削除できません。"
+  },
+  "PublicKeyNotExist": {
+    "type": "error",
+    "errorMessage": "公開鍵ファイルが存在しません。"
+  },
+  "PublicKeyImportFailed": {
+    "type": "error",
+    "errorMessage": "公開鍵の形式が間違っています"
+  },
+  "DumpExportingErr": {
+    "type": "error",
+    "errorMessage": "タスク処理中です。お待ちください。"
+  },
+  "DifferentDriveSectorsSize": {
+    "type": "error",
+    "errorMessage": "選択した物理ディスクのセクターサイズが一致しません。"
+  },
+  "InsufficientMemoryErr": {
+    "type": "error",
+    "errorMessage": "更新のための空き容量が不足しているため、収集に失敗しました。"
+  },
+  "UpgradingErr": {
+    "type": "error",
+    "errorMessage": "アップグレード中です。後で再試行してください。"
+  },
+  "DisableScreenShotInCurrentState": {
+    "type": "error",
+    "errorMessage": "KVMがプライベートモードの場合、手動によるスクリーンショット取得はできません。"
+  },
+  "ActivePsNotNecessary": {
+    "type": "error",
+    "errorMessage": "アクティブPSUを設定する必要はありません。"
+  },
+  "ActivePsNecessary": {
+    "type": "error",
+    "errorMessage": "アクティブPSUを選択してください。"
+  },
+  "ActivePsNotPosition": {
+    "type": "error",
+    "errorMessage": "アクティブなPSUが1つもありません。"
+  },
+  "NoStandbyPsPosition": {
+    "type": "error",
+    "errorMessage": "スタンバイPSUがありません。"
+  },
+  "ActivePsNotHealth": {
+    "type": "error",
+    "errorMessage": "アクティブ/スタンバイのPSUの状態に異常があります。"
+  },
+  "CurrentPowerHigh": {
+    "type": "error",
+    "errorMessage": "現在の電力がすべてのアクティブPSUの電力定格の75%を超えています。"
+  },
+  "ActivePsNotEnough": {
+    "type": "error",
+    "errorMessage": "アクティブPSUが不足しています。"
+  },
+  "PsNotSupport": {
+    "type": "error",
+    "errorMessage": "PSUが1つもサポートされていません。"
+  },
+  "ActiveStandbyModeUnsupport": {
+    "type": "error",
+    "errorMessage": "設定がサポートされていません。"
+  },
+  "DuplicateExportingErr": {
+    "type": "error",
+    "errorMessage": "ダウンロード中です。後で再試行してください。"
+  },
+  "ResetOperationFailed": {
+    "type": "error",
+    "errorMessage": "BIOSはアップグレードしているので、少々お待ちください。"
+  },
+  "FileNotExist": {
+    "type": "error",
+    "errorMessage": "ビデオファイルが存在しません。"
+  },
+  "DownFileNotExist": {
+    "type": "error",
+    "errorMessage": "ダウンロードするファイルは存在しません。"
+  },
+  "RecordExceedsMaxNum": {
+    "type": "error",
+    "errorMessage": "作業履歴の数が上限に達しました。"
+  },
+  "InvalidRecordId": {
+    "type": "error",
+    "errorMessage": "実行履歴が見つかりません。"
+  },
+  "CertificateImportingErr": {
+    "type": "error",
+    "errorMessage": "証明書をアップロードしています。後で再試行してください。"
+  },
+  "KeyImportError": {
+    "type": "error",
+    "errorMessage": "秘密鍵の形式が正しくありません。"
+  },
+  "FailedEnableTwoFactorCertification": {
+    "type": "error",
+    "errorMessage": "少なくとも1つのユーザーに対してクライアントおよびルート証明書を設定してください。"
+  },
+  "CertificateQtyReachLimit": {
+    "type": "error",
+    "errorMessage": "証明書の数が上限に達しました。"
+  },
+  "RootCertificateAlreadyExists": {
+    "type": "error",
+    "errorMessage": "このファイルは既に存在します。"
+  },
+  "RootCAAlreadyExists": {
+    "type": "error",
+    "errorMessage": "このファイルは既に存在します。"
+  },
+  "RootCertificateNotExist": {
+    "type": "error",
+    "errorMessage": "証明書が存在しません。"
+  },
+  "ClientCertLackProperties": {
+    "type": "error",
+    "errorMessage": "インポートした証明書が正しくありません。"
+  },
+  "ClientCertificateAlreadyExists": {
+    "type": "error",
+    "errorMessage": "ファイルは既に存在します。"
+  },
+  "ClientCertIssuerMismatch": {
+    "type": "error",
+    "errorMessage": "ルート証明書の検索に失敗しました。"
+  },
+  "ClientCertQtyExceedLimit": {
+    "type": "error",
+    "errorMessage": "証明書の数が上限に達しました。"
+  },
+  "ClientCertificateNotExist": {
+    "type": "error",
+    "errorMessage": "証明書が存在しません。"
+  },
+  "CertificateFormatError": {
+    "type": "error",
+    "errorMessage": "証明書の形式が正しくありません。"
+  },
+  "RootCertLackProperties": {
+    "type": "error",
+    "errorMessage": "証明書はルート証明書ではありません。"
+  },
+  "RootCertificateMismatch": {
+    "type": "error",
+    "errorMessage": "CRLがルート証明書と一致しません。"
+  },
+  "CrlFileFormatError": {
+    "type": "error",
+    "errorMessage": "無効なCRLファイルまたはBase64でエンコードされていないファイルです。"
+  },
+  "RootCertificateIdInvalid": {
+    "type": "error",
+    "errorMessage": "無効なルート証明書IDです。"
+  },
+  "MinPwdAgeAndPwdValidityRestrictEachOther": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "パスワードの最小使用期間は、パスワードの有効期間より10日以上短い必要があります。"
+  },
+  "DisableKVMEncryptionFailed": {
+    "type": "error",
+    "errorMessage": "VMM暗号化を無効にした後にのみ、KVM暗号化を無効にできます。"
+  },
+  "KvmInUse": {
+    "type": "error",
+    "errorMessage": "KVMは使用中です。後でもう一度試してください。"
+  },
+  "CommunityNameInWeakPWDDict": {
+    "type": "error",
+    "errorMessage": "弱いパスワード辞書に含まれることはできません。"
+  },
+  "CommunityNameNotContainSpace": {
+    "type": "error",
+    "errorMessage": "パスワードが複雑さの要件を満たしていません。"
+  },
+  "SimpleCommunityName": {
+    "type": "error",
+    "errorMessage": "パスワードが複雑さの要件を満たしていません。"
+  },
+  "EnableVMMEncryptionFailed": {
+    "type": "error",
+    "errorMessage": "KVM暗号化を有効にした後にのみ、VMM暗号化を有効にできます。"
+  },
+  "VncInUse": {
+    "type": "error",
+    "errorMessage": "VNCが使用されています。後で再試行してください。"
+  },
+  "CSRGeneratingErr": {
+    "type": "error",
+    "errorMessage": "CSR生成中です。後で再試行してください。"
+  },
+  "CSRExportingErr": {
+    "type": "error",
+    "errorMessage": "CSR生成中です。後で再試行してください。"
+  },
+  "CertMismatch": {
+    "type": "error",
+    "errorMessage": "検証が失敗したため、証明書のインポートに失敗しました。"
+  },
+  "V3UserNameNotUsed": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "InternalError": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "NotSupportZhAndEnUninstalled": {
+    "type": "error",
+    "errorMessage": "中国語および英語の言語パックは削除できません。"
+  },
+  "OnlyOneLanguageInstalled": {
+    "type": "error",
+    "errorMessage": "当該言語はシステムでサポートされている唯一の言語であるため、削除できません。"
+  },
+  "LanguageNotInstalled": {
+    "type": "error",
+    "errorMessage": "選択した言語パックが既にアンインストールされます。この画面をリフラッシュしてください。"
+  },
+  "LicenseInstalling": {
+    "type": "error",
+    "errorMessage": "ライセンスをインストールしています。後で再試行してください。"
+  },
+  "CertImportFailed": {
+    "type": "error",
+    "errorMessage": "証明書のインポートに失敗しました。"
+  },
+  "LicenseVerifyFailed": {
+    "type": "error",
+    "errorMessage": "ライセンスの認証に失敗しました。"
+  },
+  "LicenseActivateFailed": {
+    "type": "error",
+    "errorMessage": "ライセンスの有効化に失敗しました。"
+  },
+  "LicenseExporting": {
+    "type": "error",
+    "errorMessage": "ライセンスをエクスポートしています。後で再試行してください。"
+  },
+  "LicenseNotInstall": {
+    "type": "error",
+    "errorMessage": "ライセンスがインストールされていません。"
+  },
+  "PortIdModificationFailed": {
+    "type": "error",
+    "errorMessage": "このポートは使用されています"
+  },
+  "PropertyUnknown": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "MalformedJSON": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "IncorrectSenderInfo": {
+    "type": "error",
+    "errorMessage": "ユーザー名、パスワード、または送信者のアドレスが正しくありません。"
+  },
+  "SmtpConnectionFailed": {
+    "type": "error",
+    "errorMessage": "SMTPサーバーへの接続に失敗したか、SMTPサーバーが匿名ログインをサポートしていません。"
+  },
+  "FeatureDisabledAndNotSupportOperation": {
+    "type": "error",
+    "errorMessage": "現在の状態ではこの操作がサポートされません。"
+  },
+  "TrapMemberIDNotExist": {
+    "type": "error",
+    "errorMessage": "SNMPサービスまたはネットワーク管理システムが無効になっているか、アドレスが空であるため、SNMPテストに失敗しました。"
+  },
+  "SyslogTestFailed": {
+    "type": "error",
+    "errorMessage": "ログサービスまたはログサーバーが無効になっているか、ログサーバーのアドレスが空白であるため、システムログテストに失敗しました。"
+  },
+  "SendingEmailFailed": {
+    "type": "error",
+    "errorMessage": "メールの送信に失敗したか、受信者のアドレスが正しくありません。"
+  },
+  "TrapSendTestErr": {
+    "type": "error",
+    "errorMessage": "SNMPサービスまたはネットワーク管理システムが無効になっているか、アドレスが空であるため、SNMPテストに失敗しました。"
+  },
+  "CurrentStatusNotSupportOperation": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "RAIDControllerNotSupported": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "PropertyNotSupportedModificationByCurrentStatus": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "LocatedFailedByPDRebuilding": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "PropertyModificationNotSupportedByPDStatus": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "PropertyModificationFailedByRAIDlevelNotSupported": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "PropertyModificationFailedByIterfaceConflict": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "PropertyModificationFailedByMediaTypeConflict": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "PropertyConflict": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "ModifyfailedWithRAIDCardState": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "ModifyfailedWithCachecade": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "ModifyfailedWithRaidControllerNotSupport": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "ModifyfailedWithSSD": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "InvalidVolumeName": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "CurrentStatusNotSupport": {
+    "type": "error",
+    "errorMessage": "現在のステータスでは、この操作は実行できません。"
+  },
+  "OperationNotSupported": {
+    "type": "error",
+    "errorMessage": "この操作は実行できません。"
+  },
+  "StripeSizeError": {
+    "type": "error",
+    "errorMessage": "ストライプサイズはサポートされていません。"
+  },
+  "VolumeCapacityOutRange": {
+    "type": "error",
+    "errorMessage": "論理ドライブの容量が範囲外です。"
+  },
+  "ArraySpaceInsufficient": {
+    "type": "error",
+    "errorMessage": "アレイの容量が不足しています。"
+  },
+  "ArraySpaceNoFree": {
+    "type": "error",
+    "errorMessage": "アレイに空き容量がありません。"
+  },
+  "NumberofDrivesForEachSpanInvalid": {
+    "type": "error",
+    "errorMessage": "Span数が無効です。"
+  },
+  "NumberOfSpansInvalid": {
+    "type": "error",
+    "errorMessage": "物理ドライブの数がサービス要件を満たしていません。"
+  },
+  "StorageMediaInconsistent": {
+    "type": "error",
+    "errorMessage": "物理ドライブに異なるタイプのメディアが存在します。"
+  },
+  "DriveInterfacesInconsistent": {
+    "type": "error",
+    "errorMessage": "物理ドライブに異なるタイプのインターフェースが存在します。"
+  },
+  "DriveStatusNotSupported": {
+    "type": "error",
+    "errorMessage": "現在の物理ドライブのステータスでは、この操作は実行できません。"
+  },
+  "DriveListDuplicateValue": {
+    "type": "error",
+    "errorMessage": "物理ドライブリストが重複しています。"
+  },
+  "RaidControllerLevelInvalid": {
+    "type": "error",
+    "errorMessage": "RAIDレベルはサポートされていません。"
+  },
+  "RAIDControllerNotSupportedOperation": {
+    "type": "error",
+    "errorMessage": "RAIDカードはこの操作をサポートしていません。"
+  },
+  "RAIDReachedVolumesNumberLimit": {
+    "type": "error",
+    "errorMessage": "論理ドライブの数が上限に達しました。"
+  },
+  "SSDNotExist": {
+    "type": "error",
+    "errorMessage": "物理ドライブはSSDではありません。"
+  },
+  "PhysicalDiskIdCountError": {
+    "type": "error",
+    "errorMessage": "物理ドライブの数が正しくありません。"
+  },
+  "PhysicalDiskIdInvalid": {
+    "type": "error",
+    "errorMessage": "物理ドライブIDが無効です。"
+  },
+  "CryptoEraseNotSupported": {
+    "type": "error",
+    "errorMessage": "コントローラまたは物理ドライブはこの操作をサポートしていません。"
+  },
+  "IncompleteForeignConfig": {
+    "type": "error",
+    "errorMessage": "外部構成情報が不完全です。"
+  },
+  "NoForeignConfig": {
+    "type": "error",
+    "errorMessage": "外部構成情報が存在しません。"
+  },
+  "ResourceMissingAtURI": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "PropertyValueFormatError": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
+  },
+  "FirmwareUploadError": {
+    "type": "error",
+    "errorMessage": "ファームウェアのアップロードに失敗しました。 しばらく待ってからもう一度やり直してください。"
+  },
+  "FirmwareUpgrading": {
+    "type": "error",
+    "errorMessage": "システムはアップデート中です。"
+  },
+  "UploadFileOutRange": {
+    "type": "error",
+    "errorMessage": "ファイルのサイズは制限を超えました。"
+  },
+  "EmergencyLoginUserSettingFail": {
+    "type": "error",
+    "errorMessage": "非常時ユーザーは有効な管理者アカウントである必要があります。"
+  },
+  "ConflictWithLinuxDefaultUser": {
+    "type": "error",
+    "errorMessage": "操作に失敗",
+    "attrMessage": "ユーザー名の設定に失敗しました。"
+  },
+  "SpecifiedFileExist": {
+    "type": "error",
+    "errorMessage": "同じ名前のファイルが既に存在します。ファイル名を変更し、もう一度アップロードしてください。"
+  },
+  "ActionFailedByBbuExist": {
+    "type": "error",
+    "errorMessage": "バックアップバッテリ機能が有効なため、強制リセットは無効です。"
+  },
+  "IPv4AddressConflict": {
+    "type": "error",
+    "errorMessage": "IPv4アドレスセグメントは他のネットワークと競合しました。"
+  },
+  "VlanIdConflict": {
+    "type": "error",
+    "errorMessage": "VLAN IDが既存のVLAN IDと競合しています。"
+  },
+  "SystemLockdownForbid": {
+    "type": "error",
+    "errorMessage": "システムロックが有効になっているため、この操作は許可されていません。管理者に連絡してください。"
+  },
+  "ResetOperationNotAllowed": {
+    "type": "error",
+    "errorMessage": "操作に失敗しました。この操作は現在の状態ではサポートされていません。後で再試行してください。"
+  },
+  "CertificateExpired": {
+    "type": "error",
+    "errorMessage": "証明書の有効期限が切れています。"
+  },
+  "CustomFirmwareUploadError": {
+    "type": "error",
+    "    errorTips": "公開鍵のアップロードに失敗しました。後でもう一度試してください。"
+  },
+  "UserLdapAuthFail": {
+    "type": "error",
+    "    errorTips": "ユーザー名またはパスワードが正しくありません。もう一度入力してください。それでもログインできない場合、LDAPサーバーのTLSバージョンが1.2以上であることを確認してください。"
+  },
+  "SameRWCommunityName": {
+    "type": "error",
+    "errorMessage": "読み取り/書き込みコミュニティ名を読み取り専用コミュニティ名と同じにすることはできません。"
+  },
+  "SameROCommunityName": {
+    "type": "error",
+    "errorMessage": "読み取り専用コミュニティ名を読み取り/書き込みコミュニティ名と同じにすることはできません。"
+  },
+  "RWCommunitySimilarWithHistory": {
+    "type": "error",
+    "errorMessage": "読み取り/書き込みコミュニティ名の新しいパスワードと古いパスワードは少なくとも2文字以上異なる必要があります。"
+  },
+  "ROCommunitySimilarWithHistory": {
+    "type": "error",
+    "errorMessage": "読み取り専用コミュニティ名の新しいパスワードと古いパスワードは少なくとも2文字以上異なる必要があります。"
+  },
+  "TwoFactorCertificationFailedWithTLS": {
+    "type": "error",
+    "errorMessage": "操作に失敗しました。[セキュリティ管理]でTLS 1.2が有効になっていることを確認してください。"
+  },
+  "TLSFailedWithTwoFactorCertification": {
+    "type": "error",
+    "errorMessage": "二要素認証が有効になっており、TLS 1.2を無効にすることはできません。"
+  },
+  "CrlIssuingDateInvalid": {
+    "type": "error",
+    "errorMessage": "発行日付がより新しいCRLが存在するため、インポートに失敗しました。"
+  },
+  "TrapV3loginUser": {
+    "type": "error",
+    "errorMessage": "SNMPが有効な場合、SNMPv3ユーザー名は変更できません。"
+  },
+  "SessionLimitExceeded": {
+    "type": "error",
+    "errorMessage": "セッション数が上限に達しています。"
+  },
+  "UserLocked": {
+    "type": "error",
+    "errorMessage": "アカウントがロックされました。"
+  },
+  "SameCommunityName": {
+    "type": "error",
+    "errorMessage": "読み込み専用コミュニティ名は、読み込み/書き込みコミュニティ名と異なる必要があります。"
+  },
+  "LoginUserLocked": {
+    "type": "error",
+    "errorMessage": "アカウントがロックされました。管理者に連絡してください。"
+  },
+  "LDInitInProgress": {
+    "type": "error",
+    "errorMessage": "論理ドライブが初期化されているため、操作に失敗しました。"
+  },
+  "NotSupportZhAndEnDisabled": {
+    "type": "error",
+    "errorMessage": "中国語と英語を無効にすることはできません。"
+  },
+  "OnlyOneLanguageEnabled": {
+    "type": "error",
+    "errorMessage": "この言語は唯一有効な言語なので、無効にすることはできません。"
+  },
+  "LanguageNotEnabled": {
+    "type": "error",
+    "errorMessage": "言語が無効になっています。画面を更新してください。"
+  },
+  "LanguageNotSupport": {
+    "type": "error",
+    "errorMessage": "この言語はこの操作をサポートしていません。"
+  },
+  "CANotSupportCrlSignature": {
+    "type": "error",
+    "errorMessage": "ルート証明書はCRL署名をサポートしていません。"
+  },
+  "LanguageNotDisabled": {
+    "type": "error",
+    "errorMessage": "言語はすでに有効になっています。画面を更新して最新情報を確認してください。"
+  },
+  "KeyFileTypeNotSupported": {
+    "type": "error",
+    "errorMessage": "このタイプの鍵ファイルはサポートされていません。"
+  },
+  "BodyExceedsMaxLength": {
+    "type": "error",
+    "errorMessage": "資産情報の長さが上限に達しています。300文字以内の文字数をお勧めします。"
+  },
+  "EncryptedCertImportFailed": {
+    "type": "error",
+    "errorMessage": "暗号化証明書のインポートに失敗しました。"
+  },
+  "EncryptionAlgorithmIsWeak": {
+    "type": "error",
+    "errorMessage": "弱い署名アルゴリズム(MD5)の証明書はサポートされていません。別の証明書を作成してください。"
+  },
+  "EncryptionAlgorithmSHA1IsWeak": {
+    "type": "error",
+    "errorMessage": "弱い署名アルゴリズム(SHA1)の証明書はサポートされていません。別の証明書を作成してください。"
+  },
+  "ConfigurationExist": {
+    "type": "error",
+    "errorMessage": "論理ドライブまたは強化型物理ドライブが存在するため、操作に失敗しました。"
+  },
+  "NoRestorePoint": {
+    "type": "error",
+    "errorMessage": "復元ポイントは存在しません。"
+  },
+  "VolumeSetSuccessfully": {
+    "type": "success",
+    "message": "操作に成功しました。設定を有効にするには、OSを再起動する必要があります。"
+  },
+  "Success": {
+    "type": "success",
+    "message": "操作に成功しました。"
+  },
+  "RAIDControllerSetSuccessfully": {
+    "type": "success",
+    "message": "操作に成功しました。設定を有効にするには、OSを再起動する必要があります。"
+  },
+  "VolumeCreationSuccess": {
+    "type": "success",
+    "message": "操作に成功しました。"
+  },
+  "FileNameError": {
+    "errorMessage": "ファイル名が正しくありません。"
+  },
+  "SNMPV3TrapUserNameCannotBeChanged": {
+    "errorMessage": "トラップが有効な場合、SNMP v3トラップのユーザー名は変更できません。"
+  },
+  "RootCertificateInUse": {
+    "errorMessage": "ルート証明書は、二要素認証中に削除できません。"
+  },
+  "UserNotExist": {
+    "errorMessage": "ユーザーが存在しません。"
+  },
+  "ActionFailedByPowerOff": {
+    "errorMessage": "環境の電源がオフになっていません。"
+  },
+  "AlreadyInRetire": {
+    "errorMessage": "すでにスクラップ処理中です。"
+  },
+  "ActionNotSupported": {
+    "errorMessage": "環境の電源がオフになっていません。"
+  },
+  "InvalidIOPolicy": {
+    "errorMessage": "操作に失敗しました，現在のI/Oポリシーの設定はサポートされていません。"
+  },
+  "ResourceInUse": {
+    "type": "error",
+    "errorMessage": "SPタスクが進行中です。後で再試行してください。"
+  },
+  "PasswordPatternCheckFailed": {
+    "type": "error",
+    "errorMessage": "パスワードの正規表現検証に失敗しました。"
+  }
+}

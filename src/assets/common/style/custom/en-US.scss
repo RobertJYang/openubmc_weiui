@@ -1,0 +1,68 @@
+.en {
+  .system-product-info .system-name {
+    min-width: 185px;
+  }
+
+  #timeArea .el-form-item__label {
+    width: 164px !important;
+  }
+
+  .monitor-virtual {
+    height: 358px !important;
+  }
+
+  @media screen and (max-width: 1450px) {
+    .ntp-server-item {
+      display: block;
+    }
+  }
+
+  .main-menu .nav-ul-menu {
+    margin-left: 33.1%;
+  }
+
+  @media screen and (max-width: 1700px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 28%;
+    }
+  }
+
+  @media screen and (max-width: 1650px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 20%;
+    }
+  }
+
+  @media screen and (max-width: 1560px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 18%;
+    }
+  }
+
+  @media screen and (max-width: 1460px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 10%;
+    }
+  }
+
+  @media screen and (max-width: 1440px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 5%;
+    }
+  }
+
+  @media screen and (max-width: 1400px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 2%;
+    }
+  }
+
+  @media screen and (max-width: 1360px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 0%;
+      > li {
+        padding: 0 14px;
+      }
+    }
+  }
+}

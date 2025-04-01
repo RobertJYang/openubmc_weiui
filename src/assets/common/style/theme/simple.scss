@@ -1,0 +1,110 @@
+.simple {
+  .login-sm-logo {
+    color: #fff;
+  }
+
+  .login-left-img {
+    background-color: #242b35;
+  }
+
+  .sec-notice {
+    left: auto;
+    top: auto;
+    right: 24px;
+    bottom: 24px;
+    width: 396px;
+    height: 169px;
+    .sec-content {
+      max-height: none;
+      -webkit-line-clamp: 5;
+    }
+  }
+
+  .login-content-op {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  #login-input {
+    background: rgba(66, 82, 109, 0.5);
+    &.dark {
+      background: #3e4551;
+    }
+    .welcome {
+      color: #fff;
+    }
+  }
+
+  .pro-container {
+    justify-content: space-between;
+    .logo {
+      width: auto;
+      img {
+        max-width: 278px;
+        max-height: 36px;
+      }
+    }
+    .login-simple-text {
+      font-size: 34px;
+      line-height: 36px !important;
+      font-weight: 600;
+      color: $FONT-COLOR-WHITE;
+    }
+  }
+
+  .login-input-body {
+    :deep(.el-input__inner) {
+      background-color: $APP-BG-WHITE;
+      padding-left: 20px;
+    }
+  }
+
+  .login-input-footer {
+    .el-button {
+      border: none;
+    }
+  }
+
+  .login-copyright {
+    color: #9ea4b3;
+  }
+
+  // 语言选择项
+  .lang-container {
+    .language-switch {
+      span.lang-text {
+        color: #9ea4b3;
+      }
+      span.icon-flag {
+        border-top-color: #9ea4b3;
+      }
+    }
+  }
+
+  // 修改密码页
+  .modify-form {
+    .el-input {
+      input.el-input__inner {
+        background-color: #fff;
+      }
+    }
+  }
+  .modify-title {
+    color: #fff;
+  }
+  .login-tips-container {
+    .button-text {
+      color: #fff;
+    }
+  }
+  .login-modify-save {
+    .el-button {
+      color: #fff;
+    }
+  }
+
+  // 安全公告 tip
+  .security-tip {
+    max-width: 396px !important;
+  }
+}

@@ -1,0 +1,18 @@
+.el-tag {
+  padding: 0 8px !important;
+  min-width: 64px !important;
+  max-width: 120px !important;
+  color: var(--o-text-color-fourth);
+  letter-spacing: 0;
+  text-align: center;
+  line-height: 16px;
+  width: auto !important;
+}
+
+.el-tag.el-tag--success {
+  background: var(--o-color-success);
+}
+
+.el-tag.el-tag--info {
+  background: var(--o-text-color-tertiary) !important;
+}

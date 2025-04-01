@@ -1,0 +1,45 @@
+.default {
+  .sec-notice {
+    left: 50%;
+    transform: translate(-50%);
+    top: 24px;
+    width: 544px;
+    :deep(.el-popper) {
+      white-space: pre-wrap;
+      transition: none;
+      width: 544px;
+      min-width: 544px;
+    }
+    &.large {
+      left: 40%;
+    }
+  }
+
+  #login-input {
+    float: right;
+    padding: 64px 48px 40px 48px;
+    width: $APP-WIDTH-INPUT;
+    height: auto;
+    min-height: 544px;
+    background: var(--o-color-login-card-primary);
+    margin-right: 8.3%;
+    margin-bottom: 40px;
+    margin-top: calc(21vh);
+    border-radius: $APP-COMMON-RADIUS;
+    &.large {
+      margin-top: 0;
+      height: 100%;
+      margin-right: 0;
+      padding: 158px 138px 0 138px;
+      width: 636px;
+    }
+    &.center {
+      float: none;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    &.modify {
+      min-height: auto;
+    }
+  }
+}

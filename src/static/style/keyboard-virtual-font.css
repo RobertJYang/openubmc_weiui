@@ -1,0 +1,29 @@
+@font-face {
+  font-family: 'keyboard-virtual';
+  src:
+    url('@/static/font/keyboard-virtual.ttf?99apcn') format('truetype'),
+    url('@/static/font/keyboard-virtual.woff?99apcn') format('woff'),
+    url('@/static/font/keyboard-virtual.svg?99apcn#keyboard-virtual') format('svg');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+[class^="keyboard-virtual"], [class*=" keyboard-virtual"] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'keyboard-virtual' !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.keyboard-virtual:before {
+  content: "\e907";
+}

@@ -1,0 +1,48 @@
+@font-face {
+  font-family: 'home-icon';
+  src:  url('@/static/font/home.eot?bn6hge');
+  src:  url('@/static/font/home.eot?bn6hge#iefix') format('embedded-opentype'),
+    url('@/static/font/home.ttf?bn6hge') format('truetype'),
+    url('@/static/font/home.woff?bn6hge') format('woff'),
+    url('@/static/font/home.svg?bn6hge#icon') format('svg');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+}
+
+[class^="home-icon-"], [class*=" home-icon-"] {
+  /* use !important to prevent issues with browser extensions that change fonts */
+  font-family: 'home-icon' !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+
+  /* Better Font Rendering =========== */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.home-icon-net:before {
+  content: "\e900";
+}
+.home-icon-power:before {
+  content: "\e901";
+}
+.home-icon-upgrade:before {
+  content: "\e902";
+}
+.home-icon-collect:before {
+  content: "\e903";
+}
+.home-icon-reset:before {
+  content: "\e904";
+}
+.home-icon-hard:before {
+  content: "\e905";
+}
+.home-icon-node:before {
+  content: "\e906";
+}

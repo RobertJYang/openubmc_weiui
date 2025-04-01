@@ -1,0 +1,771 @@
+{
+  "ServiceException": {
+    "type": "error",
+    "errorMessage": "服务响应超时，请重新登录"
+  },
+  "InvalidSession": {
+    "type": "error",
+    "errorMessage": "无效的会话，请重新登录"
+  },
+  "SessionTimeout": {
+    "type": "error",
+    "errorMessage": "会话已超时，请重新登录"
+  },
+  "NoValidSession": {
+    "type": "error",
+    "errorMessage": "会话已超时，请重新登录"
+  },
+  "SessionKickout": {
+    "type": "error",
+    "errorMessage": "您已被系统管理员强制登出"
+  },
+  "SessionRelogin": {
+    "type": "error",
+    "errorMessage": "您的账号已在其他地方登录"
+  },
+  "SessionChanged": {
+    "type": "error",
+    "errorMessage": "用户信息被修改，请重新登录"
+  },
+  "SessionLimitExceeded": {
+    "type": "error",
+    "errorMessage": "已达最大会话数"
+  },
+  "InsufficientPrivilege": {
+    "type": "error",
+    "errorMessage": "权限不足。"
+  },
+  "PropertyModificationNeedPrivilege": {
+    "type": "error",
+    "errorMessage": "权限不足。"
+  },
+  "AuthorizationFailed": {
+    "type": "error",
+    "attrMessage": "当前用户密码错误或账户已锁定。"
+  },
+  "ReauthFailed": {
+    "type": "error",
+    "attrMessage": "当前用户密码错误或账户已锁定。"
+  },
+  "AuthorizationUserNoAccess": {
+    "type": "error",
+    "errorMessage": "用户无权限"
+  },
+  "AuthorizationUserPasswordExpired": {
+    "type": "error",
+    "errorMessage": "密码已过期"
+  },
+  "AuthorizationUserRestricted": {
+    "type": "error",
+    "errorMessage": "用户受限"
+  },
+  "AuthorizationUserLocked": {
+    "type": "error",
+    "errorMessage": "当前账户已锁定"
+  },
+  "InvalidUserName": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "当前用户密码错误或账户已锁定。"
+  },
+  "ResourceAlreadyExists": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "用户已存在。"
+  },
+  "UserNameIsRestricted": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "用户名受限。"
+  },
+  "InvalidPasswordLength": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "无效密码。"
+  },
+  "InvalidPassword": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "无效密码。"
+  },
+  "PasswordComplexityCheckFail": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "不符合密码复杂度规则。"
+  },
+  "PasswordInWeakPWDDict": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "不能在弱口令字典中。"
+  },
+  "UserIsLoggingIn": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "用户已登录，不能修改。"
+  },
+  "PasswordNotSatisfyComplexity": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "新旧口令至少在两个字符位上不同。"
+  },
+  "PropertyValueExceedsMaxLength": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "无效密码。"
+  },
+  "DuringMinimumPasswordAge": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "该用户密码处于密码最短使用期保护中，不能修改。"
+  },
+  "EmergencyLoginUser": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "紧急登录用户，不能修改。"
+  },
+  "CannotDisableLastAdministrator": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "最后一个管理员账户无法禁用。"
+  },
+  "CannotDeleteLastAdministrator": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "最后一个管理员账户无法删除。"
+  },
+  "InvalidPasswordSameWithHistory": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "不能使用限制范围内的历史密码。"
+  },
+  "AccountForbidRemoved": {
+    "type": "error",
+    "errorMessage": "紧急登录用户或者SNMPv3用户，不能删除。"
+  },
+  "PublicKeyNotExist": {
+    "type": "error",
+    "errorMessage": "公钥文件不存在。"
+  },
+  "PublicKeyImportFailed": {
+    "type": "error",
+    "errorMessage": "公钥格式错误"
+  },
+  "DumpExportingErr": {
+    "type": "error",
+    "errorMessage": "其他用户正在操作，请稍等"
+  },
+  "DifferentDriveSectorsSize": {
+    "type": "error",
+    "errorMessage": "所选物理盘扇区大小不相同。"
+  },
+  "InsufficientMemoryErr": {
+    "type": "error",
+    "errorMessage": "可用内存不足，收集失败。"
+  },
+  "UpgradingErr": {
+    "type": "error",
+    "errorMessage": "正在升级，请稍后再试。"
+  },
+  "DisableScreenShotInCurrentState": {
+    "type": "error",
+    "errorMessage": "KVM独占模式下不支持手动截屏。"
+  },
+  "ActivePsNotNecessary": {
+    "type": "error",
+    "errorMessage": "不需要设置主用电源。"
+  },
+  "ActivePsNecessary": {
+    "type": "error",
+    "errorMessage": "请选择主用电源。"
+  },
+  "ActivePsNotPosition": {
+    "type": "error",
+    "errorMessage": "至少有一个主用电源不在位。"
+  },
+  "NoStandbyPsPosition": {
+    "type": "error",
+    "errorMessage": "没有一个备用电源在位。"
+  },
+  "ActivePsNotHealth": {
+    "type": "error",
+    "errorMessage": "主用或备用电源不健康。"
+  },
+  "CurrentPowerHigh": {
+    "type": "error",
+    "errorMessage": "当前功率超过所有主用电源额定功率值的75%。"
+  },
+  "ActivePsNotEnough": {
+    "type": "error",
+    "errorMessage": "主用电源的数量不够。"
+  },
+  "PsNotSupport": {
+    "type": "error",
+    "errorMessage": "电源不支持主备供电。"
+  },
+  "ActiveStandbyModeUnsupport": {
+    "type": "error",
+    "errorMessage": "不支持的主备模式。"
+  },
+  "DuplicateExportingErr": {
+    "type": "error",
+    "errorMessage": "正在下载，请稍后再试。"
+  },
+  "ResetOperationFailed": {
+    "type": "error",
+    "errorMessage": "正在升级BIOS，请稍后再试。"
+  },
+  "FileNotExist": {
+    "type": "error",
+    "errorMessage": "录像文件不存在。"
+  },
+  "RecordExceedsMaxNum": {
+    "type": "error",
+    "errorMessage": "工作记录已达最大条数。"
+  },
+  "InvalidRecordId": {
+    "type": "error",
+    "errorMessage": "工作记录不存在。"
+  },
+  "CertificateImportingErr": {
+    "type": "error",
+    "errorMessage": "正在上传，请稍后再试。"
+  },
+  "KeyImportError": {
+    "type": "error",
+    "errorMessage": "密钥格式错误。"
+  },
+  "FailedEnableTwoFactorCertification": {
+    "type": "error",
+    "errorMessage": "请至少为一个用户配置客户端证书和根证书。"
+  },
+  "CertificateQtyReachLimit": {
+    "type": "error",
+    "errorMessage": "证书达到上限。"
+  },
+  "RootCertificateAlreadyExists": {
+    "type": "error",
+    "errorMessage": "证书文件已存在。"
+  },
+  "RootCAAlreadyExists": {
+    "type": "error",
+    "errorMessage": "证书文件已存在。"
+  },
+  "RootCertificateNotExist": {
+    "type": "error",
+    "errorMessage": "证书不存在。"
+  },
+  "ClientCertLackProperties": {
+    "type": "error",
+    "errorMessage": "证书用途不匹配。"
+  },
+  "ClientCertificateAlreadyExists": {
+    "type": "error",
+    "errorMessage": "证书文件已存在。"
+  },
+  "ClientCertIssuerMismatch": {
+    "type": "error",
+    "errorMessage": "未找到根证书。"
+  },
+  "ClientCertQtyExceedLimit": {
+    "type": "error",
+    "errorMessage": "证书达到上限。"
+  },
+  "ClientCertificateNotExist": {
+    "type": "error",
+    "errorMessage": "证书不存在。"
+  },
+  "CertificateFormatError": {
+    "type": "error",
+    "errorMessage": "证书格式错误。"
+  },
+  "RootCertLackProperties": {
+    "type": "error",
+    "errorMessage": "证书用途不匹配。"
+  },
+  "RootCertificateMismatch": {
+    "type": "error",
+    "errorMessage": "CRL与根证书不匹配。"
+  },
+  "CrlFileFormatError": {
+    "type": "error",
+    "errorMessage": "不是有效的CRL文件或非Base64编码的文件。"
+  },
+  "RootCertificateIdInvalid": {
+    "type": "error",
+    "errorMessage": "无效的根证书id。"
+  },
+  "MinPwdAgeAndPwdValidityRestrictEachOther": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "密码最短使用期必须比密码有效期小10天以上。"
+  },
+  "DisableKVMEncryptionFailed": {
+    "type": "error",
+    "errorMessage": "关闭KVM加密失败，需要先关闭VMM加密。"
+  },
+  "KvmInUse": {
+    "type": "error",
+    "errorMessage": "KVM正在使用中,请稍后再试。"
+  },
+  "CommunityNameInWeakPWDDict": {
+    "type": "error",
+    "errorMessage": "不能在弱口令字典中。"
+  },
+  "CommunityNameNotContainSpace": {
+    "type": "error",
+    "errorMessage": "不符合密码复杂度规则。"
+  },
+  "SimpleCommunityName": {
+    "type": "error",
+    "errorMessage": "不符合密码复杂度规则。"
+  },
+  "SameCommunityName": {
+    "type": "error",
+    "errorMessage": "只读团体名和读写团体名相同。"
+  },
+  "EnableVMMEncryptionFailed": {
+    "type": "error",
+    "errorMessage": "开启VMM加密失败，需要先开启KVM加密。"
+  },
+  "VncInUse": {
+    "type": "error",
+    "errorMessage": "VNC正在使用中，请稍后再试。"
+  },
+  "CSRGeneratingErr": {
+    "type": "error",
+    "errorMessage": "正在生成，请稍后再试。"
+  },
+  "CSRExportingErr": {
+    "type": "error",
+    "errorMessage": "正在生成，请稍后再试。"
+  },
+  "CertMismatch": {
+    "type": "error",
+    "errorMessage": "证书校验失败，导入证书失败。"
+  },
+  "V3UserNameNotUsed": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "NotSupportZhAndEnUninstalled": {
+    "type": "error",
+    "errorMessage": "不支持删除中英文语言包。"
+  },
+  "OnlyOneLanguageInstalled": {
+    "type": "error",
+    "errorMessage": "当前只支持一种语言，无法删除。"
+  },
+  "LanguageNotInstalled": {
+    "type": "error",
+    "errorMessage": "语言已被卸载，请刷新当前页面。"
+  },
+  "LicenseInstalling": {
+    "type": "error",
+    "errorMessage": "正在安装，请稍后再试。"
+  },
+  "CertImportFailed": {
+    "type": "error",
+    "errorMessage": "导入证书失败。"
+  },
+  "LicenseVerifyFailed": {
+    "type": "error",
+    "errorMessage": "许可证校验错误。"
+  },
+  "LicenseActivateFailed": {
+    "type": "error",
+    "errorMessage": "许可证激活失败。"
+  },
+  "LicenseExporting": {
+    "type": "error",
+    "errorMessage": "正在导出，请稍后再试。"
+  },
+  "LicenseNotInstall": {
+    "type": "error",
+    "errorMessage": "未安装许可证。"
+  },
+  "PortIdModificationFailed": {
+    "type": "error",
+    "errorMessage": "端口已被占用"
+  },
+  "PropertyUnknown": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "MalformedJSON": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "IncorrectSenderInfo": {
+    "type": "error",
+    "errorMessage": "用户名、密码或发件人地址不正确。"
+  },
+  "SmtpConnectionFailed": {
+    "type": "error",
+    "errorMessage": "无法连接到SMTP服务器或该服务器不支持匿名登录。"
+  },
+  "FeatureDisabledAndNotSupportOperation": {
+    "type": "error",
+    "errorMessage": "当前状态不支持该操作。"
+  },
+  "TrapMemberIDNotExist": {
+    "type": "error",
+    "errorMessage": "SNMP测试失败，因为已禁用SNMP使能或网络管理系统已关闭或地址为空。"
+  },
+  "SyslogTestFailed": {
+    "type": "error",
+    "errorMessage": "系统日志测试失败，因为已禁用系统日志服务或已禁用服务器或服务器地址为空。"
+  },
+  "SendingEmailFailed": {
+    "type": "error",
+    "errorMessage": "无法发送电子邮件或收件人的地址不正确。"
+  },
+  "TrapSendTestErr": {
+    "type": "error",
+    "errorMessage": "SNMP测试失败，因为已禁用SNMP使能或网络管理系统已关闭或地址为空。"
+  },
+  "CurrentStatusNotSupportOperation": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "RAIDControllerNotSupported": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "PropertyNotSupportedModificationByCurrentStatus": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "LocatedFailedByPDRebuilding": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "PropertyModificationNotSupportedByPDStatus": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "PropertyModificationFailedByRAIDlevelNotSupported": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "PropertyModificationFailedByIterfaceConflict": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "PropertyModificationFailedByMediaTypeConflict": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "PropertyConflict": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "ModifyfailedWithRAIDCardState": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "ModifyfailedWithCachecade": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "ModifyfailedWithRaidControllerNotSupport": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "ModifyfailedWithSSD": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "InvalidVolumeName": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "InternalError": {
+    "type": "error",
+    "errorMessage": "操作失败"
+  },
+  "CurrentStatusNotSupport": {
+    "type": "error",
+    "errorMessage": "当前状态下不支持此操作。"
+  },
+  "OperationNotSupported": {
+    "type": "error",
+    "errorMessage": "不支持此操作。"
+  },
+  "StripeSizeError": {
+    "type": "error",
+    "errorMessage": "条带大小不支持。"
+  },
+  "VolumeCapacityOutRange": {
+    "type": "error",
+    "errorMessage": "逻辑盘容量超出范围。"
+  },
+  "ArraySpaceInsufficient": {
+    "type": "error",
+    "errorMessage": "Array空间不足。"
+  },
+  "ArraySpaceNoFree": {
+    "type": "error",
+    "errorMessage": "Array没有可用空间。"
+  },
+  "NumberofDrivesForEachSpanInvalid": {
+    "type": "error",
+    "errorMessage": "Span个数无效。"
+  },
+  "NumberOfSpansInvalid": {
+    "type": "error",
+    "errorMessage": "物理盘数不满足要求。"
+  },
+  "StorageMediaInconsistent": {
+    "type": "error",
+    "errorMessage": "物理盘介质类型不同。"
+  },
+  "DriveInterfacesInconsistent": {
+    "type": "error",
+    "errorMessage": "物理盘接口类型不同。"
+  },
+  "DriveStatusNotSupported": {
+    "type": "error",
+    "errorMessage": "当前物理盘的状态不支持正要执行的操作。"
+  },
+  "DriveListDuplicateValue": {
+    "type": "error",
+    "errorMessage": "物理盘列表重复。"
+  },
+  "RaidControllerLevelInvalid": {
+    "type": "error",
+    "errorMessage": "Raid级别不支持。"
+  },
+  "RAIDControllerNotSupportedOperation": {
+    "type": "error",
+    "errorMessage": "Raid卡不支持当前操作。"
+  },
+  "RAIDReachedVolumesNumberLimit": {
+    "type": "error",
+    "errorMessage": "逻辑盘个数已达上限。"
+  },
+  "SSDNotExist": {
+    "type": "error",
+    "errorMessage": "物理盘不是SSD盘。"
+  },
+  "PhysicalDiskIdCountError": {
+    "type": "error",
+    "errorMessage": "物理盘个数错误。"
+  },
+  "PhysicalDiskIdInvalid": {
+    "type": "error",
+    "errorMessage": "物理盘ID无效。"
+  },
+  "CryptoEraseNotSupported": {
+    "type": "error",
+    "errorMessage": "控制器或物理盘不支持该操作。"
+  },
+  "IncompleteForeignConfig": {
+    "type": "error",
+    "errorMessage": "Foreign配置信息不完整。"
+  },
+  "NoForeignConfig": {
+    "type": "error",
+    "errorMessage": "Foreign配置信息不存在。"
+  },
+  "ResourceMissingAtURI": {
+    "type": "error",
+    "errorMessage": "操作失败。"
+  },
+  "PropertyValueFormatError": {
+    "type": "error",
+    "errorMessage": "操作失败。"
+  },
+  "FirmwareUploadError": {
+    "type": "error",
+    "errorMessage": "固件上传失败，请稍后重试。"
+  },
+  "FirmwareUpgrading": {
+    "type": "error",
+    "errorMessage": "系统正在升级中。"
+  },
+  "UploadFileOutRange": {
+    "type": "error",
+    "errorMessage": "文件大小超出限制。"
+  },
+  "EmergencyLoginUserSettingFail": {
+    "type": "error",
+    "errorMessage": "紧急用户必须为有效的管理员账户。"
+  },
+  "ConflictWithLinuxDefaultUser": {
+    "type": "error",
+    "errorMessage": "操作失败",
+    "attrMessage": "设置用户名失败。"
+  },
+  "SpecifiedFileExist": {
+    "type": "error",
+    "errorMessage": "已存在同名文件，请修改文件名后重新上传。"
+  },
+  "ActionFailedByBbuExist": {
+    "type": "error",
+    "errorMessage": "设备已启用备电功能，强制重启操作无效。"
+  },
+  "ResetOperationNotAllowed": {
+    "type": "error",
+    "errorMessage": "操作失败，当前状态不支持此操作，请稍后重试。"
+  },
+  "TrapV3loginUser": {
+    "type": "error",
+    "errorMessage": "SNMP使能下，SNMPv3用户无法修改用户名。"
+  },
+  "CertificateExpired": {
+    "type": "error",
+    "errorMessage": "证书已过期。"
+  },
+  "SameRWCommunityName": {
+    "type": "error",
+    "errorMessage": "设置的读写团体名不能与只读团体名相同。"
+  },
+  "SameROCommunityName": {
+    "type": "error",
+    "errorMessage": "设置的只读团体名不能与读写团体名相同。"
+  },
+  "RWCommunitySimilarWithHistory": {
+    "type": "error",
+    "errorMessage": "读写团体名新旧口令至少在两个字符位上不同。"
+  },
+  "ROCommunitySimilarWithHistory": {
+    "type": "error",
+    "errorMessage": "只读团体名新旧口令至少在两个字符位上不同。"
+  },
+  "TwoFactorCertificationFailedWithTLS": {
+    "type": "error",
+    "errorMessage": "操作失败，请确认已在安全配置中开启TLS 1.2。"
+  },
+  "UserLocked": {
+    "type": "error",
+    "errorMessage": "当前账户已锁定"
+  },
+  "IPv4AddressConflict": {
+    "type": "error",
+    "errorMessage": "IPv4地址网段与其他网络冲突。"
+  },
+  "VlanIdConflict": {
+    "type": "error",
+    "errorMessage": "VLAN ID和已有的VLAN ID冲突。"
+  },
+  "SystemLockdownForbid": {
+    "type": "error",
+    "errorMessage": "已经开启系统锁定，该功能禁止操作，请联系管理员处理。"
+  },
+  "TLSFailedWithTwoFactorCertification": {
+    "type": "error",
+    "errorMessage": "双因素认证已开启，当前状态不支持关闭TLS 1.2。"
+  },
+  "CrlIssuingDateInvalid": {
+    "type": "error",
+    "errorMessage": "导入失败，已存在较新发证日期的CRL。"
+  },
+  "LoginUserLocked": {
+    "type": "error",
+    "errorMessage": "账户已被锁定，请联系管理员。"
+  },
+  "LDInitInProgress": {
+    "type": "error",
+    "errorMessage": "操作失败，逻辑盘正在初始化。"
+  },
+  "NotSupportZhAndEnDisabled": {
+    "type": "error",
+    "errorMessage": "不支持关闭中英文语言。"
+  },
+  "OnlyOneLanguageEnabled": {
+    "type": "error",
+    "errorMessage": "只开启一种语言的情况下，不支持关闭该语言。"
+  },
+  "LanguageNotEnabled": {
+    "type": "error",
+    "errorMessage": "语言已被关闭，请刷新当前页面。"
+  },
+  "LanguageNotSupport": {
+    "type": "error",
+    "errorMessage": "该语言不支持当前操作。"
+  },
+  "CANotSupportCrlSignature": {
+    "type": "error",
+    "errorMessage": "根证书不支持CRL签名。"
+  },
+  "LanguageNotDisabled": {
+    "type": "error",
+    "errorMessage": "语言已被开启，请刷新当前页面。"
+  },
+  "KeyFileTypeNotSupported": {
+    "type": "error",
+    "errorMessage": "不支持该加密算法类型的密钥文件导入。"
+  },
+  "BodyExceedsMaxLength": {
+    "type": "error",
+    "errorMessage": "资产信息内容过长，建议控制在300字符以内。"
+  },
+  "EncryptedCertImportFailed": {
+    "type": "error",
+    "errorMessage": "导入加密证书失败。"
+  },
+  "EncryptionAlgorithmIsWeak": {
+    "type": "error",
+    "errorMessage": "不支持弱签名算法(MD5)证书，请重新生成证书。"
+  },
+  "EncryptionAlgorithmSHA1IsWeak": {
+    "type": "error",
+    "errorMessage": "不支持弱签名算法(SHA1)证书，请重新生成证书。"
+  },
+  "ConfigurationExist": {
+    "type": "error",
+    "errorMessage": "操作失败，存在逻辑盘或增强型物理盘。"
+  },
+  "NoRestorePoint": {
+    "type": "error",
+    "errorMessage": "还原点不存在。"
+  },
+  "VolumeSetSuccessfully": {
+    "type": "success",
+    "message": "操作成功，重启OS后生效。 "
+  },
+  "Success": {
+    "type": "success",
+    "message": "操作成功。"
+  },
+  "RAIDControllerSetSuccessfully": {
+    "type": "success",
+    "message": "操作成功，重启OS后生效。 "
+  },
+  "VolumeCreationSuccess": {
+    "type": "success",
+    "message": "操作成功。"
+  },
+  "FileNameError": {
+    "errorMessage": "文件名错误。"
+  },
+  "SNMPV3TrapUserNameCannotBeChanged": {
+    "errorMessage": "Trap使能下，TrapV3用户无法修改用户名。"
+  },
+  "RootCertificateInUse": {
+    "errorMessage": "启用双因素认证时，不能删除根证书。"
+  },
+  "UserNotExist": {
+    "errorMessage": "用户不存在"
+  },
+  "ActionFailedByPowerOff": {
+    "errorMessage": "环境未下电。"
+  },
+  "AlreadyInRetire": {
+    "errorMessage": "已经在报废流程中。"
+  },
+  "ActionNotSupported": {
+    "errorMessage": "环境未下电。"
+  },
+  "InvalidIOPolicy": {
+    "errorMessage": "操作失败，不支持设置当前的IO策略。"
+  },
+  "ResourceInUse": {
+    "type": "error",
+    "errorMessage": "SP任务进行中，请稍后"
+  },
+  "PasswordPatternCheckFailed": {
+    "type": "error",
+    "errorMessage": "密码正则校验失败"
+  }
+}

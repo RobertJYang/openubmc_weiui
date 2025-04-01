@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32px" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>暂停播放@1x</title>
+    <defs>
+        <path d="M2,0 C3.0543618,0 3.91816512,0.815877791 3.99451426,1.85073766 L4,2 L4,22.0986328 C4,23.2032023 3.1045695,24.0986328 2,24.0986328 C0.945638205,24.0986328 0.0818348781,23.282755 0.00548573643,22.2478952 L0,22.0986328 L0,2 C0,0.8954305 0.8954305,0 2,0 Z M14,0 C15.0543618,0 15.9181651,0.815877791 15.9945143,1.85073766 L16,2 L16,22.0986328 C16,23.2032023 15.1045695,24.0986328 14,24.0986328 C12.9456382,24.0986328 12.0818349,23.282755 12.0054857,22.2478952 L12,22.0986328 L12,2 C12,0.8954305 12.8954305,0 14,0 Z" id="path-1"></path>
+    </defs>
+    <g id="暂停播放" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="0-color/Dark/3Secondary" transform="translate(8.000000, 4.000000)">
+            <mask id="mask-2" fill="white">
+                <use xlink:href="#path-1"></use>
+            </mask>
+            <use id="蒙版" fill="#979797" fill-rule="nonzero" xlink:href="#path-1"></use>
+            <g id="编组" mask="url(#mask-2)">
+                <g transform="translate(-8.000000, -4.000000)" id="0-color/Dark/3Secondary">
+                    <rect id="矩形" fill="#FFFFFF" x="0" y="0" width="32" height="32"></rect>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

@@ -1,0 +1,5 @@
+**/dist/
+**/node_modules/
+**/src/plugins/
+**/src/pages/VirtualControl/KvmH5/classes
+**/src/pages/VirtualControl/VideoPlayer/classes

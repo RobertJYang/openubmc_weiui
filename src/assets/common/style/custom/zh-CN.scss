@@ -1,0 +1,43 @@
+.zh {
+  .system-product-info .system-name {
+    min-width: 105px;
+  }
+
+  #timeArea .el-form-item__label {
+    width: 106px !important;
+  }
+
+  @media screen and (max-width: 1300px) {
+    .ntp-server-item {
+      display: block;
+    }
+  }
+
+  .main-menu .nav-ul-menu {
+    margin-left: 37.3%;
+  }
+
+  @media screen and (max-width: 1700px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 30%;
+    }
+  }
+
+  @media screen and (max-width: 1500px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 20%;
+    }
+  }
+
+  @media screen and (max-width: 1400px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 15%;
+    }
+  }
+
+  @media screen and (max-width: 1290px) {
+    .main-menu .nav-ul-menu {
+      margin-left: 5%;
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "HTTP": { "Port": 80, "Enabled": true },
+  "HTTPS": { "Port": 443, "Enabled": true },
+  "IPMILANRMCP": { "Port": 623, "SparePort": 664, "Enabled": false },
+  "Video": { "Port": 2199, "Enabled": true },
+  "SSH": { "Port": 22, "Enabled": true },
+  "IPMILANRMCPPlus": { "Enabled": true },
+  "KVM": { "Port": 2198, "Enabled": true },
+  "VMM": { "Port": 8208, "Enabled": true },
+  "VNC": { "Port": 5900, "Enabled": true },
+  "SNMPAgent": { "Port": 161, "Enabled": true }
+}

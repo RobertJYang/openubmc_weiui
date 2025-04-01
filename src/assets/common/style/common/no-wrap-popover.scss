@@ -1,0 +1,64 @@
+.no-wrap-popover {
+  width: auto !important;
+  font-size: 12px !important;
+  padding: 8px !important;
+  max-width: none !important;
+
+  .povoer-content {
+
+    .item {
+      display: flex;
+      align-items: center;
+      line-height: 16px;
+      margin-bottom: 8px;
+
+      .icon-box {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: 16px;
+        margin-right: 8px;
+
+        .el-icon {
+          font-size: 16px;
+        }
+      }
+
+      .safety-level-indicator {
+        margin-left: 14px;
+        display: flex;
+        align-items: center;
+
+        .level-item {
+          display: flex;
+          align-items: center;
+
+          .circle {
+            margin-left: 2px;
+            display: inline-block;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background-color: var(--o-border-color-light);
+          }
+
+          .line {
+            margin-left: 2px;
+            display: inline-block;
+            width: 60px;
+            height: 2px;
+            background-color: var(--o-border-color-light);
+          }
+        }
+
+        .level-description {
+          margin-left: 8px;
+        }
+      }
+    }
+
+    .item:nth-last-child(1) {
+      margin-bottom: 0;
+    }
+  }
+}

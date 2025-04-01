@@ -1,0 +1,49 @@
+//  Copyright (c) 2024 Huawei Technologies Co., Ltd.
+//  openUBMC is licensed under Mulan PSL v2.
+//  You can use this software according to the terms and conditions of the Mulan PSL v2.
+//  You may obtain a copy of Mulan PSL v2 at:
+//        #  http://license.coscl.org.cn/MulanPSL2
+//  THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+//  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+//  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+//  See the Mulan PSL v2 for more details.
+export default {
+  ServerPort: 25,
+  TLSEnabled: true,
+  EmailInfo: {
+    EmailSubjectContains: [],
+    SenderUserName: '55',
+    EmailSubject: 'Server Aler',
+    AlarmSeverity: 'Normal',
+    AnonymousLoginEnabled: false,
+    SenderAddress: null,
+  },
+  RecipientList: [
+    {
+      Description: 'sfdasdfasda',
+      ID: 0,
+      Enabled: true,
+      EmailAddress: null,
+    },
+    {
+      Description: '',
+      ID: 1,
+      Enabled: false,
+      EmailAddress: null,
+    },
+    {
+      Description: '',
+      ID: 2,
+      Enabled: false,
+      EmailAddress: null,
+    },
+    {
+      Description: '',
+      ID: 3,
+      Enabled: false,
+      EmailAddress: null,
+    }
+  ],
+  Enabled: false,
+  ServerAddress: '255.255.255.255',
+};

@@ -1,0 +1,55 @@
+@font-face {
+    font-family: 'html5-icon';
+    src:  url('@/static/font/html5.eot?473rqy');
+    src:  url('@/static/font/html5.eot?473rqy#iefix') format('embedded-opentype'),
+      url('@/static/font/html5.ttf?473rqy') format('truetype'),
+      url('@/static/font/html5.woff?473rqy') format('woff'),
+      url('@/static/font/html5.svg?473rqy#icon') format('svg');
+    font-weight: normal;
+    font-style: normal;
+    font-display: block;
+  }
+  
+  [class^="html5-icon-"], [class*=" html5-icon-"] {
+    /* use !important to prevent issues with browser extensions that change fonts */
+    font-family: 'html5-icon' !important;
+    speak: never;
+    font-style: normal;
+    font-weight: normal;
+    font-variant: normal;
+    text-transform: none;
+    line-height: 1;
+  
+    /* Better Font Rendering =========== */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  .html5-icon-composite-key:before {
+    content: "\e900";
+  }
+  .html5-icon-uniE901:before {
+    content: "\e901";
+  }
+  .html5-icon-2:before {
+    content: "\e902";
+  }
+  .html5-icon-floppy-drive:before {
+    content: "\e903";
+  }
+  .html5-icon-uniE904:before {
+    content: "\e904";
+  }
+  .html5-icon-startup:before {
+    content: "\e905";
+  }
+  .html5-icon-uniE906:before {
+    content: "\e906";
+  }
+  .html5-icon-keyboard:before {
+    content: "\e907";
+  }
+  .html5-icon-uniE908:before {
+    content: "\e908";
+  }
+  

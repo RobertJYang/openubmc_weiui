@@ -1,0 +1,27 @@
+//  Copyright (c) 2024 Huawei Technologies Co., Ltd.
+//  openUBMC is licensed under Mulan PSL v2.
+//  You can use this software according to the terms and conditions of the Mulan PSL v2.
+//  You may obtain a copy of Mulan PSL v2 at:
+//        #  http://license.coscl.org.cn/MulanPSL2
+//  THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+//  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+//  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+//  See the Mulan PSL v2 for more details.
+export default 
+`-----BEGIN CERTIFICATE REQUEST-----
+MIICmTCCAYECAQEwVDELMAkGA1UEBhMCQ04xCzAJBgNVBAoMAklUMQ8wDQYDVQQL
+DAZIdWF3ZWkxCzAJBgNVBAgMAlpKMQswCQYDVQQHDAJIWjENMAsGA1UEAwwEenR0
+MjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAONYwY0T7zBfaXWz6m5T
+nrp7q6colp6lHEdMMlpnPa8lCz39BwR0zBhuiDfu92eYBLu1N1I57jA7u/x08okz
+/ogs/+ySdxN6et64FGYz8r+QYmcU78ySkyEd3PTc4p8R12+/qQ+4iPPRkm7WjGKJ
+78rX3rGAbXiOmZ/2P4O52oHCAhtepNsP3U0gayfMsGOF/ijmjqNbqjLgOeP/e6r0
+gk46GvVbKCf6YGO0SsDEraWbAEKGp1xN35B64rpCPcjOoh0lqrWDZpssDfpLNCeP
+xvBG5clfm3ega98b008JoMENIqDWfEIZ4hrTlGeKpCv636AdM7ZGAtWggYmftDFR
+fMkCAwEAAaAAMA0GCSqGSIb3DQEBCwUAA4IBAQAOoXSsksZSlHSpFvVWy/TDYlK8
+y3zYF69Zzofrp+zXjIF0wh1P4VyoNKKbj+Ameaauwik/SV2OKTTGeXjiQevX4FKQ
+sclz9+0tKxVZm6G7kkBoWZcasvX4Sont2Er2X7glQfpXJ/+g7hsjJbNgxvUfONt/
+BsKONHz3jjFuUYNCmMLsGCzHkep4OSVtHrxs1CrskNfMdVvwhEKAOMchfiWPBOsG
+MHAahb7wTz5rNuHryeI1QScF04RXrfllyAsO+CTEryfybJbLxajkgGBoU8zsEwyO
+d9OwOkuq9OBCbljmfS68H+EW1Vw+f82OKlDS3RsUPeHdKPYxF50EYW+rsx+c
+-----END CERTIFICATE REQUEST-----`
+

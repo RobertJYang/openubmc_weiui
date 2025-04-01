@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="32px" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>播放备份 2</title>
+    <defs>
+        <path d="M15.2317657,8.53278696 L6.28315162,19.600226 C5.84123046,20.1467839 5.6,20.8295451 5.6,21.5337688 C5.6,23.2272015 6.96613007,24.6 8.65133691,24.6 L26.548565,24.6 C27.2493679,24.6 27.9288126,24.357592 28.4727156,23.9135138 C29.7806282,22.8456476 29.9794293,20.9145229 28.9167503,19.600226 L19.9681363,8.53278696 C19.8357894,8.36910337 19.68699,8.2195777 19.5241015,8.08658478 C18.2161889,7.0187186 16.2944447,7.21849012 15.2317657,8.53278696 Z" id="path-1"></path>
+    </defs>
+    <g id="播放备份-2" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <mask id="mask-2" fill="white">
+            <use xlink:href="#path-1"></use>
+        </mask>
+        <use id="三角形" fill="#FFFFFF" fill-rule="nonzero" transform="translate(17.600000, 16.000000) rotate(-270.000000) translate(-17.600000, -16.000000) " xlink:href="#path-1"></use>
+    </g>
+</svg>
