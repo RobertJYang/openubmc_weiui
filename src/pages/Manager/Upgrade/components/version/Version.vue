@@ -224,7 +224,7 @@ watch(
         type="primary"
         @click="resetDialog('backBut')"
       >
-        {{ upgradeVersion.unavailable ? $t('IBMC_MAIN_ROLLBACK_TWO') : $t('IBMC_MAIN_ROLLBACK') }}
+        {{ $t('IBMC_MAIN_ROLLBACK_TWO') }}
       </el-button>
       <Dialog ref="dialogRef" :config="dialogConfig" @close="dialogClose"></Dialog>
     </div>
