@@ -64,6 +64,7 @@ const showDialog = ref(false);
 let activePSU = ref<any>([]);
 let powerList = ref<{ id: string; Name: string }[]>([]);
 let checkList = ref([]);
+let checkedPSU = ref('');
 let oldConfig = ref({
   Thermal: [] as any,
   Power: [] as any,
@@ -210,7 +211,8 @@ let dialogBtnDisabled = computed(() => {
   }
   return (
     power.some((v) => v.nextMode === 'Active/Standby') &&
-    !checkList.value.length
+    !checkList.value.length &&
+    checkedPSU.value === ''
   );
 });
 let showChecklist = computed(() => {
@@ -345,13 +347,23 @@ function queryConfig() {
     });
 }
 function checkgroupChange() {
-  activePSU.value.forEach((item: any) => {
-    if (checkList.value.indexOf(item.Name as never) !== -1) {
-      item.Mode = 'Active';
-    } else {
-      item.Mode = 'Standby';
-    }
-  });
+  if (powerList.value.length === 2) {
+    activePSU.value.forEach((item: any) => {
+      if (checkedPSU.value === item.Name) {
+        item.Mode = 'Active';
+      } else {
+        item.Mode = 'StandBy';
+      }
+    });
+  } else {
+    activePSU.value.forEach((item: any) => {
+      if (checkList.value.includes(item.Name as never)) {
+        item.Mode = 'Active';
+      } else {
+        item.Mode = 'Standby';
+      }
+    });
+  }
 }
 function getPower() {
   getpowerSupply().then((res) => {
@@ -360,6 +372,7 @@ function getPower() {
     res?.data?.ExpectedSupplyList.forEach((item: any) => {
       if (item.Mode === 'Active') {
         (checkList.value as any).push(item.Name);
+        checkedPSU.value = item.Name;
       }
       activePSU.value.push(item);
     });
@@ -572,7 +585,21 @@ onMounted(() => {
                 class="energy-form"
               >
                 <el-form-item :label="$t('POWER_SELECT_MAIN')" required>
+                  <el-radio-group
+                    v-if="powerList.length === 2"
+                    v-model="checkedPSU"
+                    @change="checkgroupChange"
+                  >
+                    <el-radio
+                      v-for="(item, index) in powerList"
+                      :key="item.Name"
+                      v-addId.radio="'power' + index"
+                      :label="item.Name">
+                      {{ item.Name }}
+                    </el-radio>
+                  </el-radio-group>
                   <el-checkbox-group
+                    v-else
                     v-model="checkList"
                     @change="checkgroupChange"
                   >
