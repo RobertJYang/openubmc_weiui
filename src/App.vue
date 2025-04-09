@@ -46,7 +46,7 @@ import { traduction } from './utils/language';
 import { IconError } from '@computing/opendesign-icons';
 import { useRouter } from 'vue-router';
 import { RouterChangeReason } from './model/base-enum';
-import { UI_RESET_LOGINOUT } from './api/api';
+import { UI_RESET_LOGINOUT, UI_REST_KEEPALIVE } from './api/api';
 import { clearCurrentLoginInfo } from './utils/common-service';
 import { authorizeGuard } from './apps/app-bmc/guard/authorize.guard';
 import { getBrowserType, isIE11, isSafari, urlReplace, escapeHeader } from './utils/utils';
@@ -236,7 +236,21 @@ onMounted(() => {
       xml.setRequestHeader('X-CSRF-Token', escapeHeader(getStoreData('loct', 'to')));
       xml.send(data);
     } else {
-      $http.keepAlive('Deactivate');
+      const loct = getStoreData('loct', 'to');
+      const rn = getStoreData('loct', 'rn');
+      if (!rn) {
+        return;
+      }
+      fetch(UI_RESR_KEEPALIVE, {
+        method: 'POST',
+        body: JSON.stringify({ Mode: 'Deactivate'}),
+        keepalive: true,
+        headers: {
+          From: 'WebUI',
+          'Content-Type': 'application/json',
+          'X-CSRK-Token': escapeHeader(loct),
+        },
+      });
     }
   }
 
