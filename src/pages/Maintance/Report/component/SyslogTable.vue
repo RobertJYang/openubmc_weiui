@@ -7,6 +7,7 @@
       :label="traduction('ALARM_REPORT_SERVICE_ADDR')"
       prop="serviceAddr"
       class="service-addr-column"
+      min-width="100"
     >
       <template #default="scope">
         <div v-show="!scope.row.isEdit">
