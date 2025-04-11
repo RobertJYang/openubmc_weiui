@@ -14,22 +14,6 @@
           document.getElementById('iconLink').setAttribute('href', ptcJson.ico);
         }
       }
-
-      let tabs = JSON.parse(localStorage.getItem('tabs'));
-      let tabIsValid = JSON.parse(sessionStorage.getItem('tabIsValid'));
-      if (tabIsValid) {
-        tabs++;
-        localStorage.setItem('tabs', JSON.stringify(tabs));
-      }
-
-      window.onbeforeunload = function () {
-        let tabIsValidUnload = JSON.parse(sessionStorage.getItem('tabIsValid'));
-        if (tabIsValidUnload) {
-          let tabsUnload = JSON.parse(localStorage.getItem('tabs'));
-          tabsUnload--;
-          localStorage.setItem('tabs', JSON.stringify(tabsUnload));
-        }
-      };
     </script>
   </head>
 

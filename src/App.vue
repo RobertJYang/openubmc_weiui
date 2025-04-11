@@ -46,10 +46,10 @@ import { traduction } from './utils/language';
 import { IconError } from '@computing/opendesign-icons';
 import { useRouter } from 'vue-router';
 import { RouterChangeReason } from './model/base-enum';
-import { UI_RESET_LOGINOUT, UI_REST_KEEPALIVE } from './api/api';
+import { UI_RESET_LOGINOUT } from './api/api';
 import { clearCurrentLoginInfo } from './utils/common-service';
 import { authorizeGuard } from './apps/app-bmc/guard/authorize.guard';
-import { getBrowserType, isIE11, isSafari, urlReplace, escapeHeader } from './utils/utils';
+import { getBrowserType, isIE11, isSafari, urlReplace, escapeHeader, updateLocalLoginCount } from './utils/utils';
 import { ROUTER_BASE } from '@/model/router-utils';
 import { tooltipVisible, tooltipContent, tooltipTriggerRef } from '@/directive/mouseEventDirective';
 
@@ -201,8 +201,21 @@ onMounted(() => {
     }
   });
 
+  let tabsCount = JSON.parse(localStorage.getItem('tabs') || '0');
+  const tabValid = sessionStorage.getItem('tabIsValid');
+  if (tabValid) {
+    tabsCount++;
+    localStorage.setItem('tabs', JSON.stringify(tabsCount));
+  }
+
   // 绑定刷新浏览器时，注销会话事件
   window.addEventListener('beforeunload', () => {
+    let tabIsValidUnload = JSON.parse(sessionStorage.getItem('tabIsValid') || 'null');
+    if (tabIsValidUnload) {
+      let tabsUnload = JSON.parse(localStorage.getItem('tabs') || '0');
+      tabsUnload--;
+      localStorage.setItem('tabs', JSON.stringify(tabsUnload));
+    }
     const isValid = sessionStorage.getItem('tabIsValid');
     if (isValid) {
       const tabIsValid = JSON.parse(isValid);
@@ -236,21 +249,7 @@ onMounted(() => {
       xml.setRequestHeader('X-CSRF-Token', escapeHeader(getStoreData('loct', 'to')));
       xml.send(data);
     } else {
-      const loct = getStoreData('loct', 'to');
-      const rn = getStoreData('loct', 'rn');
-      if (!rn) {
-        return;
-      }
-      fetch(UI_RESR_KEEPALIVE, {
-        method: 'POST',
-        body: JSON.stringify({ Mode: 'Deactivate'}),
-        keepalive: true,
-        headers: {
-          From: 'WebUI',
-          'Content-Type': 'application/json',
-          'X-CSRK-Token': escapeHeader(loct),
-        },
-      });
+      $http.keepAlive('Deactivate');
     }
   }
 
