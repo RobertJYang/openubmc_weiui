@@ -541,20 +541,8 @@ function _setLogTypeSelect(arr: []) {
   }
   let result = '';
   arr.forEach(item => {
-    switch (item) {
-      case 'OperationLog':
-      case 'SecurityLog':
-      case 'EventLog':
-      case 'IntrusionDetectionLog':
-      case 'SysComLog':
-      case 'BmcComLog':
-      case 'DiagnosticLog':
-      case 'ChipLog':
-        result += _filterLogType(item) + ' + ';
-        break;
-      default:
-        break;
-    }
+    
+    result += _filterLogType(item) + ' + '; 
   });
   return result.slice(0, -2);
 }
@@ -575,12 +563,16 @@ function _filterLogType(type: string) {
       break;
     case 'SysComLog':
       zh = traduction('SYS_COM_LOG');
+      break;
     case 'BmcComLog':
       zh = traduction('BMC_COM_LOG');
+      break;
     case 'DiagnosticLog':
       zh = traduction('DIAGNOSTIC_LOG');
+      break;
     case 'ChipLog':
       zh = traduction('CHIP_LOG');
+      break;
     default:
       zh = traduction('OPERATE_LOG');
       break;
