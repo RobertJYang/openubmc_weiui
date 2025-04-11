@@ -546,6 +546,10 @@ function _setLogTypeSelect(arr: []) {
       case 'SecurityLog':
       case 'EventLog':
       case 'IntrusionDetectionLog':
+      case 'SysComLog':
+      case 'BmcComLog':
+      case 'DiagnosticLog':
+      case 'ChipLog':
         result += _filterLogType(item) + ' + ';
         break;
       default:
@@ -569,6 +573,14 @@ function _filterLogType(type: string) {
     case 'IntrusionDetectionLog':
       zh = traduction('INTRUSION_DETECTION_LOG');
       break;
+    case 'SysComLog':
+      zh = traduction('SYS_COM_LOG');
+    case 'BmcComLog':
+      zh = traduction('BMC_COM_LOG');
+    case 'DiagnosticLog':
+      zh = traduction('DIAGNOSTIC_LOG');
+    case 'ChipLog':
+      zh = traduction('CHIP_LOG');
     default:
       zh = traduction('OPERATE_LOG');
       break;
@@ -873,6 +885,26 @@ function setLog() {
     {
       id: 'IntrusionDetectionLog',
       text: 'INTRUSION_DETECTION_LOG',
+      checked: false,
+    },
+    {
+      id: 'SysComLog',
+      text: 'SYS_COM_LOG',
+      checked: false,
+    },
+    {
+      id: 'BmcComLog',
+      text: 'BMC_COM_LOG',
+      checked: false,
+    },
+    {
+      id: 'DiagnosticLog',
+      text: 'DIAGNOSTIC_LOG',
+      checked: false,
+    },
+    {
+      id: 'ChipLog',
+      text: 'CHIP_LOG',
       checked: false,
     },
   ];
