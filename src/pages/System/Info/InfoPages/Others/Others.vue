@@ -29,6 +29,7 @@ import OCPCard from '../../components/other/OCPCard.vue';
 import PCIeCard from '../../components/other/PCIeCard.vue';
 import CICCard from '../../components/other/CICCard.vue';
 import PowerBoard from '../../components/other/PowerBoard.vue';
+import LCN from '../../components/other/LCN.vue';
 import { traduction } from '@/utils/language';
 import { getStoreData, loading } from '@/utils/composition';
 import { PRODUCTTYPE } from '@/model/base-enum';
@@ -69,6 +70,7 @@ const transformLabelList = {
   LCD: traduction('OTHER_LCD'),
   LeakageDetectionCard: traduction('OTHER_LEAKAGECARD_CONTROLLER'),
   SDStorage: traduction('OTHER_SD_CONTROLLER'),
+  LCNs: 'LCN',
 };
 
 getBoards().then((res: any) => {
@@ -202,6 +204,7 @@ function tabCheck(index: number) {
       <CICCard v-if="tabs[checkTabIndex].type === 'CICCard'" :data="tabs[checkTabIndex]" />
       <PowerBoard v-if="tabs[checkTabIndex].type === 'PowerBoard'" :data="tabs[checkTabIndex]" />
       <SDStorage v-if="tabs[checkTabIndex].type === 'SDStorage'" :data="tabs[checkTabIndex]" />
+      <LCN v-if="tabs[checkTabIndex].type === 'LCNs'" :data="tabs[checkTabIndex]" />
     </div>
     <div v-else>
       <NoDataAvailable />

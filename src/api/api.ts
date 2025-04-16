@@ -35,6 +35,7 @@ export const UI_REST_CLEAR_INLET_HISTORY = '/UI/Rest/System/Thermal/ClearInletHi
 export const UI_REST_BIOS = '/UI/Rest/System/BootOptions';
 export const UI_REST_ENERGY_SAVING = '/UI/Rest/System/EnergySaving';
 export const UI_REST_CPU = '/UI/Rest/System/CPUAdjust';
+export const UI_REST_LCN_DOWNLOAD = '/UI/Rest/Maintenance/SystemDiagnostic/DownloadLCNLog';
 
 // 服务管理
 export const UI_REST_SERVICE_PORT = '/UI/Rest/Services/PortConfig';

@@ -28,6 +28,7 @@ const useGlobalStore = defineStore('global', {
       isUpgrading: false,
       showPresetMessage: false,
       partityspt: false,
+      lcnTimer: [],
       localAccountPasswordRulePolicy: '',
       localAccountPasswordPattern: '',
       snmpCommunityPasswordRulePolicy: '',
