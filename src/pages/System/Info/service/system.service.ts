@@ -18,6 +18,7 @@ import {
   UI_REST_SYSTEM_THERMAL,
   UI_REST_CLEAR_INLET_HISTORY,
   UI_REST_FRU,
+  UI_REST_LCN_DOWNLOAD,
 } from '@/api/api';
 import { IUpdateBody } from '../product.datatype';
 
@@ -105,6 +106,32 @@ export function getBoard(url: string): Promise<any> {
       .get(url)
       .then(res => {
         resolve(res);
+      })
+      .catch(error => {
+        reject(error);
+      });
+  });
+}
+
+export function getDownloadData(id: string): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .post(UI_REST_LCN_DOWNLOAD, { Slot: id })
+      .then(res => {
+        resolve(res.data);
+      })
+      .catch(error => {
+        reject(error);
+      });
+  });
+}
+
+export function getDownloadProgress(url: string): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .get(url)
+      .then(res => {
+        resolve(res.data);
       })
       .catch(error => {
         reject(error);
