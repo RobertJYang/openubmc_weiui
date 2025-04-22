@@ -19,6 +19,7 @@ export enum productId {
   ibmcVersion = 'ibmcVersion',
   mainBoot = 'mainBoot',
   backupBoot = 'backupBoot',
+  coprocessorFirmware = 'coprocessorFirmware',
 }
 
 export enum systemId {

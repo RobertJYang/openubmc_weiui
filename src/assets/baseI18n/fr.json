@@ -1028,6 +1028,7 @@
   "INFO_MANUFACTURER": "Fabricant",
   "INFO_MAIN_BOARD_MAIN_BOOT": "Version U-Boot principale d'{softwareName}",
   "INFO_MAIN_BOARD_BACKUP_BOOT": "Version U-Boot secondaire d'{softwareName}",
+  "INFO_MAIN_BOARD_FIRMWARE": "Version du firmware du coprocesseur de {softwareName}",
   "INFO_MAIN_BOARD_PCH_VERSION": "Modèle PCH",
   "INFO_MAIN_BOARD_SERIAL": "Numéro de série de la carte mère",
   "INFO_SYSTEM_LOCAL_DOMAIN": "Nom d'ordinateur",

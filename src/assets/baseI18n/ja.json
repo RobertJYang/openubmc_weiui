@@ -1048,6 +1048,7 @@
   "INFO_MAIN_BOARD_SLOT": "スロット番号",
   "INFO_MAIN_BOARD_CHASIS_ID": "シャーシID",
   "INFO_MAIN_BOARD_BACKUP_BOOT": "{softwareName}セカンダリーU-Bootバージョン",
+  "INFO_MAIN_BOARD_FIRMWARE": "{softwareName}コプロセッサのフアームウェアバージョン",
   "INFO_MAIN_BOARD_PCH_VERSION": "PCHモデル",
   "INFO_INQUIRY_SYS_INFO": "全てのソフトウェア情報を表示するには、\n{smsName} 2.0をインストールして、OS上で実行します。",
   "PROCESSOR_MODEL": "型番",

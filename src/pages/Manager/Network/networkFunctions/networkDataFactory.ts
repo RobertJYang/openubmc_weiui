@@ -621,6 +621,8 @@ export function networkVlanDetails(networkeData: any) {
     vlanEnable: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.Enabled : '',
     vlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.VLANId : '',
     productTypeVlan: productName,
+    minVlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.MinVLANId ?? 1 : 1,
+    maxVlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.MaxVLANId ?? 4094 : 4094,
   };
 }
 
@@ -635,5 +637,7 @@ export function networkDedicatedVLANDetails(networkeData: any) {
     vlanEnable: networkeData.DedicatedVLAN ? networkeData.DedicatedVLAN.Enabled : '',
     vlanId: networkeData.DedicatedVLAN ? networkeData.DedicatedVLAN.VLANId : '',
     productTypeVlan: productName,
+    minVlanId: networkeData.DedicatedVLAN ? networkeData.DedicatedVLAN.MinVLANId ?? 1 : 1,
+    maxVlanId: networkeData.DedicatedVLAN ? networkeData.DedicatedVLAN.MaxVLANId ?? 4094 : 4094,
   };
 }
