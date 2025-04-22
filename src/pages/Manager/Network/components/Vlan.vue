@@ -71,19 +71,11 @@ let queryParams: any = {};
 
 // vlanid校验规则 1.必填 2.数字 3.整型 4.范围1-4094
 let rules = reactive({
-  vlanId: {
-    type: 'number',
-    required: true,
-    isInteger: true,
-    min: 1,
-    max: 4094,
-    message: traduction('VALID_VALUE_RANGE_TIP', [1, 4094]),
-    validator: (rule: any, value: string, callback: any) => {
-      return rangeVerification(rule, value, callback);
-    },
-    trigger: 'blur',
-  },
+  vlanId: {},
 });
+
+const min = ref(1);
+const max = ref(4094);
 
 watch(
   () => props.data,
@@ -131,8 +123,12 @@ function setSaveBtnState() {
     saveBtnState.value = true;
     return;
   }
+  const tempData = deepClone(preVlanData);
+  if (tempData.vlanId) {
+    tempData.vlanId = Number(tempData.vlanId);
+  }
   // 校验成功后，进行初始值和修改值的对比，看是否发生修改
-  saveBtnState.value = compareObjectEqual(preVlanData, netVlanForm);
+  saveBtnState.value = compareObjectEqual(tempData, netVlanForm);
 }
 
 // 保存
@@ -208,6 +204,20 @@ function vlanInit(vlanData: any) {
 
   // 设置保存按钮和vlanId的状态
   saveBtnState.value = true;
+  min.value = vlanData.minVlanId;
+  max.value = vlanData.maxVlanId;
+  rules.vlanId = {
+    type: 'number',
+    required: true,
+    isInteger: true,
+    min: min.value,
+    max: max.value,
+    message: traduction('VALID_VALUE_RANGE_TIP', [min.value, max.value]),
+    validator: (rule: any, value: string, callback: any) => {
+      return rangeVerification(rule, value, callback);
+    },
+    trigger: 'blur',
+  };
   if (!netVlanForm.vlanEnable || props.lock || !props.permission) {
     vlanIdState.value = true;
   }
@@ -263,7 +273,7 @@ vlanInit(props.data);
           popper-class="no-wrap-popover"
           placement="right"
           :teleported="false"
-          :content="$t('VALID_VALUE_RANGE_TIP', [1, 4094])"
+          :content="$t('VALID_VALUE_RANGE_TIP', [min, max])"
           trigger="focus"
           trigger-keys
         >

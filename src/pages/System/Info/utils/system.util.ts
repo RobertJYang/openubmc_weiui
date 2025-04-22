@@ -193,6 +193,11 @@ export function getProductData(product: any, store: any): ISystemInfo {
       id: productId.backupBoot,
       data: product.BackupUbootVersion,
     },
+    {
+      label: 'INFO_MAIN_BOARD_FIRMWARE',
+      id: productId.coprocessorFirmware,
+      data: product.CoprocessorFirmwareVersion,
+    },
   ];
   return {
     title: 'SYSINFO_PRODUCTINFO',

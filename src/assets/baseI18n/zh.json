@@ -1402,6 +1402,7 @@
   "INFO_MAIN_BOARD_MAIN_BOOT": "{softwareName}主UBoot版本",
   "INFO_MAIN_BOARD_SERIAL": "主板序列号",
   "INFO_MAIN_BOARD_BACKUP_BOOT": "{softwareName}备UBoot版本",
+  "INFO_MAIN_BOARD_FIRMWARE": "{softwareName}协处理器固件版本",
   "INFO_MAIN_BOARD_PCH_VERSION": "PCH型号",
   "INFO_MAIN_BOARD_PCB_VERSION": "PCB 版本",
   "INFO_SYSTEM_LOCAL_DOMAIN": "计算机名称",

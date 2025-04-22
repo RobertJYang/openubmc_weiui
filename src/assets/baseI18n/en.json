@@ -778,6 +778,7 @@
   "INFO_MAIN_BOARD_MAIN_BOOT": "{softwareName} Primary U-Boot Version",
   "INFO_MAIN_BOARD_SERIAL": "Mainboard Serial Number",
   "INFO_MAIN_BOARD_BACKUP_BOOT": "{softwareName} Secondary U-Boot Version",
+  "INFO_MAIN_BOARD_FIRMWARE": "{softwareName} Coprocessor Firmware Version",
   "INFO_MAIN_BOARD_PCH_VERSION": "PCH Model",
   "INFO_MAIN_BOARD_PCB_VERSION": "PCB Version",
   "INFO_SYSTEM_LOCAL_DOMAIN": "Computer Name",

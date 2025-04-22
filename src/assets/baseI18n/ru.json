@@ -1396,6 +1396,7 @@
   "INFO_MAIN_BOARD_MAIN_BOOT": "Версия главного U-Boot {softwareName}",
   "INFO_MAIN_BOARD_SERIAL": "Серийный номер материнской платы",
   "INFO_MAIN_BOARD_BACKUP_BOOT": "Версия дополнительного U-Boot {softwareName}",
+  "INFO_MAIN_BOARD_FIRMWARE": "Версия встроенного ПО сопроцессора {softwareName}",
   "INFO_MAIN_BOARD_PCH_VERSION": "Модель PCH",
   "INFO_MAIN_BOARD_PCB_VERSION": "Версия PCB",
   "INFO_SYSTEM_LOCAL_DOMAIN": "Имя компьютера",
