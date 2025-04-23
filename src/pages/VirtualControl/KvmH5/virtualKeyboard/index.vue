@@ -4,11 +4,12 @@ import {
   JS_KEY_CTRL,
   JS_KEY_ALT,
   JS_KEY_LWIN,
-  JS_KEY_PRNT
+  JS_KEY_PRNT,
 } from '@/pages/Service/Kvm/utils/keysCode';
 import { reactive, ref } from 'vue';
 import { ZoomOut, ZoomIn, Close, ArrowLeft, ArrowDown, ArrowRight, ArrowUp } from '@element-plus/icons-vue';
 import { LAYOUT_US } from './language';
+import { capsLockState } from '../classes/sharedStates';
 interface keyProps {
   ctrlKey: boolean;
   shiftKey: boolean;
@@ -16,7 +17,6 @@ interface keyProps {
   metaKey: boolean;
 }
 const showNumberPad = ref<boolean>(true);
-const vcharKey = ref(0);
 const scrollLock = ref(0);
 const numLock = ref(0);
 const keyBoardSize = ref(2);
@@ -70,7 +70,7 @@ const creatEvent = (key: string, code: string, keyCode: number, location: number
 const leftKeyClick = (obj: any) => {
   const { key, location, code, keyCode, stickiness } = obj;
   if (key === 'CapsLock') {
-    vcharKey.value = vcharKey.value === 0 ? 1 : 0;
+    capsLockState.value = !capsLockState.value;
   }
   if (keyCode === JS_KEY_SHIFT) {
     isShiftActive.value = !isShiftActive.value;
@@ -101,13 +101,13 @@ const leftKeyClick = (obj: any) => {
   });
   e.getModifierState = (keyStr: string): boolean => {
     if (keyStr === 'CapsLock') {
-      return vcharKey.value === 1 ? true : false;
+      return capsLockState.value;
     } else if (keyStr === 'ScrollLock') {
       return scrollLock.value === 1 ? true : false;
     } else if (keyStr === 'NumLock') {
       return numLock.value === 1 ? true : false;
     } else {
-      return vcharKey.value === 1 ? true : false;
+      return capsLockState.value;
     }
   };
   emit('click-bodard', e, {
@@ -140,13 +140,13 @@ const rightKeyClick = (obj: any) => {
   });
   e.getModifierState = (keyStr: string): boolean => {
     if (keyStr === 'CapsLock') {
-      return vcharKey.value === 1 ? true : false;
+      return capsLockState.value;
     } else if (keyStr === 'ScrollLock') {
       return scrollLock.value === 1 ? true : false;
     } else if (keyStr === 'NumLock') {
       return numLock.value === 1 ? true : false;
     } else {
-      return vcharKey.value === 1 ? true : false;
+      return capsLockState.value;
     }
   };
   emit('click-bodard', e, {
@@ -208,6 +208,12 @@ const vDomDrag = (el: HTMLElement) => {
   };
   oDiv.addEventListener('mousedown', mouseDown, false);
 };
+
+const getRealItem = (item: any) => {
+  const idx = capsLockState.value ? 1 : 0;
+  return item[idx];
+};
+
 </script>
 <template>
   <div v-dom-drag class="keyboard">
@@ -251,31 +257,32 @@ const vDomDrag = (el: HTMLElement) => {
                     :key="idx2"
                     class="item"
                     :class="{
-                      'w1 td-highlight': ['Esc', 'Tab'].includes(itm[vcharKey].showKey),
-                      w2: ['F10', 'F11', 'F12'].includes(itm[vcharKey].showKey),
-                      'w3 td-highlight': ['Bksp', 'Enter'].includes(itm[vcharKey].showKey),
-                      'w4 td-highlight': ['Caps'].includes(itm[vcharKey].showKey),
-                      'w5 td-highlight': itm[vcharKey].showKey === 'Shift',
-                      w6: itm[vcharKey].showKey === 'Space',
-                      'w7 td-highlight': itm[vcharKey].showKey === 'Win',
-                      'w8 td-highlight': itm[vcharKey].showKey === 'Ctrl',
-                      'w9 td-highlight': itm[vcharKey].showKey === 'Alt',
-                      'shift-active': itm[vcharKey].showKey === 'Shift' && isShiftActive,
-                      'ctrl-active': itm[vcharKey].showKey === 'Ctrl' && isCtrlActive,
-                      'alt-active': itm[vcharKey].showKey === 'Alt' && isAltActive,
-                      'win-active': itm[vcharKey].showKey === 'Win' && isMetaActive
+                      'w1 td-highlight': ['Esc', 'Tab'].includes(getRealItem(itm).showKey),
+                      w2: ['F10', 'F11', 'F12'].includes(getRealItem(itm).showKey),
+                      'w3 td-highlight': ['Bksp', 'Enter'].includes(getRealItem(itm).showKey),
+                      'w4 td-highlight': ['Caps'].includes(getRealItem(itm).showKey),
+                      'w5 td-highlight': getRealItem(itm).showKey === 'Shift',
+                      w6: getRealItem(itm).showKey === 'Space',
+                      'w7 td-highlight': getRealItem(itm).showKey === 'Win',
+                      'w8 td-highlight': getRealItem(itm).showKey === 'Ctrl',
+                      'w9 td-highlight': getRealItem(itm).showKey === 'Alt',
+                      'shift-active': getRealItem(itm).showKey === 'Shift' && isShiftActive,
+                      'ctrl-active': getRealItem(itm).showKey === 'Ctrl' && isCtrlActive,
+                      'alt-active': getRealItem(itm).showKey === 'Alt' && isAltActive,
+                      'win-active': getRealItem(itm).showKey === 'Win' && isMetaActive,
+                      'caps-on': ['Caps'].includes(getRealItem(itm).showKey) && capsLockState,
                     }"
                     @click="
                       leftKeyClick({
-                        key: itm[vcharKey].key,
-                        location: itm[vcharKey].location,
-                        code: defaultLayout.code[idx][idx2][vcharKey],
-                        keyCode: defaultLayout.keyCode[idx][idx2][vcharKey],
-                        stickiness: itm[vcharKey].stickiness
+                        key: getRealItem(itm).key,
+                        location: getRealItem(itm).location,
+                        code: defaultLayout.code[idx][idx2][capsLockState ? 1 : 0],
+                        keyCode: defaultLayout.keyCode[idx][idx2][capsLockState ? 1 : 0],
+                        stickiness: getRealItem(itm).stickiness
                       })
                     "
                   >
-                    {{ itm[vcharKey].showKey || '\xa0' }}
+                    {{ getRealItem(itm).showKey || '\xa0' }}
                   </td>
                 </tr>
               </tbody>

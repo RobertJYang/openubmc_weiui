@@ -28,6 +28,7 @@ import {
   JS_KEY_DIVP,
   JS_KEY_OR_1
 } from '@/pages/Service/Kvm/utils/keysCode';
+import { capsLockState } from './sharedStates';
 
 export class ToolBar {
   public _fixed = 1;
@@ -577,6 +578,7 @@ export class ToolBar {
 
   setKeyboardLight(status: number) {
     this._keyboardState = status;
+    capsLockState.value = !!(status & 0x02);
   }
 
   setDefinition(status: number) {

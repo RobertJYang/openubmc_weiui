@@ -7,6 +7,7 @@ import $http from '@/utils/http-service';
 import { openKvm } from './classes/kvmclient';
 import { ElMessage as elMessage } from 'element-plus';
 import { IconMore, IconXSolid } from '@computing/opendesign-icons';
+import { capsLockState } from './classes/sharedStates';
 
 import {
   IconHelpCircle,
@@ -304,6 +305,7 @@ onMounted(() => {
   } else {
     showMessage('REMOTE_ERR_SESSION_EXPIRATION');
   }
+  initCapsLock(capsLockState.value);
 });
 // 监听message提示信息
 let msgInstance: any = null;
@@ -331,12 +333,12 @@ function showMessage(
     }
     dialogConfig['width'] = '600px';
     dialogConfig['saveButton'] = {
-      hide: false
+      hide: false,
     };
   } else {
     dialogConfig['size'] = 'small';
     dialogConfig['saveButton'] = {
-      hide: true
+      hide: true,
     };
   }
 
@@ -350,7 +352,7 @@ watch(
     if (scope.canSave) {
       dialogRef.value.saveEnable();
     }
-  }
+  },
 );
 
 watch(
@@ -361,7 +363,7 @@ watch(
       showInfo(tipArr[0], Number(tipArr[1]));
       scope.tip = '';
     }
-  }
+  },
 );
 
 function showInfo(type: any, index: number) {
@@ -397,7 +399,7 @@ function showInfo(type: any, index: number) {
     type: messageType,
     message,
     showClose: true,
-    duration: 5000
+    duration: 5000,
   });
 }
 
@@ -477,6 +479,11 @@ function uploadFolders(evt: Event): void {
     scope.locationFolders.showErrorTip = true;
     return;
   }
+}
+
+function initCapsLock(state: boolean) {
+  const capsIcon = document.getElementById('caps_lock_icon') as HTMLElement;
+  capsIcon.style.display = state ? 'inline' : 'none';
 }
 </script>
 <template>
@@ -966,6 +973,11 @@ function uploadFolders(evt: Event): void {
                     class="expand-title"
                   ></span>
                 </li>
+                <li id="caps_lock_icon">
+                  <el-icon class="main-menu-item" :size="scope.iconSize">
+                    <i class="icon-caps-lock"></i>
+                  </el-icon>
+                </li>
               </ul>
               <div class="tool-bar-resolution-slider ja-tool-bar-resolution-slider">
                 <div class="vedioResolution vedioResolution-down">
@@ -1252,9 +1264,6 @@ function uploadFolders(evt: Event): void {
     }
     #btn-vir-keyboard.display-none {
       display: none;
-    }
-    #btn_help {
-      margin-top: -1px;
     }
 
     .sub-menu > ul > li {
