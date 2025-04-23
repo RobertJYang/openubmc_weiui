@@ -170,9 +170,9 @@
       <el-select
         id="checkRate"
         v-model="rate.label"
+        v-addI.select="'checkRate'"
         :placeholder="rate.label"
-        class="tiSelect"
-        :class="{ displayNone: !enabled, displayTable: enabled }"
+        :teleported="false"
         @change="checkChange"
       >
         <el-option

@@ -1,6 +1,6 @@
 .fr {
   .system-product-info .system-name {
-    min-width: 250px;
+    width: 250px;
   }
 
   #timeArea .el-form-item__label {
@@ -72,6 +72,9 @@
       > li {
         padding: 0 8px !important;
       }
+    }
+    .system-product-info .system-name {
+      max-width: 180px;
     }
   }
 }

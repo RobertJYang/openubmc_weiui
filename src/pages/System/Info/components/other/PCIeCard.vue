@@ -490,10 +490,12 @@ function initFPGACard(bodyData: any): IFPGACard {
     {
       label: 'OTHER_FIRMWARE_VERSION',
       content: 'firmwareVersion',
+      hide: firmwareVersion === '--',
     },
     {
       label: 'OTHER_MEMORY_CAPACITY',
       content: 'memoryCapacity',
+      hide: memoryCapacity === '--',
     },
   ];
   return {

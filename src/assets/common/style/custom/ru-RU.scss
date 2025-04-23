@@ -1,6 +1,6 @@
 .ru {
   .system-product-info .system-name {
-    min-width: 230px;
+    width: 230px;
   }
   #timeArea .el-form-item__label {
     width: 214px !important;
@@ -55,6 +55,9 @@
     .main-menu .nav-ul-menu {
       margin-left: 0%;
     }
+    .system-product-info .system-name {
+      max-width: 230px;
+    }
   }
 
   @media screen and (max-width: 1350px) {
@@ -64,6 +67,9 @@
           padding: 0 2px;
         }
       }
+    }
+    .system-product-info .system-name {
+      max-width: 230px;
     }
   }
 }
