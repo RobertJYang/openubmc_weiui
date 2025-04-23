@@ -53,6 +53,8 @@ const diaginfo = reactive({
   type: 'warning',
   content: '',
   title: traduction('HOME_FDM_ALARM_SETTING'),
+  okButton: { id: 'volumn_edit_ok_button' },
+  cancelButton: { id: 'volumn_edit_cancel_button' },
 });
 const dialog = ref();
 const secondDialogConfig = reactive({
