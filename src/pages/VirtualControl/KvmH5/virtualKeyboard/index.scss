@@ -116,6 +116,17 @@
       &.w9 {
         width: calc(var(--o-td-w) * 1.44);
       }
+
+      &.caps-on {
+        position: relative;
+        &::before {
+          content: '\e900';
+          position: absolute;
+          top: 4px;
+          left: 4px;
+          font-family: 'capslock' !important;
+        }
+      }
     }
   }
 }
