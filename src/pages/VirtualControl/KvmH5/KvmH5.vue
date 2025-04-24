@@ -485,6 +485,8 @@ function initCapsLock(state: boolean) {
   const capsIcon = document.getElementById('caps_lock_icon') as HTMLElement;
   capsIcon.style.display = state ? 'inline' : 'none';
 }
+
+watch(capsLockState, initCapsLock);
 </script>
 <template>
   <div class="main">

@@ -1,16 +1,16 @@
 @font-face {
   font-family: 'capslock';
-  src:  url('fonts/capslock.eot?mlpmg0');
-  src:  url('fonts/capslock.eot?mlpmg0#iefix') format('embedded-opentype'),
-    url('fonts/capslock.ttf?mlpmg0') format('truetype'),
-    url('fonts/capslock.woff?mlpmg0') format('woff'),
-    url('fonts/capslock.svg?mlpmg0#capslock') format('svg');
+  src:  url('@/static/font/capslock.eot?mlpmg0');
+  src:  url('@/static/font/capslock.eot?mlpmg0#iefix') format('embedded-opentype'),
+    url('@/static/font/capslock.ttf?mlpmg0') format('truetype'),
+    url('@/static/font/capslock.woff?mlpmg0') format('woff'),
+    url('@/static/font/capslock.svg?mlpmg0#capslock') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
 }
 
-[class^="icon-"], [class*=" icon-"] {
+[class^="icon-caps-lock"], [class*=" icon-caps-lock"] {
   /* use !important to prevent issues with browser extensions that change fonts */
   font-family: 'capslock' !important;
   speak: never;
@@ -25,7 +25,7 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon-capslock:before {
+.icon-caps-lock:before {
   content: "\e900";
   color: #fff;
 }
