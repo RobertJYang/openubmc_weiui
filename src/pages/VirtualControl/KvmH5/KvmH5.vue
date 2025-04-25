@@ -283,7 +283,7 @@ onMounted(() => {
           title: res.data.kvmHtml5Info?.Title,
           token: res.data.kvmHtml5Info?.Token,
           sessionId: res.data.kvmHtml5Info?.SessionId,
-          capsSync: Object.prototype.hasOwnProperty.call(res.data.kvmHtml5Info, 'CapsSync') ? res.data.kvmHtml5Info?.CapsSync : '1',
+          capsSync: res.data.kvmHtml5Info?.CapsSync ?? '1',
         };
         // 接口有kvmHtml5Info就跳转到kvm连接，没有该属性就返回登录页
         if (res.data.kvmHtml5Info) {

@@ -80,10 +80,12 @@ function parseCpuData(data: any): ICpuTableRow {
     TotalEnabledThreads: totalEnabledThreads,
     EnabledSetting: enabledSetting,
     Position: position,
-    HBMCapacityMiB: hbmCapacityMiB,
-    HBMWidthBits: hbmWidthBits,
-    HBMSpeedsMHz: hbmSpeedsMHz
   } = data;
+  const {
+    CapacityMiB: hbmCapacityMiB,
+    DataWidthBits: hbmWidthBits,
+    OperatingSpeedsMHz: hbmSpeedsMHz,
+  } = data.MemoryOnChip || {};
   const cores = getCoresAndThreads(totalCores, totalThreads);
   const enabledCores = getEnabledCoresAndThreads(totalEnabledCores, totalEnabledThreads);
   let cacheKiB = `${l1CacheKiB}/${l2CacheKiB}/${l3CacheKiB} KB`;
