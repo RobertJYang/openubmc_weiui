@@ -53,3 +53,16 @@ export function getSSLCertificates(): Promise<any> {
       });
   });
 }
+
+export function getSSLGMCertificates(): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .get(reqPath.userAndSecurity.gmCertificates)
+      .then((res: any) => {
+        resolve(res.data);
+      })
+      .catch(error => {
+        reject(error);
+      });
+  });
+}
