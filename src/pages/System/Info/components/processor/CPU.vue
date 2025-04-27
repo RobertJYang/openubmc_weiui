@@ -151,13 +151,14 @@ const extendData = [
 ];
 
 cpuDatas.forEach((cpu: ICpuTableRow) => {
+  let showExtendData = JSON.parse(JSON.stringify(extendData));
   showExtend.value = true;
-  extendData.forEach(element => {
+  showExtendData.forEach((element: any) => {
     element.hide = cpu[element.content] === undefined;
   });
   cpu.extendTitleArr = [
     {
-      data: extendData,
+      data: showExtendData,
     },
   ];
 });

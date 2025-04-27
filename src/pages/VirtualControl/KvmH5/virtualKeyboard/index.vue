@@ -282,7 +282,15 @@ const getRealItem = (item: any) => {
                       })
                     "
                   >
-                    {{ getRealItem(itm).showKey || '\xa0' }}
+                      <template v-if="!isNaN(parseInt(itm[0].showKey, 10)) && !capsLockState">
+                        <div class="num-key-container">
+                          <span class="shift-modify">{{ itm[1].showKey }}</span>
+                          <span class="no-modify">{{ itm[0].showKey }}</span>
+                        </div>
+                      </template>
+                      <template v-else>
+                        {{ getRealItem(itm).showKey || '\xa0' }}
+                      </template>
                   </td>
                 </tr>
               </tbody>
