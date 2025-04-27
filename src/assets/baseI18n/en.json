@@ -2739,5 +2739,13 @@
   "FRU_CHASSIS_TYPE": "Type",
   "FRU_CHASSIS_SN": "Serial Number",
   "FRU_CHASSIS_PART_NUM": "Part Number",
-  "OTHER_MAX_PCIE_TYPE_SPECIFICATIONS": "Max PCIe Type"
+  "OTHER_MAX_PCIE_TYPE_SPECIFICATIONS": "Max PCIe Type",
+  "USER_NAME_TIPS": "User name verification complies with the following regular expression: { reg }",
+  "TELEMETRY_OBSERVABILITY": "Observability",
+  "TELEMETRY_OBSERVABILITY_SETTINGS": "Observability Settings",
+  "TELEMETRY_OBSERVABILITY_ENABLED": "Observability",
+  "TELEMETRY_RECEIVER_ROOT_CERTIFICATE": "Receiver Root Certificate",
+  "TELEMETRY_RECEIVER_INFORMATION": "Receiver Information",
+  "TELEMETRY_RECEIVER_ADDRESS": "Receiver Address",
+  "TELEMETRY_TEST_TIPS": "The observability settings are not saved. Save the settings before test."
 }

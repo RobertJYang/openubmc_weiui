@@ -2738,5 +2738,13 @@
   "FRU_CHASSIS_TYPE": "タイプ",
   "FRU_CHASSIS_SN": "シリアル番号",
   "FRU_CHASSIS_PART_NUM": "部品番号",
-  "OTHER_MAX_PCIE_TYPE_SPECIFICATIONS":"スプリーム・プロトコル"
+  "OTHER_MAX_PCIE_TYPE_SPECIFICATIONS":"スプリーム・プロトコル",
+  "USER_NAME_TIPS": "ユーザー名の検証は、次の正規表現に準拠します：{ reg }",
+  "TELEMETRY_OBSERVABILITY": "オブザーバビリテイ",
+  "TELEMETRY_OBSERVABILITY_SETTINGS": "オブザーバビリテイの設定",
+  "TELEMETRY_OBSERVABILITY_ENABLED": "オブザーバビリテイ",
+  "TELEMETRY_RECEIVER_ROOT_CERTIFICATE": "受信者ルート証明書",
+  "TELEMETRY_RECEIVER_INFORMATION": "受信者情報",
+  "TELEMETRY_RECEIVER_ADDRESS": "受信者アドレス",
+  "TELEMETRY_TEST_TIPS": "オブザーバビリテイの設定は保存されません。テストする前に設定を保存してください。"
 }

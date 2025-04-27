@@ -71,15 +71,21 @@ export function userNameVerification(rule: any, value: string, callback: any) {
     callback(new Error());
     return false;
   }
-
-  if (
-    !USERNAME_LENGTH_AND_SPECIAL_WORD.test(value) ||
-    !/^[^#+-].*$/.test(value) ||
-    value === '.' ||
-    value === '..'
-  ) {
-    callback(new Error(errMsg));
-    return false;
+  if (rule.pattern) {
+    if (!new RegExp(rule.pattern).test(value)) {
+      callback(new Error(errMsg));
+      return false;
+    }
+  } else {
+    if (
+      !USERNAME_LENGTH_AND_SPECIAL_WORD.test(value) ||
+      !/^[^#+-].*$/.test(value) ||
+      value === '.' ||
+      value === '..'
+    ) {
+      callback(new Error(errMsg));
+      return false;
+    } 
   }
 
   callback();

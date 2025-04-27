@@ -2738,5 +2738,13 @@
   "FRU_CHASSIS_TYPE": "Type",
   "FRU_CHASSIS_SN": "Numéro de série",
   "FRU_CHASSIS_PART_NUM": "Numéro de pièce",
-  "OTHER_MAX_PCIE_TYPE_SPECIFICATIONS":"Protocole suprême"
+  "OTHER_MAX_PCIE_TYPE_SPECIFICATIONS":"Protocole suprême",
+  "USER_NAME_TIPS": "La vérification du nom d'utilisateur est conforme à l'expression régulière suivante: { reg }",
+  "TELEMETRY_OBSERVABILITY": "Observabilité",
+  "TELEMETRY_OBSERVABILITY_SETTINGS": "Paramètres d'Observabilité",
+  "TELEMETRY_OBSERVABILITY_ENABLED": "Observabilité",
+  "TELEMETRY_RECEIVER_ROOT_CERTIFICATE": "Certificat racine du récepteur",
+  "TELEMETRY_RECEIVER_INFORMATION": "Informations sur le récepteur",
+  "TELEMETRY_RECEIVER_ADDRESS": "Adresse du récepteur",
+  "TELEMETRY_TEST_TIPS": "Les paramètres d'observabilité ne sont pas enregistrés. Enregistrez les paramètres avant le test."
 }

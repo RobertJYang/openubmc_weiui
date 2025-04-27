@@ -377,7 +377,7 @@
   "RUNNING_LOG": "Журнал работы",
   "EVENT_LOG": "Событие",
   "INTRUSION_DETECTION_LOG": "Журналы системы обнаружения вторжений",
-  "SYS_COM_LOG": "Журналы последовательного порта системны",
+  "SYS_COM_LOG": "Журналы последовательного порта системы",
   "DIAGNOSTIC_LOG": "Журналы диагностики неисправностей",
   "BMC_COM_LOG": "Журналы последовательного порта BMC",
   "CHIP_LOG": "Журналы чипов платы",
@@ -2742,5 +2742,13 @@
   "FRU_CHASSIS_TYPE": "Тип",
   "FRU_CHASSIS_SN": "Серийный номер",
   "FRU_CHASSIS_PART_NUM": "Код компонента",
-  "OTHER_MAX_PCIE_TYPE_SPECIFICATIONS":"Верховный протокол"
+  "OTHER_MAX_PCIE_TYPE_SPECIFICATIONS":"Верховный протокол",
+  "USER_NAME_TIPS": "Провило подтверждения имени пользователя соответствует следующему регулярному выражению: { reg }",
+  "TELEMETRY_OBSERVABILITY": "Наблюдаемость",
+  "TELEMETRY_OBSERVABILITY_SETTINGS": "Настройки наблюдаемости",
+  "TELEMETRY_OBSERVABILITY_ENABLED": "Наблюдаемость",
+  "TELEMETRY_RECEIVER_ROOT_CERTIFICATE": "Корневой сертификат получателя",
+  "TELEMETRY_RECEIVER_INFORMATION": "Данные получателя",
+  "TELEMETRY_RECEIVER_ADDRESS": "Адрес получателя",
+  "TELEMETRY_TEST_TIPS": "Настройки наблюдаемости не сохранены. Сохраните настройки перед тестированием."
 }
