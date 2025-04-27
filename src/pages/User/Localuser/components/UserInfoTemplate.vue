@@ -125,12 +125,7 @@ const editData: any = reactive({
 });
 const isEdit = ref(false);
 const rules: any = reactive({
-  userName: {
-    type: 'text',
-    required: true,
-    validator: userNameVerification,
-    trigger: 'blur',
-  },
+  userName: {},
   userPwd1: {},
   userPwd2: {
     type: 'password',
@@ -247,6 +242,8 @@ const roleIdRequired = ref(false);
 
 const validateResult: any = reactive({});
 
+const localNamePattern = ref('');
+
 // popover显示状态
 const popoverVisible: any = reactive({
   userName: false,
@@ -285,6 +282,22 @@ function setAddFormRule() {
     'blur',
     true,
   );
+  if (localNamePattern.value) {
+    rules.userName = {
+      type: 'text',
+      required: true,
+      validator: userNameVerification,
+      pattern: localNamePattern.value,
+      trigger: 'blur',
+    };
+  } else {
+    rules.userName = {
+      type: 'text',
+      required: true,
+      validator: userNameVerification,
+      trigger: 'blur',
+    };
+  }
   rules.userName.required = true;
   rules.userPwd2.required = true;
   rules.forceModify.required = true;
@@ -350,6 +363,8 @@ function addInit() {
       pwdCheck.value = res.pwdCheck;
       firstLoginEnabled.value = res.firstLoginEnabled;
       minPwdLength = res.minPwdLen;
+      // 用户名校验
+      localNamePattern.value = res.localNamePattern;
       // 设置首次登录密码修改策略, 只有支持该功能时才设置
       if (res.firstLoginResetSupport) {
         pwdResetPolicySupport.value = true;
@@ -589,6 +604,22 @@ function setEditFormRule() {
   rules.snmpPwd2.required = false;
   rules.forceModify.required = false;
   roleIdRequired.value = false;
+  if (localNamePattern.value) {
+    rules.userName = {
+      type: 'text',
+      required: true,
+      validator: userNameVerification,
+      pattern: localNamePattern.value,
+      trigger: 'blur',
+    };
+  } else {
+    rules.userName = {
+      type: 'text',
+      required: true,
+      validator: userNameVerification,
+      trigger: 'blur',
+    };
+  }
   rules.userName.required = false;
 }
 
@@ -625,6 +656,8 @@ function editInit(checkItem: IUsersInfo) {
       snmpv3PwdInitTip.value = res.snmpv3PwdInit
         ? traduction('SNMP_PWD_INIT_TIP_1')
         : traduction('SNMP_PWD_INIT_TIP_2');
+      // 用户名校验
+      localNamePattern.value = res.localNamePattern;
 
       // 设置首次登录密码修改策略
       if (res.userInfo.firstLoginPolicy !== undefined) {
@@ -1037,7 +1070,7 @@ function setSaveBtnState() {
                   popper-class="wrap-el-popper"
                   width="320px"
                   placement="top"
-                  :content="$t('USER_USERNAME_TIP')"
+                  :content="localNamePattern ? $t('USER_NAME_TIPS', { reg: new RegExp(localNamePattern)}) : $t('USER_USERNAME_TIP')"
                   trigger="focus"
                   trigger-keys
                   :persistent="false"
@@ -1049,7 +1082,7 @@ function setSaveBtnState() {
                       v-clearable
                       clearable
                       type="text"
-                      maxlength="16"
+                      :maxlength="localNamePattern ? '' : 16"
                       :disabled="disableState"
                       @focus="popoverVisible.userName = true"
                       @blur="popoverVisible.userName = false"

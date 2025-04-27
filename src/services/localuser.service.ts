@@ -155,16 +155,32 @@ export default class LocaluserService {
     emergencyLoginUser: string;
     minPwdLen: number;
     firstLoginEnabled: boolean;
+    localNamePattern: any;
   }> {
     return new Promise((resolve, reject) => {
       $http
         .get('/UI/Rest/AccessMgnt/AdvancedSecurity')
         .then((res: any) => {
+          let escapedStr = '';
+          if (res.data?.LocalAccountNamePattern) {
+            escapedStr = res.data.LocalAccountNamePattern.replace(/[\n\r\t\b\v\f\\]/g, (match: string) => {
+              return {
+                '\n': '\\n',
+                '\r': '\\r',
+                '\t': '\\t',
+                '\b': '\\b',
+                '\v': '\\v',
+                '\f': '\\f',
+                '\\': '\\\\',
+              }[match];
+            });
+          }
           resolve({
             pwdCheck: res.data.PasswordComplexityCheckEnabled,
             emergencyLoginUser: res.data.EmergencyLoginUser,
             minPwdLen: res.data.MinimumPasswordLength,
             firstLoginEnabled: res.data.InitialPasswordNeedModify,
+            localNamePattern: escapedStr || '',
           });
         })
         .catch(error => {
@@ -261,6 +277,7 @@ export default class LocaluserService {
             userIdList: tempArr,
             firstLoginResetSupport,
             minPwdLen: resArr[1].minPwdLen,
+            localNamePattern: resArr[1].localNamePattern,
           };
           resolve(result);
         })
@@ -301,6 +318,7 @@ export default class LocaluserService {
             userInfo: userMsg,
             snmpv3PwdInit,
             minPwdLen: resArr[0].minPwdLen,
+            localNamePattern: resArr[0].localNamePattern,
           };
           resolve(result);
         })
