@@ -130,6 +130,21 @@
     }
   }
 }
+.num-key-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  .shift-modify {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+  }
+  .no-modify {
+    position: absolute;
+    bottom: 4px;
+    right: 8px;
+  }
+}
 #inputNumpad {
   &.hide-pad-num {
     padding: 0;
