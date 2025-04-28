@@ -308,8 +308,13 @@ export class ToolBar {
       case 1:
       case 2:
       case 3:
-      case 4:
         cmd = index;
+        break;
+      case 4:
+        cmd = 5;
+        break;
+      case 5:
+        cmd = 4;
         break;
       default:
         return;
@@ -699,6 +704,9 @@ export class ToolBar {
         confirmContent = 'POWER_REST_START_TIP';
         break;
       case 4:
+        confirmContent = 'POWER_SAFE_LABLE_TIP';
+        break;
+      case 5:
         confirmContent = 'POWER_OFF_POWER_ON_TIP';
         break;
       default:

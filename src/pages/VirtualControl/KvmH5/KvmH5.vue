@@ -580,6 +580,9 @@ watch(capsLockState, initCapsLock);
                         <span reskey="COLD_START">{{ $t('HOME_FORCED_RESTART') }}</span>
                       </li>
                       <li>
+                        <span reskey="SAFE_RESTART">{{ $t('POWER_SAFE_RESTART') }}</span>
+                      </li>
+                      <li>
                         <span reskey="SAFE_RESET">{{ $t('HEADER_POWER_FORECE_OFF_ON') }}</span>
                       </li>
                     </ul>
