@@ -272,6 +272,7 @@
   "SERVICE_VNC_LABEL": "VNC Settings",
   "SERVICE_SNMP_FUNCTION": "SNMP Settings",
   "SERVICE_KVM_ABLE_LABEL": "KVM",
+  "SERVICE_DISABLE_LABEL": "Disable hotkeys when the BIOS starts",
   "SERVICE_TIME_OUT_MINUTES": "Timeout Period (min)",
   "SERVICE_LOCAL_KVM": "Local KVM",
   "SERVICE_AUTO_DISABLE_KVM": "Disable Local KVM Upon Virtual Console Startup",

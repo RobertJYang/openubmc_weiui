@@ -215,6 +215,7 @@
   "SERVICE_VNC_LABEL": "VNC設定",
   "SERVICE_SNMP_FUNCTION": "SNMP設定",
   "SERVICE_KVM_ABLE_LABEL": "KVM",
+  "SERVICE_DISABLE_LABEL": "bios起動時にホットキーを無効にします",
   "SERVICE_TIME_OUT_MINUTES": "タイムアウト期間（分間）",
   "SERVICE_LOCAL_KVM": "ローカルKVM",
   "SERVICE_AUTO_DISABLE_KVM": "仮想コンソール起動時にローカルKVMを無効化",

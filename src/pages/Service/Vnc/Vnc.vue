@@ -89,6 +89,7 @@ let oldDatas: IVncData = {};
 // 编辑中的数据-显示数据
 let editData: IVncData = reactive({
   Enabled: false,
+  DisableKeyboardDuringBiosStartup: false,
   Port: '',
   SessionTimeoutMinutes: '',
   KeyboardLayout: '',
@@ -239,6 +240,10 @@ function getParams() {
   const params: any = {};
   if (editData.Enabled !== oldDatas.Enabled) {
     params.Enabled = editData.Enabled;
+  }
+
+  if (editData.DisableKeyboardDuringBiosStartup !== oldDatas.DisableKeyboardDuringBiosStartup) {
+    params.DisableKeyboardDuringBiosStartup = editData.DisableKeyboardDuringBiosStartup;
   }
 
   if (editData.Port !== oldDatas.Port) {
@@ -431,6 +436,19 @@ nextTick(()=>{
             <div v-show="editData.Enabled" id="vncAlert" class="right-warn-tip">
               {{ $t('SERVICE_VNC_SECURITY_TIP') }}
             </div>
+          </el-form-item>
+
+          <!-- VNC热能使能 -->
+          <el-form-item
+            :label="$t('SERVICE_DISABLE_LABEL')"
+            class="item have-right-text-item special-item"
+          >
+            <el-switch
+              id="vncHotEnable"
+              v-model="editData.DisableKeyboardDuringBiosStartup"
+              :disabled="disabledState.others"
+              @change="setSaveBtnState"
+            />
           </el-form-item>
 
           <!-- 端口 -->
