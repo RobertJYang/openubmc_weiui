@@ -440,7 +440,7 @@ nextTick(()=>{
 
           <!-- VNC热能使能 -->
           <el-form-item
-            :label="$t('SERVICE_DISABLE_LABEL')"
+            :label="$t('SERVICE_VNC_DISABLE_LABEL')"
             class="item have-right-text-item special-item"
           >
             <el-switch
