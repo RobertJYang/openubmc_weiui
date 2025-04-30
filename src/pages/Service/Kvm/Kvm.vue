@@ -46,6 +46,7 @@ const isBaseConfig = checkPrivil(UserPrivil.baseConfig);
 const kvmData: IKVMData = reactive({
   activatedSessionsType: null,
   enabled: false,
+  hotEnabled: false,
   encryptionConfigurable: false,
   encryptionEnabled: false,
   localKvmEnabled: false,
@@ -87,6 +88,7 @@ function init(data: any) {
 
   kvmData.activatedSessionsType = data.ActivatedSessionsType;
   kvmData.enabled = data.Enabled;
+  kvmData.hotEnabled = data.DisableKeyboardDuringBiosStartup;
   kvmData.encryptionConfigurable = data.EncryptionConfigurable;
   kvmData.encryptionEnabled = data.EncryptionEnabled;
   kvmData.localKvmEnabled = data.LocalKvmEnabled;
@@ -271,6 +273,9 @@ function computedState() {
   if (kvmData.enabled !== oldKvmData['enabled']) {
     queryParams['Enabled'] = kvmData.enabled;
   }
+  if (kvmData.hotEnabled !== oldKvmData['hotEnabled']) {
+    queryParams['DisableKeyboardDuringBiosStartup'] = kvmData.hotEnabled;
+  }
   if (kvmData.port !== oldKvmData['port']) {
     queryParams['Port'] = Number(kvmData.port as any);
   }
@@ -396,6 +401,15 @@ onMounted(() => {
           id="kvmEnable"
           v-model="kvmData.enabled"
           :disabled="!isOemSecurityMgmtUser"
+          @change="kvmChange"
+        />
+      </el-form-item>
+      <!-- kvm热键使能 -->
+      <el-form-item :label="$t('SERVICE_DISABLE_LABEL')" class="switch-value-item" size="default">
+        <el-switch
+          id="kvmHotEnable"
+          v-model="kvmData.hotEnabled"
+          :disabled="!isOemKvmUser"
           @change="kvmChange"
         />
       </el-form-item>

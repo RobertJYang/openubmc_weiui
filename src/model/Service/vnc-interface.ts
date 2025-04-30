@@ -19,6 +19,7 @@ export interface ILoginRule {
 // VNC数据
 export interface IVncData {
   Enabled?: boolean;
+  DisableKeyboardDuringBiosStartup?: boolean;
   Port?: number | string;
   SessionTimeoutMinutes?: number | string;
   KeyboardLayout?: string;

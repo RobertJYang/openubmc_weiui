@@ -10,6 +10,7 @@
 export interface IKVMData {
   activatedSessionsType: number | null;
   enabled: boolean;
+  hotEnabled: boolean;
   encryptionConfigurable: boolean;
   encryptionEnabled: boolean;
   localKvmEnabled: boolean;
