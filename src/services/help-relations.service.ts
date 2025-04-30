@@ -83,6 +83,7 @@ const iBMCRelations = {
   'sp-task': 'bmc_help_0068.html',
   'sp-manage': 'bmc_help_0068.html',
   'fru-info': 'bmc_help_0076.html',
+  'telemetry-data': 'bmc_help_0083.html',
 };
 
 export default class HelpRelations {

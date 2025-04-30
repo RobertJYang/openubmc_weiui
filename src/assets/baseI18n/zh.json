@@ -2286,6 +2286,9 @@
   "NPU_DESCRIPTION": "NPU芯片运行的相关日志。",
   "NPU_COMPLETED": "收集完成。",
   "NPU_COLLECTION_FAILED": "收集失败。",
+  "NPU_OPTION_BLACKBOX": "黑匣子日志",
+  "NPU_OPTION_DEVICE": "设备运行日志",
+  "NPU_TYPE_PROMPT": "NPU日志类型",
   "NETWORK_PORT_CHANGE_TIP": "是否确认执行该操作？错误配置会导致管理网口不可用，请谨慎配置。如果确认执行，请稍后刷新页面查看是否生效。",
   "NETWORK_PORT_CHANGE_OK": "确定",
   "PASSWPRD_MIN_LEN": "密码最小长度配置",
@@ -2757,5 +2760,6 @@
   "TELEMETRY_RECEIVER_ROOT_CERTIFICATE": "接收端根证书",
   "TELEMETRY_RECEIVER_INFORMATION": "接收端信息",
   "TELEMETRY_RECEIVER_ADDRESS": "接收端地址",
-  "TELEMETRY_TEST_TIPS": "可观测配置参数未保存，请保存后再进行测试"
+  "TELEMETRY_TEST_TIPS": "可观测配置参数未保存，请保存后再进行测试",
+  "TELEMETRY_TLS_MODE": "TLS模式"
 }

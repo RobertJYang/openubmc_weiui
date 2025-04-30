@@ -224,7 +224,7 @@ onMounted(() => {
                   <div
                     v-if="
                       item.content === 'CurrentValue' &&
-                        (!scope.row.ReadOnly || !scope.row.Immutable)
+                        (!scope.row.ReadOnly && !scope.row.Immutable)
                     "
                     :id="'CurrentValue' + scope.row.AttributeName"
                     class="status"
