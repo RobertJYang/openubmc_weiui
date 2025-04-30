@@ -1204,10 +1204,10 @@ watch(capsLockState, initCapsLock);
 
     .float-toolbar {
       position: absolute;
-      left: calc((100% - 766px) / 2);
+      left: calc((100% - 800px) / 2);
       padding-left: 16px;
       padding-right: 16px;
-      width: 766px;
+      width: 800px;
       border-radius: 4px;
       border-top: 40px solid #3e4551;
       border-right: 40px solid transparent;
@@ -1215,8 +1215,8 @@ watch(capsLockState, initCapsLock);
       height: 0;
 
       &.ja-language {
-        left: calc((100% - 820px) / 2);
-        width: 820px;
+        left: calc((100% - 850px) / 2);
+        width: 850px;
       }
     }
 
