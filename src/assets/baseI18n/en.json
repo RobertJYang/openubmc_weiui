@@ -2281,6 +2281,9 @@
   "NPU_DESCRIPTION": "Running logs of the NPU.",
   "NPU_COMPLETED": "The log collection is complete.",
   "NPU_COLLECTION_FAILED": "The log collection failed.",
+  "NPU_OPTION_BLACKBOX": "Blackbox logs",
+  "NPU_OPTION_DEVICE": "Device running logs",
+  "NPU_TYPE_PROMPT": "NPU logs",
   "NETWORK_PORT_CHANGE_TIP": "Are you sure you want to continue? Incorrect configuration will cause the management network port unavailable. Ensure that the configuration is correct. After you finish the configuration, refresh the page later to check whether the configuration takes effect.",
   "NETWORK_PORT_CHANGE_OK": "Confirm",
   "PASSWPRD_MIN_LEN": "Minimum Password Length",
@@ -2749,5 +2752,6 @@
   "TELEMETRY_RECEIVER_ROOT_CERTIFICATE": "Receiver Root Certificate",
   "TELEMETRY_RECEIVER_INFORMATION": "Receiver Information",
   "TELEMETRY_RECEIVER_ADDRESS": "Receiver Address",
-  "TELEMETRY_TEST_TIPS": "The observability settings are not saved. Save the settings before test."
+  "TELEMETRY_TEST_TIPS": "The observability settings are not saved. Save the settings before test.",
+  "TELEMETRY_TLS_MODE": "TLS"
 }

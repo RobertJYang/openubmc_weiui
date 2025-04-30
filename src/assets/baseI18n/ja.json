@@ -2277,6 +2277,9 @@
   "NPU_DESCRIPTION": "NPUの実行ログです。",
   "NPU_COMPLETED": "ログ収集が完了しました。",
   "NPU_COLLECTION_FAILED": "ログ収集に失敗しました。",
+  "NPU_OPTION_BLACKBOX": "ブラックボックスログ",
+  "NPU_OPTION_DEVICE": "デバイス実行ログ",
+  "NPU_TYPE_PROMPT": "NPUログ",
   "NETWORK_PORT_CHANGE_TIP": "操作を継続しますか？設定が正しくない場合、管理ネットワークポートが使用できなくなります。正しく設定されているか確認してください。設定が完了したら、後でページを更新して設定が有効になっているか確認してください。",
   "NETWORK_PORT_CHANGE_OK": "確認",
   "PASSWPRD_MIN_LEN": "パスワードの最小長さ",
@@ -2745,8 +2748,9 @@
   "TELEMETRY_OBSERVABILITY": "オブザーバビリテイ",
   "TELEMETRY_OBSERVABILITY_SETTINGS": "オブザーバビリテイの設定",
   "TELEMETRY_OBSERVABILITY_ENABLED": "オブザーバビリテイ",
-  "TELEMETRY_RECEIVER_ROOT_CERTIFICATE": "受信者ルート証明書",
-  "TELEMETRY_RECEIVER_INFORMATION": "受信者情報",
-  "TELEMETRY_RECEIVER_ADDRESS": "受信者アドレス",
-  "TELEMETRY_TEST_TIPS": "オブザーバビリテイの設定は保存されません。テストする前に設定を保存してください。"
+  "TELEMETRY_RECEIVER_ROOT_CERTIFICATE": "受信側ルート証明書",
+  "TELEMETRY_RECEIVER_INFORMATION": "受信側情報",
+  "TELEMETRY_RECEIVER_ADDRESS": "受信側アドレス",
+  "TELEMETRY_TEST_TIPS": "オブザーバビリテイの設定は保存されません。テストする前に設定を保存してください。",
+  "TELEMETRY_TLS_MODE": "TLS"
 }

@@ -1348,7 +1348,7 @@
   "ALARM_REPORT_SERVICE_ADDR": "Adresse du serveur",
   "ALARM_REPORT_LOG_TYPE": "État actuel",
   "ALARM_REPORT_CURRENT_STATUS": "État actuel",
-  "ALARM_REPORT_TEST": "Test",
+  "ALARM_REPORT_TEST": "Tester",
   "ALARM_REPORT_SYSLOG_TEST": "Enregistrez les paramètres Syslog avant le test.",
   "ALARM_REPORT_EMAIL_TEST": "Enregistrez les paramètres de notifications par courriel avant le test.",
   "ALARM_REPORT_TRAP_TEST": "Enregistrez les paramètres SNMP avant le test.",
@@ -2274,9 +2274,12 @@
   "OCPRADIO_UNPLUGS": "Retraire",
   "OCPRADIO_INSERT": "Insérer",
   "NPU_LOG": "Journaux NPU",
-  "NPU_DESCRIPTION": "Journaux d'exécution du NPC.",
+  "NPU_DESCRIPTION": "Journaux d'exécution du NPU.",
   "NPU_COMPLETED": "La collete de journaux est complète.",
   "NPU_COLLECTION_FAILED": "La collecte de journaux a échoué.",
+  "NPU_OPTION_BLACKBOX": "Journaux de la boîte noire",
+  "NPU_OPTION_DEVICE": "Journaux de fonctionnement de l'appareil",
+  "NPU_TYPE_PROMPT": "Journaux de NPU",
   "NETWORK_PORT_CHANGE_TIP": "Voulez-vous vraiment continuer ? Une configuration incorrecte entraînera l'indisponibilité du port réseau de gestion. Assurez-vous que la configuration est correcte. Après avoir terminé la configuration, actualisez la page ultérieurement pour vérifier si la configuration prend effet.",
   "NETWORK_PORT_CHANGE_OK": "Confirmer",
   "PASSWPRD_MIN_LEN": "Longueur minimale du mot de passe",
@@ -2748,5 +2751,6 @@
   "TELEMETRY_RECEIVER_ROOT_CERTIFICATE": "Certificat racine du récepteur",
   "TELEMETRY_RECEIVER_INFORMATION": "Informations sur le récepteur",
   "TELEMETRY_RECEIVER_ADDRESS": "Adresse du récepteur",
-  "TELEMETRY_TEST_TIPS": "Les paramètres d'observabilité ne sont pas enregistrés. Enregistrez les paramètres avant le test."
+  "TELEMETRY_TEST_TIPS": "Les paramètres d'observabilité ne sont pas enregistrés. Enregistrez les paramètres avant le test.",
+  "TELEMETRY_TLS_MODE": "TLS"
 }
