@@ -405,7 +405,7 @@ onMounted(() => {
         />
       </el-form-item>
       <!-- kvm热键使能 -->
-      <el-form-item :label="$t('SERVICE_DISABLE_LABEL')" class="switch-value-item" size="default">
+      <el-form-item :label="$t('SERVICE_KVM_DISABLE_LABEL')" class="switch-value-item" size="default">
         <el-switch
           id="kvmHotEnable"
           v-model="kvmData.hotEnabled"
