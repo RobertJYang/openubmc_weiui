@@ -1675,23 +1675,47 @@ watch(capsLockState, initCapsLock);
         padding-left: 0;
         padding-right: 0;
       }
+      .main-menu > li {
+        width: 40px !important;
+        span {
+          font-size: 8px !important;
+        }
+      }
     }
     @media screen and (min-width: 1281px) and (max-width: 1366px) {
       .float-toolbar {
         padding-left: 20px;
         padding-right: 20px;
       }
+      .main-menu > li {
+        width: 40px !important;
+        span { 
+          font-size: 8px !important;
+        }
+      }
     }
-    @media screen and (min-width: 1367px) and (max-width: 1440px) {
+    @media screen and (min-width: 1367px) and (max-width: 1500px) {
       .float-toolbar {
         padding-left: 40px;
         padding-right: 40px;
       }
+      .main-menu > li {
+        width: 40px !important;
+        span {
+          font-size: 8px !important;
+        }
+      }
     }
-    @media screen and (min-width: 1441px) and (max-width: 1681px) {
+    @media screen and (min-width: 1501px) and (max-width: 2010px) {
       .float-toolbar {
         padding-left: 90px;
         padding-right: 90px;
+      }
+      .main-menu > li {
+        width: 60px !important;
+        span {
+          font-size: 10px !important;
+        }
       }
     }
 
@@ -1707,6 +1731,10 @@ watch(capsLockState, initCapsLock);
     .main-menu > li {
       margin-right: 20px;
       width: 77px;
+      height: 52px !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       &:last-of-type {
         margin-right: 0;
       }
