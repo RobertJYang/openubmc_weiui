@@ -13,6 +13,10 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
+  isPresetCert: {
+    type: Boolean,
+    default: () => false,
+  },
 });
 </script>
 
@@ -24,6 +28,9 @@ const props = defineProps({
         <span v-t="title" class="title"></span>
       </div>
       <el-divider></el-divider>
+      <div v-if="isPresetCert" id="presetCertTip" class="preset-cert">
+        <AlarmAlert v-if="true" :content="$t('PRESET_CERT_TIP')" />
+      </div>
       <table class="webServerCert">
         <tr v-for="item in data" :key="item.id">
           <td>{{ item.label }}</td>
@@ -70,6 +77,10 @@ const props = defineProps({
     td:last-child {
       color: var(--o-text-color-primary);
     }
+  }
+
+  .preset-cert {
+    padding: 0 24px 16px 24px;
   }
 
   .webServerCert {

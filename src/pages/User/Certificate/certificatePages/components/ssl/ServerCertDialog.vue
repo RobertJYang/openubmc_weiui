@@ -30,10 +30,10 @@ import UploadingIcon from '@/components/UploadingIcon/UploadingIcon.vue';
 const emit = defineEmits(['close']);
 const dialogVisible = ref(true);
 const generateDisabled = ref(false);
-const uploadDiabled = ref(true);
 const generateTaskRunning = ref(false);
-const uploadFail = ref(false);
-let certUpload: any = null;
+let certUpload: any[] = [];
+const uploadDisabled = ref(false);
+const uploadFailList = ref([false, false]);
 let notification: any = null;
 let timeout = null as any;
 // 表单校验结果
@@ -43,6 +43,10 @@ const props = defineProps({
     type: String,
     required: true,
     default: '',
+  },
+  isGm: {
+    type: Boolean,
+    required: true,
   },
 });
 
@@ -330,6 +334,46 @@ function handleDialogClose(isNeedRefresh: boolean) {
 }
 
 const loct = localStorage.getItem('loct');
+
+const setUploadFail = (index: 0 | 1, value: boolean) =>
+  index === 0 ? [value, uploadFailList.value[1]] : [uploadFailList.value[0], value];
+
+const onAddItem = (index: 0 | 1) => (file: UploadFile, list: UploadFile[], msg?: any, upload?: any): boolean => {
+  let type = file.name.substring(file.name.lastIndexOf('.') + 1);
+  let acceptTypes = ['crt', 'cer', 'pem', 'der'];
+  certUpload.push(upload);
+  setUploadFail(index, false);
+  uploadDisabled.value = true;
+  if (acceptTypes.includes(type) && (file.size as any) > 102400) {
+    msg.value = traduction('SERVICE_WBS_FILE_SIZE_VALI_TIP02');
+    setUploadFail(index, true);
+    return false;
+  } else if (
+    acceptTypes.includes(type) &&
+    (file.size as any) <= 102400
+  ) {
+    uploadDisabled.value = false;
+    return true;
+  } else {
+    msg.value = traduction('SERVICE_UPLOADIN_CORRECT');
+    setUploadFail(index, true);
+    return false;
+  }
+};
+
+const onError = (error: any, file: UploadFile, list: UploadFile[]): void => {
+  const errorCode = JSON.parse(error.message)?.error[0]?.code;
+  if (errorCode === 'NoValidSession') {
+    setStoreData(
+      'event',
+      'error401',
+      `${traduction('SessionTimeout.errorMessage')}${Date.now()}`,
+    );
+  }
+  showFailedMessage(getErrorTranslate(errorCode));
+  handleDialogClose(true);
+};
+
 const uploadConfig = reactive({
   id: 'certUpload',
   action: '',
@@ -342,40 +386,8 @@ const uploadConfig = reactive({
   data: { CertificateType: '' },
   isAutoUpload: false,
   accept: '.crt, .cer, .pem, .der',
-  onAddItem: (file: UploadFile, list: UploadFile[], msg?: any, upload?: any): boolean => {
-    let type = file.name.substring(file.name.lastIndexOf('.') + 1);
-    let acceptTypes = ['crt', 'cer', 'pem', 'der'];
-    certUpload = upload;
-    uploadFail.value = false;
-    uploadDiabled.value = true;
-    if (acceptTypes.includes(type) && (file.size as any) > 102400) {
-      msg.value = traduction('SERVICE_WBS_FILE_SIZE_VALI_TIP02');
-      uploadFail.value = true;
-      return false;
-    } else if (
-      acceptTypes.includes(type) &&
-      (file.size as any) <= 102400
-    ) {
-      uploadDiabled.value = false;
-      return true;
-    } else {
-      msg.value = traduction('SERVICE_UPLOADIN_CORRECT');
-      uploadFail.value = true;
-      return false;
-    }
-  },
-  onError: (error: any, file: UploadFile, list: UploadFile[]): void => {
-    const errorCode = JSON.parse(error.message)?.error[0]?.code;
-    if (errorCode === 'NoValidSession') {
-      setStoreData(
-        'event',
-        'error401',
-        `${traduction('SessionTimeout.errorMessage')}${Date.now()}`,
-      );
-    }
-    showFailedMessage(getErrorTranslate(errorCode));
-    handleDialogClose(true);
-  },
+  onAddItem: onAddItem(0),
+  onError,
   onSuccess: (response: any, file: UploadFile, list: UploadFile[]): void => {
     showSuccessMessage();
     handleDialogClose(true);
@@ -383,6 +395,34 @@ const uploadConfig = reactive({
   onBeforeUpload: (file: UploadFile): any => {
     // 上传前动态添加额外参数
     uploadConfig.data.CertificateType = 'Server';
+    if (file) {
+      updateServerCertificate(file);
+    }
+    return true;
+  },
+} as IUploadConfig);
+
+const uploadConfig2 = reactive({
+  id: 'certUpload2',
+  action: '',
+  headers: {
+    From: 'WebUI',
+    'X-CSRF-Token': escapeHeader(loct ? JSON.parse(loct).to : ''),
+  },
+  method: 'POST',
+  name: 'Content',
+  data: { CertificateType: '' },
+  isAutoUpload: false,
+  accept: '.crt, .cer, .pem, .der',
+  onAddItem: onAddItem(1),
+  onError,
+  onSuccess: (response: any, file: UploadFile, list: UploadFile[]): void => {
+    showSuccessMessage();
+    handleDialogClose(true);
+  },
+  onBeforeUpload: (file: UploadFile): any => {
+    // 上传前动态添加额外参数
+    uploadConfig2.data.CertificateType = 'Server';
     if (file) {
       updateServerCertificate(file);
     }
@@ -421,7 +461,8 @@ function updateServerCertificate(file: any) {
 }
 
 const submitUpload = () => {
-  certUpload.submit();
+  certUpload.forEach(item => item?.submit());
+  certUpload = [];
 };
 
 function recursionCsr(params: any): void {
@@ -430,6 +471,9 @@ function recursionCsr(params: any): void {
     params.AlternativeNames = sanArr;
   } else {
     params.AlternativeNames = [];
+  }
+  if (props.isGm) {
+    params.KeyPairAlgorithm = 'TPM_ALG_SM2';
   }
   exportCSR(params).then(
     (res: any) => {
@@ -474,7 +518,7 @@ function recursionCsr(params: any): void {
 
 function downloadOperateData() {
   const data = {
-    Path: '/tmp/server.csr',
+    Path: props.isGm ? '/tmp/gm_csr.tar.gz' : '/tmp/server.csr',
     TransferProtocol: 'HTTPS',
   };
   return $http.post(UI_REST_GENERALDOWNLOAD, data, { responseType: 'blob' });
@@ -518,7 +562,8 @@ function taskCsr(taskUrl: string): void {
 }
 
 function chooseStep(stepId: string) {
-  uploadFail.value = false;
+  setUploadFail(0, false);
+  setUploadFail(1, false);
   if (stepId === 'generate') {
     stepList.value[0].checked = true;
     stepList.value[1].checked = false;
@@ -567,7 +612,7 @@ onUnmounted(() => {
     <el-dialog
       v-model="dialogVisible"
       :title="traduction('CERT_SERVER_TITLE')"
-      :class="{ 'server-cert-dialog': true, 'error-dialog': uploadFail }"
+      :class="{ 'server-cert-dialog': true, 'error-dialog': uploadFailList[0] }"
       :close-on-click-modal="false"
       :before-close="handleDialogClose"
     >
@@ -648,13 +693,33 @@ onUnmounted(() => {
           </el-form-item>
         </el-form>
         <el-form v-if="stepList[1].checked">
-          <el-form-item
-            :label="$t('ALARM_REPORT_SYSLOG_CER_FILE')"
-            :class="{ 'error-item': uploadFail }"
-          >
-            <FileUpload :data="uploadConfig"></FileUpload>
-            <span class="format-text">{{ traduction('CERT_SERVER_FORMAT') }}</span>
-          </el-form-item>
+          <template v-if="isGm">
+            <el-form-item
+              label-width="100px"
+              :label="$t('CERT_GM_ENC')"
+              :class="{ 'error-item': uploadFailList[0] }"
+            >
+              <FileUpload :data="uploadConfig"></FileUpload>
+              <span class="format-text">{{ traduction('CERT_SERVER_FORMAT') }}</span>
+            </el-form-item>
+            <el-form-item
+              label-width="100px"
+              :label="$t('CERT_GM_SIG')"
+              :class="{ 'error-item': uploadFailList[1] }"
+            >
+              <FileUpload :data="uploadConfig2"></FileUpload>
+              <span class="format-text">{{ traduction('CERT_SERVER_FORMAT') }}</span>
+            </el-form-item>
+          </template>
+          <template v-else>
+            <el-form-item
+              :label="$t('ALARM_REPORT_SYSLOG_CER_FILE')"
+              :class="{ 'error-item': uploadFailList[0] }"
+            >
+              <FileUpload :data="uploadConfig"></FileUpload>
+              <span class="format-text">{{ traduction('CERT_SERVER_FORMAT') }}</span>
+            </el-form-item>
+          </template>
         </el-form>
       </div>
       <template #footer>

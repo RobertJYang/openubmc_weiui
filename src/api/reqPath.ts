@@ -44,6 +44,7 @@ const userAndSecurity = {
   kerberosState: '/UI/Rest/AccessMgnt/Kerberos/State',
   ImportKeyTab: '/UI/Rest/AccessMgnt/Kerberos/ImportKeyTab',
   sslCertificates: '/UI/Rest/AccessMgnt/CertMgnt/CertsInformation/1',
+  gmCertificates: '/UI/Rest/AccessMgnt/CertMgnt/CertsInformation/GmCerts',
 };
 
 const ibma = {

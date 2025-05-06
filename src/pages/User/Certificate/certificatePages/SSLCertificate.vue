@@ -1,21 +1,22 @@
 <script lang="ts" setup>
 import { IGeneric } from '@/model/base-interface';
 import { getGenericInfo } from '@/services/header/header.service';
-import { getSSLCertificates } from '@/services/web-service';
+import { getSSLCertificates, getSSLGMCertificates } from '@/services/web-service';
 import { getStoreData, loading, setStoreData } from '@/utils/composition';
 import { traduction } from '@/utils/language';
 import { computed, reactive, ref } from 'vue';
 import Certificate from './components/ssl/Certificate.vue';
 import ServerCertDialog from './components/ssl/ServerCertDialog.vue';
 import useStore from '@/stores';
-import { ICertInfo } from '../../models/type';
+import { CertSeriesIndex, ICertInfo, ICertSeries } from '../../models/type';
 import Dialog from '@/components/Dialog/Dialog.vue';
 import CustomCertDialog from './components/ssl/CustomCertDialog.vue';
 import serverImg from '@/assets/common/image/ssl-server-cert.svg';
 import customImg from '@/assets/common/image/ssl-custom-cert.svg';
+import { deepClone } from '@/utils/utils';
 
 setStoreData('glob', 'showPresetMessage', false);
-const middleCredentialData = ref([] as ICertInfo[][]);
+const certList = ref([] as ICertSeries[]);
 const rootCredentialDataShow = ref(false);
 const certificateSigningRequest = ref(false);
 const showCert = ref(false);
@@ -35,8 +36,23 @@ const dialogRef = ref();
 const showUploadCustomCert = ref(false);
 const showUploadServerCert = ref(false);
 
+const tabList = [
+  {
+    name: 'intl',
+    label: traduction('CERT_INTL_TABNAME'),
+  },
+  {
+    name: 'gm',
+    label: traduction('CERT_GM_TABNAME'),
+  },
+] as const;
+
+type TabNames = typeof tabList[number]['name'];
+
+const activeName = ref<TabNames>('intl');
+
 // SSL证书
-const serverInfo: ICertInfo[] = [
+const serverInfoTemplate: ICertInfo[] = [
   {
     id: 'serverSigner',
     label: traduction('SERVICE_WBS_CRE_SIGNER'),
@@ -65,7 +81,7 @@ const serverInfo: ICertInfo[] = [
 ];
 
 // 根证书
-const rootCredentialData: ICertInfo[] = [
+const rootCredentialDataTemplate: ICertInfo[] = [
   {
     id: 'rootSigner',
     label: traduction('SERVICE_WBS_CRE_SIGNER'),
@@ -122,17 +138,37 @@ function webGetInit() {
 
   getSSLCertificates()
     .then(res => {
-      drawCert(res);
+      drawCert(res, CertSeriesIndex.SSL);
       loading(false);
     })
     .catch(() => {
       loading(false);
     });
+
+  getSSLGMCertificates()
+    .then(res => {
+      const enc = {} as any;
+      const sig = {} as any;
+      Object.keys(res).forEach(key => {
+        const [prefix, realName] = key.match(/[A-Z][a-z]*/g) as string[];
+        if (prefix.includes('Enc')) {
+          enc[`${realName}Cert`] = res[key];
+        } else {
+          sig[`${realName}Cert`] = res[key];
+        }
+      });
+      drawCert(enc, CertSeriesIndex.ENC);
+      drawCert(sig, CertSeriesIndex.SIG);
+      loading(false);
+    }).catch(() => {
+      loading(false);
+    });
 }
 
 // 证书信息显示
-function drawCert(webData: any): void {
+function drawCert(webData: any, drawToIndex: CertSeriesIndex): void {
   // 证书信息
+  const serverInfo = deepClone(serverInfoTemplate);
   serverInfo[0].value = webData.ServerCert.Issuer;
   serverInfo[1].value = webData.ServerCert.Subject;
   serverInfo[2].value =
@@ -145,6 +181,7 @@ function drawCert(webData: any): void {
   certificateSigningRequest.value = webData.ServerCert.CertificateSigningRequest ? true : false;
 
   // 根证书
+  const rootCredentialData = deepClone(rootCredentialDataTemplate);
   if (RootCert) {
     rootCredentialDataShow.value = true;
     rootCredentialData[0].value = RootCert.Issuer;
@@ -159,13 +196,20 @@ function drawCert(webData: any): void {
   }
   // 中间证书
   const intermediateCert = webData.IntermediateCert;
-  drawMediateCert(intermediateCert);
+  const interCertInfo = drawMediateCert(intermediateCert);
 
+  const newValue = [...certList.value] as ICertSeries[];
+  newValue[drawToIndex] = {
+    server: serverInfo,
+    middle: interCertInfo,
+    root: rootCredentialData,
+  };
+  certList.value = newValue;
   showCert.value = true;
 }
 
 function drawMediateCert(intermediateCert: any) {
-  middleCredentialData.value = [];
+  const middleCredentialData = [] as ICertInfo[][];
   if (intermediateCert && JSON.stringify(intermediateCert) !== '{}') {
     for (const key of intermediateCert) {
       const item: ICertInfo[] = [
@@ -191,9 +235,10 @@ function drawMediateCert(intermediateCert: any) {
           value: key.SerialNumber,
         },
       ];
-      middleCredentialData.value.push(item);
+      middleCredentialData.push(item);
     }
   }
+  return middleCredentialData;
 }
 
 // 打开导入证书弹窗
@@ -224,45 +269,95 @@ function chooseUploadType(type: string) {
 <template>
   <div id="SSLCert" class="page-view">
     <div class="certificate module">
-      <el-button
-        v-if="!isSystemLock"
-        id="webSslButton"
-        v-privil.security
-        type="primary"
-        class="button-ssl"
-        @click="openCertDialog"
-      >
-        {{ $t('COMMON_CER_UPLOAD') }}
-      </el-button>
+      <el-tabs v-model="activeName">
+        <el-tab-pane v-for="tab in tabList" :key="tab.name" :label="tab.label" :name="tab.name">
+          <el-button
+            v-if="!isSystemLock"
+            id="webSslButton"
+            v-privil.security
+            type="primary"
+            class="button-ssl"
+            @click="openCertDialog"
+          >
+            {{ $t('COMMON_CER_UPLOAD') }}
+          </el-button>
+          <template v-if="activeName === 'intl' && certList[0]">
+            <!-- 证书信息 -->
+            <Certificate
+              v-show="showCert"
+              :title="'SERVICE_WBS_SERVER_CRE_INFO'"
+              :data="certList[0].server"
+            ></Certificate>
+            <!-- 中间证书信息 -->
+            <Certificate
+              v-for="(cert, index) in certList[0].middle"
+              v-show="showCert"
+              :key="index"
+              :title="'SERVICE_WBS_MIDDLE_CRE_INFO'"
+              :data="cert"
+            ></Certificate>
+            <!-- 根证书信息 -->
+            <Certificate
+              v-show="rootCredentialDataShow && showCert"
+              :title="'SERVICE_WBS_ROOT_CRE_INFO'"
+              :data="certList[0].root"
+            ></Certificate>
+          </template>
+          <template v-else-if="activeName === 'gm'">
+            <template v-if="certList[1]">
+              <!-- 证书信息 -->
+              <Certificate
+                v-show="showCert"
+                :title="'CERT_GM_ENC'"
+                :data="certList[1].server"
+              ></Certificate>
+              <!-- 中间证书信息 -->
+              <Certificate
+                v-for="(cert, index) in certList[1].middle"
+                v-show="showCert"
+                :key="index"
+                :title="'SERVICE_WBS_MIDDLE_CRE_INFO'"
+                :data="cert"
+              ></Certificate>
+              <!-- 根证书信息 -->
+              <Certificate
+                v-show="rootCredentialDataShow && showCert"
+                :title="'SERVICE_WBS_ROOT_CRE_INFO'"
+                :data="certList[1].root"
+              ></Certificate>
+            </template>
+            <template v-if="certList[2]">
+              <!-- 证书信息 -->
+              <Certificate
+                v-show="showCert"
+                :title="'CERT_GM_SIG'"
+                :data="certList[2].server"
+              ></Certificate>
+              <!-- 中间证书信息 -->
+              <Certificate
+                v-for="(cert, index) in certList[2].middle"
+                v-show="showCert"
+                :key="index"
+                :title="'SERVICE_WBS_MIDDLE_CRE_INFO'"
+                :data="cert"
+              ></Certificate>
+              <!-- 根证书信息 -->
+              <Certificate
+                v-show="rootCredentialDataShow && showCert"
+                :title="'SERVICE_WBS_ROOT_CRE_INFO'"
+                :data="certList[2].root"
+              ></Certificate>
+            </template>
+          </template>
+        </el-tab-pane>
+      </el-tabs>
 
-      <div v-if="isPresetCert" id="presetCertTip" class="preset-cert">
-        <AlarmAlert v-if="true" :content="$t('PRESET_CERT_TIP')" />
-      </div>
-      <!-- 证书信息 -->
-      <Certificate
-        v-show="showCert"
-        :title="'SERVICE_WBS_SERVER_CRE_INFO'"
-        :data="serverInfo"
-      ></Certificate>
-      <!-- 中间证书信息 -->
-      <Certificate
-        v-for="(cert, index) in middleCredentialData"
-        v-show="showCert"
-        :key="index"
-        :title="'SERVICE_WBS_MIDDLE_CRE_INFO'"
-        :data="cert"
-      ></Certificate>
-      <!-- 根证书信息 -->
-      <Certificate
-        v-show="rootCredentialDataShow && showCert"
-        :title="'SERVICE_WBS_ROOT_CRE_INFO'"
-        :data="rootCredentialData"
-      ></Certificate>
     </div>
   </div>
   <ServerCertDialog
     v-if="showUploadServerCert"
-    :data="serverInfo[0].value"
+    :is-gm="activeName === 'gm'"
+    :data="certList[activeName === 'intl' ? 0 : 1].server[0].value"
     @close="dialogClose"
   ></ServerCertDialog>
   <Dialog ref="dialogRef" :config="dialogConfig" @close="dialogClose">
@@ -284,7 +379,7 @@ function chooseUploadType(type: string) {
       </div>
     </template>
   </Dialog>
-  <CustomCertDialog v-if="showUploadCustomCert" @close="dialogClose"></CustomCertDialog>
+  <CustomCertDialog v-if="showUploadCustomCert" :is-gm="activeName === 'gm'" @close="dialogClose"></CustomCertDialog>
 </template>
 
 <style lang="scss" scoped>
@@ -302,10 +397,7 @@ function chooseUploadType(type: string) {
 
   .button-ssl {
     margin-bottom: 8px;
-  }
-
-  .preset-cert {
-    padding: 8px 0;
+    margin-top: 16px;
   }
 }
 .upload-select-dialog {

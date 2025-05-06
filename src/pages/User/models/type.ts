@@ -287,3 +287,15 @@ export interface ICertInfo {
   label: string;
   value: string;
 }
+
+export interface ICertSeries {
+  server: ICertInfo[];
+  middle: ICertInfo[][];
+  root: ICertInfo[];
+}
+
+export enum CertSeriesIndex {
+  SSL = 0,
+  ENC = 1,
+  SIG = 2,
+}
