@@ -610,8 +610,8 @@
   "SERVICE_VNC_LABEL": "Настройки VNC",
   "SERVICE_SNMP_FUNCTION": "Настройки SNMP",
   "SERVICE_KVM_ABLE_LABEL": "KVM",
-  "SERVICE_KVM_DISABLE_LABEL": "Отключите горячие клавиши KVM во время загрузки BIOS",
-  "SERVICE_VNC_DISABLE_LABEL": "Отключите горячие клавиши VNC во время загрузки BIOS",
+  "SERVICE_KVM_DISABLE_LABEL": "Выключить горячие клавиши KVM-консоль во время загрузки BIOS",
+  "SERVICE_VNC_DISABLE_LABEL": "Выключить горячие клавиши VNC-клиента во время загрузки BIOS",
   "SERVICE_TIME_OUT_MINUTES": "Период тайм-аута (мин)",
   "SERVICE_LOCAL_KVM": "Локальная KVM-консоль",
   "SERVICE_AUTO_DISABLE_KVM": "Отключать локальную KVM при запуске виртуальной консоли",
@@ -2760,5 +2760,5 @@
   "TELEMETRY_RECEIVER_INFORMATION": "Данные получателя",
   "TELEMETRY_RECEIVER_ADDRESS": "Адрес получателя",
   "TELEMETRY_TEST_TIPS": "Настройки наблюдаемости не сохранены. Сохраните настройки перед тестированием.",
-  "TELEMETRY_TLS_MODE": "Компания TLS"
+  "TELEMETRY_TLS_MODE": "Режим аутентификации TLS"
 }

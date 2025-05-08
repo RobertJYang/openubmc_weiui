@@ -22,6 +22,46 @@ import GlobalStoreService from '@/services/gloabal-store-service';
 import Dialog from '@/components/Dialog/Dialog.vue';
 import { getStoreData } from '@/utils/composition';
 import { hostItemT } from '@/model/Maintance/systemlog-interface';
+import type { CheckboxValueType } from 'element-plus';
+
+const npuTypeDialogRef = ref();
+const checkAll = ref(false);
+const isIndeterminate = ref(false);
+const npuType = ref([] as any);
+const npuTypeList = [
+  {
+    id: 0,
+    value: 'Blackbox',
+    label: traduction('NPU_OPTION_BLACKBOX'),
+  },
+  {
+    id: 1,
+    value: 'Device',
+    label: traduction('NPU_OPTION_DEVICE'),
+  },
+];
+
+const handleCheckAllChange = (val: CheckboxValueType) => {
+  if (val) {
+    npuType.value = ['Blackbox', 'Device'];
+    npuTypeDialogRef.value.enable();
+  } else {
+    npuType.value = [];
+    npuTypeDialogRef.value.disable();
+  }
+  isIndeterminate.value = false;
+};
+
+const handleCheckTypeChange = (value: CheckboxValueType[]) => {
+  if (value.length === 0) {
+    npuTypeDialogRef.value.disable();
+  } else {
+    npuTypeDialogRef.value.enable();
+  }
+  const checkedCount = value.length;
+  checkAll.value = checkedCount === npuTypeList.length;
+  isIndeterminate.value = checkedCount > 0 && checkedCount < npuTypeList.length;
+};
 
 const globalStoreService = new GlobalStoreService();
 const errorMsg = traduction('COMMON_FAILED');
@@ -43,6 +83,14 @@ const npuDialogConfig = reactive({
   type: 'warning',
   content: '',
   title: traduction('COMMON_CONFIRM'),
+});
+const npuTypeDialogConfig = reactive({
+  id: 'NPUTypeTip',
+  type: 'warning',
+  content: '',
+  title: traduction('COMMON_DOWN'),
+  okButton: { id: 'npu_type_download_button', label: traduction('COMMON_DOWN') },
+  cancelButton: { id: 'npu_type_cancel_button' }
 });
 let timer: any[] = [];
 
@@ -189,7 +237,8 @@ function changePCIe(item: any) {
 function download(item: any) {
   const id = item.id;
   if (id === 'NPU') {
-    npuDialogRef.value.show();
+    npuTypeDialogRef.value.show();
+    initNPUType();
     npuSelectItem.value = item;
     return;
   }
@@ -221,6 +270,13 @@ function download(item: any) {
       showElMessage('error', traduction('SYSTEM_LOG_SERIAL_PORT_MEG'));
     }
   }
+}
+
+function initNPUType() {
+  npuTypeDialogRef.value.disable();
+  npuType.value = [];
+  checkAll.value = false;
+  isIndeterminate.value = false;
 }
 
 // SDI点击下载 获取下载地址
@@ -279,6 +335,13 @@ function hostLogDownload(item: hostItemT) {
       item.down = false;
     });
 }
+function closeNPUTypeModal(reason: boolean) {
+  if (reason) {
+    npuDialogRef.value.show();
+  }
+  npuTypeDialogRef.value.disable();
+  npuTypeDialogRef.value.hide();
+}
 function closeNPUModal(reason: boolean) {
   if (reason) {
     npuDialogRef.value.hide();
@@ -293,11 +356,14 @@ function closeNPUModal(reason: boolean) {
         return;
       }
       item.down = true;
-      let url = reqPath.maintance.systemlog.downloadNpuLog;
       let npuId =
         ((Number(item.title.slice(3).split('-')[0]) - 1) * 2) +
         Number(item.title.slice(3).split('-')[1]);
-      getDownloadUrl(url, { NpuId: npuId })
+      const includeDev = npuType.value.includes('Device');
+      const url = `/UI/Rest/Maintenance/SystemDiagnostic/${includeDev ? 'DownloadNPUDeviceLog' : 'DownloadNpuLog'}`;
+      const params = includeDev ? { NpuId: npuId, LogType: npuType.value } : { NpuId: npuId };
+      item.fileName = includeDev ? 'npu_device_log.tar.gz' : 'npu.tar.gz';
+      getDownloadUrl(url, params)
         .then((data: any) => {
           item.showProgress = true;
           sessionStorage.setItem('npuLogProgressUrl', data.url);
@@ -757,6 +823,37 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
+    <!-- NPU弹窗1信息 -->
+    <Dialog ref="npuTypeDialogRef" :config="npuTypeDialogConfig" @close="closeNPUTypeModal">
+      <template #other>
+        <div class="dialog-content">
+          <div class="dialog-check-content">
+            <div class="check-title">
+              <div>{{ $t('NPU_TYPE_PROMPT') }}</div>
+            </div>
+            <div class="check-content">
+              <el-checkbox
+                id="check-all"
+                class="dialog-check-box"
+                v-model="checkAll"
+                :indeterminate="isIndeterminate"
+                @change="handleCheckAllChange"
+              >
+                {{ $t('ALARM_EVENT_ALL') }}
+              </el-checkbox>
+              <el-checkbox-group
+                v-model="npuType"
+                @change="handleCheckTypeChange"
+              >
+                <el-checkbox v-for="npuItem in npuTypeList" :key="npuItem" :id="npuItem.value" :label="npuItem.label" :value="npuItem.value">
+                  {{ $t(npuItem.label) }}
+                </el-checkbox>
+              </el-checkbox-group>
+            </div>
+          </div>
+        </div>
+      </template>
+    </Dialog>
     <!-- NPU弹窗信息 -->
     <Dialog ref="npuDialogRef" :config="npuDialogConfig" @close="closeNPUModal">
       <template #other>
@@ -1007,6 +1104,36 @@ onUnmounted(() => {
   .title {
     font-size: 16px;
     font-weight: 600;
+  }
+}
+.dialog-content {
+  .dialog-check-content {
+    display: flex;
+    .check-title {
+      max-width: 110px;
+      white-space: nowrap;
+      margin-right: 24px;
+      div {
+        line-height: 32px;
+        height: 32px;
+      }
+    }
+    
+    :deep(.el-checkbox__inner)::before{
+      top: 3px;
+      left: 3px;
+    }
+    .dialog-check-box {
+      margin-right: 24px;
+    }
+    :deep(.el-checkbox-group){
+      .el-checkbox{
+        margin-right: 24px;
+      }
+      :nth-last-child(1){
+        margin-right: 0;
+      }
+    }
   }
 }
 </style>
