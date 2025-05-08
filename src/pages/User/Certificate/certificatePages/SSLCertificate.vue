@@ -47,6 +47,7 @@ const tabList = [
   },
 ] as const;
 
+const availableTabs = ref<any>([tabList[0]]);
 type TabNames = typeof tabList[number]['name'];
 
 const activeName = ref<TabNames>('intl');
@@ -149,6 +150,9 @@ function webGetInit() {
     .then(res => {
       const enc = {} as any;
       const sig = {} as any;
+      if (res.GmTlsSupported) {
+        availableTabs.value = [...tabList];
+      }
       Object.keys(res).forEach(key => {
         const [prefix, realName] = key.match(/[A-Z][a-z]*/g) as string[];
         if (prefix.includes('Enc')) {
@@ -157,8 +161,12 @@ function webGetInit() {
           sig[`${realName}Cert`] = res[key];
         }
       });
-      drawCert(enc, CertSeriesIndex.ENC);
-      drawCert(sig, CertSeriesIndex.SIG);
+      if (enc.ServerCert?.length > 0) {
+        drawCert(enc, CertSeriesIndex.ENC);
+      }
+      if (sig.ServerCert?.length > 0) {
+        drawCert(sig, CertSeriesIndex.SIG);
+      }
       loading(false);
     }).catch(() => {
       loading(false);
@@ -270,7 +278,7 @@ function chooseUploadType(type: string) {
   <div id="SSLCert" class="page-view">
     <div class="certificate module">
       <el-tabs v-model="activeName">
-        <el-tab-pane v-for="tab in tabList" :key="tab.name" :label="tab.label" :name="tab.name">
+        <el-tab-pane v-for="tab in availableTabs" :key="tab.name" :label="tab.label" :name="tab.name">
           <el-button
             v-if="!isSystemLock"
             id="webSslButton"
@@ -357,7 +365,7 @@ function chooseUploadType(type: string) {
   <ServerCertDialog
     v-if="showUploadServerCert"
     :is-gm="activeName === 'gm'"
-    :data="certList[activeName === 'intl' ? 0 : 1].server[0].value"
+    :data="certList[activeName === 'intl' ? 0 : 1]?.server?.[0]?.value ?? ''"
     @close="dialogClose"
   ></ServerCertDialog>
   <Dialog ref="dialogRef" :config="dialogConfig" @close="dialogClose">

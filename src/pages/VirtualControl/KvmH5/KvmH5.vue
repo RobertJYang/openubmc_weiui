@@ -1672,11 +1672,11 @@ watch(capsLockState, initCapsLock);
     
     @media screen and (max-width: 1280px) {
       .float-toolbar {
-        padding-left: 0;
-        padding-right: 0;
+        padding-left: 24px;
+        padding-right: 24px;
       }
       .main-menu > li {
-        width: 40px !important;
+        width: 60px !important;
         span {
           font-size: 8px !important;
         }
@@ -1684,11 +1684,11 @@ watch(capsLockState, initCapsLock);
     }
     @media screen and (min-width: 1281px) and (max-width: 1366px) {
       .float-toolbar {
-        padding-left: 20px;
-        padding-right: 20px;
+        padding-left: 24px;
+        padding-right: 24px;
       }
       .main-menu > li {
-        width: 40px !important;
+        width: 60px !important;
         span { 
           font-size: 8px !important;
         }
@@ -1700,7 +1700,7 @@ watch(capsLockState, initCapsLock);
         padding-right: 40px;
       }
       .main-menu > li {
-        width: 40px !important;
+        width: 60px !important;
         span {
           font-size: 8px !important;
         }
