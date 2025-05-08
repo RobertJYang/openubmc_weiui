@@ -11,6 +11,8 @@ import ClearableIcon from '@/components/ClearableIcon/ClearableIcon.vue';
 import LoginRules from '@/components/LoginRules/LoginRules.vue';
 import Schema from 'async-validator';
 import PullDownTriangle from '@/components/PullDownTriangle/PullDownTriangle.vue';
+import { getPwdCheck } from '@/apps/app-bmc/Login/login-service';
+import { deepClone } from '@/utils/utils';
 
 const ldapData: any = inject('ldapData');
 
@@ -53,6 +55,7 @@ const changeData = {};
 
 // 登录接口
 const loginInterface = ['Web', 'Redfish', 'SSH'];
+let showCheckList = reactive([] as any[]);
 const roleOptions = [
   {
     value: 'Administrator',
@@ -160,34 +163,57 @@ function resetControlValue(key: string, value: string) {
   computeSaveState();
 }
 
+function getCheckList(list: string[], originList: string[]): string[] {
+  const showList = [] as any[];
+  for (let index = 0; index < list.length; index++) {
+    if (originList.findIndex((item) => { return item === list[index] }) !== -1) {
+      showList.push(list[index]);
+    }
+  }
+  return showList;
+}
+
 // 更新组件的值
 function reInitData(data: ILdapUserGroup) {
-  const _data = JSON.parse(JSON.stringify(toRaw(data)));
-  groupInfo.groupName = _data.Name;
-  groupInfo.password = '';
-  secondFailedMsg.value = '';
+  getPwdCheck()
+    .then((res: any) => {
+      if (res.data.AllowedLoginInterfaces?.RemoteGroup && res.data.AllowedLoginInterfaces?.RemoteGroup?.length > 0) {
+        showCheckList = getCheckList(res.data.AllowedLoginInterfaces.RemoteGroup, loginInterface);
+      } else {
+        showCheckList = deepClone(loginInterface);
+      }
+    })
+    .catch(() => {
+      showCheckList = deepClone(loginInterface);
+    })
+    .finally(() => {
+      const _data = JSON.parse(JSON.stringify(toRaw(data)));
+      groupInfo.groupName = _data.Name;
+      groupInfo.password = '';
+      secondFailedMsg.value = '';
 
-  if (ldapData.type === 'add') {
-    groupInfo.groupName = '';
-    groupInfo.groupFolder = '';
-    groupInfo.interface = [...loginInterface];
-    groupInfo.role = roleOptions[2].value;
-    checkList.value = [];
-  } else {
-    const roleId = roleOptions.filter(item => item.value === _data.RoleID)[0]?.value;
-    groupInfo.groupFolder = _data.Folder;
-    groupInfo.role = roleId;
-    groupInfo.interface = _data.LoginInterface;
-    groupInfo.loginRule = _data.LoginRule as never[];
-    checkList.value = _data.LoginRule;
-  }
+      if (ldapData.type === 'add') {
+        groupInfo.groupName = '';
+        groupInfo.groupFolder = '';
+        groupInfo.interface = [...showCheckList];
+        groupInfo.role = roleOptions[2].value;
+        checkList.value = [];
+      } else {
+        const roleId = roleOptions.filter(item => item.value === _data.RoleID)[0]?.value;
+        groupInfo.groupFolder = _data.Folder;
+        groupInfo.role = roleId;
+        groupInfo.interface = _data.LoginInterface;
+        groupInfo.loginRule = _data.LoginRule as never[];
+        checkList.value = _data.LoginRule;
+      }
 
-  // 清除变更对象
-  Object.keys(changeData).forEach(key => {
-    delete changeData[key];
-  });
+      // 清除变更对象
+      Object.keys(changeData).forEach(key => {
+        delete changeData[key];
+      });
 
-  baseData = JSON.stringify(toRaw(groupInfo));
+      baseData = JSON.stringify(toRaw(groupInfo));
+    });
 }
 
 // 保存组数据
@@ -280,7 +306,7 @@ function createParam() {
     param.LoginRule = groupInfo.loginRule;
   }
   if (changeData['interface']) {
-    param.LoginInterface = groupInfo.interface;
+    param.LoginInterface = getCheckList(groupInfo.interface, showCheckList);
   }
   return param;
 }
@@ -391,7 +417,7 @@ watch(
           @change="recordDataChange('interface', groupInfo.interface)"
         >
           <el-checkbox
-            v-for="item in loginInterface"
+            v-for="item in showCheckList"
             :id="'ck' + item"
             :key="item"
             :label="item"
