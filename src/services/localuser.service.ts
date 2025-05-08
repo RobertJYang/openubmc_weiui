@@ -156,6 +156,7 @@ export default class LocaluserService {
     minPwdLen: number;
     firstLoginEnabled: boolean;
     localNamePattern: any;
+    allowedLoginInterfaces: any;
   }> {
     return new Promise((resolve, reject) => {
       $http
@@ -180,6 +181,7 @@ export default class LocaluserService {
             emergencyLoginUser: res.data.EmergencyLoginUser,
             minPwdLen: res.data.MinimumPasswordLength,
             firstLoginEnabled: res.data.InitialPasswordNeedModify,
+            allowedLoginInterfaces: res.data.AllowedLoginInterfaces || {},
             localNamePattern: escapedStr || '',
           });
         })
@@ -278,6 +280,7 @@ export default class LocaluserService {
             firstLoginResetSupport,
             minPwdLen: resArr[1].minPwdLen,
             localNamePattern: resArr[1].localNamePattern,
+            allowedLoginInterfaces: resArr[1].allowedLoginInterfaces,
           };
           resolve(result);
         })
@@ -319,6 +322,7 @@ export default class LocaluserService {
             snmpv3PwdInit,
             minPwdLen: resArr[0].minPwdLen,
             localNamePattern: resArr[0].localNamePattern,
+            allowedLoginInterfaces: resArr[0].allowedLoginInterfaces,
           };
           resolve(result);
         })
