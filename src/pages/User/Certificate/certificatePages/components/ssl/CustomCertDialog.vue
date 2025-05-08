@@ -113,7 +113,7 @@ const uploadConfig = reactive({
 } as IUploadConfig);
 
 const uploadConfig2 = reactive({
-  id: 'certUpload',
+  id: 'certUpload2',
   action: '',
   headers: {
     From: 'WebUI',
@@ -319,7 +319,7 @@ onMounted(() => {
           >
             <el-input
               v-model="gmSigPassword"
-              v-addId.input="'certPassword'"
+              v-addId.input="'certPassword2'"
               v-clearable
               clearable
               :placeholder="$t('LOGIN_PASSWORD_TIP')"
