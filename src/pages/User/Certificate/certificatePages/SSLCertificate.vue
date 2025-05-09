@@ -161,10 +161,10 @@ function webGetInit() {
           sig[`${realName}Cert`] = res[key];
         }
       });
-      if (enc.ServerCert?.length > 0) {
+      if (enc.ServerCert) {
         drawCert(enc, CertSeriesIndex.ENC);
       }
-      if (sig.ServerCert?.length > 0) {
+      if (sig.ServerCert) {
         drawCert(sig, CertSeriesIndex.SIG);
       }
       loading(false);
