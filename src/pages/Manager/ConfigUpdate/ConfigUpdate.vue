@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { traduction, getErrorTranslate } from '@/utils/language';
-import { computed, onUnmounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
 import { UploadFile } from 'element-plus/es/components/upload/src/upload';
@@ -39,6 +39,7 @@ const importState = ref(true);
 const importCtrlRef = ref();
 const curOperator = ref('');
 const secondPwd = ref('');
+const isInit = ref(true);
 let fileName = '';
 
 // Dialog弹出框配置
@@ -245,6 +246,7 @@ function getImportTask(url: string) {
 
 // 导出前是否显示弹窗信息
 function exportConfig() {
+  isInit.value = false;
   curOperator.value = 'export';
   if (isIrm) {
     exportData();
@@ -292,6 +294,7 @@ function exportData() {
   configExport().then((res: any) => {
     const response = res.data;
     exportProgress.errorMsg = '';
+    sessionStorage.setItem('configExportUrl', response.url);
     preProgress(response.url);
     openNotification({
       title: traduction('COMMON_EXPORTING'),
@@ -314,6 +317,10 @@ function downloadConfig(url: string) {
       message: traduction('CONFIG_EXPORT_SUCCESS'),
       icon: notificationIcons.success as any,
     });
+  }).catch(error => {
+    if (!isInit.value) {
+      throw error;
+    }
   });
 }
 
@@ -324,8 +331,20 @@ function preProgress(url: string) {
       const res = response.data;
       if (res.prepare_progress === 100 && res.state === 'Completed') {
         exportProgress.value = 100;
+        sessionStorage.removeItem('configExportUrl');
         downloadConfig('/tmp/web/config.json');
       } else if (res.state === 'Running' || res.state === 'Starting') {
+        if (isInit.value) {
+          isInit.value = false;
+          setButtonsState(true);
+          exportProgress.show = true;
+          exportProgress.value = 0;
+          openNotification({
+            title: traduction('COMMON_EXPORTING'),
+            message: traduction('CONFIG_EXPORTING'),
+            icon: UploadingIcon as any,
+          });
+        }
         // 重复查询的条件1.进度没有达到100%， 当前状态是running，starting
         exportProgress.value = res.prepare_progress;
         setTimeout(() => {
@@ -406,6 +425,13 @@ function closeNotification() {
 
 const unWatchLock = watch(isSystemLocked, (newVal: any) => {
   data.disabled = newVal;
+});
+
+onMounted(() => {
+  const url = sessionStorage.getItem('configExportUrl');
+  if (url) {
+    preProgress(url);
+  }
 });
 
 onUnmounted(() => {
