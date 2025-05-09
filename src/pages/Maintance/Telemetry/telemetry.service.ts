@@ -12,7 +12,7 @@ import $http from '@/utils/http-service';
 export function getTelemetryInfo(): any {
   return new Promise((resolve, reject) => {
     $http
-      .get('/UI/Rest/Observability')
+      .get('/UI/Rest/ObservabilityService')
       .then((res: any) => {
         resolve(res);
       })
@@ -25,7 +25,7 @@ export function getTelemetryInfo(): any {
 export function telemetrySave(params: any): any {
   return new Promise((resolve, reject) => {
     $http
-      .patch('/UI/Rest/Observability', params)
+      .patch('/UI/Rest/ObservabilityService', params)
       .then((res: any) => {
         resolve(res);
       })
@@ -38,7 +38,7 @@ export function telemetrySave(params: any): any {
 export function telemetrySendTest(params: any): any {
   return new Promise((resolve, reject) => {
     $http
-      .post('/UI/Rest/Observability/SubmitTestTelemetryData', params)
+      .post('/UI/Rest/ObservabilityService/SubmitTestTelemetryData', params)
       .then((res: any) => {
         resolve(res);
       })
