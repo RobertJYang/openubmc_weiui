@@ -112,8 +112,8 @@ function parseCpuData(data: any): ICpuTableRow {
     processorState: enabledSetting ? 'CPU_COMMON_ENABLE' : 'CPU_COMMON_DISABLE',
     position,
     hbmCapacityMiB: hbmCapacityMiB ? `${hbmCapacityMiB} MB` : undefined,
-    hbmWidthBits: hbmWidthBits ? `${hbmWidthBits} bit` : undefined,
-    hbmSpeedsMHz: hbmSpeedsMHz ? `${hbmSpeedsMHz} MHz` : undefined
+    hbmWidthBits: hbmWidthBits ? `${hbmWidthBits} bits` : undefined,
+    hbmSpeedsMHz: hbmSpeedsMHz ? `${hbmSpeedsMHz} MT/s` : undefined
   };
 }
 

@@ -122,7 +122,7 @@ let isSystemLock = computed(() => {
 });
 
 const cerUploadRef = ref();
-const hasUserConfigPrivil = checkPrivil(UserPrivil.userConfig);
+const hasUserConfigPrivil = checkPrivil(UserPrivil.diagnosis);
 const globalStoreService = new GlobalStoreService();
 const dialogRef = ref();
 const commonDialogRef = ref();
