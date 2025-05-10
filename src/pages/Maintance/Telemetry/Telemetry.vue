@@ -87,6 +87,7 @@
         :data="srcData.data"
         :is-system-lock="isSystemLock"
         :has-permission="hasUserConfigPrivil"
+        :enabled="formTelemetry.state"
         @operate-change="tableChange"
       ></TelemetryTable>
     </div>
@@ -400,8 +401,7 @@ function test(data: { num: number }) {
       loading(false);
       const code = error?.data?.error[0]?.code;
       if (code) {
-        const errorMessage = code + '.errorMessage';
-        showFailedMessage(traduction(errorMessage));
+        showFailedMessage(getErrorTranslate(code));
         return;
       }
       showFailedMessage();

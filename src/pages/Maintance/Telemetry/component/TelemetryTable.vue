@@ -140,7 +140,7 @@
           </a>
           <a
             :id="`test${scope.row.num}`"
-            :class="{ 'not-allow': !props.hasPermission }"
+            :class="{ 'not-allow': !props.hasPermission || !scope.row.enabled || !props.enabled }"
             class="operate test"
             @click="test(scope.row)"
           >
@@ -196,6 +196,10 @@ const props = defineProps({
     required: true,
     type: Boolean,
   },
+  enabled: {
+    required: true,
+    type: Boolean,
+  }
 });
 const emits = defineEmits(['operateChange']);
 const popoverVisible = reactive({
@@ -244,7 +248,7 @@ function save(row: any) {
   emits('operateChange', params);
 }
 function test(row: any) {
-  if (!props.hasPermission) {
+  if (!props.hasPermission || !row.enabled || !props.enabled) {
     return;
   }
   const params = {
