@@ -802,7 +802,7 @@ function pcieChange(value:any, type: string) {
         <div class="item-inner">
           <div class="pcie-name name">
             <div id="sdiBeforeText" class="before-text">
-              <el-tooltip placement="top" :content="`SDI${labelValue.npu}`">
+              <el-tooltip placement="top" :content="`SDI${labelValue.sdi}`">
                 <el-select
                   v-model="labelValue.sdi"
                   v-addId.select="'sdiSelect'"

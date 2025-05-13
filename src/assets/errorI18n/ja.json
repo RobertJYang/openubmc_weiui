@@ -779,5 +779,9 @@
   "PasswordPatternCheckFailed": {
     "type": "error",
     "errorMessage": "パスワードの正規表現検証に失敗しました。"
+  },
+  "ResetOperationFailedVRD": {
+    "type": "error",
+    "errorMessage": "VRDはアップグレードしているので、少々お待ちください。"
   }
 }

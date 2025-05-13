@@ -170,7 +170,7 @@
       <el-select
         id="checkRate"
         v-model="rate.label"
-        v-addI.select="'checkRate'"
+        v-addId.select="'checkRate'"
         :placeholder="rate.label"
         :teleported="false"
         @change="checkChange"
