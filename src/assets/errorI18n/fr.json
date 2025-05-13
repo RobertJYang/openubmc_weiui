@@ -779,5 +779,9 @@
   "PasswordPatternCheckFailed": {
     "type": "error",
     "errorMessage": "La vérification par expression régulière du mot de passe a échoué."
+  },
+  "ResetOperationFailedVRD": {
+    "type": "error",
+    "errorMessage": "Mise à niveau du VRD…"
   }
 }

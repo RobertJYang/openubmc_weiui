@@ -767,5 +767,9 @@
   "PasswordPatternCheckFailed": {
     "type": "error",
     "errorMessage": "密码正则校验失败"
+  },
+  "ResetOperationFailedVRD": {
+    "type": "error",
+    "errorMessage": "正在升级VRD，请稍后再试。"
   }
 }

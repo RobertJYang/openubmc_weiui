@@ -767,5 +767,9 @@
   "PasswordPatternCheckFailed": {
     "type": "error",
     "errorMessage": "Password regular expression verification failed."
+  },
+  "ResetOperationFailedVRD": {
+    "type": "error",
+    "errorMessage": "Upgrading the VRD …"
   }
 }
