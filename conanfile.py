@@ -19,7 +19,9 @@ class WebUIConan(ConanBase):
     homepage = "https://www.huawei.com/"
     description = ""
     chost = None
-    settings = "os", "arch"
+    settings = None
+    options = None
+    default_options = None
 
     def build(self):
         self.run(f"npm install")
@@ -32,3 +34,6 @@ class WebUIConan(ConanBase):
             self.copy("permissions.ini", src="public")
         # 切换dist为工作目录
         self.copy("*", src="dist", dst="opt/bmc/web/htdocs/")
+    
+    def package_info(self):
+        pass

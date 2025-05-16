@@ -69,11 +69,12 @@ export function createDriver(bodyData: any, isRaid: boolean, driverNode: DriverN
   const isEPD = Boolean(bodyData.IsEPD);
   const bootEnabled = bodyData.BootEnabled;  
   const bootPriority = bodyData.BootPriority || null;
+  const position = isEmptyProperty(bodyData.Position);
   return new Driver(
     interType, healthState, manufacturer, model, serialNumber, firmwareVersion, mediaType, temperature,
     firmwareStatus, sasAddress0, sasAddress1, capacity, capableSpeed, negotiatedSpeed, powerState,
     hotspareType, construction, patrolState, indicator, powerSupply, wearRate, partNum, resourceOwner,
-    isRaid, diskSpeed, isEPD, driverNode.getRaidType, bootEnabled, bootPriority, estimatedRemainingLifespan,
+    isRaid, diskSpeed, isEPD, driverNode.getRaidType, bootEnabled, bootPriority, estimatedRemainingLifespan, position
   );
 }
 
