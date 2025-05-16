@@ -19,8 +19,8 @@ const fansRoutes: Array<RouteRecordRaw> = [
     component: () => import('@/pages/System/Fans/Sensor.vue'),
   },
   {
-    path: 'navigate/system/fans',
-    redirect: 'navigate/system/fans/fans-info',
+    path: '/navigate/system/fans',
+    redirect: '/navigate/system/fans/fans-info',
   },
 ];
 export default fansRoutes;

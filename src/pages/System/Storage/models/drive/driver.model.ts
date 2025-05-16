@@ -42,6 +42,7 @@ export class Driver {
   private bootPriority: IOptions;
   private patrolStateEn?: any;
   private estimatedRemainingLifespan: [string, string];
+  private position: [string, string];
 
   constructor(
     interType: string,
@@ -74,6 +75,7 @@ export class Driver {
     bootEnabled: boolean,
     bootPriority: string,
     estimatedRemainingLifespan: string,
+    position: string,
   ) {
     this.setStatus(interType, manufacturer, model, serialNumber,
       firmwareVersion, mediaType, temperature, sasAddress0, sasAddress1, capacity);
@@ -93,6 +95,7 @@ export class Driver {
     this.estimatedRemainingLifespan = ['ESTIMATED_LIFESPAN', estimatedRemainingLifespan];
     this.bootEnabled = ['STORE_BOOT_DISK', DriveStaticModel.getIsBootDisk(bootEnabled)];    
     this.bootPriority = DriveStaticModel.getInstance().getBootPriority(bootPriority);
+    this.position = ['OTHER_POSITION', position];
     // 只有Raid卡下面才会显示的属性
     if (isRaid) {
       this.construction = ['FDM_CONSTRUCTION_STATE', construction];
