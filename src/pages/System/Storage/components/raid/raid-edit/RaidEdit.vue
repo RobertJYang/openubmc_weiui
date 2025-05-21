@@ -173,6 +173,7 @@
         v-addId.select="'checkRate'"
         :placeholder="rate.label"
         :teleported="false"
+        class="tiSelect"
         @change="checkChange"
       >
         <el-option
