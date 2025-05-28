@@ -4,23 +4,22 @@ import { reactive, ref, computed, onMounted } from 'vue';
 import { showElMessage, getMessageId } from '@/utils/utils';
 import { traduction, getErrorTranslate } from '@/utils/language';
 import { getStoreData, loading, showFailedMessage } from '@/utils/composition';
-import passTpcm from '@/assets/common/image/tpcm/pass-tpcm.svg';
-import notPassTpcm from '@/assets/common/image/tpcm/not-pass-tpcm.svg';
 import serviceClosedTpcm from '@/assets/common/image/tpcm/service-closed-tpcm.svg';
-import { IconRemind } from '@computing/opendesign-icons';
+import pass from '@/assets/common/image/tpcm/pass-tpcm.svg';
+import fail from '@/assets/common/image/tpcm/not-pass-tpcm.svg';
 
-import {
-  updateService,
-  getTpcmService,
-  getTPCMDetailedInfo,
-  getTPCMBasicInfo,
-  setTpcmService
-} from './tpcm.service';
+import { getHardwareIdentity, getSecureBoot, getTPCMBasicInfo, getTPCMDetailedInfo, getTpcmService, setTpcmService } from './tpcm.service';
 import { UserPrivil, SecondAuthorityFail } from '@/model/base-enum';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
-import { VALID_BASELINE, IP_REGEX_V4, IPV6, DOMAIN_NAME } from '@/utils/regular';
+import { DOMAIN_NAME, IP_REGEX_V4, IPV6 } from '@/utils/regular';
+import { IdentityEntry, SecureBootEntry, TpcmTabName } from './tpcm.datatype';
+import BootMetrics from './components/BootMetrics.vue';
+import SecureBoot from './components/SecureBoot.vue';
+import HardwareIdent from './components/HardwareIdent.vue';
+
 const noPwd = getStoreData('loct', 'nopwd');
 const store = useStore();
+const secureBootSupported = getStoreData('loct', 'sbootspt');
 const isPrivileges = checkPrivil(UserPrivil.userConfig);
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
@@ -31,43 +30,53 @@ const tpcmBasicInfo = reactive([
   {
     label: 'TPCM_PRODUCT_NAME',
     id: 'ProductName',
-    content: ''
+    content: '',
   },
   {
     label: 'TPCM_PRODUCT_MODEL',
     id: 'ProductModel',
-    content: ''
+    content: '',
   },
   {
     label: 'TPCM_PRODUCT_VERSION',
     id: 'ProductVersion',
-    content: ''
+    content: '',
   },
   {
     label: 'TPCM_MANUFACTURER',
     id: 'ProductManufacturer',
-    content: ''
+    content: '',
   },
   {
     label: 'TPCM_TCM_VENDOR',
     id: 'TCMManufacturer',
-    content: ''
+    content: '',
   },
   {
     label: 'TPCM_TCM_VERSION',
     id: 'TCMVersion',
-    content: ''
+    content: '',
+  },
+  {
+    label: 'TPCM_LICENSE_TYPE',
+    id: 'LicenseType',
+    content: '',
+  },
+  {
+    label: 'TPCM_EXPIRED_TIME',
+    id: 'ExpiredTime',
+    content:'',
   }
 ]);
 // 基本信息右侧图片
 const trustContent = reactive({
   trustedUrl: serviceClosedTpcm,
-  isPass: false
 });
 
-const basicResInfoData = ref({});
+const basicResInfoData = ref<any>({});
 const ipAddressPreData = ref('');
 const tsbEnableStatus = ref(0);
+const activeName = ref<TpcmTabName>(TpcmTabName.BOOT_METRICS);
 
 const tpcmConfigData = reactive({
   initMeasureState: false,
@@ -76,11 +85,8 @@ const tpcmConfigData = reactive({
   initAlertControlState: false
 });
 const isStart = ref(false);
-const isTrusted = ref(false);
-const updateSave = ref(true);
-const trustText = ref('TPCM_TRUST_STATE');
-const trustResultText = ref('TPCM_TRUST_LEVEL_HIGH');
-const tpcmParams = reactive({});
+const isTrusted = ref<boolean | null>(null);
+const tpcmParams = reactive<any>({});
 const srcData = reactive({
   data: [],
   state: {
@@ -89,42 +95,43 @@ const srcData = reactive({
     paginated: false
   }
 });
-const updateBoxVisible = ref(false);
-const updateBoxBasicVisible = ref(false);
-const pswVisible = ref(false);
+
+const secureSrc = reactive({
+  data: [],
+  state: {
+    searched: false,
+    sorted: false,
+    paginated: false
+  }
+});
+
+const hardwareSrc = reactive({
+  data: [],
+  state: {
+    searched: false,
+    sorted: false,
+    paginated: false
+  }
+});
+
+const detailTrusted = ref<boolean | null>(null);
+const secureTrusted = ref<boolean | null>(null);
+const hardwareTrusted = ref<boolean | null>(null);
+const detailTrustedResultText = ref('');
+const secureTrustedResultText = ref('');
+const hardwareTrustedResultText = ref('');
+
 const dialogVisible = ref(false);
 const configVisible = ref(false);
 const dialogConfig = reactive({
   title: 'TPCM_CONFIG',
   content: '',
-  id: 'configBox'
+  id: 'configBox',
 });
-const updateBox = reactive({
-  title: 'TPCM_UPDATE',
-  content: '',
-  id: 'updateBox'
-});
-const privil = getStoreData('loct', 'privil');
-const hasConfigUsers = privil.includes('UserConfigEnabled');
-let updateTip: string = '';
-const baselinePreValue = ref('');
-let updateItem = reactive({
-  MeasuredObject: '',
-  ActualDigest: ''
-});
-const passwordDialog = ref();
+
 const configDialog = ref();
-let param = reactive({});
-const updateBasicRef = ref();
-const ipAddressControl = ref('');
-const basicForm = reactive({
-  baselinePreValue: ''
-});
-const basicRules = reactive({
-  baselinePreValue: [
-    { validator: baseVaild, message: traduction('COMMON_FORMAT_ERROR'), trigger: 'blur' }
-  ]
-});
+let param = reactive<any>({});
+
 const configForm = reactive({
   controlState: true,
   measureState: true,
@@ -160,13 +167,6 @@ function validateIp46AndDomin(rule: any, value: any, callback: any) {
     }
   }
 }
-function baseVaild(rule: any, value: any, callback: any) {
-  if (value === '') {
-    return null;
-  }
-  const result = VALID_BASELINE.test(value);
-  return result;
-}
 
 // tpcm获取基本信息
 function getTpcmbasicData() {
@@ -175,11 +175,7 @@ function getTpcmbasicData() {
     .then((res: any) => {
       basicResInfoData.value = res.data;
       tpcmBasicInfo.forEach(item => {
-        if (item.id === 'ProductName') {
-          item.content = traduction('TPCM_PRODUCT_NAME_VALUE');
-        } else if (item.id === 'TCMManufacturer') {
-          item.content = traduction('TPCM_TCM_VENDOR_VALUE');
-        } else {
+        if (!['LicenseType', 'ExpiredTime'].includes(item.id)) {
           item.content = basicResInfoData.value[item.id];
         }
       });
@@ -210,69 +206,85 @@ function getTpcmServiceData(firstInter?: boolean) {
       tpcmParams['MeasureEnable'] = Boolean(res.data.MeasureEnable);
       tpcmParams['MeasureControlPolicy'] = Boolean(res.data.MeasureControlPolicy);
       tpcmParams['TrustedCenterServerAddr'] = res?.data?.TrustedCenterServerAddr;
+      processExtraBsisc(res);
     })
     .catch((error: any) => {
       loading(false);
     });
 }
+
 // 获取tpcm详细信息
 function getTPCMDetailedInfoData() {
   loading(true);
-  getTPCMDetailedInfo()
-    .then((res: any) => {
+  Promise.all([
+    getTPCMDetailedInfo().catch(() => Promise.resolve([])),
+    secureBootSupported ? getSecureBoot().catch(() => Promise.resolve([])) : Promise.resolve([]),
+    secureBootSupported ? getHardwareIdentity().catch(() => Promise.resolve([])) : Promise.resolve([]),
+  ])
+    .then(([detail, secure, hardware]: any) => {
       loading(false);
-      const response = res.data.Members;
-      srcData.data = response;
-      getTrustedStatus(srcData.data);
+      srcData.data = detail;
+      secureSrc.data = secure;
+      hardwareSrc.data = hardware;
+      getTrustedStatus(detail, secure, hardware);
     })
     .catch((error: any) => {
       loading(false);
     });
 }
+
+function processExtraBsisc(res: any): void {
+  tpcmBasicInfo.forEach((item)=> {
+    if (item.id === 'LicenseType') {
+      if (res.data.LicenseType === 1) {
+        item.content = 'LICENSE_TYPE_TEST';
+      } else if (res.data.LicenseType === 3) {
+        item.content = 'LICENSE_TYPE_TPCM_AND_TSB';
+      } else {
+        item.content = '';
+      }
+    }
+
+    if (item.id === 'ExpiredTime') {
+      item.content = res.data.ExpiredTime ? res.data.ExpiredTime : '';
+    }
+  });
+}
+
 function getTrustContent(enableStatus: number): void {
   // 未开启
   if (!enableStatus) {
-    trustText.value = 'TPCM_TRUST_SERVICE_NOSTART';
     trustContent.trustedUrl = serviceClosedTpcm;
     isStart.value = false;
   } else if (enableStatus && !tpcmConfigData.initMeasureState) {
-    trustText.value = 'TPCM_TRUST_MESURE_OFF';
     trustContent.trustedUrl = serviceClosedTpcm;
     isStart.value = false;
   } else {
     // 开启
-    trustText.value = 'TPCM_TRUST_STATE';
     isStart.value = true;
   }
 }
 
 // 获取可信状态
-function getTrustedStatus(arr: any[]) {
-  if (arr.length > 0) {
-    isTrusted.value = !Boolean(arr.find(item => !item.IsMatch));
-    if (tsbEnableStatus.value && isTrusted.value && tpcmConfigData.initMeasureState) {
-      trustContent.trustedUrl = passTpcm;
-      trustContent.isPass = true;
-      trustResultText.value = 'TPCM_TRUST_LEVEL_HIGH';
-    } else if (tsbEnableStatus.value && !isTrusted.value && tpcmConfigData.initMeasureState) {
-      trustContent.trustedUrl = notPassTpcm;
-      trustContent.isPass = false;
-      trustResultText.value = 'TPCM_TRUST_LEVEL_LOW';
-    } else if (tsbEnableStatus.value && !tpcmConfigData.initMeasureState) {
-      trustContent.trustedUrl = serviceClosedTpcm;
-    } else {}
+function getTrustedStatus(detail: any, secure: SecureBootEntry[], hardware: IdentityEntry[]) {
+  if (detail.length > 0 && tpcmConfigData.initMeasureState) {
+    detailTrusted.value = !Boolean(detail.find((item: any) => !item.IsMatch));
+    detailTrustedResultText.value = detailTrusted.value ? 'TPCM_TRUST_LEVEL_HIGH' : 'TPCM_TRUST_LEVEL_LOW';
   }
-}
-
-function generateBaselineData(): void {
-  if (
-    !baseVaild([], basicForm.baselinePreValue, '') ||
-    !basicForm.baselinePreValue ||
-    !updateItem.ActualDigest
-  ) {
-    updateSave.value = false;
+  if (secure.length > 0) {
+    secureTrusted.value = secure.every(item => item.verificationResult === 0);
+    secureTrustedResultText.value = secureTrusted.value ? 'TPCM_TRUST_LEVEL_HIGH' : 'TPCM_TRUST_LEVEL_LOW';
+  }
+  if (hardware.length > 0) {
+    hardwareTrusted.value = hardware.every(item => item.compareResult === 0);
+    hardwareTrustedResultText.value = hardwareTrusted.value ? 'TPCM_TRUST_LEVEL_HIGH' : 'TPCM_TRUST_LEVEL_LOW';
+  }
+  
+  isTrusted.value = [detailTrusted, secureTrusted, hardwareTrusted].every(item => !(item.value === false));
+  if (isTrusted.value) {
+    trustContent.trustedUrl = pass;
   } else {
-    updateSave.value = true;
+    trustContent.trustedUrl = fail;
   }
 }
 
@@ -326,72 +338,7 @@ function configSaveFn(res: { reason: boolean; password: string }) {
   }
   saveTpcmConfig(res.password);
 }
-function showUpdateBox(item: any) {
-  if (!item.ActualDigest) {
-    updateSave.value = false;
-  }
-  // 系统锁定和非管理员用户不可刷新
-  if (isSystemLock.value || !hasConfigUsers) {
-    return;
-  }
-  if (item.MeasuredObject === 'Bios') {
-    updateTip = 'TPCM_UPDATE_BIOS_TIP';
-  } else {
-    updateTip = 'TPCM_UPDATE_OTHER_TIP';
-  }
-  updateItem = item;
-  basicForm.baselinePreValue = item.ActualDigest;
-  updateBoxVisible.value = true;
-  updateBoxBasicVisible.value = true;
-}
 
-// 基准值
-function updateClose(type: string) {
-  if (noPwd) {
-    saveTpcmUpdate({ measuredObject: updateItem.MeasuredObject });
-  } else if (type === 'save') {
-    passwordDialog.value.show();
-  } else {
-    baselinePreValue.value = updateItem.ActualDigest;
-    updateSave.value = true;
-  }
-  updateBoxBasicVisible.value = false;
-}
-
-// 二次认证
-function pswSave(res: { reason: boolean; password: string }) {
-  if (res.reason) {
-    saveTpcmUpdate({ measuredObject: updateItem.MeasuredObject, password: res.password });
-  } else {
-    passwordDialog.value.hide();
-  }
-}
-
-function saveTpcmUpdate(params: { [key: string]: any }) {
-  param = {};
-  if (!noPwd) {
-    param['ReauthKey'] = window.btoa(params.password);
-  }
-  
-  const successText =
-    params.measuredObject === 'Bios' ? 'TPCM_UPDATE_BIOS_SUCCESS' : 'TPCM_UPDATE_OTHER_SUCCESS';
-  getFirmwareParameter(params.measuredObject);
-  // 调用刷新的方法
-  updateService(param)
-    .then((res: any) => {
-      showElMessage('success', traduction(successText));
-      getTpcmServiceData(true);
-    })
-    .catch((error: any) => {
-      const errors = getMessageId(error.data);
-      if (error && errors?.length > 0) {
-        const errorId = errors[0].code;
-        const errorMsg = getErrorTranslate(errorId as string);
-        showFailedMessage(errorMsg);
-      }
-    });
-  passwordDialog.value.hide();
-}
 function saveTpcmConfig(secPwd?: string) {
   // 若是非免密登录，需要添加二次认证参数
   param = {};
@@ -432,39 +379,6 @@ function saveTpcmConfig(secPwd?: string) {
           }
         }
       });
-  });
-}
-function getFirmwareParameter(item: string) {
-  const resultArr = [
-    {
-      name: 'Bios',
-      paramKey: 'BiosStandardDigest'
-    },
-    {
-      name: 'Shim',
-      paramKey: 'ShimStandardDigest'
-    },
-    {
-      name: 'Grub',
-      paramKey: 'GrubStandardDigest'
-    },
-    {
-      name: 'Grub.Cfg',
-      paramKey: 'GrubCfgStandardDigest'
-    },
-    {
-      name: 'Kernel',
-      paramKey: 'KernelStandardDigest'
-    },
-    {
-      name: 'Initrd',
-      paramKey: 'InitrdStandardDigest'
-    }
-  ];
-  resultArr.forEach((ele, i) => {
-    if (ele.name === item) {
-      param[ele.paramKey] = basicForm.baselinePreValue;
-    }
   });
 }
 
@@ -508,119 +422,60 @@ onMounted(() => {
             </el-form-item>
           </el-form>
         </div>
-        <div class="trust-state-show">
+        <div v-if="isTrusted !== null" class="trust-state-show">
           <div class="trust-status">
             <img :src="trustContent.trustedUrl" alt="" />
-            <span class="trust-text">
-              <div class="trust-title">{{ traduction(trustText) }}</div>
-              <div
-                v-if="isStart"
-                class="iconContent"
-                :class="{ 'tpcm-pass': trustContent.isPass, 'tpcm-no-pass': !trustContent.isPass }"
-              >
-                {{ traduction(trustResultText) }}
-              </div>
-            </span>
+            <div class="trust-status-text">
+              <span class="trust-text">
+                <el-tooltip :content="$t('TPCM_TRUST_STATE') ">
+                  <div class="trust-title">{{ $t('TPCM_TRUST_STATE') }}</div>
+                </el-tooltip>
+                <el-tag :type="detailTrusted ? 'success' : 'danger'">{{ $t(detailTrustedResultText) }}</el-tag>
+              </span>
+              <span v-if="secureBootSupported" class="trust-text">
+                <el-tooltip :content="$t('TPCM_SECURE_STATE')">
+                  <div class="trust-title">{{ $t('TPCM_SECURE_STATE') }}</div>
+                </el-tooltip>
+                <el-tag :type="secureTrusted ? 'success' : 'danger'">{{ $t(secureTrustedResultText) }}</el-tag>
+              </span>
+              <span v-if="secureBootSupported" class="trust-text">
+                <el-tooltip :content="$t('TPCM_HARDWARE_STATE')">
+                  <div class="trust-title">{{ $t('TPCM_HARDWARE_STATE') }}</div>
+                </el-tooltip>
+                <el-tag :type="hardwareTrusted ? 'success' : 'danger'">{{ $t(hardwareTrustedResultText) }}</el-tag>
+              </span>
+            </div>
           </div>
         </div>
       </div>
     </div>
     <div class="tpcmTableBox">
-      <div class="contentTitle">{{ $t('TPCM_DETAILS') }}</div>
-      <el-alert
-        :title="$t('TPCM_BASELINE_TIP')"
-        type="info"
-        show-icon
-        v-if="
-          tsbEnableStatus !== 0 &&
-          srcData.data &&
-          srcData.data.length &&
-          tpcmConfigData.initMeasureState
-        "
-        :closable="false"
-      />
-      <div id="sensorTableComponent">
-        <el-table
-          :data="srcData.data"
-          v-addId.table="'tableComponent'"
-          border
-          resizable
-          v-if="tsbEnableStatus !== 0 && tpcmConfigData.initMeasureState"
-        >
-          <el-table-column min-width="15%" :label="$t('TPCM_MEASURED_TARGET')">
-            <template #default="scope">
-              <span class="id">
-                {{ scope.row.MeasuredObject === '' ? '- -' : scope.row.MeasuredObject }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column min-width="15%" show-overflow-tooltip :label="$t('TPCM_VERSION')">
-            <template #default="scope">
-              <span class="id">{{ scope.row.Version === '' ? '- -' : scope.row.Version }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column min-width="15%" :label="$t('TPCM_PLATFORM_STATUS_REGISTER')">
-            <template #default="scope">
-              <span class="id">{{ scope.row.PCR === '' ? '- -' : scope.row.PCR }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column
-            min-width="25%"
-            :label="$t('TPCM_ACTUAL_MEASUREMENT_VALUE')"
-          >
-            <template #default="scope">
-              <span class="overFlow" v-addTooltip.td>
-                {{ scope.row.ActualDigest === '' ? '- -' : scope.row.ActualDigest }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column min-width="15%" :label="$t('TPCM_BASE_VALUE')">
-            <template #default="scope">
-              <span class="overFlow" v-addTooltip.td>
-                {{ scope.row.StandardDigest === '' ? '- -' : scope.row.StandardDigest }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column min-width="10%" :label="$t('TPCM_CONSISTENCY')">
-            <template #default="scope">
-              <span
-                class="match-text"
-                :class="{ 'item-pass': scope.row.IsMatch, 'item-no-pass': !scope.row.IsMatch }"
-              >
-                {{ scope.row.IsMatch ? $t('TPCM_TRUST_YES') : $t('TPCM_TRUST_NO') }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column min-width="15%" :label="$t('TPCM_BASE_VALUE_UPDATE')">
-            <template #default="scope">
-              <span
-                v-if="
-                  scope.row.MeasuredObject !== 'TPCM_FW' &&
-                  scope.row.MeasuredObject !== 'UBoot' &&
-                  scope.row.MeasuredObject !== 'Rootfs'
-                "
-                class="update"
-                :class="{ disabled: isSystemLock || !isPrivileges }"
-                :id="'update' + scope.row.id"
-                @click="showUpdateBox(scope.row)"
-              >
-                {{ $t('TPCM_UPDATE') }}
-              </span>
-            </template>
-          </el-table-column>
-          <template #empty>
-            <TableNoData />
-          </template>
-        </el-table>
-      </div>
-      <div v-if="tsbEnableStatus === 0" class="noStartService">
-        <img class="monitorChartNoData" src="@/assets/common/image/no-data.svg" />
-        <div class="noDataText">{{ $t('TPCM_TRUST_NO_DATA_TEXT') }}</div>
-      </div>
-      <div v-if="!tpcmConfigData.initMeasureState && tsbEnableStatus !== 0" class="noStartService">
-        <img class="monitorChartNoData" src="@/assets/common/image/no-data.svg" />
-        <div class="noDataText">{{ $t('TPCM_TRUST_MESURE_OFF_TEXT') }}</div>
-      </div>
+      <div class="contentTitle">{{ $t('FDM_INFO') }}</div>
+      <el-tabs v-model="activeName">
+        <el-tab-pane :label="$t('TPCM_DETAILS')" :name="TpcmTabName.BOOT_METRICS">
+          <BootMetrics
+            :tsb-enable-status="tsbEnableStatus"
+            :is-privileges="isPrivileges"
+            :src-data="srcData"
+            :is-system-lock="isSystemLock"
+            :tpcm-config-data="tpcmConfigData"
+          ></BootMetrics>
+        </el-tab-pane>
+        <el-tab-pane 
+          v-if="secureBootSupported"
+          :label="$t('TPCM_SECURE_BOOT')" :name="TpcmTabName.SECURE_BOOT">
+          <SecureBoot
+            :src-data="secureSrc"
+          ></SecureBoot>
+        </el-tab-pane>
+        <el-tab-pane
+          v-if="secureBootSupported"
+          :label="$t('TPCM_HARDWARE_IDENT')" :name="TpcmTabName.HARDWARE_ID">
+          <HardwareIdent
+            :src-data="hardwareSrc"
+          ></HardwareIdent>
+        </el-tab-pane>
+      </el-tabs>
     </div>
     <!-- 配置界面 -->
     <div v-if="dialogVisible" v-reqKeepAlive.dialog>
@@ -680,52 +535,6 @@ onMounted(() => {
       </el-dialog>
       <SecondPassword ref="configDialog" @close="configSaveFn" />
     </div>
-    <!-- 刷新界面 -->
-    <div v-if="updateBoxVisible" v-reqKeepAlive.dialog>
-      <el-dialog
-        :id="updateBox.id"
-        v-model="updateBoxBasicVisible"
-        :title="$t(updateBox.title)"
-        width="30%"
-      >
-        <div>
-          <el-alert
-            :title="$t(updateTip)"
-            type="info"
-            show-icon
-            :closable="false"
-            class="alertDiv"
-          />
-          <el-form label-width="auto" ref="updateBasicRef" :rules="basicRules" :model="basicForm">
-            <el-form-item :label="$t('TPCM_BASE_VALUE_LABEL')" prop="baselinePreValue">
-              <el-input
-                id="baselineVal"
-                v-model="basicForm.baselinePreValue"
-                clearable
-                @change="generateBaselineData"
-                maxlength="64"
-              ></el-input>
-            </el-form-item>
-          </el-form>
-        </div>
-        <template #footer>
-          <span>
-            <el-button
-              id="webOkBut"
-              type="primary"
-              :disabled="!updateSave"
-              @click="updateClose('save')"
-            >
-              {{ $t('COMMON_SAVE') }}
-            </el-button>
-            <el-button id="webCancelBut" @click="updateClose('cancel')">
-              {{ $t('ALARM_CANCEL') }}
-            </el-button>
-          </span>
-        </template>
-      </el-dialog>
-      <SecondPassword ref="passwordDialog" @close="pswSave" />
-    </div>
   </div>
 </template>
 
@@ -736,6 +545,16 @@ onMounted(() => {
   flex-direction: column;
   min-height: calc(100vh - 174px);
   padding-right: 24px;
+
+  .contentTitle {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 20px;
+    font-size: 16px;
+    color: #282b33;
+    line-height: 16px;
+  }
+  
   .blue-alert {
     margin-bottom: 16px;
     display: flex;
@@ -769,31 +588,20 @@ onMounted(() => {
       padding: 0px 24px 0px 0px;
     }
   }
-  .alertDiv {
-    margin-bottom: 16px;
-  }
-  .pageTitle {
-    margin-bottom: 20px;
-    font-weight: bold;
-  }
 
   #trustedCompute {
     background-color: #fefefe;
     padding: 32px;
     border-radius: 4px;
     margin-bottom: 16px;
-    .contentTitle {
-      display: block;
-      font-weight: bold;
-      margin-bottom: 20px;
-      font-size: 16px;
-      color: #282b33;
-      line-height: 16px;
-    }
+
     .trust-content {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      :deep(.el-tag) {
+        min-width: 40px !important;
+      }
     }
     .textInfo {
       flex: 1;
@@ -812,12 +620,17 @@ onMounted(() => {
         }
       }
 
+      :deep(.el-form-item) {
+        margin-bottom: 0 !important;
+      }
+
       :deep(.el-form-item__label) {
-        font-size: 14px;
+        font-size: 12px;
+        min-width: 120px;
         color: #9ea4b3;
       }
       .content {
-        font-size: 14px;
+        font-size: 12px;
         color: var(--o-text-color-primary);
       }
     }
@@ -830,18 +643,36 @@ onMounted(() => {
       text-align: center;
       line-height: 14px;
     }
+
+    @media screen and (min-width: 1600px) {
+      .trust-status {
+        min-width: 472px;
+      }
+    }
+
     .trust-status {
-      margin: 0 148px;
+      padding: 0 16px;
       display: flex;
       justify-content: center;
       align-items: center;
       flex-direction: column;
+      .trust-status-text {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
       .trust-text {
         display: flex;
         color: #000;
+        justify-content: space-between;
+        gap: 8px;
         font-size: 14px;
         .trust-title {
           font-size: 12px;
+          max-width: 200px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
           letter-spacing: 0;
           line-height: 16px;
         }
@@ -868,62 +699,6 @@ onMounted(() => {
     }
   }
 
-  .tpcmTableBox {
-    padding: 32px;
-    background-color: #fefefe;
-    border-radius: 4px;
-    flex: 1;
-    #tpcmTable {
-      margin-top: 18px;
-    }
-    .contentTitle {
-      font-size: 16px;
-      font-weight: bold;
-      margin-bottom: 20px;
-    }
-    .noDataBox {
-      padding-top: 48px;
-      text-align: center;
-      font-size: 14px;
-      color: #727885;
-      .noData {
-        text-align: center;
-        background: url('@/assets/common/image/no-data.svg') no-repeat center center;
-        width: 100%;
-        height: 100px;
-        margin-bottom: 12px;
-      }
-    }
-    .noStartService {
-      margin-top: 50px;
-      text-align: center;
-      .monitorChartNoData {
-        opacity: 0.7;
-      }
-    }
-    .noDataText {
-      color: #9ea4b3;
-      font-size: 14px;
-      margin-top: 17px;
-    }
-    .update {
-      margin-right: 14px;
-      color: var(--o-color-primary);
-      cursor: pointer;
-      &:hover {
-        color: var(--o-color-primary-secondary);
-      }
-      &.disabled {
-        color: #999;
-        cursor: not-allowed;
-        text-decoration: none;
-      }
-    }
-    #baselineTip {
-      width: 100%;
-    }
-  }
-
   .match-text {
     font-size: 12px;
     color: var(--el-color-white);
@@ -931,13 +706,6 @@ onMounted(() => {
     line-height: 12px;
     padding: 4px 8px;
     border-radius: 2px;
-  }
-  .item-pass {
-    background: #7adfa0;
-  }
-
-  .item-no-pass {
-    background: #f45c5e;
   }
 
   .icon-pass {
@@ -950,6 +718,15 @@ onMounted(() => {
   }
   .configAlert {
     margin-left: 36px;
+  }
+}
+.tpcmTableBox {
+  padding: 32px;
+  background-color: #fefefe;
+  border-radius: 4px;
+  flex: 1;
+  :deep(.el-tabs__content) {
+    margin-top: 16px;
   }
 }
 .overFlow {
@@ -976,7 +753,7 @@ onMounted(() => {
     .alertStyle {
       background: #e2f1fc;
       border: 0 solid #6cbfff;
-      box-shadow: 0 0 2px 0 rgba (0, 0, 0, 0.1);
+      box-shadow: 0 0 2px 0 rgba(0, 0, 0, 0.1);
       border-radius: 2px;
       font-size: 12px;
       color: #282b33;
@@ -997,25 +774,6 @@ onMounted(() => {
     .alertStyle {
       width: 100%;
     }
-  }
-}
-
-.selct {
-  :deep(.el-tag) {
-    align-items: center;
-    .el-tag__content {
-      font-family: HarmonyOS_Sans_SC_Medium;
-      font-size: 12px;
-      color: #000000;
-      .el-select__tags-text {
-        line-height: 24px;
-      }
-    }
-    .el-icon {
-      line-height: 16px;
-    }
-
-    height: 24px;
   }
 }
 </style>

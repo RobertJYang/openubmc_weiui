@@ -241,6 +241,8 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'rmcpspt', res.rmcpSupported || false);
   setStoreData('loct', 'platform', res.armSupport ? 'Arm' : 'x86');
   setStoreData('loct', 'customizedId', res.customizedId || 0);
+  setStoreData('loct', 'tpcmspt', res.tpcmSupport || false);
+  setStoreData('loct', 'sbootspt', res.secureBootVerificationEnabled || false); 
   setStoreData('loct', 'powerState', res.powerState);
   setStoreData(
     'loct',
