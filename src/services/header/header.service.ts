@@ -54,6 +54,7 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.usbSupport = data.USBSupported;
       result.tceSupport = data.TCESupported;
       result.tpcmSupport = data.TPCMSupported;
+      result.secureBootVerificationEnabled = data.SecureBootVerificationEnabled;
       result.customeCertFlag = data.CustomeCertFlag;
       result.powerPredictSupported = data.PowerPredictSupported; 
       result.multihostSupported = data.MultihostSupported; 

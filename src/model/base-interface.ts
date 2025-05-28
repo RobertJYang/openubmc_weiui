@@ -36,6 +36,7 @@ export interface IGeneric {
   ibmaRunning: boolean;
   tceSupport: boolean;
   tpcmSupport: boolean;
+  secureBootVerificationEnabled: boolean;
   copyRight: string;
   currentTime: string;
   customizedId: number;

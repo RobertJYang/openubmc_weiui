@@ -42,6 +42,8 @@ const DEFAULT_USER_INFO = {
   partityspt: null,
   nopwd: null,
   platform: null,
+  tpcmspt: null,
+  sbootspt: null,
   privil: [],
   twofac: null,
   isLogin: null,
