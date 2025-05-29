@@ -9,6 +9,7 @@ const { getResolution, getWebStyle } = useHome();
 const multihost = getStoreData('loct', 'multihost');
 const resolution = getResolution;
 const webStyle = getWebStyle();
+const locale = getStoreData('loct', 'locale');
 const props = defineProps({
   data: {
     type: Object,
@@ -21,6 +22,24 @@ const props = defineProps({
 const { data } = toRefs(props);
 const router = useRouter();
 let resourceData = data?.value?.data;
+let memResource = [
+  {
+    label: 'OTHER_RAID_CARD',
+    value: resourceData.Storage?.RaidControllerNum ?? '--'
+  },
+  {
+    label: 'HOME_LOGICAL_DISK',
+    value: resourceData.Storage?.LogicalDriveNum ?? '--'
+  },
+  {
+    label: 'HOME_PHYSICAL_DISK',
+    value: resourceData.Storage?.PhysicalDriveNum ?? '--'
+  },
+  {
+    label: 'HOME_DISK_COUNT',
+    value: resourceData.Storage?.PhysicalDriveSlotTotalNum ?? '--'
+  }
+];
 
 let resources = reactive([
   {
@@ -65,20 +84,7 @@ let resources = reactive([
     id: 'Store',
     targetNav: '/navigate/system/storage',
     hide: multihost || false,
-    details: [
-      {
-        label: 'OTHER_RAID_CARD',
-        value: resourceData.Storage?.RaidControllerNum ?? '--',
-      },
-      {
-        label: 'HOME_LOGICAL_DISK',
-        value: resourceData.Storage?.LogicalDriveNum ?? '--',
-      },
-      {
-        label: 'HOME_PHYSICAL_DISK',
-        value: resourceData.Storage?.PhysicalDriveNum ?? '--',
-      },
-    ],
+    details: resourceData?.Storage?.PhysicalDriveSlotTotalNum || resourceData?.Storage?.PhysicalDriveSlotTotalNum === 0 ? memResource : memResource.splice(0, 3),
   },
   {
     title: 'HOME_POWER',
@@ -147,6 +153,11 @@ function navigatorToResource(url: string) {
           :id="'homeResource' + item.id"
           :key="item.id"
           class="resource-container"
+          :class="{
+            'special-fan-content': locale === 'ru' && item.title === 'HOME_FAN',
+            'special-power-content': locale === 'fr' && item.title === 'HOME_PROCESSOR',
+            'special-fan1-content': locale === 'fr' && item.title === 'HOME_FAN',
+          }"
           @click="navigatorToResource(item.targetNav)"
           v-show="!item.hide"
         >
@@ -356,7 +367,7 @@ function navigatorToResource(url: string) {
   <template v-if="webStyle === WebStyleType.BEAUTIFUL">
     <div class="dashboard-overview-com-data-beautiful">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
-      <div v-if="resolution === Resolution.SMALL" class="resouce-content-small">
+      <div v-if="resolution !== Resolution.DEFAULT" class="resouce-content-small">
         <div
           v-for="item in resources"
           :id="'homeResource' + item.id"
@@ -499,6 +510,26 @@ function navigatorToResource(url: string) {
   .blank-line {
     margin-bottom: 24px;
   }
+
+  @media screen and (max-width: 1600px) {
+    .special-fan-content {
+      min-width: 210px;
+    }
+    .special-power-content {
+      min-width: 188px;
+    }
+    .special-fan1-content {
+      min-width: 186px;
+    }
+  }
+  @media screen and (max-width: 1599px) {
+    .special-fan-content {
+      min-width: 0px;
+    }
+    .special-power-content {
+      min-width: 0px;
+    }
+  }
 }
 
 .dashboard-overview-com-data-standard {
@@ -533,6 +564,14 @@ function navigatorToResource(url: string) {
       }
       &:nth-child(5) {
         width: 211px;
+      }
+      @media screen and (width: 1280px) {
+        &:nth-child(2) {
+          width: 241px;
+        }
+        &:nth-child(5) {
+          width: 241px;
+        }
       }
       background-color: var(--o-bg-color-light);
       .detail-title {
@@ -769,7 +808,6 @@ function navigatorToResource(url: string) {
       padding: 24px 0px;
       border-radius: 4px;
       width: 392px;
-      height: 206px;
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
@@ -1004,7 +1042,7 @@ function navigatorToResource(url: string) {
       min-width: 184px;
       width: calc(16.6% - 13px);
       margin-right: 16px;
-      height: 196px;
+      min-height: 196px;
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
@@ -1029,7 +1067,7 @@ function navigatorToResource(url: string) {
           .details {
             display: flex;
             align-items: center;
-            height: 100px;
+            min-height: 100px;
             align-items: flex-end;
             .resource-key {
               font-size: 14px;
@@ -1078,7 +1116,7 @@ function navigatorToResource(url: string) {
       flex-direction: column;
       padding-bottom: 16px;
       border-radius: 4px;
-      width: 183px;
+      width: calc((100% - 80px) / 6);
       margin-right: 16px;
       margin-top: 16px;
       &:hover {

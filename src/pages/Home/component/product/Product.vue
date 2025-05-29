@@ -176,7 +176,7 @@ function navigatorToMore() {
         </span>
       </div>
       <div id="homeDetailForm">
-        <template v-if="resolution === Resolution.SMALL">
+        <template v-if="resolution !== Resolution.DEFAULT">
           <DataList :data-list="serverDetail.options" :columns-num="1" />
         </template>
         <template v-else>
