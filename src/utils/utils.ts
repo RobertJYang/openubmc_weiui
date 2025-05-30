@@ -231,6 +231,54 @@ export function transformRole(value: string): string {
     case 'CustomRole4':
       result = traduction('COMMON_ROLE_CUSTOMROLE4');
       break;
+    case 'Custom Role 5':
+    case 'CustomRole5':
+      result = traduction('COMMON_ROLE_CUSTOMROLE5');
+      break;
+    case 'Custom Role 6':
+    case 'CustomRole6':
+      result = traduction('COMMON_ROLE_CUSTOMROLE6');
+      break;
+    case 'Custom Role 7':
+    case 'CustomRole7':
+      result = traduction('COMMON_ROLE_CUSTOMROLE7');
+      break;
+    case 'Custom Role 8':
+    case 'CustomRole8':
+      result = traduction('COMMON_ROLE_CUSTOMROLE8');
+    break;
+    case 'Custom Role 9':
+    case 'CustomRole9':
+      result = traduction('COMMON_ROLE_CUSTOMROLE9');
+      break;
+    case 'Custom Role 10':
+    case 'CustomRole10':
+      result = traduction('COMMON_ROLE_CUSTOMROLE10');
+      break;
+    case 'Custom Role 11':
+    case 'CustomRole11':
+      result = traduction('COMMON_ROLE_CUSTOMROLE11');
+      break;
+    case 'Custom Role 12':
+    case 'CustomRole12':
+      result = traduction('COMMON_ROLE_CUSTOMROLE12');
+      break;
+    case 'Custom Role 13':
+    case 'CustomRole13':
+      result = traduction('COMMON_ROLE_CUSTOMROLE13');
+      break;
+    case 'Custom Role 14':
+    case 'CustomRole14':
+      result = traduction('COMMON_ROLE_CUSTOMROLE14');
+      break;
+    case 'Custom Role 15':
+    case 'CustomRole15':
+      result = traduction('COMMON_ROLE_CUSTOMROLE15');
+      break;
+    case 'Custom Role 16':
+    case 'CustomRole16':
+      result = traduction('COMMON_ROLE_CUSTOMROLE16');
+      break;
     case 'Noaccess':
     case 'NoAccess':
       result = traduction('COMMON_ROLE_NOACCESS');

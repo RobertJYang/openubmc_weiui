@@ -7,6 +7,8 @@ import GlobalStoreService from '@/services/gloabal-store-service';
 import { showElMessage, compareObjectEqual } from '@/utils/utils';
 import { ITableColumns, ISensorsTable, ITableRow, RoleName } from '@/model/base-interface';
 import {
+  addCustomRoleHandler,
+  deleteCustomRoleHandler,
   getPermissionManagementData,
   editPermissionManagementData,
 } from './permission-management.server';
@@ -15,14 +17,29 @@ import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import SecondPassword from '@/components/SecondPassword/SecondPassword.vue';
 import TableNoData from '@/components/TableNoData/TableNoData.vue';
 import { getStoreData } from '@/utils/composition';
+import { getSecurityInfo } from '@/services/security-enhance.service';
+import Dialog from '@/components/Dialog/Dialog.vue';
 
 const globalStoreService = new GlobalStoreService();
 const successMsg = traduction('COMMON_SUCCESS');
 const errorMsg = traduction('COMMON_FAILED');
 const store = useStore();
+const CUSTOM_IDS = [9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 20, 21] as const;
 
 // 权限
 const securityConfig = checkPrivil(UserPrivil.securityConfig);
+const isAdmin = checkPrivil(UserPrivil.userConfig);
+const addCustomEnabled = ref(false);
+const minAvailableId = ref<typeof CUSTOM_IDS[number]>();
+const canAddCustom = computed(
+  () => minAvailableId.value && addCustomEnabled.value && !isSystemLock.value && securityConfig);
+
+const delDialog = ref();
+const delDialogConfig = reactive({
+  title: traduction('ALARM_OK'),
+  content: traduction('SECURITY_DELETE_ROLE_WARNING'),
+});
+
 // 锁定状态
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
@@ -95,7 +112,7 @@ const columns: ITableColumns[] = reactive([
   },
   {
     title: 'COMMON_OPERATE',
-    width: '150px',
+    width: '200px',
     content: 'operation',
   },
 ]);
@@ -103,6 +120,8 @@ const columns: ITableColumns[] = reactive([
 let dataList: ISensorsTable[] = [];
 let tableData: ISensorsTable[] = reactive([]);
 
+type ActionType = 'add' | 'modify' | 'delete';
+const modalFrom = ref<ActionType>();
 let currentPage = ref(1);
 let total = ref(0);
 let pageSize = ref(10);
@@ -114,6 +133,35 @@ let saveIndex: number = -1;
 const nopwd = getStoreData('loct', 'nopwd');
 
 const multihost = computed(() => getStoreData('loct', 'multihost'));
+
+interface RoleConfig {
+  roleName: string;
+  sequence?: number;
+  isOperation?: boolean;
+}
+
+const roleMap: Record<string, RoleConfig> = {
+  [RoleName.administrator]: { roleName: 'COMMON_ROLE_ADMINISTRATOR', sequence: 1 },
+  [RoleName.operator]: { roleName: 'COMMON_ROLE_OPERATOR', sequence: 2 },
+  [RoleName.commonuser]: { roleName: 'COMMON_ROLE_COMMONUSER', sequence: 3 },
+  [RoleName.noAccess]: { roleName: 'COMMON_ROLE_NOACCESS' },
+  [RoleName.customRole1]: { roleName: 'COMMON_ROLE_CUSTOMROLE1', isOperation: true, sequence: 4 },
+  [RoleName.customRole2]: { roleName: 'COMMON_ROLE_CUSTOMROLE2', isOperation: true, sequence: 5 },
+  [RoleName.customRole3]: { roleName: 'COMMON_ROLE_CUSTOMROLE3', isOperation: true, sequence: 6 },
+  [RoleName.customRole4]: { roleName: 'COMMON_ROLE_CUSTOMROLE4', isOperation: true, sequence: 7 },
+  [RoleName.customRole5]: { roleName: 'COMMON_ROLE_CUSTOMROLE5', isOperation: true, sequence: 8 },
+  [RoleName.customRole6]: { roleName: 'COMMON_ROLE_CUSTOMROLE6', isOperation: true, sequence: 9 },
+  [RoleName.customRole7]: { roleName: 'COMMON_ROLE_CUSTOMROLE7', isOperation: true, sequence: 10 },
+  [RoleName.customRole8]: { roleName: 'COMMON_ROLE_CUSTOMROLE8', isOperation: true, sequence: 11 },
+  [RoleName.customRole9]: { roleName: 'COMMON_ROLE_CUSTOMROLE9', isOperation: true, sequence: 12 },
+  [RoleName.customRole10]: { roleName: 'COMMON_ROLE_CUSTOMROLE10', isOperation: true, sequence: 13 },
+  [RoleName.customRole11]: { roleName: 'COMMON_ROLE_CUSTOMROLE11', isOperation: true, sequence: 14 },
+  [RoleName.customRole12]: { roleName: 'COMMON_ROLE_CUSTOMROLE12', isOperation: true, sequence: 15 },
+  [RoleName.customRole13]: { roleName: 'COMMON_ROLE_CUSTOMROLE13', isOperation: true, sequence: 16 },
+  [RoleName.customRole14]: { roleName: 'COMMON_ROLE_CUSTOMROLE14', isOperation: true, sequence: 17 },
+  [RoleName.customRole15]: { roleName: 'COMMON_ROLE_CUSTOMROLE15', isOperation: true, sequence: 18 },
+  [RoleName.customRole16]: { roleName: 'COMMON_ROLE_CUSTOMROLE16', isOperation: true, sequence: 19 },
+};
  
 function getColumns() {
   if (multihost.value) {
@@ -121,7 +169,13 @@ function getColumns() {
   }
 }
 
-function getData(act?: string) {
+function getAbility() {
+  getSecurityInfo().then(res => {
+    addCustomEnabled.value = res?.ExtendedCustomRoleEnabled;
+  });
+}
+
+function getData(act: boolean = false) {
   tableData.splice(0);
 
   // 如果请求过最新数据（为什么是最新：因为这里有编辑操作），那么不再发送请求，直接对现有请求数据做重新组合
@@ -136,8 +190,9 @@ function getData(act?: string) {
       if (data && data.Members) {
         initShowData(data.Members);
         globalStoreService.setValue('isLoading', false);
-
-        if (act === 'edit') {
+        const occupiedIds = data.Members.map((item: any) => item.ID);
+        minAvailableId.value = CUSTOM_IDS.filter(id => !occupiedIds.includes(id))[0];
+        if (act) {
           showElMessage('success', successMsg);
         }
       } else {
@@ -191,58 +246,19 @@ function initShowData(list: any[]) {
 }
 
 // 国际化 角色名称，以及设置可编辑状态
-function getRoleName(id: string) {
-  let roleName = '';
-  let isOperation = false;
-  let sequence = 1;
-  switch (id) {
-    case RoleName.administrator:
-      roleName = 'COMMON_ROLE_ADMINISTRATOR';
-      sequence = 1;
-      break;
-    case RoleName.operator:
-      roleName = 'COMMON_ROLE_OPERATOR';
-      sequence = 2;
-      break;
-    case RoleName.commonuser:
-      roleName = 'COMMON_ROLE_COMMONUSER';
-      sequence = 3;
-      break;
-    case RoleName.noAccess:
-      roleName = 'COMMON_ROLE_NOACCESS';
-      break;
-    case RoleName.customRole1:
-      roleName = 'COMMON_ROLE_CUSTOMROLE1';
-      isOperation = true;
-      sequence = 4;
-      break;
-    case RoleName.customRole2:
-      roleName = 'COMMON_ROLE_CUSTOMROLE2';
-      isOperation = true;
-      sequence = 5;
-      break;
-    case RoleName.customRole3:
-      roleName = 'COMMON_ROLE_CUSTOMROLE3';
-      isOperation = true;
-      sequence = 6;
-      break;
-    case RoleName.customRole4:
-      roleName = 'COMMON_ROLE_CUSTOMROLE4';
-      isOperation = true;
-      sequence = 7;
-      break;
-    default: {
-      break;
-    }
-  }
+function getRoleName(id: RoleName) {
+  let { roleName, isOperation, sequence } = roleMap[id];
+  isOperation = isOperation ?? false;
+  sequence = sequence ?? 1;
   return { roleName, isOperation, sequence };
 }
 
 // 点击编辑、保存、取消
-function action(item: any, state: boolean, index: number, type?: string) {
+function action(item: any, state: boolean, index: number, type?: Exclude<ActionType, 'add'>) {
   if (isSystemLock.value) {
     return;
   }
+  modalFrom.value = type;
   // 点击编辑、取消
   if (!type) {
     if (state) {
@@ -251,11 +267,25 @@ function action(item: any, state: boolean, index: number, type?: string) {
       Object.assign(item, editItem[index]);
     }
     item.isEdit = state;
-  } else if (!setBtnStyle(item, index)) {
-    // 点击保存
+  } else if (!setBtnStyle(item, index) && type === 'modify') {
     saveIndex = index;
     submitForm();
+  } else {
+    saveIndex = index;
+    delDialog.value.show();
   }
+}
+
+function deleteConfirm(reason: boolean): void {
+  if (reason) {
+    if (!nopwd) {
+    // 修改弹窗显示状态
+      passwordDialog.value.show();
+    } else {
+      deleteAction();
+    }
+  }
+  delDialog.value.hide();
 }
 
 // 点击保存
@@ -290,7 +320,66 @@ function reqAction(res?: { reason: boolean; password: string }) {
       // 如果保存成功需要重新获取数据
       dataList = [];
       passwordDialog.value.hide();
-      getData('edit');
+      getData(true);
+    })
+    .catch(() => {
+      passwordDialog.value.setErrorId();
+      passwordDialog.value.clearPassword();
+    });
+}
+
+function addAction(res?: { reason: boolean; password: string }) {
+  const params: any = {
+    ID: minAvailableId.value,
+    BasicConfigEnabled: false,
+    DiagnosisEnabled: false,
+    PowerControlEnabled: false,
+    RemoteControlEnabled: false,
+    SecurityConfigEnabled: false,
+    UserConfigEnabled: false,
+    VMMEnabled: false,
+  };
+
+  if (res?.password) {
+    params.ReauthKey = window.btoa(res.password);
+  }
+
+  addCustomRoleHandler(params)
+    .then(() => {
+      dataList = [];
+      passwordDialog.value.hide();
+      getData(true);
+    })
+    .catch(() => {
+      passwordDialog.value.setErrorId();
+      passwordDialog.value.clearPassword();
+    });
+}
+
+function addCustomRole(): void {
+  modalFrom.value = 'add';
+  if (isSystemLock.value) {
+    return;
+  }
+  if (!nopwd) {
+    passwordDialog.value.show();
+  } else {
+    addAction();
+  }
+}
+
+function deleteAction(res?: { reason: boolean; password: string }): void {
+  const params: any = {};
+
+  if (res?.password) {
+    params.ReauthKey = window.btoa(res.password);
+  }
+
+  deleteCustomRoleHandler(tableData[saveIndex].id, params)
+    .then(() => {
+      dataList = [];
+      passwordDialog.value.hide();
+      getData(true);
     })
     .catch(() => {
       passwordDialog.value.setErrorId();
@@ -301,7 +390,19 @@ function reqAction(res?: { reason: boolean; password: string }) {
 // 点击弹窗中的保存按钮 value:输入框中的密码值
 function interPasswordSave(res: { reason: boolean; password: string }) {
   if (res.reason) {
-    reqAction(res);
+    switch (modalFrom.value) {
+      case 'add':
+        addAction(res);
+        break;
+      case 'modify':
+        reqAction(res);
+        break;
+      case 'delete':
+        deleteAction(res);
+        break;
+      default:
+        break;
+    }
   } else {
     passwordDialog.value.hide();
   }
@@ -322,13 +423,18 @@ function handleCurrentChange(val: number) {
 }
 
 onMounted(() => {
+  getAbility();
   getColumns();
   getData();
 });
 </script>
 
 <template>
-  <div id="authorityManagement" class="permission-management-box">
+  <div id="authorityManagement" class="permission-management-box" :class="{ addCustomBox: canAddCustom }">
+    <el-button
+      v-if="canAddCustom" class="addCustomBtn"
+      type="primary" @click="addCustomRole"
+    >{{ $t('COMMON_ADD_CUSTOMROLE') }}</el-button>
     <div class="content">
       <el-table v-addId.table="'authorityManagementTable'" :data="tableData" border resizable>
         <el-table-column
@@ -359,9 +465,17 @@ onMounted(() => {
                 v-if="scope.row.isEdit"
                 :id="'authoritySave' + scope.row.id"
                 :class="['btn', setBtnStyle(scope.row, scope.$index) ? 'disabled-btn' : '']"
-                @click="action(scope.row, false, scope.$index, 'save')"
+                @click="action(scope.row, false, scope.$index, 'modify')"
               >
                 {{ !scope.row.MySession ? $t('COMMON_SAVE') : '' }}
+              </span>
+              <span
+                v-if="scope.row.isEdit && CUSTOM_IDS.includes(scope.row.id)"
+                :id="'authoritySave' + scope.row.id"
+                class="btn cancel"
+                @click="action(scope.row, false, scope.$index, 'delete')"
+              >
+                {{ !scope.row.MySession ? $t('COMMON_DELETE') : '' }}
               </span>
               <!-- 取消 -->
               <span
@@ -403,6 +517,7 @@ onMounted(() => {
       </el-table>
 
       <SecondPassword ref="passwordDialog" @close="interPasswordSave" />
+      <Dialog ref="delDialog" :config="delDialogConfig" @close="deleteConfirm" />
     </div>
 
     <el-pagination
@@ -427,6 +542,12 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+
+  .addCustomBtn {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+  }
 
   .content {
     padding-bottom: 16px;
@@ -493,5 +614,9 @@ onMounted(() => {
       padding-top: 0;
     }
   }
+}
+.addCustomBox {
+  padding-top: 64px !important;
+  position: relative;
 }
 </style>
