@@ -44,6 +44,54 @@ export const roleList = [
     id: 'NoAccess',
     label: traduction('COMMON_ROLE_NOACCESS'),
   },
+  {
+    id: 'CustomRole5',
+    label: traduction('COMMON_ROLE_CUSTOMROLE5'),
+  },
+  {
+    id: 'CustomRole6',
+    label: traduction('COMMON_ROLE_CUSTOMROLE6'),
+  },
+  {
+    id: 'CustomRole7',
+    label: traduction('COMMON_ROLE_CUSTOMROLE7'),
+  },
+  {
+    id: 'CustomRole8',
+    label: traduction('COMMON_ROLE_CUSTOMROLE8'),
+  },
+  {
+    id: 'CustomRole9',
+    label: traduction('COMMON_ROLE_CUSTOMROLE9'),
+  },
+  {
+    id: 'CustomRole10',
+    label: traduction('COMMON_ROLE_CUSTOMROLE10'),
+  },
+  {
+    id: 'CustomRole11',
+    label: traduction('COMMON_ROLE_CUSTOMROLE11'),
+  },
+  {
+    id: 'CustomRole12',
+    label: traduction('COMMON_ROLE_CUSTOMROLE12'),
+  },
+  {
+    id: 'CustomRole13',
+    label: traduction('COMMON_ROLE_CUSTOMROLE13'),
+  },
+  {
+    id: 'CustomRole14',
+    label: traduction('COMMON_ROLE_CUSTOMROLE14'),
+  },
+  {
+    id: 'CustomRole15',
+    label: traduction('COMMON_ROLE_CUSTOMROLE15'),
+  },
+  {
+    id: 'CustomRole16',
+    label: traduction('COMMON_ROLE_CUSTOMROLE16'),
+  },
 ];
 
 // 首次登录密码修改策略

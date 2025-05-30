@@ -12,6 +12,7 @@ import { loading } from '@/utils/composition';
 import ErrorIcon from '@/components/ErrorIcon/ErrorIcon.vue';
 import ClearableIcon from '@/components/ClearableIcon/ClearableIcon.vue';
 import Schema from 'async-validator';
+import { getPermissionManagementData } from '../../Security/securtyPages/PermissionManagement/permission-management.server';
 
 const store = useStore();
 const pwdMaxLen = getStoreData('loct', 'pml');
@@ -37,7 +38,7 @@ defineExpose({
   save,
 });
 
-const roleOptions = [
+const rawRoleOptions = [
   {
     value: 'Administrator',
     label: traduction('COMMON_ROLE_ADMINISTRATOR'),
@@ -66,7 +67,57 @@ const roleOptions = [
     value: 'Custom Role 4',
     label: traduction('COMMON_ROLE_CUSTOMROLE4'),
   },
+  {
+    value: 'Custom Role 5',
+    label: traduction('COMMON_ROLE_CUSTOMROLE5'),
+  },
+  {
+    value: 'Custom Role 6',
+    label: traduction('COMMON_ROLE_CUSTOMROLE6'),
+  },
+  {
+    value: 'Custom Role 7',
+    label: traduction('COMMON_ROLE_CUSTOMROLE7'),
+  },
+  {
+    value: 'Custom Role 8',
+    label: traduction('COMMON_ROLE_CUSTOMROLE8'),
+  },
+  {
+    value: 'Custom Role 9',
+    label: traduction('COMMON_ROLE_CUSTOMROLE9'),
+  },
+  {
+    value: 'Custom Role 10',
+    label: traduction('COMMON_ROLE_CUSTOMROLE10'),
+  },
+  {
+    value: 'Custom Role 11',
+    label: traduction('COMMON_ROLE_CUSTOMROLE11'),
+  },
+  {
+    value: 'Custom Role 12',
+    label: traduction('COMMON_ROLE_CUSTOMROLE12'),
+  },
+  {
+    value: 'Custom Role 13',
+    label: traduction('COMMON_ROLE_CUSTOMROLE13'),
+  },
+  {
+    value: 'Custom Role 14',
+    label: traduction('COMMON_ROLE_CUSTOMROLE14'),
+  },
+  {
+    value: 'Custom Role 15',
+    label: traduction('COMMON_ROLE_CUSTOMROLE15'),
+  },
+  {
+    value: 'Custom Role 16',
+    label: traduction('COMMON_ROLE_CUSTOMROLE16'),
+  },
 ];
+
+const roleOptions = ref<typeof rawRoleOptions>([]);
 
 const row: any = inject('row');
 const interfaceList = reactive(['Web', 'Redfish']);
@@ -78,14 +129,20 @@ let baseFormData = {};
 const userGroup = reactive({
   groupName: '',
   groupSID: '',
-  groupRole: roleOptions[2].value,
+  groupRole: rawRoleOptions[2].value,
   groupLoginInterface: [...interfaceList],
   groupLoginRule: [],
   groupDomain: '',
   memberId: 0,
 });
 // 初始化
-function init(rowData: any) {
+async function init(rowData: any) {
+  const roleData: any = await getPermissionManagementData();
+  const supportedRoles = (roleData?.Members ?? [])
+    .filter((item: any) => item.Name.includes('CustomRole'))
+    .map((item: any) => item.Name.split('CustomRole').pop());
+  roleOptions.value = rawRoleOptions.filter(item => 
+    !item.value.includes('Custom') || supportedRoles.includes(item.value.split(' ').pop()));
   userPasswordMsg.value = '';
   userLoginPwd.value = '';
   // 如果name为空则是添加

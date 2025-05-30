@@ -261,7 +261,7 @@ function getDoubleFan(fans: any): IFanInfo {
       fanSpeed: reading,
       fanRate: speedRatio,
       fanPartNumber: (frontFan.PartNumber !== '' && frontFan.PartNumber !== null) ? frontFan.PartNumber : '--',
-      fanDutyCycle: frontFan.DutyCycle !== null ? frontFan.DutyCycle : '--',
+      fanDutyCycle: frontFan.DutyCycle !== null && frontFan.DutyCycle !== undefined ? frontFan.DutyCycle : '--',
       presence,
     };
   } else {
@@ -296,7 +296,7 @@ export function fanStitching(fans: any): IFanInfo {
         fanSpeed: fan.Speed !== null ? fan.Speed : '--',
         fanRate: speedRatio !== null ? speedRatio : '--',
         fanPartNumber: (fan.PartNumber !== '' && fan.PartNumber !== null) ? fan.PartNumber : '--',
-        fanDutyCycle: fan.DutyCycle !== null ? fan.DutyCycle : '--',
+        fanDutyCycle: fan.DutyCycle !== null && fan.DutyCycle !== undefined ? fan.DutyCycle : '--',
         presence,
       };
     } else {

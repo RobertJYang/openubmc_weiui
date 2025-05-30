@@ -13,6 +13,7 @@ import Schema from 'async-validator';
 import PullDownTriangle from '@/components/PullDownTriangle/PullDownTriangle.vue';
 import { getPwdCheck } from '@/apps/app-bmc/Login/login-service';
 import { deepClone } from '@/utils/utils';
+import { getPermissionManagementData } from '../../Security/securtyPages/PermissionManagement/permission-management.server';
 
 const ldapData: any = inject('ldapData');
 
@@ -56,7 +57,7 @@ const changeData = {};
 // 登录接口
 const loginInterface = ['Web', 'Redfish', 'SSH'];
 let showCheckList = reactive([] as any[]);
-const roleOptions = [
+const rawRoleOptions = [
   {
     value: 'Administrator',
     label: traduction('COMMON_ROLE_ADMINISTRATOR'),
@@ -85,7 +86,57 @@ const roleOptions = [
     value: 'CustomRole4',
     label: traduction('COMMON_ROLE_CUSTOMROLE4'),
   },
+  {
+    value: 'CustomRole5',
+    label: traduction('COMMON_ROLE_CUSTOMROLE5'),
+  },
+  {
+    value: 'CustomRole6',
+    label: traduction('COMMON_ROLE_CUSTOMROLE6'),
+  },
+  {
+    value: 'CustomRole7',
+    label: traduction('COMMON_ROLE_CUSTOMROLE7'),
+  },
+  {
+    value: 'CustomRole8',
+    label: traduction('COMMON_ROLE_CUSTOMROLE8'),
+  },
+  {
+    value: 'CustomRole9',
+    label: traduction('COMMON_ROLE_CUSTOMROLE9'),
+  },
+  {
+    value: 'CustomRole10',
+    label: traduction('COMMON_ROLE_CUSTOMROLE10'),
+  },
+  {
+    value: 'CustomRole11',
+    label: traduction('COMMON_ROLE_CUSTOMROLE11'),
+  },
+  {
+    value: 'CustomRole12',
+    label: traduction('COMMON_ROLE_CUSTOMROLE12'),
+  },
+  {
+    value: 'CustomRole13',
+    label: traduction('COMMON_ROLE_CUSTOMROLE13'),
+  },
+  {
+    value: 'CustomRole14',
+    label: traduction('COMMON_ROLE_CUSTOMROLE14'),
+  },
+  {
+    value: 'CustomRole15',
+    label: traduction('COMMON_ROLE_CUSTOMROLE15'),
+  },
+  {
+    value: 'CustomRole16',
+    label: traduction('COMMON_ROLE_CUSTOMROLE16'),
+  },
 ];
+
+const roleOptions = ref<typeof rawRoleOptions>([]);
 
 // 组件绑定数据
 const secondFailedMsg = ref('');
@@ -93,7 +144,7 @@ const groupInfo = reactive({
   groupName: '',
   groupFolder: '',
   password: '',
-  role: roleOptions[2].value,
+  role: rawRoleOptions[2].value,
   loginRule: [],
   interface: [...loginInterface],
 });
@@ -174,7 +225,10 @@ function getCheckList(list: string[], originList: string[]): string[] {
 }
 
 // 更新组件的值
-function reInitData(data: ILdapUserGroup) {
+async function reInitData(data: ILdapUserGroup) {
+  const roleData: any = await getPermissionManagementData();
+  const supportedRoles = (roleData?.Members ?? []).map((item: any) => item.Name);
+  roleOptions.value = rawRoleOptions.filter(item => !item.value.includes('Custom') || supportedRoles.includes(item.value));
   getPwdCheck()
     .then((res: any) => {
       if (res.data.AllowedLoginInterfaces?.RemoteGroup && res.data.AllowedLoginInterfaces?.RemoteGroup?.length > 0) {
@@ -196,10 +250,10 @@ function reInitData(data: ILdapUserGroup) {
         groupInfo.groupName = '';
         groupInfo.groupFolder = '';
         groupInfo.interface = [...showCheckList];
-        groupInfo.role = roleOptions[2].value;
+        groupInfo.role = rawRoleOptions[2].value;
         checkList.value = [];
       } else {
-        const roleId = roleOptions.filter(item => item.value === _data.RoleID)[0]?.value;
+        const roleId = roleOptions.value.filter(item => item.value === _data.RoleID)[0]?.value;
         groupInfo.groupFolder = _data.Folder;
         groupInfo.role = roleId;
         groupInfo.interface = _data.LoginInterface;

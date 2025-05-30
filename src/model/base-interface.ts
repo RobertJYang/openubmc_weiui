@@ -244,7 +244,19 @@ export enum RoleName {
   customRole1 = 'CustomRole1',
   customRole2 = 'CustomRole2',
   customRole3 = 'CustomRole3',
-  customRole4 = 'CustomRole4'
+  customRole4 = 'CustomRole4',
+  customRole5 = 'CustomRole5',
+  customRole6 = 'CustomRole6',
+  customRole7 = 'CustomRole7',
+  customRole8 = 'CustomRole8',
+  customRole9 = 'CustomRole9',
+  customRole10 = 'CustomRole10',
+  customRole11 = 'CustomRole11',
+  customRole12 = 'CustomRole12',
+  customRole13 = 'CustomRole13',
+  customRole14 = 'CustomRole14',
+  customRole15 = 'CustomRole15',
+  customRole16 = 'CustomRole16',
 }
 
 export interface IUploadConfig {

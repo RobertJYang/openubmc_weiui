@@ -37,3 +37,29 @@ export function editPermissionManagementData(params: any) {
       });
   });
 }
+
+export function addCustomRoleHandler(params: any): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .post(reqPath.userAndSecurity.permissionManagement, params)
+      .then((res: any) => {
+        resolve(res.data);
+      })
+      .catch((err: any) => {
+        reject(err);
+      });
+  });
+}
+
+export function deleteCustomRoleHandler(id: number, params: any): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .delete(`${reqPath.userAndSecurity.permissionManagement}/${id}`, params)
+      .then((res: any) => {
+        resolve(res.data);
+      })
+      .catch((err: any) => {
+        reject(err);
+      });
+  });
+}

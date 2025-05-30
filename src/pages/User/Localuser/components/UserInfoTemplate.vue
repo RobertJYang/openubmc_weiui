@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import useStore from '@/stores';
 import { traduction } from '@/utils/language';
-import { ref, reactive, computed, nextTick } from 'vue';
+import { ref, reactive, computed, nextTick, onMounted } from 'vue';
 
 import { UserPrivil } from '@/model/base-enum';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
@@ -17,7 +17,7 @@ import {
 import { getAddParams, getEditParams } from '../utils/drawerFunctions';
 
 import {
-  roleList,
+  roleList as rawRoleList,
   modifyPwdStrategy,
   interfaceList,
   authorityOptions,
@@ -38,7 +38,9 @@ import GlobalStoreService from '@/services/gloabal-store-service';
 import LocaluserService from '../../../../services/localuser.service';
 import { compareObjectEqual, deepClone, showElMessage } from '@/utils/utils';
 import { getStoreData, setStoreData } from '@/utils/composition';
+import { getPermissionManagementData } from '../../Security/securtyPages/PermissionManagement/permission-management.server';
 
+const roleList = ref<typeof rawRoleList>([]);
 const emits = defineEmits(['cancel']);
 
 defineExpose({
@@ -369,7 +371,7 @@ function addInit() {
       userIdList.splice(0);
       userIdList.push(...res.userIdList);
       editData.id = userIdList[0].label;
-      editData.roleId = roleList[7].id;
+      editData.roleId = rawRoleList[7].id;
       // 密码检查
       pwdCheck.value = res.pwdCheck;
       firstLoginEnabled.value = res.firstLoginEnabled;
@@ -688,7 +690,7 @@ function editInit(checkItem: IUsersInfo) {
       }
 
       // 设置用户的角色
-      roleList.forEach((item: any) => {
+      roleList.value.forEach((item: any) => {
         if (item.id === res.userInfo.roleId) {
           editData.roleId = item.id;
         }
@@ -1039,6 +1041,15 @@ function setSaveBtnState() {
   }
   saveBtnState.value = true;
 }
+
+onMounted(() => {
+  getPermissionManagementData()
+    .then((res: any) => {
+      const supportedRoles = (res?.Members ?? []).map((item: any) => item.Name);
+      roleList.value = rawRoleList.filter(item => !item.id.includes('Custom') || supportedRoles.includes(item.id));
+    });
+});
+
 </script>
 
 <template>
