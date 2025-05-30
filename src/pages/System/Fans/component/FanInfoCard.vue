@@ -47,6 +47,11 @@ const cardData = computed(() => [
     key: 'fanPartNumber',
     label: traduction('OTHER_PART_NUMBER'),
     value: prop.data.fanPartNumber
+  },
+  {
+    key: 'fanDutyCycle',
+    label: traduction('FAN_RATE'),
+    value: prop.data.fanDutyCycle
   }
 ]);
 
@@ -61,21 +66,13 @@ const cardData = computed(() => [
     <div class="key-value-box">
       <div class="part">
         <div class="keys">
-          <div v-for="item in cardData" :key="item.key">
+          <div v-for="(item, index) in cardData" :id="'fanItem' + index" class="card-item" :key="item.key">
             <div class="key">
               {{ item.label }}
             </div>
-          </div>
-        </div>
-
-        <div class="values">
-          <div
-            v-for="items in cardData"
-            :key="items.key"
-          >
             <div class="value">
               <span>
-                {{ items.value }}
+                {{ item.value }}
               </span>
             </div>
           </div>
@@ -113,22 +110,18 @@ const cardData = computed(() => [
     line-height: 16px;
 
     .part {
-      display: flex;
-      margin-left: 24px;
-      margin-bottom: 8px;
-
-      .keys {
+      margin: 0 24px 8px;
+      width: 100%;
+      .card-item {
+        display: flex;
+        margin-bottom: 16px;
         .key {
           color: var(--o-text-color-secondary);
-          margin-bottom: 16px;
+          width: calc(50% - 24px);
         }
-      }
-
-      .values {
-        margin-left: 24px;
-
         .value {
-          margin-bottom: 16px;
+          margin-left: 24px;
+          width: calc(50%);
         }
       }
     }
