@@ -1,5 +1,5 @@
 <template>
-  <el-form :label-position="'left'" label-width="auto">
+  <el-form :label-position="'left'" :label-width="labelWidth">
     <el-form-item
       v-if="modeShow && !isARIESrCard"
       :label="$t('COMMON_WORKING_MODE')"
@@ -9,17 +9,14 @@
         displayTable: modeShow
       }"
     >
-      <el-tooltip
-        placement="right"
-        :content="tipInfo"
-        trigger-keys
-      >
+      <el-tooltip placement="right" :content="tipInfo" trigger-keys>
         <el-select
           id="workMode"
           v-model="modelRef"
           :placeholder="modelRef"
           class="tiSelect"
           :class="{ displayNone: !modeShow, displayTable: modeShow }"
+          :style="{ 'min-width': getSelectWidth() }"
           @change="checkChange"
         >
           <el-option
@@ -37,6 +34,7 @@
         v-model="bootDevice1"
         :placeholder="bootDevice1"
         class="tiSelect"
+        :style="{ 'min-width': getSelectWidth() }"
         @change="checkChange"
       >
         <el-option
@@ -53,6 +51,7 @@
         v-model="bootDevice2"
         :placeholder="bootDevice2"
         class="tiSelect"
+        :style="{ 'min-width': getSelectWidth() }"
         @change="checkChange"
       >
         <el-option
@@ -72,6 +71,7 @@
             id="writeCacheType"
             v-model="writeCacheType"
             class="tiSelect"
+            :style="{ 'min-width': getSelectWidth() }"
             @change="checkChange"
           >
             <el-option
@@ -86,6 +86,7 @@
             id="writeCachePolicy"
             v-model="writeCachePolicy"
             class="tiSelect"
+            :style="{ 'min-width': getSelectWidth() }"
             @change="checkChange"
           >
             <el-option
@@ -98,9 +99,7 @@
         </div>
       </template>
     </el-form-item>
-    <el-form-item 
-      :label="$t('STORE_NO_BBU_WRITE')" 
-      v-if="isPMCCard && noBbuWriteState !== null">
+    <el-form-item :label="$t('STORE_NO_BBU_WRITE')" v-if="isPMCCard && noBbuWriteState !== null">
       <el-switch
         id="noBbuWriteState"
         v-model="noBbuWriteState"
@@ -108,9 +107,9 @@
         @change="checkChange"
       ></el-switch>
     </el-form-item>
-    <el-form-item 
+    <el-form-item
       id="storeReadCacheValueSliderItem"
-      :label="$t('STORE_READ_CACHE')" 
+      :label="$t('STORE_READ_CACHE')"
       v-if="isPMCCard && readCachePercent !== null"
     >
       <el-slider
@@ -147,7 +146,12 @@
       <el-switch id="consistencyCheck" v-model="enabled" @change="checkChange"></el-switch>
     </el-form-item>
   </el-form>
-  <el-form v-show="enabled" :label-position="'left'" label-width="auto" class="midContent">
+  <el-form
+    v-show="enabled"
+    :label-position="'left'"
+    :label-width="labelWidth - 16"
+    class="midContent"
+  >
     <el-form-item
       v-if="enabled"
       :label="$t('SYSTEM_BATTERY_STATUS')"
@@ -206,8 +210,8 @@
     </el-form-item>
   </el-form>
 
-  <el-form :label-position="'left'" label-width="auto" class="underBtn">
-    <el-form-item :label="$t('IBMC_STORAGE_SET_LABEL')"  v-if="!isPMCCard">
+  <el-form :label-position="'left'" :label-width="labelWidth" class="underBtn">
+    <el-form-item :label="$t('IBMC_STORAGE_SET_LABEL')" v-if="!isPMCCard">
       <el-button
         :id="'restoreDefault'"
         type="text"
@@ -255,11 +259,18 @@
 <script lang="ts" setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage as elMessage } from 'element-plus';
-import { Raid, RaidEditModel, StorageStaticData, RaidType, IOptions, IWriteCachePolicy } from '../../../models';
+import {
+  Raid,
+  RaidEditModel,
+  StorageStaticData,
+  RaidType,
+  IOptions,
+  IWriteCachePolicy
+} from '../../../models';
 import Dialog from '@/components/Dialog/Dialog.vue';
 import { traduction } from '@/utils/language';
 import { reset, foreignConfig, clearForeignConfig } from '../raid.service';
-import { loading, showFailedMessage, showSuccessMessage } from '@/utils/composition';
+import { loading, showFailedMessage, showSuccessMessage, getStoreData } from '@/utils/composition';
 const emits = defineEmits(['editChange']);
 const dialogRef = ref();
 const dialogRefMessage = ref();
@@ -267,17 +278,17 @@ const dialogRefImport = ref();
 const dialogInfo = reactive({
   id: 'raidResetFunDialog',
   content: traduction('COMMON_ASK_OK'),
-  title: traduction('COMMON_CONFIRM'),
+  title: traduction('COMMON_CONFIRM')
 });
 const dialogInfoMessage = reactive({
   id: 'foreignConfigMessage',
   content: traduction('STORE_CLEAR_FOREIGN_CONFIG_CONFIRM'),
-  title: traduction('COMMON_CONFIRM'),
+  title: traduction('COMMON_CONFIRM')
 });
 const dialogInfoImport = reactive({
   id: 'foreignConfigImport',
   content: traduction('STORE_IMPORT_FOREIGN_CONFIG_CONFIRM'),
-  title: traduction('COMMON_CONFIRM'),
+  title: traduction('COMMON_CONFIRM')
 });
 
 const props = defineProps({
@@ -286,54 +297,54 @@ const props = defineProps({
     type: Object,
     default: () => {
       return {};
-    },
+    }
   },
   raidNode: {
     require: true,
     type: Object,
     default: () => {
       return {};
-    },
-  },
+    }
+  }
 });
 
 const marks = reactive({
   24: {
     style: {
-      marginTop: '8px',
+      marginTop: '8px'
     },
-    label: '24',
+    label: '24'
   },
   288: {
     style: {
-      marginTop: '8px',
+      marginTop: '8px'
     },
-    label: '288',
+    label: '288'
   },
   576: {
     style: {
-      marginTop: '8px',
+      marginTop: '8px'
     },
-    label: '576',
+    label: '576'
   },
   864: {
     style: {
-      marginTop: '8px',
+      marginTop: '8px'
     },
-    label: '864',
+    label: '864'
   },
   1152: {
     style: {
-      marginTop: '8px',
+      marginTop: '8px'
     },
-    label: '1152',
+    label: '1152'
   },
   1440: {
     style: {
-      marginTop: '8px',
+      marginTop: '8px'
     },
-    label: '1440',
-  },
+    label: '1440'
+  }
 });
 
 let raidEditModel;
@@ -344,6 +355,47 @@ const raidNode = computed(() => {
 
 let modeShow = ref(false);
 modeShow.value = raid?.supportedModes && raid?.supportedModes?.options?.length > 0;
+
+const language: string = getStoreData('loct', 'locale');
+const labelWidth = ref(0);
+const getSelectWidth = (): string => {
+  if (language === 'zh') {
+    return '200px';
+  } else if (language === 'ja') {
+    if (enabled.value) {
+      return '200px';
+    } else {
+      return '180px';
+    }
+  } else if (language === 'en') {
+    if (enabled.value) {
+      return '200px';
+    } else {
+      return '200px';
+    }
+  } else {
+    if (enabled.value) {
+      return '240px';
+    } else {
+      return '260px';
+    }
+  }
+};
+
+const setLabelWidth = (): void => {
+  const gap = enabled.value ? 40 : 24;
+  let width = 160;
+  if (language === 'ru') {
+    width = 280;
+  } else if (language === 'fr') {
+    width = 210;
+  } else if (language === 'ja') {
+    width = 180;
+  } else {
+    width = 160;
+  }
+  labelWidth.value = width + gap;
+}
 
 let thisModel: string;
 let thisBootPriority1: string;
@@ -395,9 +447,10 @@ const writeCacheType = ref();
 const writeCachePolicy = ref();
 const noBbuWriteState = ref(thisNoBatteryWriteCacheEnable);
 let params = {
-  ConsisCheckInfo: {},
+  ConsisCheckInfo: {}
 };
 function checkChange() {
+  setLabelWidth();
   if (modelRef.value !== thisModel) {
     params['Mode'] = modelRef.value;
   } else {
@@ -424,7 +477,7 @@ function checkChange() {
     delete params['WriteCachePolicy'];
   }
   if (noBbuWriteState.value !== thisNoBatteryWriteCacheEnable) {
-    noBbuWriteChange(noBbuWriteState.value)
+    noBbuWriteChange(noBbuWriteState.value);
     params['NoBatteryWriteCacheEnabled'] = noBbuWriteState.value;
   } else {
     delete params['NoBatteryWriteCacheEnabled'];
@@ -487,7 +540,7 @@ function noBbuWriteChange(value: boolean) {
   if (thisNoBatteryWriteCacheEnable === false && value) {
     elMessage({
       message: traduction('STORE_TIP_NO_BBU'),
-      type: 'warning',
+      type: 'warning'
     });
   }
 }
@@ -564,12 +617,13 @@ function foreignConfigFn() {
   dialogRefImport.value.show();
 }
 onMounted(() => {
+  setLabelWidth();
   if (isARIESrCard.value) {
     const bootDevices = raid?.getBootDevice ? raid?.getBootDevice.split('/') : [''];
     const driveArr = raidNode.value.getRaid.getDriveArr;
-    raidNode.value?.children?.forEach((item) => {
+    raidNode.value?.children?.forEach(item => {
       // 屏蔽非online固件状态的物理盘
-      const obj = driveArr.find((ele) => {
+      const obj = driveArr.find(ele => {
         return (
           (ele.getDriveID === item.id && ele.getFirmware === 'Online') ||
           item.componentName === 'VolumeNode'
@@ -579,34 +633,36 @@ onMounted(() => {
         bootDiskList.value.push({
           id: item.id,
           label: item.label,
-          name: 'IOptions',
+          name: 'IOptions'
         });
       }
     });
     let checkedArray: IOptions[] = [];
     // 设置启动盘选中项
-    checkedArray = bootDiskList.value?.filter(item => item.id === bootDevices[0] || item.label === bootDevices[0]);
+    checkedArray = bootDiskList.value?.filter(
+      item => item.id === bootDevices[0] || item.label === bootDevices[0]
+    );
     if (checkedArray.length === 0) {
       checkedArray.push({
         name: 'IOptions',
         id: 'None',
-        label: 'None',
+        label: 'None'
       });
     }
     RaidEditModel.initRaidEdit(
       raid?.getJBODState?.id as boolean,
       raid.getCoyBack?.id as boolean,
       raid.getSmartErrors?.id as boolean,
-      raid?.getMode,
+      raid?.getMode
     );
   } else if (cardType.value === RaidType.BRCM) {
     RaidEditModel.initRaidEdit(
       raid?.getJBODState?.id as boolean,
       raid.getCoyBack?.id as boolean,
       raid.getSmartErrors?.id as boolean,
-      raid?.getMode,
+      raid?.getMode
     );
-  } else if(isPMCCard.value) {
+  } else if (isPMCCard.value) {
     // 选择启动盘
     raidNode.value?.children?.forEach((item: any) => {
       if (raid.getMode?.id === 'RAID') {
@@ -614,7 +670,7 @@ onMounted(() => {
           bootList.value.push({
             name: 'IOptions',
             id: item.id,
-            label: item.label,
+            label: item.label
           });
         }
       } else {
@@ -622,7 +678,7 @@ onMounted(() => {
           bootList.value.push({
             name: 'IOptions',
             id: item.id,
-            label: item.label,
+            label: item.label
           });
         }
       }
@@ -631,7 +687,7 @@ onMounted(() => {
     bootList.value.push({
       name: 'IOptions',
       id: 'None',
-      label: 'None',
+      label: 'None'
     });
     tipInfo.value = traduction('STORE_TIP_WORKMODE');
     bootDevice1Options.value = bootList.value;
@@ -645,10 +701,10 @@ onMounted(() => {
           bootArr[index] = b.replace('Volume', 'Logical Drive ');
         }
       });
-      device1 = bootList.value.filter((item) => {
+      device1 = bootList.value.filter(item => {
         return item.label === bootArr[0] || item.id === bootArr[0];
       })[0];
-      device2 = bootList.value.filter((item) => {
+      device2 = bootList.value.filter(item => {
         return item.label === bootArr[1] || item.id === bootArr[1];
       })[0];
     }
@@ -659,8 +715,8 @@ onMounted(() => {
     let policy = null;
     let wCachePolicy: IOptions[] = StorageStaticData.writeCachePolicy;
     if (writeCacheData) {
-      policy = 
-        wCachePolicy.filter((item) => {
+      policy =
+        wCachePolicy.filter(item => {
           return item.id === writeCacheData[type.id as string];
         })[0] || null;
     }
@@ -674,7 +730,7 @@ onMounted(() => {
       device1,
       device2,
       type,
-      policy,
+      policy
     );
     raidEditModel = RaidEditModel.getInstance();
     modeShow.value = (raid.getSupportedModes &&
@@ -693,20 +749,20 @@ onMounted(() => {
     thisWriteCachePolicy = raidEditModel.getSelectData.writeCachePolicy?.id as string;
     baseNoBBUState.value = raid.getBbuWriteState;
     noBbuWriteState.value = raidEditModel.getSelectData.noBatteryWriteCacheEnabled as boolean;
-    thisNoBatteryWriteCacheEnable = raidEditModel.getSelectData.noBatteryWriteCacheEnabled as boolean;
+    thisNoBatteryWriteCacheEnable = raidEditModel.getSelectData
+      .noBatteryWriteCacheEnabled as boolean;
     readCachePercent.value = raid.getReadCachePercent;
-    thisReadCachePercent = raid.getReadCachePercent as number; 
+    thisReadCachePercent = raid.getReadCachePercent as number;
   }
   // maxCache逻辑盘列表
-  maxCacheList.value = 
+  maxCacheList.value =
     raidNode.value?.children?.filter(
-      (item: any) => 
-        item.componentName === 'VolumeNode' && item?.getSSDCachecadeVolume
-     ) || [];
-     // ReadCachePercent值为null时或存在maxCache逻辑盘时禁止设置
-     if (maxCacheList.value.length > 0) {
-      readCachePercentDisabled.value = true;
-     }
+      (item: any) => item.componentName === 'VolumeNode' && item?.getSSDCachecadeVolume
+    ) || [];
+  // ReadCachePercent值为null时或存在maxCache逻辑盘时禁止设置
+  if (maxCacheList.value.length > 0) {
+    readCachePercentDisabled.value = true;
+  }
 });
 </script>
 
@@ -716,11 +772,26 @@ onMounted(() => {
 }
 .underBtn {
   margin-top: 24px;
+  :deep(.el-form-item__content) {
+    display: grid;
+    .el-button {
+      justify-content: start;
+      margin-left: 0;
+      + .el-button {
+        padding-top: 8px;
+      }
+    }
+  }
+
+  :deep(.el-form-item) {
+    height: 64px !important;
+  }
 }
 .midContent {
-  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #F4F6FA;
   display: block;
-  padding: 20px;
+  padding: 16px;
   margin-top: 10px;
   margin-bottom: 16px;
 }
@@ -775,20 +846,22 @@ onMounted(() => {
 
 #periodSliderItem {
   margin-bottom: 40px;
-  .el-form-item__content {
+  :deep(.el-form-item__content) {
     .el-slider {
       .el-slider__marks {
         .el-slider__marks-text {
           margin-top: 8px !important;
+          font-size: 12px !important;
+          line-height: 16px !important;
         }
       }
     }
   }
 }
 
-.el-select.tiSelect{
+.el-select.tiSelect {
   width: 100%;
-  :deep(.el-select__icon){
+  :deep(.el-select__icon) {
     font-size: 16px;
   }
 }
@@ -803,7 +876,7 @@ onMounted(() => {
     font-size: 16px;
   }
 }
-.select-item{
+.select-item {
   :deep(.el-form-item__label) {
     padding-top: 8px !important;
     padding-bottom: 8px !important;
