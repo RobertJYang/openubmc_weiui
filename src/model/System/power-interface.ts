@@ -35,6 +35,7 @@ export interface IPowerSetting {
 export interface IPSUList {
   name: string;
   mode: string | null;
+  isCommand: boolean;
 }
 
 export interface IPowerOnPolicy {
