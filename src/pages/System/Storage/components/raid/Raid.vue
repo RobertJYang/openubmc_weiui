@@ -39,7 +39,7 @@
         <div v-if="dialogVisible" v-reqKeepAlive.dialog>
           <el-dialog
             v-model="dialogVisible"
-            width="432px"
+            :width="dialogWidth"
             :close-on-click-modal="false"
             :append-to-body="false"
           >
@@ -102,7 +102,7 @@ import RaidEditComponent from './raid-edit/RaidEdit.vue';
 import Dialog from '@/components/Dialog/Dialog.vue';
 
 import useStore from '@/stores';
-import { loading, showFailedMessage, showSuccessMessage } from '@/utils/composition';
+import { loading, showFailedMessage, showSuccessMessage, getStoreData } from '@/utils/composition';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
 import { traduction, getErrorTranslate } from '@/utils/language';
@@ -206,11 +206,21 @@ watch(props.collectList, newVal => {
 const data = reactive(props.data);
 const collectList = reactive(props.collectList);
 const getRaid = data?.data[0];
+const dialogWidth = ref(0);
+const setDialogWidth = (enabled: boolean) => {
+  const language: string = getStoreData('loct', 'locale');
+  if ((language === 'zh' || language === 'ja' || language === 'en') && !enabled) {
+    dialogWidth.value = 432;
+  } else {
+    dialogWidth.value = 656;
+  }
+}
 
 function factoryFun(node?: any) {
   nodeUrl = node ? node.url : data.url;
   factory(node || data, nodeUrl).then(node => {
     raidEdit.data = node as RaidData;
+    setDialogWidth((node as RaidData).getEnabled);
     data.setRaid = node;
     raidNode.setRaid = node;
     formatRaidData(node);
@@ -239,6 +249,7 @@ function formatRaidData(node: any) {
 function show() {
   editStatus.value = true;
   dialogVisible.value = true;
+  setDialogWidth((raidEdit.data as RaidData).getEnabled);
 }
 function getI18n(str?: any) {
   if (!str) {
@@ -288,6 +299,13 @@ let paramsData: any;
 function editChange(params: any) {
   paramsData = params;
   editStatus.value = JSON.stringify(params) === '{"ConsisCheckInfo":{}}';
+  let consistencyCheckStatus = false;
+  if (paramsData.ConsisCheckInfo.hasOwnProperty('Enabled')) {
+    consistencyCheckStatus = paramsData.ConsisCheckInfo.Enabled;
+  } else {
+    consistencyCheckStatus = (raidEdit.data as RaidData).getEnabled;
+  }
+  setDialogWidth(consistencyCheckStatus);
 }
 
 // 关闭确认弹出框

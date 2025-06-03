@@ -110,6 +110,10 @@ const nicFields: IFields[] = [
     key: 'PcieSlotId',
     lable: traduction('PCIE_SLOTID'),
   },
+  {
+    key: 'SerialNumber',
+    lable: traduction('COMMON_SERIALNUMBER'),
+  },
 ];
 
 // 修改弹窗显示状态
