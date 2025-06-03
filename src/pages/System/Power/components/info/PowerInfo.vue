@@ -7,10 +7,11 @@ import { getpowerSupply, setPowerSupply } from '../../services/power.services';
 import HelpIcon from '@/components/HelpIcon/HelpIcon.vue';
 import { traduction } from '@/utils/language';
 import { showElMessage } from '@/utils/utils';
-import { loading } from '@/utils/composition';
+import { loading, getStoreData } from '@/utils/composition';
 import useStore from '@/stores';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
+import powerTag from './components/PowerTag.vue';
 
 // 系统锁定
 const store = useStore();
@@ -18,6 +19,7 @@ const store = useStore();
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
+const locale = getStoreData('loct', 'locale');
 const isPrivileges = checkPrivil(UserPrivil.powerControl);
 const saveBtnState = ref(false);
 let infoList: IInfoCard[] = reactive([]);
@@ -39,6 +41,7 @@ const isPowerSetting = ref(true);
 const pageLoaded = ref(false);
 const deepSleepSupported = ref(true);
 const activeStandbySupported = ref(true);
+const commandMode = ref('');
 // 初始化
 function init() {
   loading(true);
@@ -49,14 +52,27 @@ function init() {
   getpowerSupply()
     .then(res => {
       loading(false);
+      commandMode.value = res?.data?.RecommendedPowerMode || '';
       powerSetting.workingMode = res.data.PowerMode;
       powerSetting.deepSleep = res.data.DeepSleep;
       powerSetting.normalAndRedundancy = res.data.NormalAndRedundancy === 'Enabled';
+      const recommendedData = [] as any[];
+      if (res?.data?.RecommendedActiveSupplies) {
+        if (res.data.RecommendedActiveSupplies.length !== 0) {
+          for (let item of res.data.RecommendedActiveSupplies) {
+            recommendedData.push(`PSU${item}`);
+          }
+        }
+      }
       res?.data?.ExpectedSupplyList?.forEach((item: any, index: number) => {
         let obj: IPSUList = reactive({
           name: item.Name,
           mode: item.Mode,
+          isCommand: false,
         });
+        if (recommendedData.length !== 0 && recommendedData.includes(item.Name)) {
+          obj.isCommand = true;
+        }
         powerSetting.activePSU.push(obj);
       });
       res?.data?.SupplyList?.forEach((item: any) => {
@@ -262,21 +278,23 @@ onMounted(() => {
         <el-dialog
           v-model="dialogFormVisible"
           :close-on-click-modal="false"
-          width="auto"
+          :width="locale === 'zh' ? '432px' : '656px'"
           top="412px"
           @close="closeDialog"
         >
           <template #title>
-            <span class="el-dialog__title">{{ $t('POWER_SETTING') }}</span>
-            <HelpIcon
-              :append-to-body="true"
-              class="help-icon"
-              pop-class="help-tip"
-              placement="top"
-              :tips="$t('POWER_SETTING_TIPS')"
-            ></HelpIcon>
+            <div class="flex-style">
+              <span class="el-dialog__title">{{ $t('POWER_SETTING') }}</span>
+              <HelpIcon
+                :append-to-body="true"
+                class="help-icon"
+                pop-class="help-tip"
+                placement="top"
+                :tips="$t('POWER_SETTING_TIPS')"
+              ></HelpIcon>
+            </div>
           </template>
-          <el-form label-width="auto" label-position="left" :model="powerSetting">
+          <el-form :label-width="locale === 'zh' ? 'auto' : '112px'" label-position="left" :model="powerSetting">
             <!-- 工作模式 -->
             <el-form-item class="work-mode" :label="$t('POWER_WORKING_MODE')">
               <el-radio-group
@@ -285,10 +303,21 @@ onMounted(() => {
                 @change="workingModeChange"
               >
                 <el-radio v-addId.radio="'sharing'" label="Sharing">
-                  {{ $t('POWER_LOAD_BALANCING') }}
+                  <div class="radio-content" :class="{ 'foreign-width' : locale !== 'zh' && commandMode !== 'Sharing' }">
+                    <div :class="locale === 'zh' ? '' : 'radio-box-text'">{{ $t('POWER_LOAD_BALANCING') }}</div>
+                    <div v-if="commandMode === 'Sharing'" class="tag-box">
+                      <powerTag/>
+                    </div>
+                    <div class="empty-box-another" v-else-if="locale === 'zh'"></div>
+                  </div>
                 </el-radio>
                 <el-radio v-addId.radio="'failover'" label="Active/Standby">
-                  {{ $t('POWER_MAIN_STANDBY') }}
+                  <div class="radio-content">
+                    <div>{{ $t('POWER_MAIN_STANDBY') }}</div>
+                    <div v-if="commandMode === 'Active/Standby'" class="tag-box">
+                      <powerTag/>
+                    </div>
+                  </div>
                 </el-radio>
               </el-radio-group>
               <HelpIcon
@@ -300,7 +329,7 @@ onMounted(() => {
               ></HelpIcon>
             </el-form-item>
             <!-- 主用电源 -->
-            <el-form-item v-if="activeStandbySupported" :label="$t('POWER_MAIN')">
+            <el-form-item v-if="activeStandbySupported" :label="$t('POWER_MAIN')" class="power-check-box">
               <el-radio-group
                 v-if="powerSetting.activePSU.length === 2"
                 v-model="activePSU"
@@ -312,7 +341,13 @@ onMounted(() => {
                   :key="item.name"
                   v-addId.radio="'power' + index"
                   :label="item.name">
-                  {{ item.name }}
+                  <div :class="locale === 'zh' ? 'check-box-content-another' : 'check-box-content'" class="flex-style">
+                    <span class="check-box-text">{{ item.name }}</span>
+                    <div v-if="item.isCommand && !workingModeDisabled" class="tag-box">
+                      <powerTag/>
+                    </div>
+                    <div v-else class="empty-box"> </div>
+                  </div>
                 </el-radio>
               </el-radio-group>
               <el-checkbox-group
@@ -326,7 +361,15 @@ onMounted(() => {
                   :key="item.name"
                   v-addId.checkbox="'power' + index"
                   :label="item.name"
-                />
+                >
+                <div :class="locale === 'zh' ? 'check-box-content-another' : 'check-box-content'" class="flex-style">
+                  <span class="check-box-text">{{ item.name }}</span>
+                  <div v-if="item.isCommand && !workingModeDisabled" class="tag-box">
+                    <powerTag/>
+                  </div>
+                  <div v-else class="empty-box"> </div>
+                  </div>
+                </el-checkbox>
               </el-checkbox-group>
             </el-form-item>
             <!-- 深度休眠 -->
@@ -376,7 +419,6 @@ onMounted(() => {
     :deep(.el-dialog) {
       min-width: 432px;
       .el-form-item {
-        height: 16px;
 
         .el-form-item__label {
           padding: 0 24px 0 0;
@@ -393,6 +435,30 @@ onMounted(() => {
       .el-radio,
       .el-checkbox {
         height: auto;
+      }
+      .el-radio-group {
+        .el-radio,
+        .el-checkbox {
+          &:nth-child(1) {
+            margin-right: 22px;
+          }
+        }
+      }
+      .power-check-box {
+        .el-checkbox-group {
+          .el-radio,
+          .el-checkbox {
+            &:nth-child(1){
+              margin-right: 22px;
+            }
+            &:nth-child(2n){
+              margin-right: 0;
+            }
+            &:nth-child(2n+1){
+              margin-right: 22px;
+            }
+          }
+        }
       }
     }
   }
@@ -414,6 +480,46 @@ onMounted(() => {
     display: inline-block;
     margin: 0 4px;
   }
+}
+.check-box-content {
+  display: flex;
+  align-items: center;
+  .check-box-text {
+    margin-right: 4px;
+  }
+  .empty-box {
+    width: 120px;
+  }
+  .tag-box {
+    width: 120px;
+  }
+}
+.foreign-width {
+  width: 154px;
+}
+.check-box-content-another {
+  .empty-box {
+    width: 68px;
+  }
+  .tag-box {
+    margin-left: 4px;
+    width: 64px;
+  }
+}
+
+.radio-content {
+  display: flex;
+  align-items: center;
+  .tag-box {
+    margin-left: 4px;
+  }
+  .empty-box-another {
+    width: 50px;
+  }
+}
+.flex-style {
+  display: flex;
+  align-items: center;
 }
 </style>
 <style>

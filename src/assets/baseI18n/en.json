@@ -1204,7 +1204,7 @@
   "POWER_SYSTEM_STATE": "System Power",
   "POWER_VIRTUAL_KEYS": "Virtual Buttons",
   "POWER_WORKING_MODE": "Work Mode:",
-  "POWER_WORKING_MODE_TIP": "Select Active/Standby only when redundant PSUs are configured. The maximum system power must be less than the sum of power ratings of the active PSUs.",
+  "POWER_WORKING_MODE_TIP": "Select Active/Standby only when redundant PSUs are configured and the maximum system power is lower than the sum of power ratings of the active PSUs. When multiple PSUs are available in the system and the real-time system power is lower than the sum of power ratings of the active PSUs, the system will automatically switch the power mode to reduce energy consumption.",
   "VALID_NUMBER_INFO": "Enter a valid number.",
   "VALID_INTEGER_INFO": "Enter a valid integer.",
   "VALID_RANGE_VALUE_ERR_MSG": "Enter a value from {0} to {1}.",
