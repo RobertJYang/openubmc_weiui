@@ -52,7 +52,8 @@ function notEquireAndBackEquire(editData: any) {
     // 验证方法
     validator: (rule: any, val: string) => {
       const str = editData.userName.split('').reverse().join('');
-      if (editData.userName && (editData.userName === val || str === val)) {
+      const condition = editData.userName && (editData.userName === val || str === val);
+      if (!val || condition) {
         return false;
       }
       return true;
