@@ -237,9 +237,9 @@ function processExtraBsisc(res: any): void {
   tpcmBasicInfo.forEach((item)=> {
     if (item.id === 'LicenseType') {
       if (res.data.LicenseType === 1) {
-        item.content = 'LICENSE_TYPE_TEST';
+        item.content = traduction('LICENSE_TYPE_TEST');
       } else if (res.data.LicenseType === 3) {
-        item.content = 'LICENSE_TYPE_TPCM_AND_TSB';
+        item.content = traduction('LICENSE_TYPE_TPCM_AND_TSB');
       } else {
         item.content = '';
       }
@@ -276,7 +276,7 @@ function getTrustedStatus(detail: any, secure: SecureBootEntry[], hardware: Iden
     secureTrustedResultText.value = secureTrusted.value ? 'TPCM_TRUST_LEVEL_HIGH' : 'TPCM_TRUST_LEVEL_LOW';
   }
   if (hardware.length > 0) {
-    hardwareTrusted.value = hardware.every(item => item.compareResult === 0);
+    hardwareTrusted.value = hardware.every(item => item.comparedResult === 0);
     hardwareTrustedResultText.value = hardwareTrusted.value ? 'TPCM_TRUST_LEVEL_HIGH' : 'TPCM_TRUST_LEVEL_LOW';
   }
   

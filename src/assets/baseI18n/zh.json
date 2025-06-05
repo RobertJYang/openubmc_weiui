@@ -2644,6 +2644,8 @@
   "TPCM_BASELINE_FORMAT": "64个字符，由字母（a-f，A-F）、数字（0-9）组成。",
   "TPCM_CONFIG": "配置",
   "TPCM_IP_ADDRESS": "可信服务器地址",
+  "LICENSE_TYPE_TEST": "调测",
+  "LICENSE_TYPE_TPCM_AND_TSB": "商用",
   "CONFIG_SAVED_LABLE": "是否保留配置升级",
   "CONFIG_SAVED_YES": "保留配置项",
   "CONFIG_SAVED_NO": "不保留配置项",

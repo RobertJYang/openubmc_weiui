@@ -757,6 +757,9 @@
   "ActionNotSupported": {
     "errorMessage": "Окружающая среда не отключена."
   },
+  "ActionNotSupportedPowerOff": {
+    "errorMessage": "Система выключена."
+  },
   "InvalidIOPolicy": {
     "errorMessage": "Операция не выполнена. Текущая политика ввода-вывода не поддерживается."
   },

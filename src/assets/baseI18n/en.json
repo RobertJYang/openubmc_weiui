@@ -2636,6 +2636,8 @@
   "TPCM_BASELINE_FORMAT": "A string of 64 characters, containing letters (a-f, A-F) and digits (0-9).",
   "TPCM_CONFIG": "Configure",
   "TPCM_IP_ADDRESS": "Trusted Server Address",
+  "LICENSE_TYPE_TEST": "Test",
+  "LICENSE_TYPE_TPCM_AND_TSB": "Commercial",
   "CONFIG_SAVED_LABLE": "Upgrade W/ or W/O the Configuration",
   "CONFIG_SAVED_YES": "With configuration items retained",
   "CONFIG_SAVED_NO": "Without configuration items retained",

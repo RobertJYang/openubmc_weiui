@@ -2635,6 +2635,8 @@
   "TPCM_BASELINE_FORMAT": "Une chaîne de 64 caractères, contenant des lettres (a à f, A à F) et des chiffres (0 à 9).",
   "TPCM_CONFIG": "Configuration",
   "TPCM_IP_ADDRESS": "Adresse du serveur de confiance",
+  "LICENSE_TYPE_TEST": "Test",
+  "LICENSE_TYPE_TPCM_AND_TSB": "Commercial",
   "CONFIG_SAVED_LABLE": "Mise à niveau avec ou sans la configuration",
   "CONFIG_SAVED_YES": "Avec les éléments de configuration",
   "CONFIG_SAVED_NO": "Sans les éléments de configuration",

@@ -31,7 +31,7 @@ export interface IdentityEntryDetails {
 }
 
 export interface IdentityEntry {
-    compareResult: number;
+    comparedResult: number;
     details: IdentityEntryDetails[];
     name: string;
 }

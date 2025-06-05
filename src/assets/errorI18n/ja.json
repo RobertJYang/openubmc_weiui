@@ -769,6 +769,9 @@
   "ActionNotSupported": {
     "errorMessage": "環境の電源がオフになっていません。"
   },
+  "ActionNotSupportedPowerOff": {
+    "errorMessage": "システムの電源がオフです。"
+  },
   "InvalidIOPolicy": {
     "errorMessage": "操作に失敗しました，現在のI/Oポリシーの設定はサポートされていません。"
   },

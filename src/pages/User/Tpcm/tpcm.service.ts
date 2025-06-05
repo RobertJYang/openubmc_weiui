@@ -34,7 +34,7 @@ export async function getHardwareIdentity(): Promise<any> {
   const data = (res?.data?.HardwareIdentityMeasured ?? [])
     .map((item: any) => ({
       name: item.Name,
-      compareResult: item.CompareResult,
+      comparedResult: item.ComparedResult,
       details: normalize(item.Details),
     }));
   data.sort((item1: any, item2: any) => item1.name < item2.name ? -1 : 1);
