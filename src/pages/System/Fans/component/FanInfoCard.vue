@@ -2,6 +2,8 @@
 import { IFanInfo } from '../model/fan.datatype';
 import { computed, PropType } from 'vue';
 import { traduction } from '@/utils/language';
+import { getStoreData } from '@/utils/composition';
+const locale = getStoreData('loct', 'locale');
 const prop = defineProps({
   data: {
     type: Object as PropType<IFanInfo>,
@@ -66,13 +68,21 @@ const cardData = computed(() => [
     <div class="key-value-box">
       <div class="part">
         <div class="keys">
-          <div v-for="(item, index) in cardData" :id="'fanItem' + index" class="card-item" :key="item.key">
+          <div v-for="item in cardData" :key="item.key">
             <div class="key">
               {{ item.label }}
             </div>
-            <div class="value">
+          </div>
+        </div>
+
+        <div class="values">
+          <div
+            v-for="items in cardData"
+            :key="items.key"
+          >
+            <div class="value" :class="items.key === 'expectedSpeedRatio' && locale === 'ru' ? 'high-height' : ''">
               <span>
-                {{ item.value }}
+                {{ items.value }}
               </span>
             </div>
           </div>
@@ -110,18 +120,35 @@ const cardData = computed(() => [
     line-height: 16px;
 
     .part {
-      margin: 0 24px 8px;
-      width: 100%;
-      .card-item {
-        display: flex;
-        margin-bottom: 16px;
+      display: flex;
+      margin-left: 24px;
+      margin-bottom: 8px;
+
+      .keys {
         .key {
           color: var(--o-text-color-secondary);
-          width: calc(50% - 24px);
+          margin-bottom: 16px;
         }
+        @media screen and (max-width: 1440px) {
+          .key {
+            min-height: 32px;
+          }
+        }
+      }
+
+      .values {
+        margin-left: 24px;
+
         .value {
-          margin-left: 24px;
-          width: calc(50%);
+          margin-bottom: 16px;
+        }
+        @media screen and (max-width: 1440px) {
+          .value {
+            min-height: 32px;
+          }
+          .high-height {
+            min-height: 48px;
+          }
         }
       }
     }
