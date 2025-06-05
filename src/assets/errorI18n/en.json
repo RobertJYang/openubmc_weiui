@@ -757,6 +757,9 @@
   "ActionNotSupported": {
     "errorMessage": "The environment is not powered off."
   },
+  "ActionNotSupportedPowerOff": {
+    "errorMessage": "The system is off."
+  },
   "InvalidIOPolicy": {
     "errorMessage": "Operation failed, the current I/O policy cannot be set."
   },

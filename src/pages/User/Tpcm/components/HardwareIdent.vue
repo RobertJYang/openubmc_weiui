@@ -46,12 +46,18 @@ function resetBtnClick(context: { reason: boolean; password: string }): void {
         secondRef.value.hide();
       })
       .catch((error: any) => {
-        const errorCode = error?.data?.error?.[0]?.code ?? 'COMMON_FAILED';
+        let errorCode = error?.data?.error?.[0]?.code ?? 'COMMON_FAILED';
         if ([SecondAuthorityFail.REAUTHFAILED, SecondAuthorityFail.AUTHORIZATIONFAILED].includes(errorCode)) {
           secondRef.value.setErrorId();
           secondRef.value.clearPassword();
+          showFailedMessage(getErrorTranslate(errorCode));
+          return;
+        } 
+        if (errorCode === 'ActionNotSupported') {
+          errorCode = 'ActionNotSupportedPowerOff';
         }
         showFailedMessage(getErrorTranslate(errorCode));
+        secondRef.value.hide();
       });
   } else {
     secondRef.value.hide();
@@ -64,7 +70,10 @@ function handleDialogClose(): void {
       showElMessage('success', traduction('COMMON_SUCCESS'));
     })
     .catch((error: any) => {
-      const errorCode = error?.data?.error?.[0]?.code ?? 'COMMON_FAILED';
+      let errorCode = error?.data?.error?.[0]?.code ?? 'COMMON_FAILED';
+      if (errorCode === 'ActionNotSupported') {
+          errorCode = 'ActionNotSupportedPowerOff';
+      }
       showFailedMessage(getErrorTranslate(errorCode));
     })
     .finally(() => {
@@ -173,8 +182,8 @@ onBeforeUnmount(() => {
     </el-table-column>
     <el-table-column min-width="35%" :label="$t('TPCM_CONSISTENCY')">
       <template #default="scope">
-        <el-tag :type="scope.row.compareResult === 0 ? 'success' : 'danger'">
-          {{ $t(scope.row.compareResult === 0 ? 'COMMON_YES' : 'COMMON_NO') }}
+        <el-tag :type="scope.row.comparedResult === 0 ? 'success' : 'danger'">
+          {{ $t(scope.row.comparedResult === 0 ? 'COMMON_YES' : 'COMMON_NO') }}
         </el-tag>
       </template>
     </el-table-column>

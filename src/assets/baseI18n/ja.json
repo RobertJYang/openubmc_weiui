@@ -2635,6 +2635,8 @@
   "TPCM_BASELINE_FORMAT": "英字（a～f、A～F）と数字（0～9）を含む64文字の文字列です。",
   "TPCM_CONFIG": "構成",
   "TPCM_IP_ADDRESS": "信頼できるサーバーのアドレス",
+  "LICENSE_TYPE_TEST": "テスト",
+  "LICENSE_TYPE_TPCM_AND_TSB": "商用",
   "CONFIG_SAVED_LABLE": "アップグレード時の設定保持",
   "CONFIG_SAVED_YES": "設定項目を保持",
   "CONFIG_SAVED_NO": "設定項目を保持しない",

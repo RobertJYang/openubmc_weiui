@@ -769,6 +769,9 @@
   "ActionNotSupported": {
     "errorMessage": "L'environnement n'est pas éteint."
   },
+  "ActionNotSupportedPowerOff": {
+    "errorMessage": "Le système est hors tension."
+  },
   "InvalidIOPolicy": {
     "errorMessage": "Échec de l'opération. La stratégie d'E/S actuelle n'est pas prise en charge."
   },

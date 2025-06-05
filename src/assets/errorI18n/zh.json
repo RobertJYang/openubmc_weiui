@@ -757,6 +757,9 @@
   "ActionNotSupported": {
     "errorMessage": "环境未下电。"
   },
+  "ActionNotSupportedPowerOff": {
+    "errorMessage": "环境已下电。"
+  },
   "InvalidIOPolicy": {
     "errorMessage": "操作失败，不支持设置当前的IO策略。"
   },
