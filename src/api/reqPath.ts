@@ -61,12 +61,15 @@ const ibmc = {
   SPUpdateFileList: '/UI/Rest/BMCSettings/UpdateService/SPUpdateFileList',
   firmwareUpdate: '/UI/Rest/BMCSettings/UpdateService/FirmwareUpdate',
   SPFWUpdate: '/UI/Rest/BMCSettings/UpdateService/SPFWUpdate',
+  parallelUpdate: '/UI/Rest/BMCSettings/UpdateService/ParallelUpdate',
   resetFirmware: '/UI/Rest/BMCSettings/UpdateService/Reset',
   rollBackFirmware: '/UI/Rest/BMCSettings/UpdateService/SwitchImage',
   queryTaskProgress: '/UI/Rest/BMCSettings/UpdateService/UpdateProgress',
   getPowerControl: '/UI/Rest/System/PowerControl',
   getMultiPowerControl: '/UI/Rest/Chassis/PowerControl',
   DeleteSPUpdateFile: '/UI/Rest/BMCSettings/UpdateService/DeleteSPUpdateFile',
+  pendingFirmwareList: '/UI/Rest/BMCSettings/UpdateService/PendingFirmwareList',
+  startActive: '/UI/Rest/BMCSettings/UpdateService/StartActive',
 };
 const exportConfig = {
   genericInfo: '/UI/Rest/GenericInfo',

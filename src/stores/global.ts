@@ -35,6 +35,7 @@ const useGlobalStore = defineStore('global', {
       snmpCommunityPasswordPattern: '',
       vncPasswordRulePolicy: '',
       vncPasswordPattern: '',
+      isActive: false,
     };
   },
   getters: {},

@@ -59,6 +59,16 @@ export function importUpgradeFile(fileName: string, configSelected: string): Pro
   }
   return $http.post(reqPath.ibmc.firmwareUpdate, data);
 }
+
+export function importParallelUpdate(fileName: string, _: any): Promise<any> {
+  const data = { FilePath: `/tmp/web/${fileName}` };
+  return $http.post(reqPath.ibmc.parallelUpdate, data);
+}
+
+export function queryParallelUpdateProgress(): Promise<any> {
+  return $http.get(reqPath.ibmc.queryTaskProgress);
+}
+
 export function importFileByConfig(formData: FormData): Promise<any> {
   let header = {
     headers: {
@@ -88,4 +98,12 @@ export function uploadFile(param: { formData: FormData }) {
     },
   };
   return $http.post(reqPath.ibmc.SPFWUpdate, param.formData, header);
+}
+
+export function getActiveInfo(type: string[]): any {
+  return $http.post(reqPath.ibmc.startActive, { ActivationActions: type });
+}
+
+export function getFirmwareList(): any {
+  return $http.get(reqPath.ibmc.pendingFirmwareList);
 }
