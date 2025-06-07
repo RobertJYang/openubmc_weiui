@@ -18,8 +18,12 @@ const activeName = ref('0');
 </template>
 <style lang="scss" scoped>
 .page-container {
+  height: 100%;
   :deep(.el-tabs__header) {
     margin: 0 0 16px;
   }
+}
+.demo-tabs {
+  height: 100%;
 }
 </style>

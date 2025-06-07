@@ -33,3 +33,18 @@ export interface IRadio {
   label: string;
   id: string;
 }
+
+export interface ITableStep2 {
+  name: string;
+  state: string;
+  progress: number;
+  firmwareName: string;
+  description: string;
+}
+
+export interface ITableStep3 {
+  id: number;
+  firmwareType: string;
+  activeStatus: string;
+  activeAction: string;
+}

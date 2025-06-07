@@ -23,6 +23,9 @@ const isUpgrading = computed(() => {
   return store.state.glob.isUpgrading;
 });
 const isPrivileges = checkPrivil(UserPrivil.baseConfig);
+const isActive = computed(() => {
+  return store.state.glob.isActive;
+});
 
 const dialogRef = ref();
 const props = defineProps({
@@ -212,7 +215,7 @@ watch(
     <div class="btn-group">
       <el-button
         id="restBut"
-        :disabled="isSystemLock || !isPrivileges || isUpgrading"
+        :disabled="isSystemLock || !isPrivileges || isUpgrading || isActive"
         type="primary"
         @click="resetDialog('restBut')"
       >
@@ -220,7 +223,7 @@ watch(
       </el-button>
       <el-button
         id="backBut"
-        :disabled="isSystemLock || !isPrivileges || isUpgrading"
+        :disabled="isSystemLock || !isPrivileges || isUpgrading || isActive"
         type="primary"
         @click="resetDialog('backBut')"
       >
