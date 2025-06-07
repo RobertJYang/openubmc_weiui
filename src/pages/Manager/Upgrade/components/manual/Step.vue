@@ -39,7 +39,7 @@ const step2Img = computed(() => {
     <div class="bg">
       <div class="default-bg"></div>
       <div class="active-bg" :style="{ width: activeWidth }"></div>
-      <div class="test-content">
+      <div class="text-content">
         <div class="box">
           <div class="img-box">
             <img :src="step1Img" alt="" :style="{ left: imgLeft[0] }" />
