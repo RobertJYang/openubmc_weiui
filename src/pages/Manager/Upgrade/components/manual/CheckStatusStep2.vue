@@ -156,7 +156,7 @@ async function queryTask() {
   try {
     const [res1, res2] = await Promise.all([getUpgradeInfo(), getFirmwareList()]);
     const taskData = res1.data;
-    const tableNewData = res2?.data?.PendingList || [];
+    const tableNewData = res2?.data?.PendingFirmwareList || [];
     getTableInfo(tableNewData);
     getProgress(taskData);
   } catch (error) {
@@ -299,14 +299,12 @@ function init() {
     const activeUrl = resTemp.data?.ActiveUrl;
     getFirmwareList()
       .then((res: any) => {
-        getTableInfo(res?.data?.PendingList || []);
+        getTableInfo(res?.data?.PendingFirmwareList || []);
       })
       .catch((err: any) => {
         const errorCode = err?.data?.error?.[0]?.code;
         if (errorCode) {
           showFailedMessage(getErrorTranslate(errorCode));
-        } else {
-          showFailedMessage();
         }
       })
       .finally(() => {
