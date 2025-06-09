@@ -62,6 +62,7 @@ const uploadError = ref('');
 const upgradeActiveModeSupported = ref(false);
 const filteredTable = ref<ITableStep2[]>([]);
 const isInit = ref<boolean>(true);
+const failCount = ref<number>(0);
  
 // CPLD白名单
 const CPLDList = ['DPUCpld'];
@@ -389,14 +390,36 @@ function filterTable() {
   const end = start + pageSize.value;
   filteredTable.value = tableData.slice(start, end);
 }
+
+function handleReqError(err: any) {
+  failCount.value += 1;
+  if (failCount.value < 10) {
+    taskInterval = setTimeout(queryParallelTask, 2000);
+  } else {
+    clearQueryProgress();
+    modeDisabled.value = false;
+    elNotification({
+      title: traduction('IBMC_FIMWARE_FAILED'),
+      position: 'bottom-right',
+      type: 'error',
+      offset: 10,
+    });
+  }
+}
   
 async function queryParallelTask() {
   await getTipResult();
-  const res = await queryParallelUpdateProgress();
+  let res: any;
+  try {
+    res = await queryParallelUpdateProgress();
+  } catch (err) {
+    handleReqError(err);
+    return;
+  }
   tableData.splice(0);
   res.data?.UpgradeTasks.forEach((item: any) => {
     const task: ITableStep2 = {
-      name: item.Component ?? '--',
+      name: Boolean(item.Component) ? item.Component : '--',
       state: item.TaskState,
       progress: item.Percentage ? Number(item.Percentage.split('%')[0]) : 0,
       firmwareName: item.FileName ?? '--',
@@ -706,7 +729,7 @@ onUnmounted(() => {
         :page-sizes="[10, 15, 30, 50]"
         v-model:page-size="pageSize"
         :total="tableData.length"
-        layout="prev, pager, next, sizes, jumper"
+        layout="total, sizes, prev, pager, next, jumper"
         @current-change="handlePageChange"
       />
     </div>
@@ -716,6 +739,15 @@ onUnmounted(() => {
 </template>
 
 <style lang="scss" scoped>
+.step1-choose-mode {
+  height: calc(100% - 104px);
+  .step1-check-status {
+    height: calc(100% - 221px);
+    #upgradeTableBox {
+      height: calc(100% - 112px);
+    }
+  }
+}
 .step-container {
   width: 100%;
   height: 48px;

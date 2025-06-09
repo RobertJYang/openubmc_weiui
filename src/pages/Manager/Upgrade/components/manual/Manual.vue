@@ -26,4 +26,9 @@ const activeName = ref('0');
 .demo-tabs {
   height: 100%;
 }
+#upgradeLevel2Tabs {
+  :deep(#pane-0) {
+    height: 100%;
+  }
+}
 </style>
