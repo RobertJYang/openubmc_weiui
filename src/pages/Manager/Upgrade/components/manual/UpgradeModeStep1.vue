@@ -417,8 +417,9 @@ async function queryParallelTask() {
     return;
   }
   tableData.splice(0);
-  res.data?.UpgradeTasks.forEach((item: any) => {
+  res.data?.UpgradeTasks.forEach((item: any, index: number) => {
     const task: ITableStep2 = {
+      index: index + 1,
       name: Boolean(item.Component) ? item.Component : '--',
       state: item.TaskState,
       progress: item.Percentage ? Number(item.Percentage.split('%')[0]) : 0,
@@ -436,7 +437,7 @@ async function queryParallelTask() {
   uploadConfig.disabled = !mode.value;
   retainedDisabled.value = true;
   configRadioDisabled.value = true;
-  modeDisabled.value = tableData.some(item => item.state === 'Running');
+  modeDisabled.value = tableData.some(item => ['Pending', 'Running'].includes(item.state));
   if (modeDisabled.value) {
     if (!bmcUpdating) {
       elNotification({

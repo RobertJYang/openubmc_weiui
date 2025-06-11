@@ -35,6 +35,7 @@ export interface IRadio {
 }
 
 export interface ITableStep2 {
+  index: number;
   name: string;
   state: string;
   progress: number;
