@@ -373,7 +373,7 @@ function back() {
               v-for="item in radioList"
               :id="item.id"
               :key="item.id"
-              :label="item.value"
+              :label="item.label"
               :disabled="item.disabled"
             />
           </el-checkbox-group>
