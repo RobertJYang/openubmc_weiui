@@ -87,6 +87,11 @@ const activeMode = ref(props.activeMode);
  
 const columns: ITableColumns[] = [
   {
+    title: 'TABLE_TITLE_NUM',
+    width: '2%',
+    content: 'index'
+  },
+  {
     title: 'UPDATE_FIRMWARE_TYPE',
     width: '5%',
     content: 'name'
