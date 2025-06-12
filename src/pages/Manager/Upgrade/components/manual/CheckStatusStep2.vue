@@ -374,6 +374,7 @@ function back() {
               :id="item.id"
               :key="item.id"
               :label="item.label"
+              :value="item.value"
               :disabled="item.disabled"
             />
           </el-checkbox-group>
