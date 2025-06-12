@@ -38,12 +38,13 @@ import { UniversalTransition } from 'echarts/features';
 import { CanvasRenderer } from 'echarts/renderers';
 import { loading, showFailedMessage, showSuccessMessage } from '@/utils/composition';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { UserPrivil } from '@/model/base-enum';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { rangeVerification } from '@/validators/validation-functions';
 
 const $router = useRouter();
+const route = useRoute();
 const OPERATE_LOG = traduction('OPERATE_LOG');
 const RUNNING_LOG = traduction('RUNNING_LOG');
 const SERCURITY_LOG = traduction('SERCURITY_LOG');
@@ -103,7 +104,10 @@ const handleSelect = (key: any) => {
 };
 
 onMounted(() => {
-  $router.push(tabList[0].router);
+  let path = route.fullPath.split('?');
+  if(path[0] === tabList[0].router && !path[1]) {
+    $router.push(tabList[0].router);
+  }
 });
 
 loading(true);
@@ -185,6 +189,10 @@ watch(
   { deep: true }
 );
 function init() {
+  let path = route.fullPath.split('?');
+  if (path?.[1]?.split('=')?.[1] === 'FAN_SET_TAB') {
+    viewPump.value = 3;
+  }
   const res = fanInfo.value;
   const airInletInfo = getAirInletTemperature(res.data);
   airInletTemperature = {

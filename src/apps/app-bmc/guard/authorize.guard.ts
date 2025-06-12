@@ -30,13 +30,14 @@ export function authorizeGuard(to: RouteLocationNormalized): Promise<any> | bool
     return false;
   }
 
-  const isValidRoute = checkRouteIsValid(to.fullPath);
+  let path = to.fullPath.split('?')[0];
+  const isValidRoute = checkRouteIsValid(path);
   if (!isValidRoute) {
     setStoreData('event', 'routeChangeError', RouterChangeReason.invalid + getRandomNumber());
     return false;
   }
 
-  const hasPermission = checkHasPrivil(to.fullPath);
+  const hasPermission = checkHasPrivil(path);
   if (!hasPermission) {
     setStoreData('event', 'routeChangeError', RouterChangeReason.noPermission + getRandomNumber());
     return false;
