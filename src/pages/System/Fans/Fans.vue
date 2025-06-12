@@ -13,12 +13,13 @@ import useStore from '@/stores';
 import { getErrorTranslate, traduction } from '@/utils/language';
 import { loading, showFailedMessage, showSuccessMessage } from '@/utils/composition';
 import RightTabs from '@/pages/System/Info/components/RightTabs.vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 import { UserPrivil } from '@/model/base-enum';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { getStoreData, setStoreData } from '../../../utils/composition';
 
 const $router = useRouter();
+const route = useRoute();
 const sensorLocation = computed(() => getStoreData('loct', 'sensorLocation'));
 const loctFanInfo = computed(() => {return getStoreData('loct', 'fanInfo')}) as any;
 
@@ -54,7 +55,10 @@ const handleSelect = (key: any) => {
 };
 
 onMounted(() => {
-  $router.push(tabList[0].router);
+  let path = route.fullPath.split('?');
+  if (path[0] === tabList[0].router && !path[1]) {
+    $router.push(tabList[0].router);
+  }
 });
 
 loading(true);

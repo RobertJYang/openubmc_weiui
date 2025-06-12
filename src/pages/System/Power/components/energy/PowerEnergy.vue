@@ -82,16 +82,16 @@ const funStatus = ref([
     title: traduction('HOME_FAN'),
     section: [
       {
-        key: traduction('ENERGY_SAVING_SWITCH'),
-        value: false,
-      },
-      {
         key: traduction('COMPONENT_ENERGY_SAVING_HEALTH'),
         value: 0,
       },
       {
         key: traduction('RECOMMENDATION_POLICY'),
         value: [],
+      },
+      {
+        key: traduction('ENERGY_SAVING_SWITCH'),
+        value: false,
       },
     ],
   },
@@ -100,16 +100,16 @@ const funStatus = ref([
     title: traduction('HOME_POWER'),
     section: [
       {
-        key: traduction('ENERGY_SAVING_SWITCH'),
-        value: false,
-      },
-      {
         key: traduction('COMPONENT_ENERGY_SAVING_HEALTH'),
         value: 0,
       },
       {
         key: traduction('RECOMMENDATION_POLICY'),
         value: [],
+      },
+      {
+        key: traduction('ENERGY_SAVING_SWITCH'),
+        value: false,
       },
     ],
   },
@@ -153,21 +153,21 @@ function initStatus(res: Array<any>): void {
   }
   // 设置风扇节能状态显示
   if (fan) {
-    funStatus.value[0].section[0].value = fan?.RecommendedPolicies?.length === 0 ? false : isEqual(
+    funStatus.value[0].section[2].value = fan?.RecommendedPolicies?.length === 0 ? false : isEqual(
       fan?.CurrentPolicies || [],
       fan?.RecommendedPolicies || [],
     );
-    funStatus.value[0].section[1].value = fan?.HealthPercent;
-    funStatus.value[0].section[2].value = fan?.RecommendedPolicies;
+    funStatus.value[0].section[0].value = fan?.HealthPercent;
+    funStatus.value[0].section[1].value = fan?.RecommendedPolicies;
   }
   // 设置电源节能状态显示
   if (power) {
-    funStatus.value[1].section[0].value = power?.RecommendedPolicies?.length === 0 ? false : isEqual(
+    funStatus.value[1].section[2].value = power?.RecommendedPolicies?.length === 0 ? false : isEqual(
       power?.CurrentPolicies || [],
       power?.RecommendedPolicies || [],
     );
-    funStatus.value[1].section[1].value = power?.HealthPercent;
-    funStatus.value[1].section[2].value = power?.RecommendedPolicies;
+    funStatus.value[1].section[0].value = power?.HealthPercent;
+    funStatus.value[1].section[1].value = power?.RecommendedPolicies;
   }
   // 判断是否开启节能状态（风扇或电源节能状态有一个开启即可）
   status.value = funStatus.value.map(item => item.section[0].value).some(v => v);
@@ -251,9 +251,9 @@ function init(): void {
       loading(false);
     });
 }
-function redirect(id: string): void {
+function redirect(id: string, page?: string): void {
   if (id === 'fan') {
-    $router.push('/navigate/system/fans/fans-info');
+    $router.push(`/navigate/system/fans/fans-info?page=${page}`);
   } else {
     $router.push('/navigate/system/power/info');
   }
@@ -365,7 +365,7 @@ onMounted(() => {
                   {{ word.key }}
                 </el-tooltip>
               </div>
-              <div v-if="idx === 0" class="val">
+              <div v-if="idx === 2" class="val">
                 <el-tag size="small" :type="word.value ? 'success' : 'info'">
                   {{ word.value ? $t('POWER_ENERGY_STATUS_ON') : $t('POWER_ENERGY_STATUS_OFF') }}
                 </el-tag>
@@ -377,7 +377,7 @@ onMounted(() => {
                     v-if="index === 0 && fansSupported"
                     :id="`${item.id}-link`"
                     class="redirectHref"
-                    @click="redirect(item.id)"
+                    @click="redirect(item.id, 'FAN_SET_TAB')"
                   >
                     {{ $t('POWER_ENERGY_STATUS_REDIRECT') }}
                   </span>
@@ -396,7 +396,7 @@ onMounted(() => {
                   </span>
                 </el-tooltip>
               </div>
-              <div v-if="idx === 1" class="val">
+              <div v-if="idx === 0" class="val">
                 <template v-if="word.value === 0">
                   <span class="empty-value">--</span>
                 </template>
@@ -421,7 +421,7 @@ onMounted(() => {
                   </el-tag>
                 </template>
               </div>
-              <div v-if="idx === 2" class="val">
+              <div v-if="idx === 1" class="val">
                 <span v-if="word.value && !word.value?.length" class="empty-value">--</span>
                 <template v-else>
                   <span v-for="(v, i) in word.value" :key="i" class="advice">
