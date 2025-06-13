@@ -33,6 +33,12 @@ const props = defineProps({
     },
     require: false,
   },
+  // 标题宽度
+  keyWidth: {
+    type: String,
+    default: '',
+    require: false,
+  },
   // 内容宽度
   contentWidth: {
     type: String,
@@ -72,7 +78,9 @@ function editValue(arr: any) {
         v-for="j in 4"
         :key="j"
         :class="['system-td', j % 2 === 0 ? 'value' : 'key']"
-        :style="'width:' + (j % 2 === 0 ? contentWidth : '')"
+        :style="'width:' + (j % 4 === 0 && contentWidth !== '50%' ? '' :
+          j % 2 === 0 ? contentWidth :
+          j % 2 === 1 ? keyWidth : '')"
       >
         <span
           v-if="filterDataList[(i - 1) * 2 + (Math.ceil(j / 2) - 1)]?.content === 'processorState'"
@@ -138,6 +146,7 @@ function editValue(arr: any) {
       white-space: normal;
       padding-right: 32px;
       color: var(--o-text-color-primary);
+      word-break: break-all;
     }
 
     .value:nth-last-child(1) {

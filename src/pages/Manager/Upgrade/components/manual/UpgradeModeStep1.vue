@@ -299,9 +299,11 @@ function resetDialog() {
 }
 // 二次密码确认弹窗
 function confirmReset(param: { reason: boolean; password: string }) {
-  if (!param.reason || !param.password) {
+  if (!param.reason ) {
     secondRef.value.hide();
     return;
+  } else {
+    startToUpload(param.password);
   }
 }
  

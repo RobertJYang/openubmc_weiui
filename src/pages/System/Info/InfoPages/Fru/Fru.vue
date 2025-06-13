@@ -5,6 +5,7 @@ import { loading } from '@/utils/composition';
 import { isOtherEmptyProperty } from '../../utils/system.util';
 import { FRUINFOTYPE, FruTableItem } from './fru.type';
 import TableExtendData from '../../components/TableExtendData/TableExtendData.vue';
+import { getStoreData } from '@/utils/composition';
  
 const columns = [
     {
@@ -131,7 +132,15 @@ const boardExtendArr = [
         hide: true,
     },
 ];
-const expandContentWidth = '353px';
+const expandContentWidth = ref('');
+const expandKeyWidth = ref('');
+const langWidth = new Map<string, any>([
+    ['zh', { keyWidth: '100px', contentWidth: '355px' }],
+    ['en', { keyWidth: '135px', contentWidth: '330px' }],
+    ['ja', { keyWidth: '145px', contentWidth: '320px' }],
+    ['fr', { keyWidth: '185px', contentWidth: '280px' }],
+    ['ru', { keyWidth: '250px', contentWidth: '215px' }],
+]);
  
 const tableData = ref<FruTableItem[]>([]);
 const tableParam = reactive({
@@ -312,6 +321,9 @@ const initCurrentData = () => {
 };
  
 onMounted(() => {
+    const locale = getStoreData('loct', 'locale');
+    expandContentWidth.value = langWidth.get(locale).contentWidth;
+    expandKeyWidth.value = langWidth.get(locale).keyWidth;
   initCurrentData();
 });
  
@@ -328,28 +340,31 @@ onMounted(() => {
     >
         <el-table-column class="expand" type="expand" width="32px">
             <template #default="attrs">
-                <div class="product" v-if="attrs.row.extendProduct.moduleShow">
+                <div class="product expand-item" v-if="attrs.row.extendProduct.moduleShow">
                     <span v-t="'FRU_PRODUCT_INFO'" class="module-title" />
                     <TableExtendData
                         :data-list="attrs.row.extendProduct.extendTitleArr"
                         :fields="attrs.row.extendProduct"
                         :contentWidth="expandContentWidth"
+                        :keyWidth="expandKeyWidth"
                     />
                 </div>
-                <div class="board" v-if="attrs.row.extendBoard.moduleShow">
+                <div class="board expand-item" v-if="attrs.row.extendBoard.moduleShow">
                     <span v-t="'FRU_BOARD_INFO'" class="module-title" />
                     <TableExtendData
                         :data-list="attrs.row.extendBoard.extendTitleArr"
                         :fields="attrs.row.extendBoard"
                         :contentWidth="expandContentWidth"
+                        :keyWidth="expandKeyWidth"
                     />
                 </div>
-                <div class="chassis" v-if="attrs.row.extendChassis.moduleShow">
+                <div class="chassis expand-item" v-if="attrs.row.extendChassis.moduleShow">
                     <span v-t="'FRU_CHASSIS_INFO'" class="module-title" />
                     <TableExtendData
                         :data-list="attrs.row.extendChassis.extendTitleArr"
                         :fields="attrs.row.extendChassis"
                         :contentWidth="expandContentWidth"
+                        :keyWidth="expandKeyWidth"
                     />
                 </div>
             </template>
@@ -391,8 +406,11 @@ onMounted(() => {
     position: relative;
     .module-title {
         font-weight: 700;
-        margin: 16px 0;
+        margin: 24px 0 16px;
         display: block;
+    }
+    .expand-item:first-of-type .module-title {
+        margin-top: 16px;
     }
 }
 </style>
