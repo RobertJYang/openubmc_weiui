@@ -474,6 +474,7 @@ function uploadFolders(evt: Event): void {
     const folderName = files[0].webkitRelativePath.split('/');
     scope.locationFolders.uploaderConfig.foldersName = folderName[0];
     scope.locationFolders.uploaderConfig.onAddItemSuccess(files);
+    document.getElementById('uploadFolders').value = '';
   } else if (evt?.target && evt?.target['files']?.length > 10000) {
     // 处理文件夹内文件数量大于10000个时的场景
     scope.locationFolders.showErrorTip = true;
