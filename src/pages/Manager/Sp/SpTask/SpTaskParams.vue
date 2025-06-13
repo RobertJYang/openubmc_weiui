@@ -326,12 +326,9 @@ function createJobFun() {
 }
 function startTask() {
   isClickBtn.value = 'start';
-  if (props.allTask.length) {
-    nextTick(() => {
-      tipRef.value.show();
-    });
-    return;
-  }
+  nextTick(() => {
+    tipRef.value.show();
+  });
   createJobFun();
 }
 function resetZeroAreaTime(timeStrap: number, type = 'date') {
@@ -410,9 +407,9 @@ const dialogConfig = computed(() => {
     title:
       isClickBtn.value === 'update' ? traduction('UPDATE_TASK_T') : traduction('SP_TASK_SUBMMIT'),
     content:
-      isClickBtn.value === 'update'
-        ? traduction('SP_DELIVERED_TASK_TIP')
-        : traduction('SP_ONLY_ONE'),
+      `${props.allTask.length && isClickBtn.value === 'update' ? `${traduction('SP_DELIVERED_TASK_TIP')}<br>` : ''}
+        ${props.allTask.length && isClickBtn.value === 'start' ? `${traduction('SP_ONLY_ONE')}<br>` : ''}
+        ${traduction('SP_RESTART_TIP')}`,
   };
 });
 const canUpdate = computed(() => {
@@ -641,7 +638,14 @@ defineExpose({ queryConfig });
       @data-change="basicChange"
     />
   </div>
-  <Dialog ref="tipRef" class="tip" :config="dialogConfig" @close="closeHandle"></Dialog>
+  <Dialog ref="tipRef" class="tip" :config="dialogConfig" @close="closeHandle">
+    <template #default>
+      <el-icon :size="24">
+        <IconAlarm />
+      </el-icon>
+      <div class="content-item" v-html="dialogConfig.content"></div>
+    </template>
+  </Dialog>
 </template>
 
 <style lang="scss" scoped>
@@ -925,6 +929,10 @@ defineExpose({ queryConfig });
 .timearea-tip {
   font-size: 12px;
   color: var(--o-text-color-tertiary);
+}
+.content-item {
+  margin-left: 16px;
+  padding-top: 4px;
 }
 </style>
 

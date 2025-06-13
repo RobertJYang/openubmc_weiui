@@ -94,6 +94,7 @@ function parseCpuData(data: any): ICpuTableRow {
     transNullOrUndefinedValue(totalCores) +
     '/' +
     (totalThreads === null ? DEFAULT_DATA.noDataStr : totalThreads);
+  let trustPartNumber = partNumber !== null && partNumber !== 'N/A' ? partNumber : DEFAULT_DATA.noDataStr;
   return {
     name: deviceLocator || DEFAULT_DATA.noDataStr,
     manufacturer: manufacturer || DEFAULT_DATA.noDataStr,
@@ -104,7 +105,7 @@ function parseCpuData(data: any): ICpuTableRow {
     cache: `${l1CacheKiB}/${l2CacheKiB}/${l3CacheKiB}`,
     cacheKiB,
     otherParameters: transNullOrUndefinedValue(otherParameters),
-    partNumber: partNumber !== null && partNumber !== 'N/A' ? partNumber : DEFAULT_DATA.noDataStr,
+    partNumber: trustPartNumber !== 'Unknown' ? trustPartNumber : undefined,
     serialNumber: serialNumber || DEFAULT_DATA.noDataStr,
     totalCoresNum,
     totalCores: cores,
