@@ -36,7 +36,9 @@
                     raidLabel: data.getRaidButton
                   }"
                 >
-                  <LoadingIcon v-if="data.componentName === 'CreatingNode'" class="loading-icon"> </LoadingIcon>
+                  <LoadingIcon 
+                    v-if="['CreatingNode', 'DeletingNode'].includes(data.componentName)" 
+                    class="loading-icon"> </LoadingIcon>
                   <span>{{ node.label }}</span>
                 </span>
                 <span>
@@ -49,7 +51,7 @@
                         v-if="btn.isShow"
                         :id="btn.id"
                         class="volumn-create-btn"
-                        :disabled="btn.disable || systemLocked || onTask"
+                        :disabled="btn.disable || systemLocked || onTask || delDisable"
                         :class="{ disabledBtn: btn.disable }"
                         type="text"
                         @click="raidButtonClick(btn.id, data, $event)"
@@ -60,7 +62,7 @@
                   </span>
                   <span class="iconClass">
                     <a
-                      v-if="isPrivileges && !systemLocked && !showCheckbox"
+                      v-if="isPrivileges && !systemLocked && !showCheckbox && !delDisable"
                       class="delete_img"
                       @click.stop="deleteOneVolumn(data, $event)"
                     >
@@ -123,7 +125,7 @@ import useStore from '@/stores';
 import { ref, reactive, onMounted, computed, shallowRef, provide, watch, nextTick, onUnmounted } from 'vue';
 import { ElNotification as elNotification, ElLoading } from 'element-plus';
 
-import { factory, entryDriveFun, deleteBatchVolumnFun, queryTaskProgress } from './storage.service';
+import { factory, entryDriveFun, deleteBatchVolumnFun, queryTaskProgress, deleteVolumn } from './storage.service';
 import { TreeNode } from './models/storage-interface';
 import { StorageTree, Raid, RaidNode, RaidEditModel, VolumeNode, VolumeStaticModel } from './models';
 
@@ -204,6 +206,10 @@ const volumeCreateService = new VolumeCreateService();
 const driverNum = ref(0);
 const volumeNum = ref(0);
 const raidNum = ref(0);
+const batchDeleteData = ref([]);
+const delDisable = ref(false);
+const callFactoryFunNumber = ref(0);
+const factoryFunPolling = ref(null);
 provide('clickNode', clickNode);
 provide('treeRef', treeElementNode);
 watch(collectList, newVal => {
@@ -216,6 +222,31 @@ watch(collectList, newVal => {
     }
   });
 });
+
+function doesIdExistInData(data, id) {
+  for (const item of data) {
+    if (item?.id === id) {
+      return true;
+    }
+    if (item?.children && doesIdExistInData(item?.children, id)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function checkIdsInList(data, list) {
+  for (const item of list) {
+    if (item?.componentName === 'VolumeNode' && doesIdExistInData(data, item.id)) {
+      return false;
+    }
+    if (item?.children && !checkIdsInList(data, item?.children)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function factoryFun() {
   loading(true);
   factory()
@@ -233,7 +264,42 @@ function factoryFun() {
           return item.id;
         });
       }
+      // 限定逻辑盘删除最长时间为1分钟，每2s轮询一次
+      if (batchDeleteData.value.length && callFactoryFunNumber.value < 30) {
+        if (!checkIdsInList(storageTreeData.foliages, batchDeleteData.value)) {
+          showCheckbox.value = false;
+          checkedTreeList = {};
+          delDisable.value = true;
+          storageData.data.foliages[0].children.unshift({
+            label: traduction('COMMON_DELETING'),
+            componentName: 'DeletingNode',
+            disabled: true
+          });
+          factoryFunPolling.value = setTimeout(() => {
+            callFactoryFunNumber.value++;
+            factoryFun();
+          }, 2000);
+          return;
+        } else {
+          clearTimeout(factoryFunPolling.value);
+          factoryFunPolling.value = null;
+          showCheckbox.value = false;
+          checkedTreeList = {};
+          elNotification.closeAll();
+          batchDeleteData.value = [];
+          callFactoryFunNumber.value = 0;
+        }
+      } else {
+        clearTimeout(factoryFunPolling.value);
+        factoryFunPolling.value = null;
+        showCheckbox.value = false;
+        checkedTreeList = {};
+        elNotification.closeAll();
+        batchDeleteData.value = [];
+        callFactoryFunNumber.value = 0;
+      }
       dataDone.value = true;
+      delDisable.value = false;
       loading(false);
       let createTask = JSON.parse(localStorage.getItem('createTask') || '{}');
       if (localStorage.getItem('createTask') && !onTask.value && createTask?.url) {
@@ -253,10 +319,12 @@ function factoryFun() {
     })
     .catch((error: any) => {
       loading(false);
+      delDisable.value = false;
     })
     .finally(() => {
-      currentNode.value = storageData.data.foliages.length ? 
-        storageData.data.foliages[0][treeProps.labelId] : '';
+      currentNode.value = storageData?.data?.foliages?.length 
+        ? storageData?.data?.foliages[0][treeProps.labelId] 
+        : '';
     });
 }
 function changeCollectList(id: string, value: boolean) {  
@@ -401,14 +469,14 @@ function dialogCloseFun(val: boolean) {
         });
     } else if (diaginfo.id === 'deleteOneVolumeMessage') {
       const selectedData = [deleteParam];
-      deleteVolumn(selectedData);
+      deleteVolumnFun(selectedData);
     } else if (diaginfo.id === 'creatOK') {
       driverCreat();
       drawerBox.value = false;
     } else if (diaginfo.id === 'deleteBatchVolumnMessage') {
       const list = Object.values(checkedTreeList);
       if (list.length > 0) {
-        deleteVolumn(list);
+        deleteVolumnFun(list);
       }
     } else {
       dialog.value.hide();
@@ -461,18 +529,55 @@ function nodeCheck(val: boolean) {
   };
   return { option };
 }
-function deleteVolumn(selectedData: any) {
+function handleDeleteVolumn(nodeId, raidId) {
+  return new Promise((resolve, reject) => {
+    deleteVolumn(nodeId, raidId)
+      .then(res => {
+        resolve(res);
+      })
+      .catch(err => {
+        reject(err);
+      });
+  });
+}
+
+async function handleBatchDeleteVolumn(selectedData) {
+  const delErrorData = [];
+  for (let i = 0; i < selectedData.length; i++) {
+    const node = selectedData[i];
+    const volumeNode = node;
+    const raid = StorageTree.getInstance().getParentRaid(volumeNode.getRaidIndex);
+    try {
+      const result = await handleDeleteVolumn(node.id, raid.id);
+      batchDeleteData.value.push(selectedData[i]);
+    } catch (error) {
+      delErrorData.push(selectedData[i]);
+    }
+  }
+  if (delErrorData.length) {
+    showFailedMessage();
+    loading(false);
+    elNotification.closeAll();
+  }
+  factoryFun();
+}
+
+function deleteVolumnFun(selectedData: any) {
+  elNotification({
+    title: traduction('COMMON_DELETING'),
+    message: traduction('STORE_DELETE_VOLUME_TIPS'),
+    icon: UploadingIcon as any,
+    position: 'bottom-right',
+    duration: 0,
+    offset: 10,
+  });
+  storageData.data.foliages[0].children.unshift({
+    label: traduction('COMMON_DELETING'),
+    componentName: 'DeletingNode',
+    disabled: true,
+  });
   loading(true);
-  deleteBatchVolumnFun(selectedData)
-    .then(() => {
-      loading(false);
-      showSuccessMessage();
-      factoryFun();
-    })
-    .catch(() => {
-      loading(false);
-      showFailedMessage();
-    });
+  handleBatchDeleteVolumn(selectedData);
 }
 
 const progress = ref(0);
@@ -587,6 +692,8 @@ function exceptionHandler(taskData: any) {
 
 onUnmounted(() => {
   clearQueryProgress();
+  clearTimeout(factoryFunPolling.value);
+  factoryFunPolling.value = null;
   elNotification.closeAll();
 });
 </script>

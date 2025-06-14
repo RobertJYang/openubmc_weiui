@@ -198,33 +198,33 @@ export function successTip(msgId: string, i18n: any) {
 // 数组按照某个对象属性排序
 export function sortBy(field: string) {
   return (a: { [x: string]: string }, b: { [x: string]: string }) => {
-    if (a[field] === null) {
+    if (a?.[field] === null) {
       return -1;
-    } else if (b[field] === null) {
+    } else if (b?.[field] === null) {
       return 1;
     }
 
     const numTest = /^[0-9]$/;
-    const afield = a[field].split('');
-    const bfield = b[field].split('');
-    const len = afield.length > bfield.length ? bfield.length : afield.length;
+    const afield = a?.[field]?.split('');
+    const bfield = b?.[field]?.split('');
+    const len = afield?.length > bfield?.length ? bfield?.length : afield?.length;
 
     for (let i = 0; i < len; i++) {
       // 将遇到的第一个数字开始截取，然后将剩余的字符串转换为数字
-      if (numTest.test(afield[i]) && numTest.test(bfield[i])) {
-        if (parseInt(a[field].substring(i), 10) > parseInt(b[field].substring(i), 10)) {
+      if (numTest.test(afield?.[i]) && numTest.test(bfield?.[i])) {
+        if (parseInt(a?.[field].substring(i), 10) > parseInt(b?.[field].substring(i), 10)) {
           return 1;
-        } else if (parseInt(a[field].substring(i), 10) < parseInt(b[field].substring(i), 10)) {
+        } else if (parseInt(a?.[field].substring(i), 10) < parseInt(b?.[field].substring(i), 10)) {
           return -1;
         }
       }
 
-      if (afield[i] > bfield[i]) {
+      if (afield?.[i] > bfield?.[i]) {
         return 1;
-      } else if (afield[i] < bfield[i]) {
+      } else if (afield?.[i] < bfield?.[i]) {
         return -1;
       }
     }
-    return afield.length > bfield.length ? 1 : -1;
+    return afield?.length > bfield?.length ? 1 : -1;
   };
 }
