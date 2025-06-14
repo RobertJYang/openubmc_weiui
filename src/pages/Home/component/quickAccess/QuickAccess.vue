@@ -34,6 +34,11 @@ const props = defineProps({
       ipVersion: '',
     },
   },
+  customerType: {
+    type: String,
+    required: false,
+    default: '',
+  },
 });
 const dialogRef = ref();
 const currentId = ref('');
@@ -56,9 +61,15 @@ const hasBaseConfig = checkPrivil(UserPrivil.baseConfig);
 const hasQuery = checkPrivil(UserPrivil.query);
 const hardShow = store.state.glob.partityspt;
 const nopwd = getStoreData('loct', 'nopwd');
+const userRole = getStoreData('loct', 'ur');
 
 const collectVisible = ref(false);
 const productLabel = ref(store.state.loct.sn);
+const showCollection = () => {
+  const isAdminOrOper = userRole.indexOf('Administrator') > -1 || userRole.indexOf('Operator') > -1;
+  return hasSecurityConfig || (props.customerType?.includes('ByteDance') && isAdminOrOper);
+};
+
 const accesses: any = ref([
   // 本地用户
   {
@@ -99,7 +110,7 @@ const accesses: any = ref([
   },
   // 一键收集
   {
-    show: hasSecurityConfig,
+    show: showCollection(),
     title: 'HOME_ONE_CLICK_COLLECTION',
     id: 'Collection',
     imgClass: 'home-style-icon-icon',

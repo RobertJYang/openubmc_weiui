@@ -65,6 +65,7 @@ onMounted(() => {
 
 // 临时假数据
 const summary = summaryData;
+const customerType = ref('');
 
 function getWebStyleComponent(): string {
   const decision = {
@@ -133,6 +134,7 @@ function setHomeData(overviewData: any): void {
   monitorInfo.data = factoryMonitorInfo(overviewData);
   fusionPartition.value = overviewData.FusionPartition;
   isShow.value = true;
+  customerType.value = overviewData.Customer ?? '';
   ipAddress.ipVersion = overviewData.DeviceInfo.DefaultIPAddress.IpVersion;
   const accessInfo = {
     modeV4: overviewData?.DeviceInfo?.DefaultIPAddress?.Mode, 
@@ -221,6 +223,7 @@ function replaceIpAddressStr(mode: string, isIpv4: boolean, address: string) {
             v-if="isShow"
             :fusion-partition="fusionPartition"
             :ip-adress="ipAddress"
+            :customer-type="customerType"
           ></QuickAccessComponent>
         </template>
       </component>
