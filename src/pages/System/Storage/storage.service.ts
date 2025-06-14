@@ -135,6 +135,9 @@ export function getVolumes(volumesParams: any, raidId: number, raidUrl: string, 
   volumes = volumes.sort(sortBy('Name'));
   const volumeList: VolumeNode[] = [];
   volumes.forEach((item: any) => {
+    if (!Object.keys(item).length) {
+      return;
+    }
     const labelId = `${raidId}_${item.Volumes_ID}`;
     const url = `/UI/Rest/System/Storage/${raidId}/Volumes/${item.Volumes_ID}`;
     const volume = new VolumeNode(
