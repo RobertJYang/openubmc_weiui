@@ -63,6 +63,8 @@
   "COMMON_NOT_UPLOADED": "Aucune clé téléchargée",
   "COMMON_NO_DATA": "Aucune donnée trouvée.",
   "COMMON_CREATING": "Création en cours",
+  "COMMON_DELETING": "Suppression en cours",
+  "STORE_DELETE_VOLUME_TIPS": "Ne pas éteindre ou redémarrer l'appareil pendant la procédure.",
   "COMMON_OK": "Confirmer",
   "COMMON_OPERATE": "Opération",
   "COMMON_OTHER": "Autres",
