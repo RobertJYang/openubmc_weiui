@@ -63,6 +63,8 @@
   "COMMON_NOT_UPLOADED": "キーがアップロードされていません",
   "COMMON_NO_DATA": "データが見つかりません。",
   "COMMON_CREATING": "作成中",
+  "COMMON_DELETING": "削除中…",
+  "STORE_DELETE_VOLUME_TIPS": "削除中はデバイスの電源をオフにしたり再起動したりしないでください。",
   "COMMON_OK": "OK",
   "COMMON_OPERATE": "操作",
   "COMMON_OTHER": "その他",

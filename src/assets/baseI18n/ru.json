@@ -39,6 +39,8 @@
   "COMMON_FILE_SUFFIX_CER_DER_CRT": "Загрузите файл в формате .cer, .crt, .pem или .der. Имя файла не может быть пустым.",
   "COMMON_NO_DATA": "Данные не найдены.",
   "COMMON_CREATING": "Создание…",
+  "COMMON_DELETING": "Удаление…",
+  "STORE_DELETE_VOLUME_TIPS": "Не выключайте и не перезагружайте устройство во время этого процеccа.",
   "COMMON_CONFIGURED": "Настроено",
   "COMMON_UNCONFIGURED": "Не настроено",
   "COMMON_UPLOADED": "Ключ выгружен",

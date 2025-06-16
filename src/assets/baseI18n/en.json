@@ -59,6 +59,8 @@
   "COMMON_NOT_UPLOADED": "No key uploaded",
   "COMMON_NO_DATA": "No data found.",
   "COMMON_CREATING": "Creating",
+  "COMMON_DELETING": "Deleting...",
+  "STORE_DELETE_VOLUME_TIPS": "Do not power off or restart the device during the process.",
   "COMMON_OK": "OK",
   "COMMON_OPERATE": "Operation",
   "COMMON_OTHER": "Others",

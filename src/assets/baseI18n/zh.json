@@ -39,6 +39,8 @@
   "COMMON_FILE_SUFFIX_CER_DER_CRT": "请上传文件后缀为.cer、.pem、.crt和.der且文件名不为空的文件。",
   "COMMON_NO_DATA": "暂无数据",
   "COMMON_CREATING": "创建中",
+  "COMMON_DELETING": "删除中",
+  "STORE_DELETE_VOLUME_TIPS": "删除过程中请勿断电或重启",
   "COMMON_CONFIGURED": "已配置",
   "COMMON_UNCONFIGURED": "未配置",
   "COMMON_UPLOADED": "已上传",
