@@ -257,7 +257,7 @@ vlanInit(props.data);
       <!-- VLAN使能 -->
       <el-form-item :label="$t('IBMC_IP_ADDRESS08')" class="switch-item network-page-label">
         <el-switch
-          id="vlanEnable"
+          :id="isNCSI ? 'networkVlanEnable' : 'dedicatedVlanEnable'"
           v-model="netVlanForm.vlanEnable"
           :disabled="!permission || lock"
           @change="vlanEnableChange"
