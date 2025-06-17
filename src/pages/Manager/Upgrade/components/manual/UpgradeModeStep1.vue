@@ -425,13 +425,14 @@ async function queryParallelTask() {
   }
   tableData.splice(0);
   res.data?.UpgradeTasks.forEach((item: any, index: number) => {
+    const errCode = item.TaskState === 'Exception' && item.ErrorCode === 0 ? 255 : item.ErrorCode;
     const task: ITableStep2 = {
       index: index + 1,
       name: Boolean(item.Component) ? item.Component : '--',
       state: item.TaskState,
       progress: item.Percentage ? Number(item.Percentage.split('%')[0]) : 0,
       firmwareName: item.FileName ?? '--',
-      description: item.ErrorCode ? getErrMsg(item.ErrorCode) : '--',
+      description: errCode ? getErrMsg(errCode) : '--',
     };
     if (task.state === 'Completed') {
       task.description = traduction(getSuccessMessage(task.name));
