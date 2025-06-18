@@ -26,6 +26,7 @@ import { getStoreData, loading, setStoreData } from '@/utils/composition';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
 import PullDownTriangle from '@/components/PullDownTriangle/PullDownTriangle.vue';
+import { LDAP_PAGE_ENABLED } from '@/model/configure';
 
 loading(true);
 const store = useStore();
@@ -1083,7 +1084,7 @@ function setSystemLockDownEnabled(value: boolean) {
           </el-select>
         </el-tooltip>
       </el-form-item>
-      <div class="form-row">
+      <div class="form-row" v-if="LDAP_PAGE_ENABLED">
         <!-- 登录失败锁定 -->
         <div class="form-row-item">
           <el-form-item :label="loginFailSelect.label" class="item loginError">

@@ -142,9 +142,6 @@ const routeList = {
   '/navigate/maintenance/report/trap': {
     access: ['QueryEnabled'],
   },
-  '/navigate/maintenance/fdm': {
-    access: ['QueryEnabled'],
-  },
   '/navigate/maintenance/video': {
     access: ['DiagnosisEnabled'],
   },

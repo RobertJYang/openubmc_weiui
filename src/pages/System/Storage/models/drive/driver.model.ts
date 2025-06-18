@@ -11,7 +11,10 @@ import { traduction } from '@/utils/language';
 import { IHealthState, IOptions, ISwitch, IRadio, IStorageRadio } from '../storage-interface';
 import { StorageStaticData, DriveStaticModel } from '../static-data';
 import { RaidType } from '../index';
+import { getStoreData } from '@/utils/composition';
+import { computed } from 'vue';
 
+const fdmSupport = computed(() => getStoreData('loct', 'fdmspt'));
 export class Driver {
   private interType!: [string, string];
   private healthState: [string, IHealthState];
@@ -41,7 +44,7 @@ export class Driver {
   private bootEnabled: [string, IStorageRadio | null];
   private bootPriority: IOptions;
   private patrolStateEn?: any;
-  private estimatedRemainingLifespan: [string, string];
+  private estimatedRemainingLifespan?: [string, string];
   private position: [string, string];
 
   constructor(
@@ -92,7 +95,9 @@ export class Driver {
     this.partNum = ['OTHER_PART_NUMBER', partNum];
     this.resourceOwner = ['COMMON_RESOURCE_OWNER', resourceOwner];
     this.diskSpeed = ['FAN_HEAT_ROTATIONAL_SPEED', diskSpeed];    
-    this.estimatedRemainingLifespan = ['ESTIMATED_LIFESPAN', estimatedRemainingLifespan];
+    if (fdmSupport.value) {
+      this.estimatedRemainingLifespan = ['ESTIMATED_LIFESPAN', estimatedRemainingLifespan];
+    }
     this.bootEnabled = ['STORE_BOOT_DISK', DriveStaticModel.getIsBootDisk(bootEnabled)];    
     this.bootPriority = DriveStaticModel.getInstance().getBootPriority(bootPriority);
     this.position = ['OTHER_POSITION', position];

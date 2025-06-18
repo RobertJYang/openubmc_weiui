@@ -29,11 +29,6 @@ const managerRoutes: Array<RouteRecordRaw> = [
     beforeEnter: [reportGuard],
   },
   {
-    path: '/navigate/maintenance/fdm',
-    component: () => import('@/pages/Maintance/Fdm/Fdm.vue'),
-    beforeEnter: [forbidGuard, fdmGuard],
-  },
-  {
     path: '/navigate/maintenance/video',
     component: () => import('@/pages/Maintance/Video/Video.vue'),
     beforeEnter: [kvmMultiGuard],
