@@ -59,10 +59,6 @@ const managerRoutes: Array<RouteRecordRaw> = [
     children: assetRoutes,
   },
   {
-    path: '/navigate/maintenance/telemetry-data',
-    component: () => import('@/pages/Maintance/Telemetry/Telemetry.vue'),
-  },
-  {
     path: '',
     redirect: '/navigate/maintenance/alarm',
   },

@@ -102,7 +102,6 @@ export enum MaintanceId {
   IbmcLog = 'leftMainIbmcLog',
   Note = 'leftMainNote',
   Asset = 'leftAssetMaintance',
-  Data = 'leftMainTelemetryData',
 }
 
 export enum UserId {
