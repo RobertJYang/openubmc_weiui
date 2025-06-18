@@ -85,7 +85,7 @@ function init() {
       if (powerSetting.workingMode && powerSetting.deepSleep === null) {
         isPowerSetting.value = false;
       }
-      if (res.data.ActiveStandbySupported === false) {
+      if (!res.data.ActiveStandbySupported) {
         isPowerSetting.value = false;
       }
       pageLoaded.value =true;

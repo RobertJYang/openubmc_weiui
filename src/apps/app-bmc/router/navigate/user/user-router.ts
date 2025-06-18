@@ -12,6 +12,7 @@ import securityRoutes from './security/security-router';
 import certificateRoutes from './certificate/certificate-router';
 import twoFactorRoutes from './twofactor/twofactor-router';
 import { forbidGuard } from '@/apps/app-bmc/guard/forbid.guard';
+import { twoFactorGuard } from '@/apps/app-bmc/guard/twoFactor.guard';
 const userRouters: Array<RouteRecordRaw> = [
   {
     path: '/navigate/user/local-users',
@@ -20,6 +21,7 @@ const userRouters: Array<RouteRecordRaw> = [
   {
     path: '/navigate/user/ldap',
     component: () => import('@/pages/User/Ldap/Ldap.vue'),
+    beforeEnter: [twoFactorGuard],
   },
   {
     path: '/navigate/user/kerberos',
@@ -31,6 +33,7 @@ const userRouters: Array<RouteRecordRaw> = [
     component: () => import('@/pages/User/TwoFactor/TwoFactor.vue'),
     redirect: '/navigate/user/two-factor/client',
     children: twoFactorRoutes,
+    beforeEnter: [twoFactorGuard],
   },
   {
     path: '/navigate/user/online-users',

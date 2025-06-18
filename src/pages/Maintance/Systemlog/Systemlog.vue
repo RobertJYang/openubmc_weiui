@@ -113,6 +113,7 @@ const store = useStore();
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
+const fdmSupport = computed(() => getStoreData('loct', 'fdmspt'));
 // systemInfo第二个待判断产品类型更换desc描述
 let systemInfo = reactive([
   {
@@ -614,7 +615,7 @@ onUnmounted(() => {
             <div v-if="item.id === 'blackBox' && !multihost" class="desc">{{ $t('SYSTEM_LOG_PCIE_DESCRIBE') }}</div>
             <div v-if="item.id === 'blackBox' && multihost" class="desc">{{ $t('SYSTEM_LOG_PCIE_DESCRIBE2') }}</div>
 
-            <el-form-item v-if="item.id !== 'blackBox' || !multihost" class="item-box" :label="item.title">
+            <el-form-item v-if="item.id !== 'blackBox' || (!multihost && fdmSupport)" class="item-box" :label="item.title">
               <el-switch
                 :id="item.id"
                 v-model="item.status"
@@ -623,10 +624,10 @@ onUnmounted(() => {
               />
             </el-form-item>
 
-            <div v-if="!multihost" class="desc">{{ item.desc }}</div>
+            <div v-if="item.id !== 'blackBox' || (!multihost && fdmSupport)" class="desc">{{ item.desc }}</div>
           </el-form>
           <!-- 下载链接 -->
-          <div v-if="item.id !== 'blackBox' || !multihost" class="section up">
+          <div v-if="item.id !== 'blackBox' || (!multihost && fdmSupport)" class="section up">
             <div class="left">
               <img class="file-img" src="@/assets/common/image/folder.svg" alt="" />
               <div class="name-size">

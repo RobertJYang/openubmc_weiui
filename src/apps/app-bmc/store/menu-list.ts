@@ -88,14 +88,6 @@ const maintanceSecondMenu: Array<ISecondMenu> = [
     hide: false,
   },
   {
-    label: 'COMMON_MAINTANCE_FDM',
-    router: '/navigate/maintenance/fdm',
-    iconClass: 'icon-fdm',
-    id: MaintanceId.Fdm,
-    navId: 'secMainFdm',
-    hide: true,
-  },
-  {
     label: 'VIDEO_SCREEN',
     router: '/navigate/maintenance/video',
     iconClass: 'icon-video',

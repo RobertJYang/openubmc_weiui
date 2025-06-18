@@ -34,6 +34,7 @@ import LeftNavCollapse from '@/components/LeftNavCollapse/LeftNavCollapse.vue';
 import { h } from 'vue';
 import { traduction } from '@/utils/language';
 import { useRouter } from 'vue-router';
+import { LDAP_PAGE_ENABLED } from '@/model/configure';
 
 const props = defineProps({
   showElMessage: {
@@ -279,7 +280,8 @@ function updateMenu(res: IGeneric) {
   const hasConfigUsers = privil.includes('UserConfigEnabled');
   // 双因素因接口已交付，放开双因素二级菜单，恢复将UserId.TwoFactor加入到数组列表中
   toggleMenu(userMenu, [UserId.Online], hasConfigUsers);
-  toggleMenu(userMenu, [UserId.TwoFactor], hasConfigUsers);
+  toggleMenu(userMenu, [UserId.TwoFactor], hasConfigUsers && LDAP_PAGE_ENABLED);
+  toggleMenu(userMenu, [UserId.Ldap], LDAP_PAGE_ENABLED);
   toggleMenu(manageMenu, [ManageId.Update], hasConfigUsers);
 
   const hasOemDiagnosis = privil.includes('DiagnosisEnabled');
@@ -292,7 +294,6 @@ function updateMenu(res: IGeneric) {
   // 接口支持
   toggleMenu(systemMenu, [SysId.Partity], res.partitySupport);
   toggleMenu(systemMenu, [SysId.Fans], res.fanSupport);
-  toggleMenu(maintanceMenu, [MaintanceId.Fdm], res.fdmSupport);
   toggleMenu(manageMenu, [ManageId.Ibma], res.ibmaSupport);
   toggleMenu(manageMenu, [ManageId.License], res.licenseSupport);
   toggleMenu(manageMenu, [ManageId.Sp], res.spSupport);
