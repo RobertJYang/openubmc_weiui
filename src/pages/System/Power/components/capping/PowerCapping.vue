@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, toRefs, onMounted, nextTick } from 'vue';
+import { ref, reactive, toRefs, onMounted, nextTick, computed } from 'vue';
 import Date from '@/utils/date';
 import {
   IUnitSwitch,
@@ -17,7 +17,9 @@ import { getStoreData } from '@/utils/composition';
 
 let activeUnit = ref('W');
 const multihost = getStoreData('loct', 'multihost');
-
+const fanSupported = computed(() => {
+  return getStoreData('loct', 'fanspt');
+});
 const unitSwitchValue = ref(getStoreData('loct', 'locale') === 'zh' ? 1 : 2);
 const hostNumber = ref('');
 // 历史功率可选列表
@@ -462,6 +464,11 @@ onMounted(() => {
     // 走multihost逻辑
     getMultiPower();
     conditionsList.splice(1,1);
+  }
+  if (!fanSupported.value) {
+    const fullList = [...conditionsList];
+    conditionsList.splice(0);
+    fullList.filter(opt => opt.id !== 'Fan').forEach(opt => conditionsList.push(opt));
   }
 });
 

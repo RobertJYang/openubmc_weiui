@@ -20,6 +20,9 @@ const store = useStore();
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
+const fanSupported = computed(() => {
+  return getStoreData('loct', 'fanspt');
+});
 const isArm = getStoreData('loct', 'armspt');
 const isMultihost = getStoreData('loct', 'multihost');
 const isPrivileges = checkPrivil(UserPrivil.powerControl);
@@ -662,7 +665,7 @@ function pcieChange(value:any, type: string) {
         </div>
       </div>
       <!-- 风扇当前功率 -->
-      <div v-if="!isMultihost" class="info-item info-item-3">
+      <div v-if="!isMultihost && fanSupported" class="info-item info-item-3">
         <div class="item-inner">
           <div class="name">
             <span>{{ $t('POWER_FAN_CURRT_POWER') }}</span>
