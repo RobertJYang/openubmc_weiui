@@ -207,15 +207,16 @@ const driverNum = ref(0);
 const volumeNum = ref(0);
 const raidNum = ref(0);
 const batchDeleteData = ref([]);
+const batchDeleteSelectedData = ref([]);
 const delDisable = ref(false);
 const callFactoryFunNumber = ref(0);
-const factoryFunPolling = ref(null);
+const factoryFunPolling = ref<ReturnType<typeof setTimeout> | null>(null);
 provide('clickNode', clickNode);
 provide('treeRef', treeElementNode);
 watch(collectList, newVal => {
-  const list = reactive(storageData.data.foliages);  
+  const list = reactive(storageData.data.foliages);
   list.forEach((item: any) => {
-    if (collectList[item.id] !== undefined) {      
+    if (collectList[item.id] !== undefined) {
       item.raidButton.button.forEach((ele: any) => {
         ele.disable = collectList[item.id] || false;
       });
@@ -281,7 +282,12 @@ function factoryFun() {
           }, 2000);
           return;
         } else {
-          clearTimeout(factoryFunPolling.value);
+          if (batchDeleteSelectedData.length === batchDeleteData.value.length) {
+            showSuccessMessage();
+          }
+          if (factoryFunPolling.value) {
+            clearTimeout(factoryFunPolling.value);
+          }
           factoryFunPolling.value = null;
           showCheckbox.value = false;
           checkedTreeList = {};
@@ -346,7 +352,7 @@ function getNum(data: any, type: string, diskSet: any = new Set()): any {
   for (let item of data) {
     if (item?.children?.length > 0) {
       getNum(item.children, type, diskSet);
-    } 
+    }
     if (item.componentName === type) {
       diskSet.add(item.id);
     }
@@ -542,6 +548,7 @@ function handleDeleteVolumn(nodeId, raidId) {
 }
 
 async function handleBatchDeleteVolumn(selectedData) {
+  batchDeleteSelectedData.value = selectedData;
   const delErrorData = [];
   for (let i = 0; i < selectedData.length; i++) {
     const node = selectedData[i];

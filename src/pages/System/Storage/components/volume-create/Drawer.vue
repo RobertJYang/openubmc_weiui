@@ -754,7 +754,7 @@ function getDefult(forms: any) {
 function initForm() {
   form.volumeName = volumePolicy.selectData.name;
   form.checkedLeveTwo = volumePolicy.selectData.createCacheCadeFlag;
-  form.storeStripeSize = volumePolicy.selectData.optimumIOSizeBytes?.label;
+  form.storeStripeSize = volumePolicy.selectData.optimumIOSizeBytes?.id;
   form.storeStripeSizeDisabled = volumePolicy.getStripeSize.disable;
   form.storeStripeSizeOption = [...volumePolicy.getStripeSize.options];
   form.storeReadPolicy = volumePolicy.selectData.defaultReadPolicy?.id;
@@ -772,7 +772,7 @@ function initForm() {
   form.storeAccessPolicy = volumePolicy.selectData.accessPolicy?.id;
   form.storeAccessPolicyDisabled = volumePolicy.getAccessPolicy.disable;
   form.storeAccessPolicyOption = [...volumePolicy.getAccessPolicy.options];
-  form.storeInititype = volumePolicy.selectData.initializationMode?.label;
+  form.storeInititype = volumePolicy.selectData.initializationMode?.id;
   form.storeInititypeDisabled = volumePolicy.getInitMode.disable;
   form.storeInititypeOption = volumePolicy.getInitModeOptions(raidNode?.getRaidType);
   form.storeRaiLevel = volumeMembers.getSelectData.volumeRaidLevel?.id;
@@ -1132,6 +1132,7 @@ function spanChangeWithRaidInfo(createRelated: boolean, raidLevel: any) {
       rules['spanNum'].min = 1;
     }
   }
+  volumeMembers.setSpanNum = form.spanNum;
 }
 function isUserInput(user: boolean) {
   userInput = user;
