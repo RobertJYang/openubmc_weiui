@@ -257,6 +257,7 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'powerSupplySupported', res.powerSupplySupported || false);
   setStoreData('loct', 'powerConverterSupported', res.powerConverterSupported || false);
   setStoreData('loct', 'dynamicEnergySavingSupported', res.dynamicEnergySavingSupported || false);
+  setStoreData('loct', 'langSupported', res.langSupported || {});
   saveStoreToLocal();
 }
 

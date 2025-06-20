@@ -58,6 +58,13 @@ export interface IGeneric {
   powerSupplySupported: boolean;
   powerConverterSupported: boolean;
   dynamicEnergySavingSupported: boolean;
+  langSupported: Partial<{
+    zh: boolean;
+    en: boolean;
+    ja: boolean;
+    fr: boolean;
+    ru: boolean;
+  }>;
 }
 
 export interface IUserInfo {

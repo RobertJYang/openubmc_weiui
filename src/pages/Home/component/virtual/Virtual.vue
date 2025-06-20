@@ -19,6 +19,9 @@ const { getResolution, getWebStyle } = useHome();
 const kvmSupported = computed(() => {
   return getStoreData('loct', 'kvmspt');
 });
+const vncSupported = computed(() => {
+  return getStoreData('loct', 'vncspt');
+});
 
 const resolution = getResolution;
 const webStyle = getWebStyle();
@@ -189,7 +192,10 @@ function listenKvmConnected() {
 window.addEventListener('storage', listenKvmConnected);
 
 function searchKvmActiveStatus(): void {
-  Promise.all([getKvmData(), getVncData()]).then(resArr => {
+  Promise.all([
+    kvmSupported.value ? getKvmData() : Promise.resolve(null),
+    vncSupported.value ? getVncData() : Promise.resolve(null),
+  ]).then(resArr => {
     const kvmData = resArr[0].data;
     const vncData = resArr[1] as any;
     const visibleJavaKvm = kvmData.VisibleJavaKvm;
@@ -197,7 +203,7 @@ function searchKvmActiveStatus(): void {
     const allDisabled =
       kvmData?.MaximumNumberOfSessions === kvmData?.NumberOfActiveSessions ||
       !kvmData?.Enabled ||
-      vncData?.MaximumNumberOfSessions === vncData?.NumberOfActiveSessions;
+      (vncData && vncData?.MaximumNumberOfSessions === vncData?.NumberOfActiveSessions);
     if (allDisabled || activeStatus.indexOf('Private') > -1) {
       // 置灰所有
       virtualOptions.html5[0].disabled = true;
