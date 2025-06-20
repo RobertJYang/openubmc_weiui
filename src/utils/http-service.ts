@@ -187,7 +187,7 @@ export class IbmcHttp {
         this.keepAlive('Activate');
       }
 
-      axios.delete(url, { data: param }).then(
+      axios.delete(url, { data: param, ...config }).then(
         (res: AxiosResponse) => {
           this.resetErrorCount();
           resolve(res);

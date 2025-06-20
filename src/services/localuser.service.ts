@@ -8,6 +8,7 @@
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
 import $http from '@/utils/http-service';
+import $sensitive from '@/utils/sensitive';
 import {
   IUserInfo,
   ILoginRule,
@@ -22,9 +23,7 @@ import {
 } from '../pages/User/models/type';
 import { USER_ROLES, UnDeleteUsers, PasswordFailedProp } from '../pages/User/models/model';
 import UserInfoService from '@/services/user-info.service';
-import { getStoreData } from '@/utils/composition';
 import { traduction } from '@/utils/language';
-import { escapeHeader } from '@/utils/utils';
 
 const idList = [
   '2',
@@ -45,6 +44,7 @@ const idList = [
   '17',
 ];
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
+import { importRsaPublicKey, rsaEncrypt, arrayBufferToHexStr } from '@/utils/crypto';
 
 export default class LocaluserService {
   public static userInfo: UserInfoService = new UserInfoService();
@@ -332,6 +332,41 @@ export default class LocaluserService {
     });
   }
 
+  public static async addUserParamGen(
+    key: string,
+    param: IAddUser,
+    password: string
+  ): Promise<any> {
+    const pubKey = await importRsaPublicKey(key, 'SHA-1');
+    const encUser = arrayBufferToHexStr(await rsaEncrypt(param.UserName, pubKey));
+    const encPwd = arrayBufferToHexStr(await rsaEncrypt(param.Password, pubKey));
+    const ret: Record<string, any> = {
+      ID: param.Id,
+      RoleID: param.RoleId,
+      UserName: encUser,
+      Password: encPwd,
+      FirstLoginPolicy: param.FirstLoginPolicy,
+    };
+    if (password !== '') {
+      let base64Password = window.btoa(password);
+      ret.ReauthKey = arrayBufferToHexStr(await rsaEncrypt(base64Password, pubKey));
+    }
+    if ((param.LoginInterface || []).length > 0) {
+      ret.LoginInterface = param.LoginInterface;
+    }
+    if ((param.LoginRule || '').length > 0) {
+      ret.LoginRule = param.LoginRule;
+    }
+    return ret;
+  }
+
+  public static async addUserSensitive(param: IAddUser, password: string): Promise<any> {
+    const encryptedPaths = ['UserName', 'Password', 'ReauthKey'];
+    return await $sensitive(encryptedPaths, key =>
+      LocaluserService.addUserParamGen(key, param, password)
+    ).post('/UI/Rest/AccessMgnt/Accounts');
+  }
+
   public static addUser(param: IAddUser, password: string): Promise<ICustError> {
     /**
      * 新增用户的逻辑如下
@@ -340,24 +375,7 @@ export default class LocaluserService {
      * 3.2步骤必须等到1步骤操作成功后才执行
      */
     return new Promise((resolve, reject) => {
-      const params: { [key: string]: any } = {
-        ID: param.Id,
-        UserName: param.UserName,
-        Password: param.Password,
-        RoleID: param.RoleId,
-        FirstLoginPolicy: param.FirstLoginPolicy,
-      };
-      if ((param.LoginInterface || []).length > 0) {
-        params.LoginInterface = param.LoginInterface;
-      }
-      if ((param.LoginRule || '').length > 0) {
-        params.LoginRule = param.LoginRule;
-      }
-      if (password !== '') {
-        params.ReauthKey = window.btoa(password);
-      }
-      $http
-        .post('/UI/Rest/AccessMgnt/Accounts', params)
+      LocaluserService.addUserSensitive(param, password)
         .then(() => {
           resolve({
             type: 'success',
@@ -374,11 +392,52 @@ export default class LocaluserService {
     });
   }
 
+  public static async editUserParamGen(
+    key: string,
+    param: ISaveUser,
+    password: string
+  ): Promise<any> {
+    const pubKey = await importRsaPublicKey(key, 'SHA-1');
+    const encUser = param.UserName ? arrayBufferToHexStr(await rsaEncrypt(param.UserName, pubKey)) : undefined;
+    const encPwd = param.Password ? arrayBufferToHexStr(await rsaEncrypt(param.Password, pubKey)) : undefined;
+    const params: { [key: string]: any } = {
+      Password: encPwd,
+      RoleID: param.RoleId,
+      UserName: encUser,
+    };
+    this.changeParams(param, params);
+    const encSnmpV3PrivPasswd = param.SNMPV3Password ?
+      arrayBufferToHexStr(await rsaEncrypt(param.SNMPV3Password, pubKey)) : undefined;
+    params.SNMPV3PrivPasswd = encSnmpV3PrivPasswd;
+
+    // 去除无效属性
+    for (const k in params) {
+      if (Object.prototype.hasOwnProperty.call(params, k)) {
+        const value = params[k];
+        if (value === undefined) {
+          delete params[k];
+        }
+      }
+    }
+
+    if (password !== '') {
+      params.ReauthKey = arrayBufferToHexStr(await rsaEncrypt(window.btoa(password), pubKey));
+    }
+    return params;
+  }
+
+  public static async editUserSensitive(param: ISaveUser, password: string): Promise<any> {
+    const encryptedPaths = ['UserName', 'Password', 'ReauthKey', 'SNMPV3PrivPasswd'];
+    return await $sensitive(encryptedPaths, key =>
+      LocaluserService.editUserParamGen(key, param, password)
+    ).patch(`/UI/Rest/AccessMgnt/Accounts/${param.Id}`);
+  }
+
   // 编辑用户
   public static editUser(param: ISaveUser, password: string): Promise<ICustError> {
     return new Promise((resolve, reject) => {
       // 保存用户信息
-      this.updateAccountInfo(param, password)
+      LocaluserService.editUserSensitive(param, password)
         .then(res => {
           let result: ICustError | null = null;
           if (res.data.error) {
@@ -417,58 +476,25 @@ export default class LocaluserService {
     }
   }
 
-  // 更新用户基本信息
-  public static updateAccountInfo(param: ISaveUser, password: string): Promise<any> {
-    return new Promise((resolve, reject) => {
-      const url = `/UI/Rest/AccessMgnt/Accounts/${param.Id}`;
-      const params: { [key: string]: any } = {
-        Password: param.Password,
-        RoleID: param.RoleId,
-        UserName: param.UserName,
-      };
-      this.changeParams(param, params);
+  public static async deleteUserParamGen(key: string, password: string): Promise<any> {
+    let params: any = {};
+    if (password !== '') {
+      const pubKey = await importRsaPublicKey(key, 'SHA-1');
+      params.ReauthKey = arrayBufferToHexStr(await rsaEncrypt(window.btoa(password), pubKey));
+    }
+    return params;
+  }
 
-      // 去除无效属性
-      for (const key in params) {
-        if (Object.prototype.hasOwnProperty.call(params, key)) {
-          const value = params[key];
-          if (value === undefined) {
-            delete params[key];
-          }
-        }
-      }
-
-      // 开始保存数据
-      if (this.isEmpty(params)) {
-        resolve(null);
-      } else {
-        if (password !== '') {
-          params.ReauthKey = window.btoa(password);
-        }
-        $http
-          .patch(url, params)
-          .then(res => {
-            resolve(res);
-          })
-          .catch(error => {
-            reject(error);
-          });
-      }
-    });
+  public static async deleteUserSensitive(userId: string, password: string): Promise<any> {
+    const encryptedPaths = ['ReauthKey'];
+    return await $sensitive(encryptedPaths, key =>
+      LocaluserService.deleteUserParamGen(key, password)).delete(`/UI/Rest/AccessMgnt/Accounts/${userId}`);
   }
 
   // 删除用户
   public static deleteUser(userId: string, password: string): Promise<ICustError> {
     return new Promise((resolve, reject) => {
-      const url = `/UI/Rest/AccessMgnt/Accounts/${userId}`;
-      let params = {};
-      if (password !== '') {
-        params = {
-          ReauthKey: window.btoa(password),
-        };
-      }
-      $http
-        .delete(url, params)
+      LocaluserService.deleteUserSensitive(userId, password)
         .then(() => {
           resolve({
             type: 'success',
@@ -480,6 +506,28 @@ export default class LocaluserService {
           reject({ type: 'error', errors: custError });
         });
     });
+  }
+
+  public static async modifyUserParamGen(key: string, password: string, state: boolean): Promise<any> {
+    const params: { [key: string]: any } = {
+      Enabled: state,
+    };
+    if (password !== '') {
+      const pubKey = await importRsaPublicKey(key, 'SHA-1');
+      params.ReauthKey = arrayBufferToHexStr(await rsaEncrypt(window.btoa(password), pubKey));
+    }
+    return params;
+  }
+
+  public static async modifyUserSensitive(
+    userId: string,
+    password: string,
+    state: boolean,
+  ): Promise<any> {
+    const encryptedPaths = ['ReauthKey'];
+    return await $sensitive(encryptedPaths, key =>
+      LocaluserService.modifyUserParamGen(key, password, state)
+    ).patch(`/UI/Rest/AccessMgnt/Accounts/${userId}`);
   }
 
   // 禁用用户
@@ -489,15 +537,7 @@ export default class LocaluserService {
     state: boolean,
   ): Promise<ICustError> {
     return new Promise((resolve, reject) => {
-      const url = `/UI/Rest/AccessMgnt/Accounts/${userId}`;
-      const params: { [key: string]: any } = {
-        Enabled: state,
-      };
-      if (password !== '') {
-        params.ReauthKey = window.btoa(password);
-      }
-      $http
-        .patch(url, params)
+      LocaluserService.modifyUserSensitive(userId, password, state)
         .then(() => {
           resolve({
             type: 'success',
@@ -509,15 +549,6 @@ export default class LocaluserService {
           reject({ type: 'error', errors: custError });
         });
     });
-  }
-
-  // 判断对象是否为空对象
-  private static isEmpty(o: { [key: string]: any }): boolean {
-    let state = true;
-    Object.keys(o).forEach(() => {
-      state = false;
-    });
-    return state;
   }
 
   // 上传SSH公钥
@@ -534,12 +565,15 @@ export default class LocaluserService {
   }): Promise<ICustError> {
     return new Promise((resolve, reject) => {
       const url = `/UI/Rest/AccessMgnt/Accounts/${param.userId}/ImportSSHPublicKey`;
-      $http
-        .post(url, {
-          ReauthKey: param.secPwd,
+      $sensitive(['ReauthKey'], async (key) => {
+        const pubKey = await importRsaPublicKey(key, 'SHA-1');
+        const params = {
+          ReauthKey: arrayBufferToHexStr(await rsaEncrypt(param.secPwd, pubKey)),
           Content: param.type === 'Text' ? param.Content : `/tmp/web/${param.Content}`,
           Type: param.type,
-        })
+        };
+        return params;
+      }).post(url)
         .then(() => {
           resolve({
             type: 'success',
@@ -556,14 +590,16 @@ export default class LocaluserService {
   public static deleteSSHKey(userId: string, password: string): Promise<ICustError> {
     return new Promise((resolve, reject) => {
       const url = `/UI/Rest/AccessMgnt/Accounts/${userId}/DeleteSSHPublicKey`;
-      let params = {};
-      if (password !== '') {
-        params = {
-          ReauthKey: window.btoa(password),
-        };
-      }
-      $http
-        .delete(url, params)
+      $sensitive(['ReauthKey'], async (key) => {
+        let params = {};
+        if (password !== '') {
+          const pubKey = await importRsaPublicKey(key, 'SHA-1');
+          params = {
+            ReauthKey: arrayBufferToHexStr(await rsaEncrypt(window.btoa(password), pubKey)),
+          };
+        }
+        return params;
+      }).delete(url)
         .then(() => {
           resolve({
             type: 'success',
