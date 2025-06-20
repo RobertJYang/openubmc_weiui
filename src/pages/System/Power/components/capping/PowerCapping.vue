@@ -14,6 +14,7 @@ import { wattstoBTUs, W_TO_BTU_COEFF } from '../../utils/common';
 import { loading } from '@/utils/composition';
 import { traduction } from '@/utils/language';
 import { getStoreData } from '@/utils/composition';
+import { ENERGY_PAGE_ENABLED } from '@/model/configure';
 
 let activeUnit = ref('W');
 const multihost = getStoreData('loct', 'multihost');
@@ -634,7 +635,7 @@ function historyTypeChange(event: string): void {
   <div class="page-mid">
     <PowerCappingInfo :data="powerCappingInfo" :options="PCIeList" :value="PCIeSelcet" @reset="reset" @setPCIeValue="setPCIeValue"></PowerCappingInfo>
   </div>
-  <div class="page-buttom">
+  <div class="page-buttom" v-if="ENERGY_PAGE_ENABLED">
     <div v-show="historyType === 'System'">
       <PowerCappingHistory
         ref="historyChart"

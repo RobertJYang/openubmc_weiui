@@ -12,6 +12,26 @@ import os
 
 required_conan_version = ">=1.42.0"
 
+
+def build_ldap_enabled_configure():
+    configure = ""
+    with open('src/model/configure.ts', 'r') as fi:
+        configure = fi.read()
+    configure = configure.replace("export const LDAP_PAGE_ENABLED = true;", "export const LDAP_PAGE_ENABLED = false;")
+    with open('src/model/configure.ts', 'w') as fo:
+        fo.write(configure)
+
+
+def build_energy_enabled_configure():
+    configure = ""
+    with open('src/model/configure.ts', 'r') as fi:
+        configure = fi.read()
+    configure = configure.replace("export const ENERGY_PAGE_ENABLED = true;", 
+                                    "export const ENERGY_PAGE_ENABLED = false;")
+    with open('src/model/configure.ts', 'w') as fo:
+        fo.write(configure)
+
+
 class WebUIConan(ConanBase):
     name = "webui"
     license = "BSD licence"
@@ -19,11 +39,15 @@ class WebUIConan(ConanBase):
     homepage = "https://www.huawei.com/"
     description = ""
     chost = None
-    settings = None
-    options = None
-    default_options = None
+    settings = "os", "arch"
 
     def build(self):
+        ldap_enabled = self.options.ldap_enabled
+        energy_enabled = self.options.energy_enabled
+        if ldap_enabled == False:
+            build_ldap_enabled_configure()
+        if energy_enabled == False:
+            build_energy_enabled_configure()
         self.run(f"npm install")
         self.run(f"npm run build")
 
@@ -34,6 +58,3 @@ class WebUIConan(ConanBase):
             self.copy("permissions.ini", src="public")
         # 切换dist为工作目录
         self.copy("*", src="dist", dst="opt/bmc/web/htdocs/")
-    
-    def package_info(self):
-        pass

@@ -15,6 +15,7 @@ import {
   powerConverterGuard,
   energySavingGuard,
 } from '@/apps/app-bmc/guard';
+import { energyGuard } from '@/apps/app-bmc/guard/energy.guard';
 import { storageGuard } from '@/apps/app-bmc/guard/storage.guard';
 
 const powerRoutes: Array<RouteRecordRaw> = [
@@ -31,6 +32,7 @@ const powerRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/power/capping',
     component: () => import('@/pages/System/Power/components/capping/PowerCapping.vue'),
+    beforeEnter: [energyGuard],
   },
   {
     path: '/navigate/system/power/control',
@@ -45,7 +47,7 @@ const powerRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/power/energy',
     component: () => import('@/pages/System/Power/components/energy/PowerEnergy.vue'),
-    beforeEnter: powerPredictedGuard,
+    beforeEnter: [powerPredictedGuard, energyGuard],
   },
   {
     path: '/navigate/system/power',
@@ -54,7 +56,7 @@ const powerRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/power/energy-saving',
     component: () => import('@/pages/System/Power/components/EnergySaving/EnergySaving.vue'),
-    beforeEnter: energySavingGuard,
+    beforeEnter: [energySavingGuard, energyGuard],
   },
 ];
 export default powerRoutes;

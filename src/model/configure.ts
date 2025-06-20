@@ -9,3 +9,4 @@
 //  See the Mulan PSL v2 for more details.
 
 export const LDAP_PAGE_ENABLED = true;
+export const ENERGY_PAGE_ENABLED = true;
