@@ -69,6 +69,7 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.powerSupplySupported = data.PowerSupplySupported;
       result.powerConverterSupported = data.PowerConverterSupported; 
       result.dynamicEnergySavingSupported = data.DynamicEnergySavingSupported;
+      result.langSupported = data.LanguageSetSupported;
       resolve(result);
     });
   });

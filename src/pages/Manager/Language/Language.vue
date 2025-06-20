@@ -19,6 +19,8 @@ let timeStamp: any = null;
 const isSystemLocked = computed(() => {
   return getStoreData('glob', 'systemLocked');
 });
+const langSupported = computed(() => getStoreData('loct', 'langSupported'));
+const supportedLangKey = Object.keys(langSupported.value).filter(item => langSupported.value[item]);
 
 // 表头信息
 const columns = ref([
@@ -51,7 +53,7 @@ const data = reactive([
   { locale: 'ja', label: '日本語', enabled: false, show: true, id: 'switch_ja' },
   { locale: 'fr', label: 'Français', enabled: false, show: true, id: 'switch_fr' },
   { locale: 'ru', label: 'Русский', enabled: false, show: true, id: 'switch_ru' },
-]);
+].filter(item => supportedLangKey.includes(item.locale)));
 let curRow = ref(data[0]);
 
 init();
