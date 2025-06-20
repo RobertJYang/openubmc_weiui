@@ -12,6 +12,7 @@ import useStore from '@/stores';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
 import powerTag from './components/PowerTag.vue';
+import { ENERGY_PAGE_ENABLED } from '@/model/configure';
 
 // 系统锁定
 const store = useStore();
@@ -85,7 +86,7 @@ function init() {
       if (powerSetting.workingMode && powerSetting.deepSleep === null) {
         isPowerSetting.value = false;
       }
-      if (!res.data.ActiveStandbySupported) {
+      if (res.data.ActiveStandbySupported === false || !ENERGY_PAGE_ENABLED) {
         isPowerSetting.value = false;
       }
       pageLoaded.value =true;

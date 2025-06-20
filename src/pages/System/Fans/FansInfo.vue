@@ -42,6 +42,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { UserPrivil } from '@/model/base-enum';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { rangeVerification } from '@/validators/validation-functions';
+import { ENERGY_PAGE_ENABLED } from '@/model/configure';
 
 const $router = useRouter();
 const route = useRoute();
@@ -370,7 +371,7 @@ onUnmounted(() => {
 
 <template>
   <div class="fanId">
-    <div class="content-details">
+    <div class="content-details" v-if="ENERGY_PAGE_ENABLED">
       <span v-t="'FAN_HEAT_TEMPERATURE_TITLE'" class="title" />
       <el-tooltip :content="$t('COMMON_REFRESH')" :teleported="false" placement="top" trigger-keys>
         <el-icon id="refresh" :size="16" class="icon icon-float icon-refresh" @click="refresh">
@@ -395,17 +396,17 @@ onUnmounted(() => {
     <div class="tab">
       <span
         v-t="'FAN_INFO'"
-        :class="viewPump === 1 ? 'tabActive' : 'changeTab'"
+        :class="[viewPump === 1 ? 'tabActive' : 'changeTab', ENERGY_PAGE_ENABLED ? '' : 'tabMargin']"
         @click="viewPump = 1"
       />
       <span
         v-if="pumpInfoList.length"
         v-t="'PUMP_INFO'"
-        :class="viewPump === 2 ? 'tabActive' : 'changeTab'"
+        :class="[viewPump === 2 ? 'tabActive' : 'changeTab', ENERGY_PAGE_ENABLED ? '' : 'tabMargin']"
         @click="viewPump = 2"
       />
       <span
-        :class="viewPump === 3 ? 'tabActive' : 'changeTab'"
+        :class="[viewPump === 3 ? 'tabActive' : 'changeTab', ENERGY_PAGE_ENABLED ? '' : 'tabMargin']"
         @click="viewPump = 3"
       >{{ $t('FAN_SET_TAB') }}</span>
     </div>
@@ -507,6 +508,9 @@ onUnmounted(() => {
         height: 5px;
         background-color: var(--o-bg-color-base);
       }
+    }
+    .tabMargin {
+      margin-top: 0px;
     }
   }
 

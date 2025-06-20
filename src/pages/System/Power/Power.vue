@@ -4,6 +4,7 @@ import RightTabs from '@/pages/System/Info/components/RightTabs.vue';
 import { getStoreData } from '@/utils/composition';
 import { ref, computed } from 'vue';
 import { ITabList } from '@/model/System/power-interface';
+import { ENERGY_PAGE_ENABLED } from '@/model/configure';
 const $router = useRouter();
 const powPreSupport = computed(() => getStoreData('loct', 'powprespt'));
 const multihost = computed(() => getStoreData('loct', 'multihost'));
@@ -45,7 +46,7 @@ function getInitTableList() {
     tab.router = '/navigate/system/power/multi-control';
   }
   const dynamicEnergySavingSupported = getStoreData('loct', 'dynamicEnergySavingSupported');
-  if (powPreSupport.value) {
+  if (powPreSupport.value && ENERGY_PAGE_ENABLED) {
     tabList.push({
       index: '4',
       label: 'POWER_ENERGY',
@@ -53,7 +54,7 @@ function getInitTableList() {
       id: 'powerEnergyTab',
     });
   }
-  if (dynamicEnergySavingSupported) {
+  if (dynamicEnergySavingSupported && ENERGY_PAGE_ENABLED) {
     tabList.push({
       index: '6',
       id: 'energySavingTab',
@@ -68,6 +69,12 @@ function getInitTableList() {
   } else if (!powerSupplySupported.value && powerConverterSupported.value) {
     tabList.splice(0, 1);
   } else {
+  }
+  if (!ENERGY_PAGE_ENABLED) {
+    let tabIndex = tabList.findIndex(v => v.id === 'powerCappingTab'); 
+    if (tabIndex !== -1) {
+      tabList.splice(tabIndex, 1);
+    }
   }
   checkTabIndex = tabList[0].index;
   showTabList.value = tabList;

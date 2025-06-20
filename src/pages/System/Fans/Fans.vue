@@ -17,6 +17,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { UserPrivil } from '@/model/base-enum';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { getStoreData, setStoreData } from '../../../utils/composition';
+import { ENERGY_PAGE_ENABLED } from '@/model/configure';
 
 const $router = useRouter();
 const route = useRoute();
@@ -157,7 +158,7 @@ onUnmounted(() => {
     <div class="info-box">
       <!-- tab切换区域 -->
       <RightTabs
-        v-if="showTab"
+        v-if="showTab && ENERGY_PAGE_ENABLED"
         :check-tab-index="checkTabIndex"
         :tab-list="tabList"
         @handle-select="handleSelect"

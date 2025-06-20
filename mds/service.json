@@ -1,12 +1,22 @@
 {
   "name": "webui",
   "type": "configuration",
-  "version": "1.70.117",
+  "version": "1.70.118",
   "author": "Huawei",
   "license": "Mulan PSL v2",
   "dependencies": {
     "build": [],
     "test": []
+  },
+  "options": {
+    "ldap_enabled": {
+      "option": [true, false],
+      "default": true
+    },
+    "energy_enabled": {
+      "option": [true, false],
+      "default": true
+    }
   },
   "required": []
 }

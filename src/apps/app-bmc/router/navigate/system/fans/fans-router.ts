@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import { RouteRecordRaw } from 'vue-router';
 import { fansListMenu } from '@/apps/app-bmc/store/menu-list';
+import { sensorGuard } from '@/apps/app-bmc/guard/sensor.guard';
 const fansRoutes: Array<RouteRecordRaw> = [
   {
     path: fansListMenu[0].router,
@@ -17,6 +18,7 @@ const fansRoutes: Array<RouteRecordRaw> = [
   {
     path: fansListMenu[1].router,
     component: () => import('@/pages/System/Fans/Sensor.vue'),
+    beforeEnter: [sensorGuard],
   },
   {
     path: '/navigate/system/fans',
