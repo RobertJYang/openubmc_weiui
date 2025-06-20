@@ -282,7 +282,7 @@ function factoryFun() {
           }, 2000);
           return;
         } else {
-          if (batchDeleteSelectedData.length === batchDeleteData.value.length) {
+          if (batchDeleteSelectedData.value.length === batchDeleteData.value.length) {
             showSuccessMessage();
           }
           if (factoryFunPolling.value) {
