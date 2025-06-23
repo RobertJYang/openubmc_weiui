@@ -295,7 +295,7 @@ function getFirmwareParameter(item: string) {
           <el-form-item :label="$t('TPCM_BASE_VALUE_LABEL')" prop="baselinePreValue">
             <el-input
               id="baselineVal"
-              v-mode="basicForm.baselinePreValue"
+              v-model="basicForm.baselinePreValue"
               clearable
               maxlength="64"
               @change="generateBaselineData"
