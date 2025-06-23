@@ -127,6 +127,14 @@ const maintanceSecondMenu: Array<ISecondMenu> = [
     navId: 'secMainAsset',
     hide: false,
   },
+  {
+    label: 'TELEMETRY_OBSERVABILITY',
+    router: '/navigate/maintenance/telemetry-data',
+    iconClass: 'icon-data',
+    id: MaintanceId.Data,
+    navId: 'secMainData',
+    hide: false,
+  },
 ];
 // 用户与安全子菜单
 const userSafeSecondMenu: Array<ISecondMenu> = [

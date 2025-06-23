@@ -175,6 +175,9 @@ const routeList = {
   '/navigate/maintenance/asset-maintance/asset-inventory': {
     access: ['QueryEnabled'],
   },
+  '/navigate/maintenance/telemetry-data': {
+    access: ['QueryEnabled'],
+  },
 
   // 用户与安全
   '/navigate/user/local-users': {
