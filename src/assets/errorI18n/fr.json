@@ -755,7 +755,7 @@
     "errorMessage": "Lorsque la fonction Trap est activée, les noms d'utilisateur de Trap SNMPv3 ne peuvent pas être modifiés."
   },
   "RootCertificateInUse": {
-    "errorMessage": "Le certificat racine ne peut pas être supprimé pendant l'authentification à deux facteurs."
+    "errorMessage": "Le certificat racine ne peut pas être supprimé lorsque l'authentification à deux facteurs, la communication intra-châssis et d'autres fonctionnalités dépendant du certificat sont activées."
   },
   "UserNotExist": {
     "errorMessage": "Cet utilisateur n'existe pas."

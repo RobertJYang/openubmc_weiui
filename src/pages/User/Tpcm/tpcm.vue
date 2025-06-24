@@ -219,7 +219,7 @@ function getTPCMDetailedInfoData() {
   Promise.all([
     getTPCMDetailedInfo().catch(() => Promise.resolve([])),
     secureBootSupported ? getSecureBoot().catch(() => Promise.resolve([])) : Promise.resolve([]),
-    secureBootSupported ? getHardwareIdentity().catch(() => Promise.resolve([])) : Promise.resolve([]),
+    getHardwareIdentity().catch(() => Promise.resolve([])),
   ])
     .then(([detail, secure, hardware]: any) => {
       loading(false);
@@ -438,7 +438,7 @@ onMounted(() => {
                 </el-tooltip>
                 <el-tag :type="secureTrusted ? 'success' : 'danger'">{{ $t(secureTrustedResultText) }}</el-tag>
               </span>
-              <span v-if="secureBootSupported" class="trust-text">
+              <span class="trust-text">
                 <el-tooltip :content="$t('TPCM_HARDWARE_STATE')">
                   <div class="trust-title">{{ $t('TPCM_HARDWARE_STATE') }}</div>
                 </el-tooltip>
@@ -469,7 +469,6 @@ onMounted(() => {
           ></SecureBoot>
         </el-tab-pane>
         <el-tab-pane
-          v-if="secureBootSupported"
           :label="$t('TPCM_HARDWARE_IDENT')" :name="TpcmTabName.HARDWARE_ID">
           <HardwareIdent
             :src-data="hardwareSrc"
