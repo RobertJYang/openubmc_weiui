@@ -991,7 +991,10 @@ function beginDownLoad() {
 }
 
 function updateLegendLeft(legend: any, selectedIndex: SeriesName[]) {
-  const leftLabelPadding = Math.max(...selectedIndex.map((name) => leftPaddingMap.value.get(name) as number));
+  let leftLabelPadding = Math.max(...selectedIndex.map((name) => leftPaddingMap.value.get(name) as number));
+  if (leftLabelPadding < 0) {
+    leftLabelPadding = 0;
+  }
   legend.left = leftLabelPadding + leftMarginRef.value + AXIS_LABEL_MARGIN + 8;
 }
 
