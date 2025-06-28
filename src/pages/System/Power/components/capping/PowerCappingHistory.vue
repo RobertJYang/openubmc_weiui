@@ -895,6 +895,11 @@ function legendEventBinding(): void {
     }
     const option = initCharts.getOption();
     updateLegendLeft(option.legend[0], selectedIndex);
+    if (selectedIndex.length === 0) {
+      option.grid[0].left = '32px';
+    } else {
+      option.grid[0].left = 0;
+    }
     initCharts.clear();
     initCharts.setOption(option, true);
   });
@@ -993,7 +998,7 @@ function beginDownLoad() {
 function updateLegendLeft(legend: any, selectedIndex: SeriesName[]) {
   let leftLabelPadding = Math.max(...selectedIndex.map((name) => leftPaddingMap.value.get(name) as number));
   if (leftLabelPadding < 0) {
-    leftLabelPadding = 0;
+    leftLabelPadding = 24;
   }
   legend.left = leftLabelPadding + leftMarginRef.value + AXIS_LABEL_MARGIN + 8;
 }
