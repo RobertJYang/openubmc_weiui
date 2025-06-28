@@ -117,9 +117,9 @@ const hardwareSrc = reactive({
 const detailTrusted = ref<boolean | null>(null);
 const secureTrusted = ref<boolean | null>(null);
 const hardwareTrusted = ref<boolean | null>(null);
-const detailTrustedResultText = ref('');
-const secureTrustedResultText = ref('');
-const hardwareTrustedResultText = ref('');
+const detailTrustedResultText = ref('TPCM_TRUST_LEVEL_LOW');
+const secureTrustedResultText = ref('TPCM_TRUST_LEVEL_LOW');
+const hardwareTrustedResultText = ref('TPCM_TRUST_LEVEL_LOW');
 
 const dialogVisible = ref(false);
 const configVisible = ref(false);
