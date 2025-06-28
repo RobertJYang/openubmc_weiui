@@ -1537,7 +1537,7 @@ function setSystemLockDownEnabled(value: boolean) {
           </el-form-item>
         </div>
       </div>
-      <div class="form-row">
+      <div class="form-row" v-if="LDAP_PAGE_ENABLED">
         <!-- vnc密码校验规则 -->
         <div class="form-row-item">
           <el-form-item :label="vncPasswordRulePolicy.label">
