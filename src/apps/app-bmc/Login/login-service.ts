@@ -18,6 +18,7 @@ import {
   UI_RESET_KRBSSO,
   UI_REST_KVM,
 } from '@/api/api';
+import { setStoreData } from '@/utils/composition';
 
 // 登录
 export function localLogin(param: any): Promise<any> {
@@ -37,7 +38,16 @@ export function getPrivils(): Promise<any> {
 
 // 查询是否开启密码检查, 是否开启移动定制化
 export function getPwdCheck(): Promise<any> {
-  return $http.get(UI_REST_ADVANCE_SECURITY);
+  return $http.get(UI_REST_ADVANCE_SECURITY).then((res: any) => {
+    setStoreData('glob', 'systemLocked', res?.data?.SystemLockDownEnabled || false);
+    setStoreData('glob', 'localAccountPasswordRulePolicy', res?.data?.LocalAccountPasswordRulePolicy || 'Default');
+    setStoreData('glob', 'localAccountPasswordPattern', new RegExp(res?.data?.LocalAccountPasswordPattern || ''));
+    setStoreData('glob', 'snmpCommunityPasswordRulePolicy', res?.data?.SnmpCommunityPasswordRulePolicy || 'Default');
+    setStoreData('glob', 'snmpCommunityPasswordPattern', new RegExp(res?.data?.SnmpCommunityPasswordPattern || ''));
+    setStoreData('glob', 'vncPasswordRulePolicy', res?.data?.VNCPasswordRulePolicy || 'Default');
+    setStoreData('glob', 'vncPasswordPattern', new RegExp(res?.data?.VNCPasswordPattern || ''));
+    return res;
+  });
 }
 
 export function getSessions(headers?: any): Promise<any> {
