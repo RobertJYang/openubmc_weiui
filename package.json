@@ -60,6 +60,7 @@
     "unplugin-vue-components": "0.17.2",
     "vite-plugin-svg-icons": "1.0.5",
     "vue-eslint-parser": "8.0.1",
+    "css-what": "6.1.0",
     "vue-tsc": "0.34.11"
   }
 }
