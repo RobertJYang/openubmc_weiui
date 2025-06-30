@@ -4,6 +4,7 @@ import { securityMenu } from '@/apps/app-bmc/store/menu-list';
 import { useRouter } from 'vue-router';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
+import { LDAP_PAGE_ENABLED } from '@/model/configure';
 
 const $router = useRouter();
 
@@ -14,6 +15,10 @@ let tabList = [...securityMenu];
 const userConfig = checkPrivil(UserPrivil.userConfig);
 if (!userConfig) {
   tabList.splice(2, 1);
+}
+
+if (!LDAP_PAGE_ENABLED) {
+  tabList.splice(1, 1);
 }
 
 let currentRoute = $router.currentRoute.value.fullPath;
