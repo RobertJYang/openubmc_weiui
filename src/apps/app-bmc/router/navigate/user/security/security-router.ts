@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import { RouteRecordRaw } from 'vue-router';
 import { securityMenu } from '@/apps/app-bmc/store/menu-list';
+import { twoFactorGuard } from '@/apps/app-bmc/guard/twoFactor.guard';
 
 const securityRoutes: Array<RouteRecordRaw> = [
   {
@@ -18,6 +19,7 @@ const securityRoutes: Array<RouteRecordRaw> = [
   {
     path: securityMenu[1].router,
     component: () => import('@/pages/User/Security/securtyPages/LoginRules/LoginRules.vue'),
+    beforeEnter: twoFactorGuard,
   },
   {
     path: securityMenu[2].router,

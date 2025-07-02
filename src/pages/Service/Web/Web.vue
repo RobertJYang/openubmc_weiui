@@ -7,6 +7,7 @@ import { rangeVerification } from '@/validators/validation-functions';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
 import { loading, showFailedMessage, showSuccessMessage } from '@/utils/composition';
+import { LDAP_PAGE_ENABLED } from '@/model/configure';
 
 loading(true);
 const store = useStore();
@@ -390,7 +391,7 @@ function dialogClose(reason: boolean) {
           </div>
         </div>
         <!-- 超时时长 -->
-        <div class="config-item long-input">
+        <div class="config-item long-input" v-if="LDAP_PAGE_ENABLED">
           <el-form-item
             :rules="formRules.time"
             :label="$t('SERVICE_TIME_OUT_MINUTES')"
@@ -428,7 +429,7 @@ function dialogClose(reason: boolean) {
           </el-form-item>
         </div>
         <!-- 会话模式 -->
-        <div class="config-item">
+        <div class="config-item" v-if="LDAP_PAGE_ENABLED">
           <el-form-item :label="$t('SERVICE_WBS_CONVERSE_MODEL')" class="session-mode">
             <el-radio-group
               v-model="config.data.WebSession.Mode"

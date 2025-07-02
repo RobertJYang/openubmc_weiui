@@ -39,6 +39,7 @@ import LocaluserService from '../../../../services/localuser.service';
 import { compareObjectEqual, deepClone, showElMessage } from '@/utils/utils';
 import { getStoreData, setStoreData } from '@/utils/composition';
 import { getPermissionManagementData } from '../../Security/securtyPages/PermissionManagement/permission-management.server';
+import { LDAP_PAGE_ENABLED } from '@/model/configure';
 
 const roleList = ref<typeof rawRoleList>([]);
 const emits = defineEmits(['cancel']);
@@ -1251,7 +1252,7 @@ onMounted(() => {
               </el-form-item>
 
               <!--  登录规则 -->
-              <el-form-item :label="$t('SERVICE_VNC_LOGIN_RULE')" class="login-rule-item">
+              <el-form-item :label="$t('SERVICE_VNC_LOGIN_RULE')" class="login-rule-item" v-if="LDAP_PAGE_ENABLED">
                 <LoginRules
                   :show-type="'pullDown'"
                   :check-list="editData.loginRole"
