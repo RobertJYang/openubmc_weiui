@@ -51,7 +51,7 @@ export function labelConfirm(item: ISystemItem) {
   item.inputShow = false;
   item.inputError = false;
   if (item.id === 'position' || item.id === 'assetTag') {
-    item.content = item.editContent !== '' ? (item.editContent as any).replace(/\n/g, '') : DEFAULT_DATA.noDataStr;
+    item.content = item.editContent !== '' ? (item.editContent as any) : DEFAULT_DATA.noDataStr;
   } else {
     item.content = item.editContent !== '' ? item.editContent : DEFAULT_DATA.noDataStr;
   }
@@ -63,8 +63,28 @@ export function labelCancel(item: ISystemItem) {
   item.editContent = item.content === DEFAULT_DATA.noDataStr ? '' : item.content;
 }
 
+const DELETE = 127; // 删除
+const SPACE = 32; // 空格
+// 检验不可见字符
+function validateByte(str: string, item: ISystemItem): boolean {
+  const isAssetTag = item.id === 'assetTag';
+  for (let i = 0; i < str.length; i++) {
+    const bt = str.charCodeAt(i);
+    //  资产标签支持换行/回车
+    if (isAssetTag) {
+      if (bt === 10 || bt === 13) {
+        continue;
+      }
+    }
+    if (bt < SPACE || bt >= DELETE) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function labelChange(value: string, item: ISystemItem, pattern: RegExp) {
-  if (!pattern.test(value)) {
+  if (!pattern.test(value) || !validateByte(value, item)) {
     item.inputError = true;
   } else {
     item.inputError = false;
@@ -89,9 +109,9 @@ function getAssertTagItem(assetTag: any, store: any): ISystemItem {
   return {
     label: 'INFO_PRODUCT_ASSET_TAG',
     id: productId.assetTag,
-    content: parseValue(assetTag) !== '' ? parseValue(assetTag).replace(/\n/g, '') : DEFAULT_DATA.noDataStr,
+    content: parseValue(assetTag) !== '' ? parseValue(assetTag) : DEFAULT_DATA.noDataStr,
     hide: assetTag === undefined,
-    editContent: parseValue(assetTag) === DEFAULT_DATA.noDataStr ? '' : parseValue(assetTag).replace(/\n/g, ''),
+    editContent: parseValue(assetTag) === DEFAULT_DATA.noDataStr ? '' : parseValue(assetTag),
     placeholderText: `${traduction('COMMON_INPUT_TEXT')}${traduction('INFO_PRODUCT_ASSET_TAG')}`,
     maxSize: 48,
     toolTipText: traduction('COMMON_TIPS_NOCHECK', [0, 48]),
@@ -102,7 +122,7 @@ function getAssertTagItem(assetTag: any, store: any): ISystemItem {
       if (item.inputError) {
         return;
       }
-      updateProductValue({ AssetTag: item.editContent ? item.editContent.replace(/\n/g, '') : item.editContent }, item, store);
+      updateProductValue({ AssetTag: item.editContent }, item, store);
     },
     cancel: function (item: ISystemItem) {
       labelCancel(item);
@@ -111,7 +131,7 @@ function getAssertTagItem(assetTag: any, store: any): ISystemItem {
       labelEditInfo(item);
     },
     change: function (value: string, item: ISystemItem) {
-      labelChange(value.replace(/\n/g, ''), item, VALID_PRODUCT_TAG);
+      labelChange(value, item, VALID_PRODUCT_TAG);
     },
   };
 }
@@ -121,10 +141,10 @@ function getDeviceLocationItem(deviceLocation: any, store: any): ISystemItem {
     label: 'INFO_PRODUCT_POSITION',
     id: productId.position,
     content:
-      parseValue(deviceLocation) !== '' ? parseValue(deviceLocation).replace(/\n/g, '') : DEFAULT_DATA.noDataStr,
+      parseValue(deviceLocation) !== '' ? parseValue(deviceLocation) : DEFAULT_DATA.noDataStr,
     hide: deviceLocation === undefined,
     editContent:
-      parseValue(deviceLocation) === DEFAULT_DATA.noDataStr ? '' : parseValue(deviceLocation).replace(/\n/g, ''),
+      parseValue(deviceLocation) === DEFAULT_DATA.noDataStr ? '' : parseValue(deviceLocation),
     placeholderText: `${traduction('COMMON_INPUT_TEXT')}${traduction('INFO_PRODUCT_POSITION')}`,
     maxSize: 64,
     toolTipText: traduction('COMMON_TIPS_NOCHECK', [0, 64]),
@@ -135,7 +155,7 @@ function getDeviceLocationItem(deviceLocation: any, store: any): ISystemItem {
       if (item.inputError) {
         return;
       }
-      updateProductValue({ DeviceLocation: (item.editContent as any).replace(/\n/g, '') }, item, store);
+      updateProductValue({ DeviceLocation: (item.editContent as any) }, item, store);
     },
     cancel: function (item: ISystemItem) {
       labelCancel(item);
@@ -144,7 +164,7 @@ function getDeviceLocationItem(deviceLocation: any, store: any): ISystemItem {
       labelEditInfo(item);
     },
     change: function (value: string, item: ISystemItem) {
-      labelChange(value.replace(/\n/g, ''), item, VALID_PRODUCT_POSITION);
+      labelChange(value, item, VALID_PRODUCT_POSITION);
     },
   };
 }
