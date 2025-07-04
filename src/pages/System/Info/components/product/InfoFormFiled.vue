@@ -5,6 +5,8 @@ import { IconError } from '@computing/opendesign-icons';
 import { getStoreData } from '@/utils/composition';
 import { computed } from 'vue';
 import useStore from '@/stores';
+import { parseValue } from '../../utils/system.util';
+import { DEFAULT_DATA } from '@/model/base-enum';
 
 defineProps({
   data: {
@@ -56,7 +58,7 @@ const hasBasicConfig = checkPrivil(UserPrivil.baseConfig);
             </div>
             <div class="info-detail">
               <div v-if="!item.inputShow" :title="item.content">
-                {{ item.content }}
+                {{ parseValue(item.content) !== '' ? parseValue(item.content).replace(/\n/g, '') : DEFAULT_DATA.noDataStr }}
                 <el-tooltip
                   v-if="item.isEditable && !item.inputShow && hasBasicConfig"
                   effect="light"
