@@ -60,7 +60,7 @@ export function labelConfirm(item: ISystemItem) {
 export function labelCancel(item: ISystemItem) {
   item.inputShow = false;
   item.inputError = false;
-  item.editContent = item.content === DEFAULT_DATA.noDataStr ? '' : item.content;
+  item.editContent = item.editContent === DEFAULT_DATA.noDataStr ? '' : item.editContent;
 }
 
 const DELETE = 127; // 删除
