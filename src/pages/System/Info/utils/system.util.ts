@@ -109,7 +109,7 @@ function getAssertTagItem(assetTag: any, store: any): ISystemItem {
   return {
     label: 'INFO_PRODUCT_ASSET_TAG',
     id: productId.assetTag,
-    content: parseValue(assetTag) !== '' ? parseValue(assetTag) : DEFAULT_DATA.noDataStr,
+    content: parseValue(assetTag) !== '' ? parseValue(assetTag).replace(/\n/g, '') : DEFAULT_DATA.noDataStr,
     hide: assetTag === undefined,
     editContent: parseValue(assetTag) === DEFAULT_DATA.noDataStr ? '' : parseValue(assetTag),
     placeholderText: `${traduction('COMMON_INPUT_TEXT')}${traduction('INFO_PRODUCT_ASSET_TAG')}`,
