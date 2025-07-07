@@ -58,7 +58,7 @@ const hasBasicConfig = checkPrivil(UserPrivil.baseConfig);
             </div>
             <div class="info-detail">
               <div v-if="!item.inputShow" :title="item.content">
-                {{ parseValue(item.content) !== '' ? parseValue(item.content).replace(/\n/g, '') : DEFAULT_DATA.noDataStr }}
+                {{ item.id === 'assetTag' || item.id === 'position' ? parseValue(item.content) !== '' ? parseValue(item.content).replace(/\n/g, '') : DEFAULT_DATA.noDataStr : item.content }}
                 <el-tooltip
                   v-if="item.isEditable && !item.inputShow && hasBasicConfig"
                   effect="light"
