@@ -54,6 +54,7 @@ export interface ISystemItem {
   id: string;
   content: any;
   hide?: boolean;
+  tempContent?: string;
   editContent?: string;
   isEditable?: boolean;
   inputShow?: boolean;

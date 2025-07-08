@@ -52,6 +52,7 @@ export function labelConfirm(item: ISystemItem) {
   item.inputError = false;
   if (item.id === 'position' || item.id === 'assetTag') {
     item.content = item.editContent !== '' ? (item.editContent as any) : DEFAULT_DATA.noDataStr;
+    item.tempContent = item.editContent !== '' ? (item.editContent as any) : DEFAULT_DATA.noDataStr;
   } else {
     item.content = item.editContent !== '' ? item.editContent : DEFAULT_DATA.noDataStr;
   }
@@ -60,7 +61,7 @@ export function labelConfirm(item: ISystemItem) {
 export function labelCancel(item: ISystemItem) {
   item.inputShow = false;
   item.inputError = false;
-  item.editContent = item.editContent === DEFAULT_DATA.noDataStr ? '' : item.editContent;
+  item.editContent = item.tempContent === DEFAULT_DATA.noDataStr ? '' : item.tempContent;
 }
 
 const DELETE = 127; // 删除
@@ -111,6 +112,7 @@ function getAssertTagItem(assetTag: any, store: any): ISystemItem {
     id: productId.assetTag,
     content: parseValue(assetTag) !== '' ? parseValue(assetTag).replace(/\n/g, '') : DEFAULT_DATA.noDataStr,
     hide: assetTag === undefined,
+    tempContent: parseValue(assetTag) === DEFAULT_DATA.noDataStr ? '' : parseValue(assetTag),
     editContent: parseValue(assetTag) === DEFAULT_DATA.noDataStr ? '' : parseValue(assetTag),
     placeholderText: `${traduction('COMMON_INPUT_TEXT')}${traduction('INFO_PRODUCT_ASSET_TAG')}`,
     maxSize: 48,
