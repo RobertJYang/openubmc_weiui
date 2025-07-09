@@ -50,18 +50,18 @@ export function labelEditInfo(item: ISystemItem) {
 export function labelConfirm(item: ISystemItem) {
   item.inputShow = false;
   item.inputError = false;
-  if (item.id === 'position' || item.id === 'assetTag') {
-    item.content = item.editContent !== '' ? (item.editContent as any) : DEFAULT_DATA.noDataStr;
+  // 资产标签展示不显示换行，编辑显示换行
+  if (item.id === 'assetTag') {
     item.tempContent = item.editContent !== '' ? (item.editContent as any) : DEFAULT_DATA.noDataStr;
-  } else {
-    item.content = item.editContent !== '' ? item.editContent : DEFAULT_DATA.noDataStr;
   }
+  item.content = item.editContent !== '' ? item.editContent : DEFAULT_DATA.noDataStr;
 }
 
 export function labelCancel(item: ISystemItem) {
   item.inputShow = false;
   item.inputError = false;
-  if (item.id === 'position' || item.id === 'assetTag') {
+  // 资产标签展示不显示换行，编辑显示换行
+  if (item.id === 'assetTag') {
     item.editContent = item.tempContent === DEFAULT_DATA.noDataStr ? '' : item.tempContent;
   } else {
     item.editContent = item.content === DEFAULT_DATA.noDataStr ? '' : item.content;
