@@ -61,7 +61,11 @@ export function labelConfirm(item: ISystemItem) {
 export function labelCancel(item: ISystemItem) {
   item.inputShow = false;
   item.inputError = false;
-  item.editContent = item.tempContent === DEFAULT_DATA.noDataStr ? '' : item.tempContent;
+  if (item.id === 'position' || item.id === 'assetTag') {
+    item.editContent = item.tempContent === DEFAULT_DATA.noDataStr ? '' : item.tempContent;
+  } else {
+    item.editContent = item.content === DEFAULT_DATA.noDataStr ? '' : item.content;
+  }
 }
 
 const DELETE = 127; // 删除
