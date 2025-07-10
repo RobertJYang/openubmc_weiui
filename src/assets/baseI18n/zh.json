@@ -340,6 +340,7 @@
   "ALARM_REPORT_SMTP_TITLE": "接收告警的邮件地址",
   "ALARM_REPORT_EMAIL_TLS": "关闭TLS加密会降低系统安全性，请谨慎操作。",
   "ALARM_REPORT_SYSLOG_TLS": "启用TCP或UDP传输协议会降低系统安全性，请谨慎操作。",
+  "ALARM_REPORT_SYSLOG_RELP": "启用TCP，UDP或RELP传输协议会降低系统安全性，请谨慎操作。",
   "ALARM_REPORT_EMAIL_INFO": "邮件信息",
   "ALARM_REPORT_SMTP_ENABLE": "SMTP使能",
   "ALARM_REPORT_SMTP_ADDR": "SMTP服务器地址",
