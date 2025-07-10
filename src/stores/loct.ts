@@ -63,6 +63,14 @@ const DEFAULT_USER_INFO = {
   powerSupplySupported: null,
   powerConverterSupported: null,
   dynamicEnergySavingSupported: null,
+  syslog: {
+    ProtocolSupported: {
+      TLS: true,
+      TCP: true,
+      UDP: true,
+      RELP: false,
+    },
+  },
 };
 
 function createStore() {

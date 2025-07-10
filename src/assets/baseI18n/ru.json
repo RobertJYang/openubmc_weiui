@@ -337,6 +337,7 @@
   "ALARM_REPORT_SMTP_TITLE": "Адрес получателя",
   "ALARM_REPORT_EMAIL_TLS": "Отключение функции шифрования TLS может представлять угрозу безопасности.",
   "ALARM_REPORT_SYSLOG_TLS": "Включение TCP или UDP поставит под угрозу безопасность системы. Выполняйте это действие с осторожностью.",
+  "ALARM_REPORT_SYSLOG_RELP": "Включение протоколов TCP, UDP или RELP поставит под угрозу безопасность системы. Выполняйте это действие с осторожностью.",
   "ALARM_REPORT_EMAIL_INFO": "Данные эл. почты",
   "ALARM_REPORT_SMTP_ENABLE": "Функция SMTP",
   "ALARM_REPORT_SMTP_ADDR": "Адрес сервера SMTP",

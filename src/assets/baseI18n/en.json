@@ -1448,6 +1448,7 @@
   "ALARM_REPORT_SMTP_TITLE": "Recipient Addresses",
   "ALARM_REPORT_EMAIL_TLS": "Disabling TLS encryption may pose security risks.",
   "ALARM_REPORT_SYSLOG_TLS": "Enabling TCP or UDP will compromise system security.  Proceed with caution.",
+  "ALARM_REPORT_SYSLOG_RELP": "Enabling the TCP, UDP or RELP will compromise system security. Exercise caution when enabling these protocols.",
   "ALARM_REPORT_EMAIL_INFO": "Email Info",
   "ALARM_REPORT_SMTP_ENABLE": "SMTP Function",
   "ALARM_REPORT_SMTP_ADDR": "SMTP Server Address",

@@ -1328,6 +1328,7 @@
   "ALARM_REPORT_SMTP_TITLE": "Adresses des destinataires",
   "ALARM_REPORT_EMAIL_TLS": "La désactivation du chiffrement TLS peut engendrer des risques de sécurité.",
   "ALARM_REPORT_SYSLOG_TLS": "L'activation de TCP ou UDP compromet la sécurité du système.  Procédez avec prudence.",
+  "ALARM_REPORT_SYSLOG_RELP": "L'activation des protocoles TCP, UDP ou RELP compromet la sécurité du système. Faites preuve de prudence lorsque vous activez ces protocoles.",
   "ALARM_REPORT_EMAIL_INFO": "Information e-mail",
   "ALARM_REPORT_SMTP_ENABLE": "Fonction SMTP",
   "ALARM_REPORT_SMTP_ADDR": "SMTP Adresse du serveur",

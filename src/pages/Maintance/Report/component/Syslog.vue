@@ -96,7 +96,7 @@
             ></el-radio>
           </el-radio-group>
           <span v-if="formSyslog.protocol.value !== 'TLS'" id="syslogAlert">
-            {{ $t('ALARM_REPORT_SYSLOG_TLS') }}
+            {{ $t(warningTip) }}
           </span>
         </el-form-item>
         <!-- 认证方式 -->
@@ -277,7 +277,7 @@ import SyslogTable from './SyslogTable.vue';
 import { ElMessageBox } from 'element-plus';
 import GlobalStoreService from '@/services/gloabal-store-service';
 import useStore from '@/stores';
-import { loading, showFailedMessage, showSuccessMessage } from '@/utils/composition';
+import { loading, showFailedMessage, showSuccessMessage, getStoreData } from '@/utils/composition';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
 import PullDownTriangle from '@/components/PullDownTriangle/PullDownTriangle.vue';
@@ -291,7 +291,8 @@ const store = useStore();
 let isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
-
+const isSyslog = computed(() => getStoreData('loct', 'syslog'));
+const warningTip = ref('ALARM_REPORT_SYSLOG_TLS');
 const cerUploadRef = ref();
 const hasSecurityConfigPrivil = checkPrivil(UserPrivil.securityConfig);
 const globalStoreService = new GlobalStoreService();
@@ -684,6 +685,17 @@ function init(response: syslogType) {
   formSyslog.messageFormat.value = response.MessageFormat;
   formSyslog.syslogFlag.value = response.ServerIdentity;
   formSyslog.alarmType.value = response.ReportType;
+
+  if (isSyslog?.value?.ProtocolSupported?.RELP) {
+    if (formSyslog.protocol.list.length === 3) {
+      formSyslog.protocol.list.push({
+        id: 'RELP',
+        key: 'RELP',
+      })
+    }
+    warningTip.value = 'ALARM_REPORT_SYSLOG_RELP';
+  }
+
   if (response.RootCertificate) {
     setRootCertificate(response);
   } else {

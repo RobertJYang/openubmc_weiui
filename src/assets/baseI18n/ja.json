@@ -1332,6 +1332,7 @@
   "ALARM_REPORT_SMTP_TITLE": "受信者アドレス",
   "ALARM_REPORT_EMAIL_TLS": "TLS暗号化を無効にすると、セキュリティ上のリスクが生じる可能性があります。",
   "ALARM_REPORT_SYSLOG_TLS": "TCPまたはUDPを有効にすると、システムセキュリティが損なわれます。注意して続行してください。",
+  "ALARM_REPORT_SYSLOG_RELP": "TCP、UDP、またはRELPを有効にすると、システムのセキュリティが侵害される可能性があります。これらのプロトコルを有効にする際は注意してください。",
   "ALARM_REPORT_EMAIL_INFO": "電子メール情報",
   "ALARM_REPORT_SMTP_ENABLE": "SMTP機能",
   "ALARM_REPORT_SMTP_ADDR": "SMTPサーバーアドレス",

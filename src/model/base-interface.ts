@@ -65,6 +65,14 @@ export interface IGeneric {
     fr: boolean;
     ru: boolean;
   }>;
+  syslog: {
+    ProtocolSupported: Partial<{
+      TLS: boolean;
+      TCP: boolean;
+      UDP: boolean;
+      RELP: boolean;
+    }>;
+  };
 }
 
 export interface IUserInfo {
@@ -106,6 +114,7 @@ export interface IUserInfo {
     assetChange?: boolean;
     powerSupplySupported?: boolean;
     powerConverterSupported?: boolean;
+    syslog: any;
   };
   glob?: {
     ibmcTime?: Promise<any>;

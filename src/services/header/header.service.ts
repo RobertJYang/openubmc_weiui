@@ -70,6 +70,7 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.powerConverterSupported = data.PowerConverterSupported; 
       result.dynamicEnergySavingSupported = data.DynamicEnergySavingSupported;
       result.langSupported = data.LanguageSetSupported;
+      result.syslog = data.Syslog;
       resolve(result);
     });
   });
