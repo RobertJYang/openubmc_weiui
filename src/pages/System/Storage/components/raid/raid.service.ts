@@ -185,7 +185,7 @@ export function factory(raidNode: RaidNode, url: string): Promise<any> {
       resolve(
         new Raid(name, sn, type, firmwareVersion, bandManag, health, raidLevels, mode, configVersion, memorySize,
           deviceInter, sasAddress, stripSizeRange, cachePinned, faultMemory, driverName, driverVersion, copyback,
-          smartErrors, jbodModel, jbodShow, childData, driveArr, bbuModel, foreignConfigStatus, modes, true, raidType,
+          smartErrors, jbodModel, jbodShow, childData, driveArr, bbuModel, foreignConfigStatus, modes, _raidNode.epdSupported, raidType,
           enabled, delayForStart, runningStatus, period, autoRepairEnabled, completedVolumeCount, totalVolumeCount,
           rate, pcieLinkWidth, bootDevices, _raidNode.jbodStateSupported, noBBUWrite, readCache, spareActivationMode,
           writeCachePolicy, writeCacheData,
