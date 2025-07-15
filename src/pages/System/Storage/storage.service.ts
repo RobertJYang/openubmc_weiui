@@ -74,7 +74,7 @@ export function getRaid(raidArrParams: any): any {
       raidInfo.raidType,
       raidInfo.specials8iBoard,
       item.RaidController_ID,
-      true,
+      item.EpdSupported,
       item.JbodStateSupported,
       supportCacheCade,
     );
