@@ -2803,6 +2803,7 @@
   "TELEMETRY_RECEIVER_ADDRESS": "受信側アドレス",
   "TELEMETRY_TEST_TIPS": "オブザーバビリテイの設定は保存されません。テストする前に設定を保存してください。",
   "TELEMETRY_TLS_MODE": "TLS",
+  "TELEMETRY_SERVER_IDENTITY": "報告するサーバーの識別情報",
   "UPDATE_START": "アップグレードを開始",
   "UPDATE_ACTIVE_START": "アップグレードのアクティベーション",
   "UPDATE_FIRMWARE_STATUS": "ファームウェアのアップグレード状態",

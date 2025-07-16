@@ -66,6 +66,27 @@
             @redirect="redirectSsl()"
           />
         </el-form-item>
+        <el-form-item
+          id="identifier"
+          class="id-item"
+          :label="$t('TELEMETRY_SERVER_IDENTITY')"
+        >
+          <el-select
+            v-model="formTelemetry.serverIdentity.value"
+            v-addId.select="'serverIdentity'"
+            :disabled="isSystemLock || !hasUserConfigPrivil"
+            :teleported="false"
+            :suffix-icon="PullDownTriangle"
+            @change="changeBtnStatus"
+          >
+            <el-option
+              v-for="item in formTelemetry.serverIdentity.options"
+              :key="item.id"
+              :label="item.key"
+              :value="item.id"
+            ></el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item class="syslog-btns" :label="' '">
           <el-button
             id="observabilitySaveBtn"
@@ -104,7 +125,6 @@ import {
   telemetrySendTest 
 } from '@/pages/Maintance/Telemetry/telemetry.service'
 import TelemetryTable from './component/TelemetryTable.vue';
-import { ElMessageBox } from 'element-plus';
 import GlobalStoreService from '@/services/gloabal-store-service';
 import useStore from '@/stores';
 import { loading, showFailedMessage, showSuccessMessage } from '@/utils/composition';
@@ -155,6 +175,23 @@ const formTelemetry = reactive({
       },
     ],
   },
+  serverIdentity: {
+    value: 'BoardSN',
+    options: [
+      {
+        id: 'BoardSN',
+        key: traduction('ALARM_REPORT_EMAIL_SUBJECT_1'),
+      },
+      {
+        id: 'ProductAssetTag',
+        key: traduction('ALARM_REPORT_EMAIL_SUBJECT_2'),
+      },
+      {
+        id: 'HostName',
+        key: traduction('ALARM_REPORT_EMAIL_SUBJECT_3'),
+      },
+    ],
+  },
 });
 let response: syslogType;
 function stateChange(val: boolean) {
@@ -167,7 +204,8 @@ function authModeChange(val: string) {
 function changeBtnStatus() {
   const isEqual =
     formTelemetry.state === defaultData.ServiceEnabled &&
-    formTelemetry.authMode.value === defaultData.TLSMode;
+    formTelemetry.authMode.value === defaultData.TLSMode &&
+    formTelemetry.serverIdentity.value === defaultData.ServerIdentity;
   if (isEqual) {
     syslogBtn.value = true;
   } else {
@@ -182,6 +220,9 @@ function saveBtn(redirectType: number) {
   }
   if (formTelemetry.authMode.value !== defaultData.TLSMode) {
     saveParam['TLSMode'] = formTelemetry.authMode.value;
+  }
+  if (formTelemetry.serverIdentity.value !== defaultData.ServerIdentity) {
+    saveParam['ServerIdentity'] = formTelemetry.serverIdentity.value;
   }
   // 不为空
   if (JSON.stringify(saveParam) === '{}') {
@@ -222,6 +263,7 @@ interface syslogType {
   TLSMode: string;
   ServiceEnabled: boolean;
   Receivers: any[];
+  ServerIdentity: string;
 }
 
 function setTableData(response: syslogType) {
@@ -283,6 +325,7 @@ function getInfo() {
 function init(response: syslogType) {
   formTelemetry.state = response.ServiceEnabled;
   formTelemetry.authMode.value = response.TLSMode;
+  formTelemetry.serverIdentity.value = response.ServerIdentity;
 }
 function syslogCancelFun() {
   init(response);
