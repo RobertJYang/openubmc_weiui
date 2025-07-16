@@ -45,6 +45,24 @@
             {{ traduction('SERVICE_REDUCE_SECURITY') }}
           </span>
         </el-form-item>
+        <!-- trp模式 -->
+        <el-form-item v-show="v3Show" id="trapMode" :label="traduction('ALARM_REPORT_TRAP_MODE')">
+          <el-select
+            v-model="formTrap.trapMode.value"
+            v-addId.select="'trapMode'"
+            :teleported="false"
+            :disabled="isSystemLock || !hasBaseConfigPrivil"
+            :suffix-icon="PullDownTriangle"
+            @change="formTrap.trapMode.change"
+          >
+            <el-option
+              v-for="item in formTrap.trapMode.list"
+              :key="item.id"
+              :label="item.key"
+              :value="item.id"
+            ></el-option>
+          </el-select>
+        </el-form-item>
         <!-- 选择V3用户 -->
         <el-form-item v-show="v3Show" id="v3UserItem" :label="traduction('TRAP_SELECT_V3_USER')">
           <el-select
@@ -324,6 +342,22 @@ const formTrap = reactive({
         groupShow.value = true;
         v3Show.value = false;
       }
+      changeBtnState();
+    },
+  },
+  trapMode: {
+    value: 'OID',
+    list: [
+      {
+        id: 'OID',
+        key: traduction('TRAP_OID_MODE'),
+      },
+      {
+        id: 'PreciseAlarm',
+        key: traduction('TRAP_PRECISE_ALARM'),
+      },
+    ],
+    change: () => {
       changeBtnState();
     },
   },
@@ -624,6 +658,7 @@ function changeBtnState() {
   const isEqul =
     formTrap.trap.state === defaultData.Enabled &&
     formTrap.trapVersion.value === defaultData.Version &&
+    formTrap.trapMode.value === defaultData.Mode &&
     formTrap.sendEmailLevel.value === defaultData.AlarmSeverity &&
     formTrap.alarmType.value === defaultData.ReportType;
   const hasV3 = formTrap.v3User.value === v3Info.value;
@@ -665,6 +700,9 @@ function btnSave() {
   }
   if (formTrap.trapDomain.value !== defaultData.ServerIdentity) {
     params['ServerIdentity'] = formTrap.trapDomain.value;
+  }
+  if (formTrap.trapMode.value !== defaultData.Mode) {
+    params['Mode'] = formTrap.trapMode.value;
   }
   if (formTrap.v3User.value !== v3Info.value) {
     params['SNMPv3User'] = formTrap.v3User.value;
