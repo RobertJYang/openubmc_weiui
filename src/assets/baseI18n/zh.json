@@ -2812,6 +2812,7 @@
   "TELEMETRY_RECEIVER_ADDRESS": "接收端地址",
   "TELEMETRY_TEST_TIPS": "可观测配置参数未保存，请保存后再进行测试",
   "TELEMETRY_TLS_MODE": "TLS模式",
+  "TELEMETRY_SERVER_IDENTITY": "上报主机标识",
   "UPDATE_START": "启动升级",
   "UPDATE_ACTIVE_START": "启动生效",
   "UPDATE_FIRMWARE_STATUS": "固件升级状态",
