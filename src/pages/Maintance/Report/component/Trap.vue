@@ -479,6 +479,7 @@ interface resData {
   AlarmSeverity: string;
   AvailableUsers: string[];
   Enabled: boolean;
+  Mode: string;
   SNMPv3User: string;
   ServerIdentity: string;
   TrapServerList: any[];
@@ -509,6 +510,7 @@ function initData(response: resData) {
   formTrap.v3User.list = _extendV3(response.AvailableUsers);
   formTrap.trap.state = response.Enabled;
   formTrap.trapVersion.value = response.Version;
+  formTrap.trapMode.value = response.Mode;
   formTrap.v3User.value = response.SNMPv3User;
   formTrap.trapDomain.value = response.ServerIdentity;
   formTrap.sendEmailLevel.value = response.AlarmSeverity;
