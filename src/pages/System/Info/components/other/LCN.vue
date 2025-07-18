@@ -257,6 +257,16 @@ const LCNCardExtendArr = [
     content: 'cpldVersion',
     hide: true,
   },
+  {
+    label: 'COMMON_SERIALNUMBER',
+    content: 'serialNumber',
+    hide: true,
+  },
+  {
+    label: 'OTHER_PART_NUMBER',
+    content: 'partNumber',
+    hide: true,
+  }
 ];
 function initNetRAIDCard(bodyData: any): any {
   const memorySizeMiB = isOtherEmptyProperty(bodyData?.MemorySizeMiB);
@@ -321,12 +331,16 @@ function getExtendCard(extendCardInfo: any) {
   const extType = isOtherEmptyProperty(extendCardInfo.ProductName) || ' ';
   const extPcbVersion = isOtherEmptyProperty(extendCardInfo.PCBVersion) || ' ';
   const cpldVersion = isOtherEmptyProperty(extendCardInfo.CPLDVersion) || ' ';
+  const serialNumber = isOtherEmptyProperty(extendCardInfo.SerialNumber) || ' ';
+  const partNumber = isOtherEmptyProperty(extendCardInfo.PartNumber) || ' ';
 
   const sDIExtendCard: any = {
     title,
     extType,
     pcbVersion: extPcbVersion,
     cpldVersion,
+    serialNumber,
+    partNumber,
   };
   const titleArr = deepClone(LCNCardExtendArr);
   sDIExtendCard.extendCardTitleArr = titleArr;
