@@ -2807,7 +2807,7 @@
   "TELEMETRY_RECEIVER_ADDRESS": "Receiver Address",
   "TELEMETRY_TEST_TIPS": "The observability settings are not saved. Save the settings before test.",
   "TELEMETRY_TLS_MODE": "TLS",
-  "TELEMETRY_SERVER_IDENTITY": "Report Server Identity",
+  "TELEMETRY_SERVER_IDENTITY": "Server Identity",
   "UPDATE_START": "Start Upgrade",
   "UPDATE_ACTIVE_START": "Acitve Upgrade",
   "UPDATE_FIRMWARE_STATUS": "Firmware Update Status",

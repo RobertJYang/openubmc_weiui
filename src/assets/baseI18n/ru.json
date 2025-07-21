@@ -2810,7 +2810,7 @@
   "TELEMETRY_RECEIVER_ADDRESS": "Адрес получателя",
   "TELEMETRY_TEST_TIPS": "Настройки наблюдаемости не сохранены. Сохраните настройки перед тестированием.",
   "TELEMETRY_TLS_MODE": "Режим аутентификации TLS",
-  "TELEMETRY_SERVER_IDENTITY": "Отправляемые данные сервера",
+  "TELEMETRY_SERVER_IDENTITY": "Идентификация сервера",
   "UPDATE_START": "Начало обновления",
   "UPDATE_ACTIVE_START": "Aктивация обновления",
   "UPDATE_FIRMWARE_STATUS": "Статус обновления встроенного ПО",
