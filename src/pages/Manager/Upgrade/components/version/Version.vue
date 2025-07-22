@@ -70,6 +70,11 @@ const bmcVersionLabel = reactive({
   }),
 });
 
+const lcnMappingList = reactive({
+  Patch: 'IBMC_LCN_PATCH_VERSION',
+  Software: 'IBMC_LCN_SOFTWARE_VERSION',
+});
+
 const dialogConfig = reactive({
   value: '',
   id: '',
@@ -88,6 +93,7 @@ const fanVersion = ref<any[]>([]);
 const nicVersion = ref<any[]>([]);
 const powerVersion = ref<any[]>([]);
 const sdiVersion = ref<any[]>([]);
+const lcnVersion = ref<any[]>([]);
 
 // dialog框开启
 function resetDialog(id: any) {
@@ -187,6 +193,23 @@ function getVersionList(vsList: Array<any>, type: string): Array<any> {
   return (vsList || []).filter(e => e.type === type);
 }
 
+function getTraVersionList(vsList: Array<any>, type: string, mappingList: any): Array<any> {
+  let showList = [] as any;
+  (vsList || []).filter(e => e.type === type).forEach((item, index) => {
+    const boardIndex = item.name.match(/\d+/)?.[0];
+    const boardType = item.name.split(' ')?.[1] || '';
+    const canGetIndex = boardIndex || boardIndex === 0;
+    if (canGetIndex && boardType && item.currentVersion !== '--' ) {
+      showList.push({
+        name: traduction(mappingList[boardType] || '', { boardIndex }),
+        currentVersion: item.currentVersion,
+        id: `LCN${index}`,
+      });
+    }
+  });
+  return showList;
+}
+
 watch(
   () => props.firmwareVersion,
   () => {
@@ -206,6 +229,7 @@ watch(
     nicVersion.value = getVersionList(props.versionList, 'NIC');
     powerVersion.value = getVersionList(props.versionList, 'Power');
     sdiVersion.value = getVersionList(props.versionList, 'SDI');
+    lcnVersion.value = getTraVersionList(props.versionList, 'LCN', lcnMappingList);
   },
   { deep: true },
 );
@@ -244,6 +268,7 @@ watch(
         <VersionCard :title="$t('IBMC_VERSION_NIC')" :version-list="nicVersion" />
         <VersionCard :title="$t('IBMC_VERSION_POWER')" :version-list="powerVersion" />
         <VersionCard :title="$t('IBMC_VERSION_SDI')" :version-list="sdiVersion" />
+        <VersionCard :title="$t('IBMC_VERSION_LCN')" :version-list="lcnVersion" />
       </div>
     </div>
   </div>
