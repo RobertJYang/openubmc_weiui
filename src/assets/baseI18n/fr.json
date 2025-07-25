@@ -1910,6 +1910,8 @@
   "USER_SSH_PUBLIC_KEY": "Clé publique SSH",
   "USER_TEMPLATE_TITLE_ADD": "Ajouter un utilisateur",
   "USER_TEMPLATE_TITLE_EDIT": "Modifier l'utilisateur",
+  "USER_EDIT_TRAP_TIPS": "Cet utilisateur est lié au signalement de trap SNMP. Après la modification du nom d'utilisateur, le trap SNMP utilisera automatiquement le nouveau nom d'utilisateur pour le signalement. Continuer ?",
+  "USER_DELETE_TRAP_TIPS": "Cet utilisateur est lié au signalement de trap SNMP. Après la suppression de l'utilisateur, le trap SNMP lie automatiquement un autre administrateur pour le signalement. Continuer ?",
   "USER_USERNAME_TIP": "Une chaîne de 1 à 16 caractères, comprenant des chiffres, des lettres et des caractères spéciaux. La valeur ne peut pas être un point (.) ou deux points consécutifs (..), ne peut pas commencer par un croisillon (#), un signe plus (+) ou un trait d'union (-), et ne peut pas contenir d'espaces ni les caractères spéciaux suivants : : <>&,'\"/\\%",
   "VALIDATOR_INPUT_ERROR": "Format incorrect.",
   "VALIDTOR_FORMAT_ERROR": "Format incorrect.",

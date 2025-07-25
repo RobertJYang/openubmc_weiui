@@ -1080,6 +1080,8 @@
   "USER_SSH_PUBLIC_KEY": "SSH公钥",
   "USER_TEMPLATE_TITLE_ADD": "添加用户",
   "USER_TEMPLATE_TITLE_EDIT": "编辑用户",
+  "USER_EDIT_TRAP_TIPS": "该用户当前为SNMP Trap上报绑定用户。修改用户名后，SNMP Trap会自动使用新用户名进行上报。请确认是否继续？",
+  "USER_DELETE_TRAP_TIPS": "该用户当前为SNMP Trap上报绑定用户。删除该用户后，SNMP Trap会自动绑定其他管理员进行上报。请确认是否继续？",
   "USER_USERNAME_TIP": "1~16个字符，由数字、英文字母和特殊字符组成，首字符不能是“#”、“+”或“-”，不能包含空格和以下特殊字符：:<>&,'\"/\\%，不能为.或..",
   "USER_UNDELETED_LAST": "请至少保留一个管理员用户",
   "USER_UNDELETED_TRAPV3": "当前用户设置为SNMPv3用户，无法删除。",

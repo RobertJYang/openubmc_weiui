@@ -44,6 +44,14 @@ import { LDAP_PAGE_ENABLED } from '@/model/configure';
 const roleList = ref<typeof rawRoleList>([]);
 const emits = defineEmits(['cancel']);
 
+const props = defineProps({
+  isTrap: {
+    type: Boolean,
+    required: false,
+    default: false,
+  }
+});
+
 defineExpose({
   // 打开 或者 关闭抽屉 进行展示数据加工
   changeVisible(value: boolean, checkItem?: IUsersInfo, edit?: boolean) {
@@ -96,6 +104,12 @@ const dialog = ref();
 let dialogConfig = reactive({
   title: traduction('COMMON_CONFIRM'),
   content: '',
+});
+
+const trapDialog = ref();
+let trapDialogConfig = reactive({
+  title: traduction('COMMON_CONFIRM'),
+  content: traduction('USER_EDIT_TRAP_TIPS'),
 });
 const saveBtnState = ref(false);
 const formRefObj = ref();
@@ -852,6 +866,12 @@ function save() {
     }
   }
   dialogConfig.content = message || traduction('COMMON_ASK_OK');
+  if (isEdit.value && props.isTrap) {
+    if (editData.userName !== baseEditData.userName) {
+      trapDialog.value.show();
+      return;
+    }
+  }
   dialog.value.show();
 }
 
@@ -905,6 +925,13 @@ function errorHandler(errorMsgArr: { errorId: string; relatedProp: string }[]): 
       }
     }
   });
+}
+
+function trapNotice(flag: boolean) {
+  if (flag) {
+    dialog.value.show();
+  }
+  trapDialog.value.hide();
 }
 
 // 确认保存 / 取消
@@ -1485,6 +1512,7 @@ onMounted(() => {
 
   <!-- 确认保存的弹窗 -->
   <Dialog ref="dialog" :config="dialogConfig" @close="sureSave" />
+  <Dialog ref="trapDialog" :config="trapDialogConfig" @close="trapNotice" />
 </template>
 
 <style lang="scss" scoped>
