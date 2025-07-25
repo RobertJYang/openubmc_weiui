@@ -64,9 +64,15 @@ let checkItem: any = reactive({});
 // 操作类型
 let operationType = '';
 const dialog = ref();
+const trapDialog = ref();
+const isTrap = ref(false);
 let dialogConfig = reactive({
   title: traduction('COMMON_CONFIRM'),
   content: traduction('COMMON_ASK_OK'),
+});
+let trapDialogConfig = reactive({
+  title: traduction('COMMON_CONFIRM'),
+  content: traduction('USER_DELETE_TRAP_TIPS'),
 });
 const passwordDialog = ref();
 const uploadSshDialog = ref();
@@ -97,6 +103,18 @@ function getAskFn() {
       method = '';
   }
   return method;
+}
+
+function trapSureOperation(flag: boolean) {
+  if (flag) {
+    if (nopwd) {
+      // 打开确认弹窗
+      dialog.value.show();
+    } else {
+      passwordDialog.value.show();
+    }
+  }
+  trapDialog.value.hide();
 }
 
 // dialog弹窗 或者输入当前登录密码的弹窗 中的确认按钮点击 或者 取消按钮点击
@@ -148,13 +166,28 @@ function operation(item: any, type: string, flag: boolean) {
   Object.assign(checkItem, deepClone(item));
   // 不需要当前登录密码认证
   if (nopwd && type !== 'edit') {
-    // 打开确认弹窗
-    dialog.value.show();
+    if (item.isTrapV3 && type === 'delete') {
+      // 打开trapV3确认弹窗
+      trapDialog.value.show();
+    } else {
+      // 打开确认弹窗
+      dialog.value.show();
+    }
   } else {
     // 禁用、启用、删除
     if (type === 'disable' || type === 'enable' || type === 'delete' || type === 'deleteSSHKey') {
-      passwordDialog.value.show();
+      if (item.isTrapV3 && type === 'delete') {
+        // 打开trapV3确认弹窗
+        trapDialog.value.show();
+      } else {
+        passwordDialog.value.show();
+      }
     } else {
+      if (item.isTrapV3) {
+        isTrap.value = true;
+      } else {
+        isTrap.value = false;
+      }
       // 编辑
       drawerRefObj.value.changeVisible(true, item, true);
     }
@@ -438,10 +471,12 @@ onMounted(() => {
     <SecondPassword ref="passwordDialog" @close="interPassworSave" />
 
     <!-- 点击编辑 或者 添加的抽屉 -->
-    <UserInfoTemplate ref="drawerRefObj" @cancel="reLoadUserList" />
+    <UserInfoTemplate ref="drawerRefObj" :isTrap="isTrap" @cancel="reLoadUserList" />
 
     <!-- 免密登录时 禁用、启用、删除 的确认弹窗 -->
     <Dialog ref="dialog" :config="dialogConfig" @close="sureOperation" />
+
+    <Dialog ref="trapDialog" :config="trapDialogConfig" @close="trapSureOperation" />
 
     <!-- 上传SSH公钥的弹窗 -->
     <UploadSshDialog

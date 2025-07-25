@@ -689,6 +689,8 @@
   "USER_SSH_PUBLIC_KEY": "SSH Public Key",
   "USER_TEMPLATE_TITLE_ADD": "Add User",
   "USER_TEMPLATE_TITLE_EDIT": "Edit User",
+  "USER_EDIT_TRAP_TIPS": "This user is bound for SNMP trap reporting. After changing the username, SNMP trap will automatically use the new username for reporting. Are you sure you want to continue?",
+  "USER_DELETE_TRAP_TIPS": "This user is bound for SNMP trap reporting. After deleting the user, SNMP trap will automatically bind another administrator for reporting. Are you sure you want to continue?",
   "USER_USERNAME_TIP": "A string of 1 to 16 characters, including digits, letters, and special characters. The value cannot be a period (.) or two consecutive periods (..), cannot start with a number sign (#), plus sign (+), or hyphen (-), and cannot contain spaces and the following special characters: : <>&,'\"/\\%",
   "SECURITY_ENHANCE": "Security",
   "SECURITY_LOGIN_RULES": "Login Rules",

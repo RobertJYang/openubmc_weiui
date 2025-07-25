@@ -107,6 +107,7 @@ export default class LocaluserService {
       canDisbledTipSHow: false,
       unDeletedReason: '',
       unDisabledReason: '',
+      isTrapV3: item?.DelDisableReason === 'TrapV3User' && item?.Deleteable,
     };
   }
 
