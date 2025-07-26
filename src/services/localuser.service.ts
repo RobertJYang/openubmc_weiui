@@ -68,7 +68,7 @@ export default class LocaluserService {
       if (delDisableReason) {
         if (delDisableReason === UnDeleteUsers.SSHLOGIN) {
           user.unDeletedReason = '';
-        } else if (delDisableReason === UnDeleteUsers.TRAPV3USER) {
+        } else if (delDisableReason === UnDeleteUsers.TRAPV3USER && !item.Deleteable) {
           user.unDeletedReason = traduction('USER_UNDELETED_TRAPV3');
         } else if (delDisableReason === UnDeleteUsers.EMERGENCYUSER) {
           user.unDeletedReason = traduction('USER_UNDELETED_URGENT');

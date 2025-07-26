@@ -657,14 +657,14 @@ onUnmounted(() => {
       </el-form-item>
       <el-form-item class="submit-item" label="">
         <el-button
-          id="modeButton"
+          id="upgradeButton"
           :disabled="submitDisabled || (onUpgrade && progress !== 100)"
           type="primary"
           @click="resetDialog"
         >
           {{ $t('IBMC_UPGRADE_CONGIF_BTN') }}
         </el-button>
-        <el-button id="modeButton" :disabled="tableData.length !== 0 && tableData.some(item => !['Completed', 'Exception'].includes(item.state))" @click="next">
+        <el-button id="next" :disabled="tableData.length !== 0 && tableData.some(item => !['Completed', 'Exception'].includes(item.state))" @click="next">
           {{ $t('UPDATE_NEXT') }}
         </el-button>
         <Dialog ref="dialogRef" :config="dialogConfig" @close="submitUpload"></Dialog>
