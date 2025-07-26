@@ -41,6 +41,7 @@ export interface ITableStep2 {
   progress: number;
   firmwareName: string;
   description: string;
+  eta?: number;
 }
 
 export interface ITableStep3 {
