@@ -386,7 +386,7 @@ function back() {
         {{ $t('UPDATE_PREVIOUS') }}
       </el-button>
       <el-button
-        id="modeButton"
+        id="activateButton"
         type="primary"
         :disabled="
           isActive || !canActive || isSystemLock || !isBaseConfig || enabledType.length === 0
