@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { traduction, getErrorTranslate } from '@/utils/language';
-import { ref, reactive, computed, onMounted, onUnmounted, onBeforeUnmount, watch } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, onBeforeUnmount } from 'vue';
 import useStore from '@/stores';
 import Dialog from '@/components/Dialog/Dialog.vue';
 import FileUpload from '@/components/FileUpload/FileUpload.vue';
@@ -54,7 +54,7 @@ let networkErrorAmount = 0;
 let bmcUpdating = false;
 const upgradeResult = reactive({
   result: '',
-  msg: ''
+  msg: '',
 });
 const upgradeModeData = ref<any>(null);
 const uploadError = ref('');
@@ -88,34 +88,34 @@ const activeMode = ref(props.activeMode);
 const columns: ITableColumns[] = [
   {
     title: 'TABLE_TITLE_NUM',
-    width: '2%',
-    content: 'index'
+    width: '5%',
+    content: 'index',
   },
   {
     title: 'UPDATE_FIRMWARE_TYPE',
     width: '5%',
-    content: 'name'
+    content: 'name',
   },
   {
     title: 'UPDATE_STATUS',
-    width: '10%',
-    content: 'state'
+    width: '20%',
+    content: 'state',
   },
   {
     title: 'UPDATE_PROGRESS',
     width: '10%',
-    content: 'progress'
+    content: 'progress',
   },
   {
     title: 'UPDATE_PACKAGE_NAME',
     width: '10%',
-    content: 'firmwareName'
+    content: 'firmwareName',
   },
   {
     title: 'UPDATE_RESULT_DETAIL',
     width: '10%',
-    content: 'description'
-  }
+    content: 'description',
+  },
 ];
  
 const tableData: ITableStep2[] = reactive([]);
@@ -144,7 +144,7 @@ const uploadConfig = reactive({
   headers: {
     'X-CSRF-Token': escapeHeader(loct ? JSON.parse(loct).to : ''),
     From: 'WebUI',
-    Accept: '*/*'
+    Accept: '*/*',
   },
   width: 320,
   disabled: isSystemLock.value || uploadDisabled.value,
@@ -195,7 +195,7 @@ const uploadConfig = reactive({
     // 如果支持生效分离则加上ActiveMode参数
     if (upgradeActiveModeSupported.value) {
       (file as any).formData = {
-        ActiveMode: activeMode.value ? 'Immediately' : 'ResetBMC'
+        ActiveMode: activeMode.value ? 'Immediately' : 'ResetBMC',
       };
     }
   },
@@ -216,12 +216,12 @@ const uploadConfig = reactive({
         icon: UploadingIcon as any,
         position: 'bottom-right',
         duration: 0,
-        offset: 10
+        offset: 10,
       });
     }
     onUpgrade.value = true;
     submitDisabled.value = true;
-  }
+  },
 });
 // 开始执行升级流程
 async function beginImportUpgradeFile(name: any) {
@@ -232,7 +232,7 @@ async function beginImportUpgradeFile(name: any) {
     message: traduction('IBMC_UPGRADE_UPLOAD_COMPLETE'),
     position: 'bottom-right',
     type: 'success',
-    offset: 10
+    offset: 10,
   });
  
   // 设置导入文件进度，并开始导入文件
@@ -247,7 +247,7 @@ async function beginImportUpgradeFile(name: any) {
       message: traduction('IBMC_UPGRADE_UPLOAD_COMPLETE'),
       position: 'bottom-right',
       type: 'success',
-      offset: 10
+      offset: 10,
     });
     await queryParallelTask();
   } catch (err) {
@@ -272,17 +272,17 @@ async function beginImportUpgradeFile(name: any) {
 const dialogConfig = reactive({
   id: '',
   content: traduction('COMMON_ASK_OK'),
-  title: traduction('ALARM_OK')
+  title: traduction('ALARM_OK'),
 });
  
 const tipConfig = {
   id: 'tipConfig',
   content: traduction('COMMON_ASK_OK'),
-  title: traduction('ALARM_OK')
+  title: traduction('ALARM_OK'),
 };
  
 const user = {
-  loginWithoutPassword: getStoreData('loct', 'nopwd') || false
+  loginWithoutPassword: getStoreData('loct', 'nopwd') || false,
 };
 let minPwdLength: number = 8;
 const loginWithoutPassword = ref(user.loginWithoutPassword);
@@ -329,12 +329,12 @@ function startToUpload(key?: string) {
           secondRef.value.setErrorId();
           secondRef.value.clearPassword();
         }
-      }
+      },
     );
   } else {
     hpmUpload.submit();
   }
- }
+}
 // 开始升级按钮点击
 function submitUpload(reason: any) {
   dialogRef.value.hide();
@@ -369,7 +369,7 @@ function taskParallelCompleted() {
       title: traduction('IBMC_FIMWARE_UPDATE_FIND'),
       type: 'success',
       position: 'bottom-right',
-      offset: 10
+      offset: 10,
     });
   }
   isInit.value = false;
@@ -414,6 +414,19 @@ function handleReqError(err: any) {
   }
 }
   
+function formatEta(eta?: number): string {
+  if (typeof eta !== 'number' || isNaN(eta)) {
+    return '';
+  }
+  const m = Math.floor(eta / 60);
+  const s = eta % 60;
+  if (m > 0) {
+    return traduction('IBMC_ETA_MIN_SEC', [m, s]);
+  } else {
+    return traduction('IBMC_ETA_SEC', [s]);
+  }
+}
+
 async function queryParallelTask() {
   await getTipResult();
   let res: any;
@@ -433,6 +446,7 @@ async function queryParallelTask() {
       progress: item.Percentage ? Number(item.Percentage.split('%')[0]) : 0,
       firmwareName: item.FileName ?? '--',
       description: errCode ? getErrMsg(errCode) : '--',
+      eta: item.EstimatedRemainingTime,
     };
     if (task.state === 'Completed') {
       task.description = traduction(getSuccessMessage(task.name));
@@ -454,7 +468,7 @@ async function queryParallelTask() {
         icon: UploadingIcon as any,
         position: 'bottom-right',
         duration: 0,
-        offset: 10
+        offset: 10,
       });
     }
     bmcUpdating = true;
@@ -530,7 +544,7 @@ function getErrMsg(errorCode: number): string {
     case 70:
       msg = traduction('IBMC_UP_COMM_FILE_TOO_EARLY');
       break;
-      case 205:
+    case 205:
       msg = traduction('IBMC_UP_POWER_SUPPLY_INSUFFICIENT');
       break;
     case 248:
@@ -556,15 +570,15 @@ function displayUpgradeState(state: 'success' | 'failed' | 'clear', msg: string)
 }
  
 function init() {
-    if (upgradeActiveModeSupported.value && activeMode.value) {
-      configRadioDisabled.value = true;
-    } else {
-      configSelected.value = 'yes';
-      configRadioDisabled.value = isSystemLock.value;
-    }
+  if (upgradeActiveModeSupported.value && activeMode.value) {
+    configRadioDisabled.value = true;
+  } else {
+    configSelected.value = 'yes';
+    configRadioDisabled.value = isSystemLock.value;
+  }
  
-    modeDisabled.value = true;
-    queryParallelTask();
+  modeDisabled.value = true;
+  queryParallelTask();
 }
  
 function next() {
@@ -630,7 +644,7 @@ onUnmounted(() => {
         />
         <span id="manualTip" class="manualTip">{{ $t('IBMC_MANUAL_TIP') }}</span>
       </el-form-item>
-      <el-form-item :label="$t('CONFIG_SAVED_LABLE')" v-if="hasUserConfig">
+      <el-form-item v-if="hasUserConfig" :label="$t('CONFIG_SAVED_LABLE')">
         <!-- 是否保留配置升级 -->
         <div id="configSavedInfo">
           <el-radio
@@ -664,90 +678,119 @@ onUnmounted(() => {
         >
           {{ $t('IBMC_UPGRADE_CONGIF_BTN') }}
         </el-button>
-        <el-button id="next" :disabled="tableData.length !== 0 && tableData.some(item => !['Completed', 'Exception'].includes(item.state))" @click="next">
+        <el-button
+          id="next" 
+          :disabled="tableData.length !== 0 &&
+            tableData.some(item => !['Completed', 'Exception'].includes(item.state))" 
+          @click="next"
+        >
           {{ $t('UPDATE_NEXT') }}
         </el-button>
         <Dialog ref="dialogRef" :config="dialogConfig" @close="submitUpload"></Dialog>
         <!-- 不保留配置项提示弹窗 -->
-        <Dialog ref="tipRef" :config="tipConfig" @close="tipClose" class="config-dialog">
-          <div slot="other">
-            <div class="tip-title">
-              <div class="d-icon">
-                <el-icon :size="16">
-                  <IconRemind />
-                </el-icon>
+        <Dialog ref="tipRef" :config="tipConfig" class="config-dialog" @close="tipClose">
+          <template #other>
+            <div>
+              <div class="tip-title">
+                <div class="d-icon">
+                  <el-icon :size="16">
+                    <IconRemind />
+                  </el-icon>
+                </div>
+                <div class="d-container">
+                  <div>{{ $t('CONFIG_SAVED_IBMC_RISK') }}</div>
+                  <div>{{ $t('CONFIG_SAVED_BIOS_RISK') }}</div>
+                </div>
               </div>
-              <div class="d-container">
-                <div>{{ $t('CONFIG_SAVED_IBMC_RISK') }}</div>
-                <div>{{ $t('CONFIG_SAVED_BIOS_RISK') }}</div>
-              </div>
+              <div class="tip-word">{{ $t('COMMON_ASK_OK') }}</div>
             </div>
-            <div class="tip-word">{{ $t('COMMON_ASK_OK') }}</div>
-          </div>
+          </template>
         </Dialog>
       </el-form-item>
     </el-form>
     <div class="step1-check-status">
-    <div class="step2-title">{{ $t('UPDATE_FIRMWARE_STATUS') }}</div>
+      <div class="step2-title">{{ $t('UPDATE_FIRMWARE_STATUS') }}</div>
     
-    <div id="upgradeTableBox">
-      <el-table
-        v-addId.table="'upgradeTable'"
-        :data="filteredTable"
-        border
-        resizable
-      >
-        <el-table-column
-          v-for="item in columns"
-          :key="item.title"
-          :label="$t(item.title)"
-          :min-width="item.width!"
-          :sortable="item.sortable"
+      <div id="upgradeTableBox">
+        <el-table
+          v-addId.table="'upgradeTable'"
+          :data="filteredTable"
+          border
+          resizable
         >
-          <template #default="scope">
-            <span
-              v-if="item.content === 'progress'"
-              :id="item.content + scope.row.id"
-              :class="item.content"
-            >
-              <el-progress id="proUpdate" stroke-width="8" :percentage="scope.row[item.content]"
-                 v-bind="{status: scope.row.state === 'Exception' ? 'exception' : undefined}"/>
-            </span>
-            <div
-              v-else-if="item.content === 'state'"
-              :id="item.content + scope.row.id"
-              :class="item.content"
-            >
-              <el-tag v-if="scope.row[item.content] === 'Completed'" type="success">{{ $t('IBMC_AUTOMATIC_SUCCESS') }}</el-tag>
-              <el-tag v-else-if="scope.row[item.content] === 'Exception'" type="danger">{{ $t('IBMC_AUTOMATIC_FAILED') }}</el-tag>
-              <el-tag v-else-if="scope.row[item.content] === ''" type="info">{{ $t('UPDATE_BE_UPGRADED') }}</el-tag>
-              <el-tag v-else type="primary">{{ $t('IBMC_AUTOMATIC_PROCEED') }}</el-tag>
-            </div>
-            <div v-else :id="item.content + scope.row.id" :class="item.content">
-              {{ scope.row[item.content] }}
-            </div>
+          <el-table-column
+            v-for="item in columns"
+            :key="item.title"
+            :label="$t(item.title)"
+            :min-width="item.width!"
+            :sortable="item.sortable"
+          >
+            <template #default="scope">
+              <span
+                v-if="item.content === 'progress'"
+                :id="item.content + scope.row.id"
+                :class="['progress-bar-cell', item.content]"
+              >
+                <el-progress
+                  id="proUpdate" stroke-width="8" :percentage="scope.row[item.content]"
+                  v-bind="{status: scope.row.state === 'Exception' ? 'exception' : undefined}"
+                  class="progress-bar"
+                />
+                <!-- ETA 信息，紧跟在进度条右侧 -->
+                <span
+                  v-if="typeof scope.row.eta === 'number'"
+                  class="eta-info"
+                >
+                  {{ formatEta(scope.row.eta) }}
+                </span>
+              </span>
+              <div
+                v-else-if="item.content === 'state'"
+                :id="item.content + scope.row.id"
+                :class="item.content"
+              >
+                <el-tag v-if="scope.row[item.content] === 'Completed'" type="success">
+                  {{ $t('IBMC_AUTOMATIC_SUCCESS') }}
+                </el-tag>
+                <el-tag v-else-if="scope.row[item.content] === 'Exception'" type="danger">
+                  {{ $t('IBMC_AUTOMATIC_FAILED') }}
+                </el-tag>
+                <el-tag v-else-if="scope.row[item.content] === ''" type="info">{{ $t('UPDATE_BE_UPGRADED') }}</el-tag>
+                <el-tag v-else type="primary">{{ $t('IBMC_AUTOMATIC_PROCEED') }}</el-tag>
+              </div>
+              <div v-else :id="item.content + scope.row.id" :class="item.content">
+                {{ scope.row[item.content] }}
+              </div>
+            </template>
+          </el-table-column>
+          <template #empty>
+            <TableNoData />
           </template>
-        </el-table-column>
-        <template #empty>
-          <TableNoData />
-        </template>
-      </el-table>
-      <el-pagination
-        v-if="tableData.length"
-        :current-page="currentPage"
-        :page-sizes="[10, 15, 30, 50]"
-        v-model:page-size="pageSize"
-        :total="tableData.length"
-        layout="total, sizes, prev, pager, next, jumper"
-        @current-change="handlePageChange"
-      />
+        </el-table>
+        <el-pagination
+          v-if="tableData.length"
+          v-model:page-size="pageSize"
+          :current-page="currentPage"
+          :page-sizes="[10, 15, 30, 50]"
+          :total="tableData.length"
+          layout="total, sizes, prev, pager, next, jumper"
+          @current-change="handlePageChange"
+        />
+      </div>
     </div>
-  </div>
     <SecondPassword ref="secondRef" @close="confirmReset" />
   </div>
 </template>
 
 <style lang="scss" scoped>
+$language-widths: (
+  zh: 140px,
+  ja: 140px,
+  en: 140px,
+  fr: 180px,
+  ru: 200px,
+);
+
 .step1-choose-mode {
   height: calc(100% - 104px);
   .step1-check-status {
@@ -874,6 +917,33 @@ onUnmounted(() => {
   margin-left: 8px;
   color: var(--o-text-color-tertiary);
 }
+.eta-info {
+  text-align: right;
+  color: var(--o-text-color-tertiary);
+  font-size: 12px;
+  flex-shrink: 0;
+  display: inline-block;
+  margin-left: 8px;
+}
+.progress-bar-cell {
+  display: flex;
+  align-items: center;
+  :deep(.el-progress) {
+    margin-top: 0 !important;
+  }
+}
+
+@each $lang, $width in $language-widths {
+  .#{$lang} {
+    .eta-info {
+      width: $width;
+    }
+    .progress-bar {
+      width: calc(100% - #{$width});
+    }
+  }
+}
+
 </style>
 <style lang="scss">
 .step1-title {

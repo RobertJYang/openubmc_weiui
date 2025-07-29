@@ -2,35 +2,22 @@
   <div id="telemetry">
     <div class="syslog-info">
       <h3 class="top-title">{{ $t('TELEMETRY_OBSERVABILITY_SETTINGS') }}</h3>
-      <el-form :model="formTelemetry" label-width="auto" label-position="left">
+      <el-form :ref="formRef" :model="formTelemetry" label-width="auto" label-position="left">
         <!-- 可观测使能 -->
-        <el-form-item
-          id="observabilityStateItem"
-          :label="$t('TELEMETRY_OBSERVABILITY_ENABLED')"
-          class="small-item"
-        >
-          <el-switch
-            id="observabilityState"
-            v-model="formTelemetry.state"
-            :disabled="isSystemLock || !hasUserConfigPrivil"
-            @change="stateChange"
+        <el-form-item id="observabilityStateItem" :label="$t('TELEMETRY_OBSERVABILITY_ENABLED')" class="small-item">
+          <el-switch 
+            id="observabilityState" v-model="formTelemetry.state"
+            :disabled="isSystemLock || !hasUserConfigPrivil" @change="stateChange"
           ></el-switch>
         </el-form-item>
         <!-- TLS -->
-        <el-form-item
-          id="authModeItem"
-          :label="$t('TELEMETRY_TLS_MODE')"
-          class="small-item"
-        >
+        <el-form-item id="authModeItem" :label="$t('TELEMETRY_TLS_MODE')" class="small-item">
           <el-radio-group
-            v-model="formTelemetry.authMode.value"
-            :disabled="isSystemLock || !hasUserConfigPrivil"
+            v-model="formTelemetry.authMode.value" :disabled="isSystemLock || !hasUserConfigPrivil"
             @change="authModeChange"
           >
             <el-radio
-              v-for="item in formTelemetry.authMode.list"
-              :id="'observability' + item.id"
-              :key="item.id"
+              v-for="item in formTelemetry.authMode.list" :id="'observability' + item.id" :key="item.id"
               :label="item.id"
             >
               {{ $t(item.key) }}
@@ -38,65 +25,140 @@
           </el-radio-group>
         </el-form-item>
         <!-- 服务器根证书 -->
-        <el-form-item
-          id="observabilityCerItem"
-          class="cer-item"
-          :label="$t('TELEMETRY_RECEIVER_ROOT_CERTIFICATE')"
-        >
+        <el-form-item id="observabilityCerItem" class="cer-item" :label="$t('TELEMETRY_RECEIVER_ROOT_CERTIFICATE')">
           <CertificateRedirect
-            ref="redirectComp"
-            :need-save="!syslogBtn && !isSystemLock"
-            message="CERTIFICATE_TO_CA"
-            @callback="saveBtn(1)"
-            @redirect="redirect()"
+            ref="redirectComp" :need-save="!isSaveBtnDisabled && !isSystemLock" message="CERTIFICATE_TO_CA"
+            @callback="saveBtn(1)" @redirect="redirect()"
           />
         </el-form-item>
         <!-- 本地证书 -->
         <el-form-item
-          v-if="formTelemetry.authMode.value === 'mTLS'"
-          id="localCer"
-          class="cer-item"
+          v-if="formTelemetry.authMode.value === 'mTLS'" id="localCer" class="cer-item"
           :label="$t('ALARM_REPORT_SYSLOG_SERVICE_LOCAL_AUTH')"
         >
-          <CertificateRedirect
-            ref="redirectSslComp"
-            :need-save="!syslogBtn && !isSystemLock"
-            message="CERTIFICATE_TO_SSL"
-            @callback="saveBtn(2)"
-            @redirect="redirectSsl()"
+          <CertificateRedirect 
+            ref="redirectSslComp" :need-save="!isSaveBtnDisabled && !isSystemLock"
+            message="CERTIFICATE_TO_SSL" @callback="saveBtn(2)" @redirect="redirectSsl()"
           />
         </el-form-item>
-        <el-form-item
-          id="identifier"
-          class="id-item"
-          :label="$t('TELEMETRY_SERVER_IDENTITY')"
-        >
-          <el-select
-            v-model="formTelemetry.serverIdentity.value"
-            v-addId.select="'serverIdentity'"
-            :disabled="isSystemLock || !hasUserConfigPrivil"
-            :teleported="false"
-            :suffix-icon="PullDownTriangle"
+        <el-form-item id="identifier" class="id-item" :label="$t('TELEMETRY_SERVER_IDENTITY')">
+          <el-select 
+            v-model="formTelemetry.serverIdentity.value" v-addId.select="'serverIdentity'"
+            :disabled="isSystemLock || !hasUserConfigPrivil" :teleported="false" :suffix-icon="PullDownTriangle"
             @change="changeBtnStatus"
           >
-            <el-option
-              v-for="item in formTelemetry.serverIdentity.options"
-              :key="item.id"
+            <el-option 
+              v-for="item in formTelemetry.serverIdentity.options" 
+              :key="item.id" 
               :label="item.key"
               :value="item.id"
             ></el-option>
           </el-select>
         </el-form-item>
+
+        <!-- 跟踪数据配置 -->
+        <div class="data-config-section">
+          <h3 class="top-title">{{ $t('TELEMETRY_TRACE_CONFIG') }}</h3>
+          <el-form-item :label="$t('TELEMETRY_TRACE_SAMPLING_POLICY')" class="small-item">
+            <el-radio-group
+              v-model="formTelemetry.tracePolicy.value" :disabled="isSystemLock || !hasUserConfigPrivil"
+              @change="changeBtnStatus"
+            >
+              <el-radio v-for="item in formTelemetry.tracePolicy.list" :key="item.id" :label="item.id">
+                {{ $t(item.label) }}
+              </el-radio>
+            </el-radio-group>
+          </el-form-item>
+          <el-form-item :label="$t('TELEMETRY_TRACE_SAMPLING_LEVEL')" class="input-item">
+            <el-select
+              v-model="formTelemetry.levelPolicy.value" :disabled="isSystemLock || !hasUserConfigPrivil"
+              :teleported="false" :suffix-icon="PullDownTriangle" @change="changeBtnStatus"
+            >
+              <el-option
+                v-for="item in formTelemetry.levelPolicy.options" :key="item.id" :label="$t(item.label)"
+                :value="item.id"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item :label="$t('TELEMETRY_TRACE_SAMPLING_RATE')" class="input-item" :error="samplingRateError">
+            <el-input
+              v-model="formTelemetry.samplingRate.left" :disabled="isSystemLock || !hasUserConfigPrivil"
+              :placeholder="$t('TELEMETRY_TRACE_SAMPLING_RATE')" 
+              @input="handleSamplingRateInput"
+              @blur="validateSamplingRate"
+            />
+          </el-form-item>
+          <el-form-item :label="$t('TELEMETRY_TRACE_EXPORT_INTERVAL')" class="input-item" :error="tracePeriodError">
+            <el-input
+              v-model="formTelemetry.samplingRate.right" :disabled="isSystemLock || !hasUserConfigPrivil"
+              :placeholder="$t('TELEMETRY_TRACE_EXPORT_INTERVAL')" @input="changeBtnStatus"
+              @blur="validateTraceExportInterval"
+            />
+          </el-form-item>
+        </div>
+
+        <!-- 指标数据配置 -->
+        <div class="data-config-section">
+          <h3 class="top-title">{{ $t('TELEMETRY_METRICS_CONFIG') }}</h3>
+          <el-form-item :label="$t('TELEMETRY_MONITORING_METRICS')" class="metrics-checkboxes">
+            <div class="checkbox-grid">
+              <el-checkbox
+                v-for="item in formTelemetry.metrics.supportedOptions" :key="item.value"
+                :model-value="formTelemetry.metrics.activatedOptions.includes(item.value)"
+                :disabled="isSystemLock || !hasUserConfigPrivil"
+                @change="(checked: boolean) => handleMetricChange(item.value, checked)"
+              >
+                {{ $t(item.label) }}
+              </el-checkbox>
+            </div>
+          </el-form-item>
+          <el-form-item :label="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" class="input-item" :error="metricsPeriodError">
+            <el-input
+              v-model="formTelemetry.metricsReportPeriod" :disabled="isSystemLock || !hasUserConfigPrivil"
+              :placeholder="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" @input="changeBtnStatus"
+              @blur="validateMetricsPeriod"
+            />
+          </el-form-item>
+        </div>
+
+        <!-- 日志数据配置 -->
+        <div class="data-config-section">
+          <h3 class="top-title">{{ $t('TELEMETRY_LOG_CONFIG') }}</h3>
+          <el-form-item :label="$t('TELEMETRY_LOG_COLLECTION_ENABLED')" class="small-item">
+            <el-switch
+              v-model="formTelemetry.logEnabled" :disabled="isSystemLock || !hasUserConfigPrivil"
+              @change="changeBtnStatus"
+            ></el-switch>
+          </el-form-item>
+          <el-form-item :label="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" class="input-item" :error="logPeriodError">
+            <el-input
+              v-model="formTelemetry.logReportPeriod" :disabled="isSystemLock || !hasUserConfigPrivil"
+              :placeholder="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" @input="changeBtnStatus" @blur="validateLogPeriod"
+            />
+          </el-form-item>
+        </div>
+
         <el-form-item class="syslog-btns" :label="' '">
-          <el-button
-            id="observabilitySaveBtn"
-            :disabled="syslogBtn || isSystemLock"
-            type="primary"
-            @click="saveBtn(0)"
-          >
-            {{ $t('COMMON_SAVE') }}
-          </el-button>
-          <el-button v-show="!syslogBtn" id="observabilityCancelBtn" @click="syslogCancelFun">
+          <!-- 使用 v-if/v-else 强制 el-button 重新渲染，彻底解决响应式失效问题 -->
+          <template v-if="!isSaveBtnDisabled">
+            <el-button
+              id="observabilitySaveBtn"
+              type="primary"
+              @click="saveBtn(0)"
+            >
+              {{ $t('COMMON_SAVE') }}
+            </el-button>
+          </template>
+          <template v-else>
+            <el-button
+              id="observabilitySaveBtn"
+              type="primary"
+              disabled
+            >
+              {{ $t('COMMON_SAVE') }}
+            </el-button>
+          </template>
+          <el-button v-show="!isSaveBtnDisabled" id="observabilityCancelBtn" @click="syslogCancelFun">
             {{ $t('COMMON_CANCEL') }}
           </el-button>
         </el-form-item>
@@ -105,12 +167,9 @@
     <div id="observabilityTableBox" class="syslog-syntax">
       <h3 id="observabilityTableTitle" class="table-title">{{ $t('TELEMETRY_RECEIVER_INFORMATION') }}</h3>
       <TelemetryTable
-        :data="srcData.data"
-        :is-system-lock="isSystemLock"
-        :has-permission="hasUserConfigPrivil"
-        :enabled="formTelemetry.state"
-        @operate-change="tableChange"
-      ></TelemetryTable>
+        :data="srcData.data" :is-system-lock="isSystemLock" :has-permission="hasUserConfigPrivil"
+        :enabled="formTelemetry.state" @operate-change="tableChange"
+      />
     </div>
   </div>
   <Dialog ref="commonDialogRef" :config="commonDialogConfig" @close="commonDialogClose" />
@@ -119,11 +178,11 @@
 <script lang="ts" setup>
 import { getErrorTranslate, traduction } from '@/utils/language';
 import { computed, onMounted, reactive, ref } from 'vue';
-import { 
-  telemetrySave, 
-  getTelemetryInfo, 
-  telemetrySendTest 
-} from '@/pages/Maintance/Telemetry/telemetry.service'
+import {
+  telemetrySave,
+  getTelemetryInfo,
+  telemetrySendTest,
+} from '@/pages/Maintance/Telemetry/telemetry.service';
 import TelemetryTable from './component/TelemetryTable.vue';
 import GlobalStoreService from '@/services/gloabal-store-service';
 import useStore from '@/stores';
@@ -133,25 +192,117 @@ import { UserPrivil } from '@/model/base-enum';
 import PullDownTriangle from '@/components/PullDownTriangle/PullDownTriangle.vue';
 import { useRouter } from 'vue-router';
 import CertificateRedirect from '@/pages/User/Certificate/CertificateRedirect.vue';
+import Dialog from '@/components/Dialog/Dialog.vue';
+
+enum SamplingPolicy {
+  FIXED = 'Fixed',
+  ADAPTIVE = 'Adaptive',
+}
+
+enum SamplingLevel {
+  SYSTEM_LEVEL = 'System',
+  COMPONENT_LEVEL = 'Component',
+  FUNCTION_LEVEL = 'Function',
+}
+
+const DEFAULT_VALUES = {
+  SAMPLING_POLICY: SamplingPolicy.FIXED,
+  SAMPLING_LEVEL: SamplingLevel.SYSTEM_LEVEL,
+  SAMPLING_RATE: 0,
+  TRACE_EXPORT_INTERVAL: 5,
+  METRICS_EXPORT_INTERVAL: 30,
+  LOG_EXPORT_INTERVAL: 5,
+} as const;
+
+const SAMPLING_POLICY_OPTIONS = [
+  { id: SamplingPolicy.FIXED, label: 'TELEMETRY_SAMPLING_POLICY_FIXED' },
+  { id: SamplingPolicy.ADAPTIVE, label: 'TELEMETRY_SAMPLING_POLICY_ADAPTIVE' },
+] as const;
+
+const SAMPLING_LEVEL_OPTIONS = [
+  { id: SamplingLevel.SYSTEM_LEVEL, label: 'TELEMETRY_SAMPLING_LEVEL_SYSTEM' },
+  { id: SamplingLevel.COMPONENT_LEVEL, label: 'TELEMETRY_SAMPLING_LEVEL_COMPONENT' },
+  { id: SamplingLevel.FUNCTION_LEVEL, label: 'TELEMETRY_SAMPLING_LEVEL_FUNCTION' },
+] as const;
+
+const METRICS_LABEL_MAP: Record<string, string> = {
+  'bmc.hw.chip.io': 'TELEMETRY_METRICS_HW_CHIP_IO',
+  'bmc.hw.chip.accessor': 'TELEMETRY_METRICS_HW_CHIP_ACCESSOR',
+  'bmc.hw.chip.scanner': 'TELEMETRY_METRICS_HW_CHIP_SCANNER',
+  'bmc.mc.flash.io': 'TELEMETRY_METRICS_MC_FLASH_IO',
+  'bmc.rpc.client.request': 'TELEMETRY_METRICS_RPC_CLIENT_REQUEST',
+  'bmc.persistence.server.request': 'TELEMETRY_METRICS_PERSISTENCE_SERVER_REQUEST',
+  'bmc.persistence.flash.io': 'TELEMETRY_METRICS_PERSISTENCE_FLASH_IO',
+};
+
+interface ReceiverItem {
+  Id: string;
+  Address: string;
+  Enabled: boolean;
+  Port: number;
+}
+
+interface TracesConfig {
+  SamplingRate: number;
+  SamplingPolicy: SamplingPolicy;
+  SamplingLevel: SamplingLevel;
+  ExportIntervalSeconds: number;
+}
+
+interface MetricsConfig {
+  ExportIntervalSeconds: number;
+  SupportedMetrics: string[];
+  ActivatedMetrics: string[];
+}
+
+interface LogsConfig {
+  Enabled: boolean;
+  ExportIntervalSeconds: number;
+}
+
+interface TelemetryResponse {
+  TLSMode: string;
+  ServiceEnabled: boolean;
+  Receivers: ReceiverItem[];
+  ServerIdentity: string;
+  Traces?: TracesConfig;
+  Metrics?: MetricsConfig;
+  Logs?: LogsConfig;
+}
+
+interface SaveType {
+  num: number;
+  statusValue: any;
+  serviceAddr: any;
+  enabled: boolean;
+  port: string | number | null;
+}
+
+interface TableItem {
+  port: any;
+  num: number;
+  serviceAddr: any;
+  enabled: boolean;
+}
 
 const redirectComp = ref();
 const redirectSslComp = ref();
+const commonDialogRef = ref();
 const $router = useRouter();
 const store = useStore();
-let isSystemLock = computed(() => {
-  return store.state.glob.systemLocked;
+const globalStoreService = new GlobalStoreService();
+
+const isSystemLock = computed(() => store.state.glob.systemLocked);
+const hasUserConfigPrivil = checkPrivil(UserPrivil.diagnosis);
+
+const tempTableData: any[] = [];
+const srcData = reactive({
+  data: <any[]>[],
 });
 
-const cerUploadRef = ref();
-const hasUserConfigPrivil = checkPrivil(UserPrivil.diagnosis);
-const globalStoreService = new GlobalStoreService();
-const dialogRef = ref();
-const commonDialogRef = ref();
-const dialogVisible = ref(false);
-const dialogConfig = reactive({
-  title: traduction('COMMON_CER_UPLOAD'),
-  id: 'uploadDialog',
-});
+let defaultData: any;
+let response: TelemetryResponse;
+
 const commonDialogConfig = reactive({
   id: 'observabilityTestModel',
   content: traduction('TELEMETRY_TEST_TIPS'),
@@ -160,6 +311,7 @@ const commonDialogConfig = reactive({
     hide: true,
   },
 });
+
 const formTelemetry = reactive({
   state: false,
   authMode: {
@@ -192,98 +344,340 @@ const formTelemetry = reactive({
       },
     ],
   },
+  tracePolicy: {
+    value: DEFAULT_VALUES.SAMPLING_POLICY,
+    list: SAMPLING_POLICY_OPTIONS,
+  },
+  levelPolicy: {
+    value: DEFAULT_VALUES.SAMPLING_LEVEL,
+    options: SAMPLING_LEVEL_OPTIONS,
+  },
+  samplingRate: {
+    left: DEFAULT_VALUES.SAMPLING_RATE as number | string,
+    right: DEFAULT_VALUES.TRACE_EXPORT_INTERVAL,
+  },
+  metrics: {
+    supportedOptions: [] as Array<{ value: string; label: string }>,
+    activatedOptions: [] as string[],
+  },
+  metricsReportPeriod: DEFAULT_VALUES.METRICS_EXPORT_INTERVAL,
+  logEnabled: false,
+  logReportPeriod: DEFAULT_VALUES.LOG_EXPORT_INTERVAL,
 });
-let response: syslogType;
-function stateChange(val: boolean) {
+
+const formRef = ref();
+const samplingRateError = ref('');
+const tracePeriodError = ref('');
+const metricsPeriodError = ref('');
+const logPeriodError = ref('');
+const requiredError = traduction('VALID_REQUIRED_ERR');
+
+function isEmpty(val: any): boolean {
+  return val === null || val === undefined || (typeof val === 'string' && val.trim() === '');
+}
+
+function validateSamplingRate() {
+  const val = formTelemetry.samplingRate.left;
+  if (isEmpty(val)) {
+    samplingRateError.value = requiredError;
+    return false;
+  }
+  const num = Number(val);
+  if (isNaN(num) || num < 0 || num > 1) {
+    samplingRateError.value = traduction('VALID_VALUE_RANGE_TIP', [0, 1]);
+    return false;
+  }
+  samplingRateError.value = '';
+  return true;
+}
+
+function validateTraceExportInterval() {
+  const val = formTelemetry.samplingRate.right;
+  if (isEmpty(val)) {
+    tracePeriodError.value = requiredError;
+    return false;
+  }
+  const num = Number(val);
+  if (isNaN(num) || !Number.isInteger(num) || num < 2 || num > 60) {
+    tracePeriodError.value = traduction('VALIDTOR_INTGER_RANGE', [2, 60]);
+    return false;
+  }
+  tracePeriodError.value = '';
+  return true;
+}
+
+function validateMetricsPeriod() {
+  const val = formTelemetry.metricsReportPeriod;
+  if (isEmpty(val)) {
+    metricsPeriodError.value = requiredError;
+    return false;
+  }
+  const num = Number(val);
+  if (isNaN(num) || !Number.isInteger(num) || num < 5 || num > 3600) {
+    metricsPeriodError.value = traduction('VALIDTOR_INTGER_RANGE', [5, 3600]);
+    return false;
+  }
+  metricsPeriodError.value = '';
+  return true;
+}
+
+function validateLogPeriod() {
+  const val = formTelemetry.logReportPeriod;
+  if (isEmpty(val)) {
+    logPeriodError.value = requiredError;
+    return false;
+  }
+  const num = Number(val);
+  if (isNaN(num) || !Number.isInteger(num) || num < 2 || num > 60) {
+    logPeriodError.value = traduction('VALIDTOR_INTGER_RANGE', [2, 60]);
+    return false;
+  }
+  logPeriodError.value = '';
+  return true;
+}
+
+function validateAll() {
+  const validSamplingRate = validateSamplingRate();
+  const validTraceExportInterval = validateTraceExportInterval();
+  const validMetricsPeriod = validateMetricsPeriod();
+  const validLogPeriod = validateLogPeriod();
+  return validSamplingRate && validTraceExportInterval && validMetricsPeriod && validLogPeriod;
+}
+
+const isFormValid = computed(() => {
+  return validateAll();
+});
+
+const isSaveBtnDisabled = computed(() => {
+  const basicEqual = checkBasicFieldsEqual();
+  const traceEqual = checkTraceFieldsEqual();
+  const metricsEqual = checkMetricsFieldsEqual();
+  const logEqual = checkLogFieldsEqual();
+  const hasDiff = !(basicEqual && traceEqual && metricsEqual && logEqual);
+  return isSystemLock.value || !isFormValid.value || !hasDiff;
+});
+
+function isDataEqual(current: any, original: any, defaultValue: any): boolean {
+  const convertedCurrent = typeof defaultValue === 'number' ? Number(current) : current;
+  const compareTo = (original === undefined || original === null) ? defaultValue : original;
+  return convertedCurrent === compareTo;
+}
+
+const hasChanges = (currentObj: Record<string, any>): boolean => {
+  return Object.keys(currentObj).length > 0;
+}
+
+function handleMetricChange(metric: string, checked: boolean): void {
+  const activatedOptions = formTelemetry.metrics.activatedOptions;
+  if (checked && !activatedOptions.includes(metric)) {
+    activatedOptions.push(metric);
+  }
+  if (!checked) {
+    const index = activatedOptions.indexOf(metric);
+    if (index > -1) {
+      activatedOptions.splice(index, 1);
+    }
+  }
   changeBtnStatus();
 }
-// 认证方式change事件
-function authModeChange(val: string) {
+
+function stateChange(): void {
   changeBtnStatus();
 }
-function changeBtnStatus() {
-  const isEqual =
-    formTelemetry.state === defaultData.ServiceEnabled &&
-    formTelemetry.authMode.value === defaultData.TLSMode &&
-    formTelemetry.serverIdentity.value === defaultData.ServerIdentity;
-  if (isEqual) {
-    syslogBtn.value = true;
-  } else {
-    syslogBtn.value = false;
-  }
+
+function authModeChange(): void {
+  changeBtnStatus();
 }
-// 保存上面的数据
-function saveBtn(redirectType: number) {
-  const saveParam = {};
-  if (formTelemetry.state !== defaultData.ServiceEnabled) {
-    saveParam['ServiceEnabled'] = formTelemetry.state;
+
+function checkBasicFieldsEqual(): boolean {
+  const serviceEnabled = defaultData?.ServiceEnabled;
+  const tlsMode = defaultData?.TLSMode;
+  const serverIdentity = defaultData?.ServerIdentity;
+  return isDataEqual(formTelemetry.state, serviceEnabled, false) &&
+    isDataEqual(formTelemetry.authMode.value, tlsMode, 'TLS') &&
+    isDataEqual(formTelemetry.serverIdentity.value, serverIdentity, 'BoardSN');
+}
+
+function checkTraceFieldsEqual(): boolean {
+  const tracesData = defaultData?.Traces || {};
+  const samplingPolicyEqual = isDataEqual(
+    formTelemetry.tracePolicy.value,
+    tracesData.SamplingPolicy,
+    DEFAULT_VALUES.SAMPLING_POLICY,
+  );
+  const samplingLevelEqual = isDataEqual(
+    formTelemetry.levelPolicy.value,
+    tracesData.SamplingLevel,
+    DEFAULT_VALUES.SAMPLING_LEVEL,
+  );
+  const samplingRateEqual = isDataEqual(
+    formTelemetry.samplingRate.left,
+    tracesData.SamplingRate,
+    DEFAULT_VALUES.SAMPLING_RATE,
+  );
+  const exportIntervalEqual = isDataEqual(
+    formTelemetry.samplingRate.right,
+    tracesData.ExportIntervalSeconds,
+    DEFAULT_VALUES.TRACE_EXPORT_INTERVAL,
+  );
+  return samplingPolicyEqual && samplingLevelEqual &&
+    samplingRateEqual && exportIntervalEqual;
+}
+
+function checkOptionsFieldEqual(): boolean {
+  const metricsData = defaultData?.Metrics || {};
+  const currentOptions = JSON.stringify(formTelemetry.metrics.activatedOptions.sort());
+  const originalOptions = JSON.stringify((metricsData.ActivatedMetrics || []).sort());
+  return currentOptions === originalOptions;
+}
+
+function checkMetricsFieldsEqual(): boolean {
+  const metricsData = defaultData?.Metrics || {};
+  const periodEqual = isDataEqual(
+    formTelemetry.metricsReportPeriod,
+    metricsData.ExportIntervalSeconds,
+    DEFAULT_VALUES.METRICS_EXPORT_INTERVAL,
+  );
+  return periodEqual && checkOptionsFieldEqual();
+}
+
+function checkLogFieldsEqual(): boolean {
+  const logsData = defaultData?.Logs || {};
+  const enabledEqual = isDataEqual(formTelemetry.logEnabled, logsData.Enabled, false);
+  const periodEqual = isDataEqual(
+    formTelemetry.logReportPeriod,
+    logsData.ExportIntervalSeconds,
+    DEFAULT_VALUES.LOG_EXPORT_INTERVAL,
+  );
+  return enabledEqual && periodEqual;
+}
+
+function changeBtnStatus(): void {
+  isFormValid.value;
+}
+
+function buildBasicSaveParams(): Record<string, any> {
+  const params: Record<string, any> = {};
+  if (formTelemetry.state !== defaultData?.ServiceEnabled) {
+    params.ServiceEnabled = formTelemetry.state;
   }
-  if (formTelemetry.authMode.value !== defaultData.TLSMode) {
-    saveParam['TLSMode'] = formTelemetry.authMode.value;
+  if (formTelemetry.authMode.value !== defaultData?.TLSMode) {
+    params.TLSMode = formTelemetry.authMode.value;
   }
-  if (formTelemetry.serverIdentity.value !== defaultData.ServerIdentity) {
-    saveParam['ServerIdentity'] = formTelemetry.serverIdentity.value;
+  if (formTelemetry.serverIdentity.value !== defaultData?.ServerIdentity) {
+    params.ServerIdentity = formTelemetry.serverIdentity.value;
   }
-  // 不为空
-  if (JSON.stringify(saveParam) === '{}') {
+  return params;
+}
+
+function checkTracesChanges(tracesData: any): Record<string, boolean> {
+  const defaultSamplingPolicy = tracesData.SamplingPolicy || DEFAULT_VALUES.SAMPLING_POLICY;
+  const defaultSamplingLevel = tracesData.SamplingLevel || DEFAULT_VALUES.SAMPLING_LEVEL;
+  const defaultSamplingRate = tracesData.SamplingRate || DEFAULT_VALUES.SAMPLING_RATE;
+  const defaultExportInterval = tracesData.ExportIntervalSeconds ||
+    DEFAULT_VALUES.TRACE_EXPORT_INTERVAL;
+  return {
+    policyChanged: formTelemetry.tracePolicy.value !== defaultSamplingPolicy,
+    levelChanged: formTelemetry.levelPolicy.value !== defaultSamplingLevel,
+    rateChanged: Number(formTelemetry.samplingRate.left) !== defaultSamplingRate,
+    intervalChanged: Number(formTelemetry.samplingRate.right) !== defaultExportInterval,
+  };
+}
+
+function buildTracesParams(): Partial<TracesConfig> {
+  const tracesData = defaultData?.Traces || {};
+  const tracesParam: Partial<TracesConfig> = {};
+  const changes = checkTracesChanges(tracesData);
+  if (changes.policyChanged) {
+    tracesParam.SamplingPolicy = formTelemetry.tracePolicy.value;
+  }
+  if (changes.levelChanged) {
+    tracesParam.SamplingLevel = formTelemetry.levelPolicy.value;
+  }
+  if (changes.rateChanged) {
+    tracesParam.SamplingRate = Number(formTelemetry.samplingRate.left);
+  }
+  if (changes.intervalChanged) {
+    tracesParam.ExportIntervalSeconds = Number(formTelemetry.samplingRate.right);
+  }
+  return tracesParam;
+}
+
+function buildMetricsParams(): Partial<MetricsConfig> {
+  const metricsData = defaultData?.Metrics || {};
+  const metricsParam: Partial<MetricsConfig> = {};
+  const defaultExportInterval = metricsData.ExportIntervalSeconds ||
+    DEFAULT_VALUES.METRICS_EXPORT_INTERVAL;
+  if (Number(formTelemetry.metricsReportPeriod) !== defaultExportInterval) {
+    metricsParam.ExportIntervalSeconds = Number(formTelemetry.metricsReportPeriod);
+  }
+  if (!checkOptionsFieldEqual()) {
+    metricsParam.ActivatedMetrics = [...formTelemetry.metrics.activatedOptions];
+  }
+  return metricsParam;
+}
+
+function buildLogsParams(): Partial<LogsConfig> {
+  const logsData = defaultData?.Logs || {};
+  const logsParam: Partial<LogsConfig> = {};
+  const defaultEnabled = logsData.Enabled || false;
+  const defaultExportInterval = logsData.ExportIntervalSeconds ||
+    DEFAULT_VALUES.LOG_EXPORT_INTERVAL;
+  if (formTelemetry.logEnabled !== defaultEnabled) {
+    logsParam.Enabled = formTelemetry.logEnabled;
+  }
+  if (Number(formTelemetry.logReportPeriod) !== defaultExportInterval) {
+    logsParam.ExportIntervalSeconds = Number(formTelemetry.logReportPeriod);
+  }
+  return logsParam;
+}
+
+function buildSaveParams(): Record<string, any> {
+  const saveParam = buildBasicSaveParams();
+  const tracesParam = buildTracesParams();
+  if (hasChanges(tracesParam)) {
+    saveParam.Traces = tracesParam;
+  }
+  const metricsParam = buildMetricsParams();
+  if (hasChanges(metricsParam)) {
+    saveParam.Metrics = metricsParam;
+  }
+  const logsParam = buildLogsParams();
+  if (hasChanges(logsParam)) {
+    saveParam.Logs = logsParam;
+  }
+  return saveParam;
+}
+
+function saveBtn(redirectType: number): void {
+  const saveParam = buildSaveParams();
+  if (Object.keys(saveParam).length === 0) {
     getInfo();
     return;
   }
   telemetrySave(saveParam).then(
-    res => {
+    () => {
       showSuccessMessage();
       getInfo();
-      syslogBtn.value = true;
       callbackSuccess(redirectType);
     },
-    error => {
+    () => {
       showFailedMessage();
-      syslogBtn.value = false;
       callbackFail(redirectType);
     },
   );
 }
 
-let defaultData: any;
-const showRoot = ref(false);
-const showClient = ref(false);
-const syslogCancel = ref(false);
-const syslogBtn = ref(true);
-const srcData = reactive({
-  data: <any[]>[],
-});
-interface syslogServerList {
-  Id: string;
-  Address: string;
-  Enabled: boolean;
-  Port: number;
-}
-
-interface syslogType {
-  TLSMode: string;
-  ServiceEnabled: boolean;
-  Receivers: any[];
-  ServerIdentity: string;
-}
-
-function setTableData(response: syslogType) {
-  const data: any[] = [];
-
-  response.Receivers.forEach((item: syslogServerList, idx: any) => {
-    const obj = {};
-    obj['num'] = Number(item.Id) + 1;
-    obj['serviceAddr'] = item.Address;
-    obj['enabled'] = item.Enabled;
-    obj['port'] = item.Port === 0 ? null : item.Port;
-    obj['isEdit'] = false;
-    obj['validationAddr'] = {
+function createValidationConfig(): Record<string, any> {
+  return {
+    validationAddr: {
       tip: traduction('COMMON_IPV4_IPV6_DOMIN'),
       tipPosition: 'right',
       errorMessage: {
         pattern: traduction('COMMON_FORMAT_ERROR'),
       },
-    };
-    obj['validationPort'] = {
+    },
+    validationPort: {
       tip: traduction('VALIDTOR_RANGE'),
       tipPosition: 'right',
       errorMessage: {
@@ -291,93 +685,186 @@ function setTableData(response: syslogType) {
         digits: traduction('ALARM_REPORT_RANGESIZE'),
         rangeValue: traduction('ALARM_REPORT_RANGESIZE'),
       },
-    };
-    if (obj['port'] && obj['serviceAddr']) {
-      obj['canSave'] = true;
-    } else {
-      obj['canSave'] = false;
-    }
-    data.push(obj);
+    },
+  };
+}
+
+function createTableItem(item: ReceiverItem): Record<string, any> {
+  const portValue = item.Port === 0 ? null : item.Port;
+  const validationConfig = createValidationConfig();
+  const obj: Record<string, any> = {
+    num: Number(item.Id) + 1,
+    serviceAddr: item.Address,
+    enabled: item.Enabled,
+    port: portValue,
+    isEdit: false,
+    ...validationConfig,
+  };
+  obj.canSave = Boolean(obj.port && obj.serviceAddr);
+  return obj;
+}
+
+function setTableData(response: TelemetryResponse): void {
+  const data: any[] = [];
+  response.Receivers.forEach((item: ReceiverItem) => {
+    data.push(createTableItem(item));
   });
   srcData.data = data;
 }
-function getInfo() {
+
+function getInfo(): void {
   globalStoreService.setValue('isLoading', true);
   getTelemetryInfo()
     .then((res: any) => {
-      defaultData = res['data'];
-      response = res['data'] as syslogType;
+      defaultData = res.data;
+      response = res.data as TelemetryResponse;
       init(response);
-      // 有表格数据
-      if (
-        response.Receivers &&
-        response.Receivers.length > 0
-      ) {
+      if (response.Receivers && response.Receivers.length > 0) {
         setTableData(response);
       }
-      syslogBtn.value = true;
       globalStoreService.setValue('isLoading', false);
     })
     .catch(() => {
       globalStoreService.setValue('isLoading', false);
     });
 }
-function init(response: syslogType) {
+
+function initBasicFields(response: TelemetryResponse): void {
   formTelemetry.state = response.ServiceEnabled;
   formTelemetry.authMode.value = response.TLSMode;
   formTelemetry.serverIdentity.value = response.ServerIdentity;
 }
-function syslogCancelFun() {
-  init(response);
-  syslogBtn.value = true;
+
+function initTraceFields(response: TelemetryResponse): void {
+  const tracesData: any = response.Traces || {};
+  const defaultSamplingPolicy = tracesData.SamplingPolicy || DEFAULT_VALUES.SAMPLING_POLICY;
+  const defaultSamplingLevel = tracesData.SamplingLevel || DEFAULT_VALUES.SAMPLING_LEVEL;
+  const defaultSamplingRate = tracesData.SamplingRate || DEFAULT_VALUES.SAMPLING_RATE;
+  const defaultExportInterval = tracesData.ExportIntervalSeconds ||
+    DEFAULT_VALUES.TRACE_EXPORT_INTERVAL;
+  formTelemetry.tracePolicy.value = defaultSamplingPolicy;
+  formTelemetry.levelPolicy.value = defaultSamplingLevel;
+  formTelemetry.samplingRate.left = defaultSamplingRate;
+  formTelemetry.samplingRate.right = defaultExportInterval;
 }
 
-const tempTableData: any[] = [];
-// 表格操作
-function tableChange(event: any) {
-  loading(true);
-  switch (event.key) {
-    case 'save':
-      event.value.isEdit = false;
-      save(event.value);
-      break;
-    case 'cancel':
-      cancel(event.value);
-      event.value.isEdit = false;
-      break;
-    case 'edit':
-      tempTableData[event.value.num - 1] = {
-        num: event.value.num,
-        serviceAddr: event.value.serviceAddr,
-        enabled: event.value.enabled,
-        port: event.value.port,
-      };
-      event.value.isEdit = true;
-      loading(false);
-      break;
-    case 'test':
-      // 若参数未保存，弹框提示。
-      if (!syslogBtn.value) {
-        loading(false);
-        commonDialogRef.value.show();
-      } else {
-        test(event.value);
-      }
-      break;
-    default:
-      return;
+function initMetricsFields(response: TelemetryResponse): void {
+  const metricsData: any = response.Metrics || {};
+  const defaultExportInterval = metricsData.ExportIntervalSeconds ||
+    DEFAULT_VALUES.METRICS_EXPORT_INTERVAL;
+  formTelemetry.metricsReportPeriod = defaultExportInterval;
+  const supportedMetrics = metricsData.SupportedMetrics || [];
+  formTelemetry.metrics.supportedOptions = supportedMetrics.map((metric: string) => ({
+    value: metric,
+    label: METRICS_LABEL_MAP[metric] || metric,
+  }));
+  formTelemetry.metrics.activatedOptions = [...(metricsData.ActivatedMetrics || [])];
+}
+
+function initLogFields(response: TelemetryResponse): void {
+  const logsData: any = response.Logs || {};
+  const defaultEnabled = logsData.Enabled || false;
+  const defaultExportInterval = logsData.ExportIntervalSeconds ||
+    DEFAULT_VALUES.LOG_EXPORT_INTERVAL;
+  formTelemetry.logEnabled = defaultEnabled;
+  formTelemetry.logReportPeriod = defaultExportInterval;
+}
+
+function init(response: TelemetryResponse): void {
+  initBasicFields(response);
+  initTraceFields(response);
+  initMetricsFields(response);
+  initLogFields(response);
+}
+
+function syslogCancelFun(): void {
+  init(response);
+  validateSamplingRate();
+  validateTraceExportInterval();
+  validateMetricsPeriod();
+  validateLogPeriod();
+  changeBtnStatus();
+}
+
+function handleTableSave(value: any): void {
+  value.isEdit = false;
+  save(value);
+}
+
+function handleTableCancel(value: any): void {
+  cancel(value);
+  value.isEdit = false;
+}
+
+function handleTableEdit(value: any): void {
+  tempTableData[value.num - 1] = {
+    num: value.num,
+    serviceAddr: value.serviceAddr,
+    enabled: value.enabled,
+    port: value.port,
+  };
+  value.isEdit = true;
+  loading(false);
+}
+
+function handleTableTest(value: any): void {
+  if (!isSaveBtnDisabled.value) {
+    loading(false);
+    commonDialogRef.value.show();
+  } else {
+    test(value);
   }
 }
-interface saveType {
-  num: number;
-  statusValue: any;
-  serviceAddr: any;
-  enabled: boolean;
-  port: string | number | null;
+
+function tableChange(event: any): void {
+  loading(true);
+  const { key, value } = event;
+  switch (key) {
+    case 'save':
+      handleTableSave(value);
+      break;
+    case 'cancel':
+      handleTableCancel(value);
+      break;
+    case 'edit':
+      handleTableEdit(value);
+      break;
+    case 'test':
+      handleTableTest(value);
+      break;
+    default:
+      loading(false);
+      break;
+  }
 }
 
-// 保存
-function save(data: saveType) {
+function updateServerListData(syslogServerList: any[], data: SaveType): void {
+  const memberId = data.num - 1;
+  syslogServerList.forEach(
+    (item: { Id: any; Enabled: any; Address: any; Port: number }) => {
+      if (Number(item.Id) === Number(memberId)) {
+        data.serviceAddr = item.Address;
+        data.enabled = item.Enabled;
+        data.port = item.Port === 0 ? null : item.Port;
+      }
+    },
+  );
+}
+
+function handleSaveResponse(responseData: any, data: SaveType): void {
+  let syslogServerList = responseData?.Receivers;
+  if (responseData.error) {
+    showFailedMessage();
+    syslogServerList = responseData.data?.Receivers;
+  } else {
+    showSuccessMessage();
+  }
+  if (syslogServerList && syslogServerList.length > 0) {
+    updateServerListData(syslogServerList, data);
+  }
+}
+
+function save(data: SaveType): void {
   const params = {
     Receivers: [
       {
@@ -390,57 +877,36 @@ function save(data: saveType) {
   };
   telemetrySave(params)
     .then((res: any) => {
-      const response = res['data'] as any;
-      let syslogServerList = response?.Receivers;
-      if (response.error) {
-        showFailedMessage();
-        syslogServerList = response['data']?.Receivers;
-      } else {
-        showSuccessMessage();
-      }
-      const memberId = data.num - 1;
-      if (syslogServerList && syslogServerList.length > 0) {
-        syslogServerList.forEach(
-          (item: { Id: any; Enabled: any; Address: any; Port: number; }) => {
-            if (Number(item.Id) === Number(memberId)) {
-              data.serviceAddr = item.Address;
-              data.enabled = item.Enabled;
-              data.port = item.Port === 0 ? null : item.Port;
-            }
-          },
-        );
-      }
+      handleSaveResponse(res.data, data);
       loading(false);
     })
-    .catch(error => {
+    .catch(() => {
       loading(false);
       showFailedMessage();
     });
 }
-// 取消
-function cancel(data: {
-  port: any;
-  num: number;
-  serviceAddr: any;
-  enabled: boolean;
-}) {
-  data.serviceAddr = tempTableData[data.num - 1].serviceAddr;
-  data.port = tempTableData[data.num - 1].port;
-  data.enabled = tempTableData[data.num - 1].enabled;
-  tempTableData[data.num - 1] = null;
+
+function cancel(data: TableItem): void {
+  const tempData = tempTableData[data.num - 1];
+  if (tempData) {
+    data.serviceAddr = tempData.serviceAddr;
+    data.port = tempData.port;
+    data.enabled = tempData.enabled;
+    tempTableData[data.num - 1] = null;
+  }
   loading(false);
 }
-// 测试
-function test(data: { num: number }) {
+
+function test(data: { num: number }): void {
   const params = {
     ReceiverId: Number(data.num - 1),
   };
   telemetrySendTest(params)
-    .then(res => {
+    .then(() => {
       loading(false);
       showSuccessMessage(traduction('ALARM_REPORT_TEST_MESSAGE'));
     })
-    .catch(error => {
+    .catch((error: any) => {
       loading(false);
       const code = error?.data?.error[0]?.code;
       if (code) {
@@ -451,7 +917,7 @@ function test(data: { num: number }) {
     });
 }
 
-function commonDialogClose(reason: boolean) {
+function commonDialogClose(): void {
   commonDialogRef.value.hide();
 }
 
@@ -463,9 +929,12 @@ function callbackSuccess(redirectType: number): void {
   if (redirectType === 1) {
     redirectComp.value.hide();
     $router.push('/navigate/user/certificate/ca-certificate-list');
-  } else if (redirectType === 2) {
+    return;
+  }
+  if (redirectType === 2) {
     redirectSslComp.value.hide();
     $router.push('/navigate/user/certificate/ssl-certificate');
+    return;
   }
 }
 
@@ -476,14 +945,36 @@ function redirectSsl(): void {
 function callbackFail(redirectType: number): void {
   if (redirectType === 1) {
     redirectComp.value.hide();
-  } else if (redirectType === 2) {
+    return;
+  }
+  if (redirectType === 2) {
     redirectSslComp.value.hide();
+    return;
   }
 }
 
 onMounted(() => {
   getInfo();
 });
+
+function handleSamplingRateInput(val: string) {
+  if (val === '') {
+    formTelemetry.samplingRate.left = '';
+    changeBtnStatus();
+    return;
+  }
+
+  const match = val.match(/^(\d+)(\.(\d*))?$/);
+  if (match) {
+    let integerPart = match[1];
+    let decimalPart = match[3] || '';
+    if (decimalPart.length > 6) {
+      decimalPart = decimalPart.slice(0, 6);
+    }
+    formTelemetry.samplingRate.left = integerPart + (match[2] ? '.' + decimalPart : '');
+  }
+  changeBtnStatus();
+}
 </script>
 
 <style lang="scss" scoped>
@@ -491,42 +982,51 @@ onMounted(() => {
   margin-right: 24px;
   height: calc(100% - 104px);
 }
+
 #syslogCerItem {
   height: 16px;
+
   :deep(.el-form-item__label-wrap) {
     .el-form-item__label {
       padding-top: 0px;
     }
   }
 }
+
 #localCer {
   height: 16px;
+
   :deep(.el-form-item__label-wrap) {
     .el-form-item__label {
       padding-top: 0px;
     }
   }
 }
+
 .top-title {
   font-size: 16px;
   color: var(--o-text-color-primary);
   line-height: 24px;
   margin-bottom: 16px;
 }
+
 .syslog-info {
   background-color: var(--o-bg-color-base);
   border-radius: 4px;
   padding: 24px;
   margin-bottom: 16px;
+
   .el-select {
     width: 320px;
   }
 }
+
 .syslog-syntax {
   background-color: var(--o-bg-color-base);
   border-radius: 4px;
   padding: 24px;
 }
+
 #syslogAlert {
   font-size: 12px;
   color: var(--o-color-major);
@@ -534,25 +1034,30 @@ onMounted(() => {
   line-height: 16px;
   margin-left: 8px;
 }
+
 .cer-item {
   :deep(.el-form-item__content) {
     display: flex;
     justify-content: space-between;
   }
+
   .cer-box {
     width: calc((100% - 16px) / 2);
     display: flex;
     flex-direction: column;
+
     &.full-width {
       width: 100%;
     }
   }
+
   .local-cer {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
     min-height: 100%;
   }
+
   .upload-dialog-label {
     font-size: 12px;
     color: var(--o-text-color-secondary);
@@ -561,9 +1066,11 @@ onMounted(() => {
     margin-right: 24px;
   }
 }
+
 .cer-file-upload {
   .el-form-item__content {
     position: relative;
+
     #uploadx {
       position: absolute;
       right: 24px;
@@ -571,29 +1078,102 @@ onMounted(() => {
     }
   }
 }
+
 .table-title {
   font-size: 16px;
   color: var(--o-text-color-primary);
   line-height: 24px;
   margin-bottom: 16px;
 }
+
 .syslog-btns {
   margin-bottom: 0;
 }
+
 :deep(.small-item) {
   height: 16px;
+
   .el-form-item__label {
     padding-top: 0;
     padding-bottom: 0;
   }
+
   .el-form-item__content {
     line-height: 16px;
   }
+
   .el-radio {
     height: 16px;
   }
+
   .el-radio__label {
     color: var(--o-text-color-secondary);
   }
+}
+
+.data-config-section {
+  margin-top: 24px;
+
+  .top-title {
+    font-size: 16px;
+    color: var(--o-text-color-primary);
+    line-height: 24px;
+    margin-bottom: 16px;
+  }
+}
+
+.sampling-item {
+  :deep(.el-form-item__content) {
+    width: 100%;
+  }
+
+  .sampling-inputs {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+
+    .el-input {
+      width: 320px;
+      flex: none;
+    }
+
+    .upload-label {
+      font-size: 12px;
+      color: var(--o-text-color-secondary);
+      white-space: nowrap;
+      margin: 0 8px;
+    }
+  }
+}
+
+.metrics-checkboxes {
+  :deep(.el-form-item__content) {
+    width: 100%;
+  }
+
+  .checkbox-grid {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 64px;
+    width: 100%;
+
+    .el-checkbox {
+      margin-right: 0;
+
+      :deep(.el-checkbox__label) {
+        font-size: 12px;
+        color: var(--o-text-color-secondary);
+      }
+    }
+  }
+}
+
+:deep(.input-item .el-input) {
+  width: 320px;
+}
+
+:deep(.input-item .el-select) {
+  width: 320px;
 }
 </style>
