@@ -586,7 +586,7 @@ onMounted(() => {
                 <el-radio
                   v-for="(item, index) in options"
                   :key="item.id"
-                  v-addId.radio="'record' + index"
+                  v-addId.radio="'recordLevelEvent' + index"
                   :label="item.value"
                   @change="setCanSave"
                 >
