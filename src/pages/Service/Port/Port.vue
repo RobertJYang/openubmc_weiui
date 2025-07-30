@@ -399,7 +399,7 @@ onMounted(() => {
           <el-button
             v-if="!isEdit && !isLocked"
             id="portEdit"
-            v-privil.userConfig.security
+            v-privil.securityConfig.security
             type="primary"
             @click="editPort(true)"
           >
