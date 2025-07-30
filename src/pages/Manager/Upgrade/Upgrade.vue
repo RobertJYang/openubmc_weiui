@@ -5,7 +5,7 @@ import Version from './components/version/Version.vue';
 import Manual from './components/manual/Manual.vue';
 import { getUpgradeInfo } from './upgrade.services';
 import { IVersion, IFirmwareVersion, IUpgradeVersion } from '@/model/Manager/upgrade-interface';
-
+import { getStoreData } from '@/utils/composition';
 const activeName = ref('0');
 const firmwareVersion: IFirmwareVersion = reactive({
   activeBMCVersion: '',
@@ -30,7 +30,18 @@ const tabList: any[] = [
     label: 'IBMC_UPGRADE_MANUAL',
   },
 ];
-
+const language: string = getStoreData('loct', 'locale');
+function transformName(name: string) {
+  return name
+    .replace(/\bCpuBoard(?<idx>\d*)(?<tail>.*?)$/g, 'CPU板$<idx>$<tail>')
+    .replace(/\bDiskBP(?<idx>\d*)(?<tail>.*?)$/g, '硬盘背板$<idx>$<tail>')
+    .replace(/\bExpBoard(?<idx>\d*)(?<tail>.*?)$/g, '扩展板$<idx>$<tail>')
+    .replace(/\bFanBoard(?<idx>\d*)(?<tail>.*?)$/g, '风扇板$<idx>$<tail>')
+    .replace(/\bNIC\s*(?<idx>\d*)(?<tail>.*?)$/g, '网络接口控制器$<idx>$<tail>')
+    .replace(/\bCSR\b/g, '组件自描述')
+    .replace(/\bPSR\b/g, '产品自描述文件')
+    .replace(/\bRiser(?<idx>\d*)\s*CSR\b/g, 'Riser卡$<idx> 组件自描述');
+}
 getUpgradeInfo().then(res => {
   firmwareVersion.activeBMCVersion = res.data.FirmwareVersion.ActiveBMCVersion;
   firmwareVersion.backupBMCVersion = res.data.FirmwareVersion.BackupBMCVersion;
@@ -45,7 +56,7 @@ getUpgradeInfo().then(res => {
   // 版本列表数据
   for (const item of res.data.UpgradeResource) {
     const versions: IVersion = {
-      name: item.Name,
+      name: language === 'zh' ? transformName(item.Name) || item.Name : item.Name,
       currentVersion: item.Version || '--',
       type: item.Type,
     };
