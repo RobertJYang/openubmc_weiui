@@ -135,6 +135,9 @@ function setHomeData(overviewData: any): void {
   fusionPartition.value = overviewData.FusionPartition;
   isShow.value = true;
   customerType.value = overviewData.Customer ?? '';
+  if (customerType.value === 'ByteDance') {
+    setStoreData('loct', 'customerType', 'ByteDance');
+  }
   ipAddress.ipVersion = overviewData.DeviceInfo.DefaultIPAddress.IpVersion;
   const accessInfo = {
     modeV4: overviewData?.DeviceInfo?.DefaultIPAddress?.Mode, 

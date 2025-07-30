@@ -137,7 +137,7 @@ import {
   uskeyboardTable
 } from '@/pages/Service/Kvm/utils/keysCode';
 import { packed } from './packData';
-
+import { getStoreData } from '@/utils/composition';
 // USB_KEY和JS_KEY以及USKeyboardTable在CommonCtrl.js中定义
 // 日式键盘key
 const JP_KEY_ESC = 0x1b;
@@ -824,7 +824,7 @@ const keypad2 = [
   'Insert',
   'Delete',
 ];
-
+const customerType = getStoreData('loct', 'customerType');
 export class Keyboard {
   public _layout = 0;
   public _client;
@@ -832,6 +832,8 @@ export class Keyboard {
   public _numlockTimer = null as any;
   public _capslockTimer = null as any;
   public _scrolllockTimer = null as any;
+  public _esclockTimer = null as any;
+  public _isLongPressTriggered = false;
   public _LocalMACOS = 0;
   public canvas = document.getElementById('image_panel');
   constructor(owner: any) {
@@ -1173,7 +1175,12 @@ export class Keyboard {
     ) {
       return;
     }
-
+    // 长按已触发时直接阻断后续处理
+    if (customerType === 'ByteDance') {
+      if (this._isLongPressTriggered) {
+        return;
+      }
+    }
     if (keyCode === JS_KEY_NUM) {
       this._numlockTimer = setTimeout(() => {
         self._numlockTimer = null;
@@ -1189,7 +1196,14 @@ export class Keyboard {
         self._scrolllockTimer = null;
       }, 250);
     }
-
+    if (customerType === 'ByteDance') {
+      if (keyCode === JS_KEY_ESC) {
+        this._esclockTimer = setTimeout(() => {
+          self._esclockTimer = null;
+          self._isLongPressTriggered = true;
+        }, 250);
+      }
+    }
     if (typeof lcCapState !== 'undefined') {
       if (
         this._client.scope.kvmParams.capsSync !== '0' &&
@@ -1349,6 +1363,15 @@ export class Keyboard {
     if (keyCode === JS_KEY_SCROLL && this._scrolllockTimer != null) {
       clearTimeout(this._scrolllockTimer);
       this._scrolllockTimer = null;
+    }
+    if (customerType === 'ByteDance') {
+      if (keyCode === JS_KEY_ESC) {
+        this._isLongPressTriggered = false; // 重置触发状态
+      }
+      if (keyCode === JS_KEY_ESC && this._esclockTimer != null) {
+        clearTimeout(this._esclockTimer);
+        this._esclockTimer = null;
+      }
     }
     this._ConvertAndSend(
       keyCode,
