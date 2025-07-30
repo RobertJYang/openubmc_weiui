@@ -71,6 +71,7 @@ const DEFAULT_USER_INFO = {
       RELP: false,
     },
   },
+  customerType: '',
 };
 
 function createStore() {
