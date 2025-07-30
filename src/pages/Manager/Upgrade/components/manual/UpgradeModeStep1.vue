@@ -98,12 +98,12 @@ const columns: ITableColumns[] = [
   },
   {
     title: 'UPDATE_STATUS',
-    width: '20%',
+    width: '10%',
     content: 'state',
   },
   {
     title: 'UPDATE_PROGRESS',
-    width: '10%',
+    width: '20%',
     content: 'progress',
   },
   {
