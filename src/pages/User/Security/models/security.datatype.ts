@@ -12,6 +12,8 @@ export interface IFormOption {
   label?: string;
   value?: any;
   initValue: any;
+  locked?: boolean;
+  initLocked?: boolean;
   show?: boolean;
   associated: IAuthorityEnum;
   tip?: string;
@@ -76,13 +78,16 @@ export interface IAuthorityData {
   passwordValidityDays?: number;
   emergencyLoginUser?: string;
   previousPasswordsDisallowedCount?: number;
+  MaxPreviousPasswordsDisallowedCount?: number;
   minimumPasswordAgeDays?: number;
   minimumPasswordLength?: number;
   accountInactiveTimelimit?: number;
   certificateOverdueWarningTime?: number;
   tlsVersion: TLSVersions[];
   accountLockoutThreshold: number;
+  MaxAccountLockoutThreshold: number;
   accountLockoutDuration: number;
+  MaxAccountLockoutDuration: number;
   antiDNSRebindEnabled: boolean;
   error?: any;
   tlsSupported: boolean;

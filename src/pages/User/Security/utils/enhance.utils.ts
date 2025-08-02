@@ -108,6 +108,7 @@ export function factoryEnhanceData(securityInfo: any): IAuthorityData {
     PasswordValidityDays: passwordValidityDays,
     EmergencyLoginUser: emergencyLoginUser,
     PreviousPasswordsDisallowedCount: previousPasswordsDisallowedCount,
+    MaxPreviousPasswordsDisallowedCount: MaxPreviousPasswordsDisallowedCount,
     MinimumPasswordAgeDays: minimumPasswordAgeDays,
     MinimumPasswordLength: minimumPasswordLength,
     AccountInactiveTimelimitDays: accountInactiveTimelimit,
@@ -115,7 +116,9 @@ export function factoryEnhanceData(securityInfo: any): IAuthorityData {
     TLSVersion: tlsVersion,
     'TLS1.2Configurable': tls12Configurable,
     AccountLockoutThreshold: accountLockoutThreshold,
+    MaxAccountLockoutThreshold: MaxAccountLockoutThreshold,
     AccountLockoutDuration: accountLockoutDuration,
+    MaxAccountLockoutDuration: MaxAccountLockoutDuration,
     AvailableUsers: availableUsers,
     AntiDNSRebindEnabled: antiDNSRebindEnabled,
     TLSSupported: tlsSupported,
@@ -140,13 +143,16 @@ export function factoryEnhanceData(securityInfo: any): IAuthorityData {
     passwordValidityDays: passwordValidityDays || 0,
     emergencyLoginUser,
     previousPasswordsDisallowedCount: previousPasswordsDisallowedCount || 0,
+    MaxPreviousPasswordsDisallowedCount: MaxPreviousPasswordsDisallowedCount || 0,
     minimumPasswordAgeDays: minimumPasswordAgeDays || 0,
     minimumPasswordLength,
     accountInactiveTimelimit,
     certificateOverdueWarningTime,
     tlsVersion,
     accountLockoutThreshold,
+    MaxAccountLockoutThreshold,
     accountLockoutDuration,
+    MaxAccountLockoutDuration,
     antiDNSRebindEnabled,
     tlsSupported,
     crlOverdueWarningMode,
@@ -237,7 +243,11 @@ export function saveParams(forms: IFormOption[], type: boolean): any {
   let tlsArr = [];
   for (const form of forms) {
     if (form.associated === IAuthorityEnum.accountLockoutThreshold) {
-      params[form.associated] = transformToNumber(form.value);
+      if (form.locked) {
+        params[form.associated] = 0; // 永不锁定传0
+      } else {
+        params[form.associated] = transformToNumber(form.value);
+      }
       continue;
     }
     if (form.associated === IAuthorityEnum.accountLockoutDuration) {
