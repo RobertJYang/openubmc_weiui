@@ -6,8 +6,6 @@ import useStore from '@/stores';
 import {
   IAuthorityEnum,
   IInputOption,
-  ILoginFailOption,
-  ILoginFailSelect,
   ISelectOption,
   ISwitchOption,
 } from '../models/security.datatype';
@@ -31,6 +29,9 @@ import { LDAP_PAGE_ENABLED } from '@/model/configure';
 loading(true);
 const store = useStore();
 const dialogRef = ref();
+const MaxAccountLockoutThreshold = ref(0);
+const MaxAccountLockoutDuration = ref(0);
+const MaxPreviousPasswordsDisallowedCount = ref(0);
 // 获取locked锁定值
 let systemLockDownEnabled = computed(() => {
   return store.state.glob.systemLocked;
@@ -59,8 +60,10 @@ const popoverVisible = reactive({
   passwordMinLen: false,
   leastPeriod: false,
   inactivity: false,
+  loginFailLockInput: false,
   loginFailInput: false,
   expireWarning: false,
+  banPassword: false,
 });
 
 // 系统锁定模式
@@ -210,28 +213,26 @@ const emergencyUser = reactive({
 const banPassword = reactive({
   label: traduction('SECURITY_DISABLE_HISTORY_PASSWORD'),
   id: 'banPassword',
-  tip: hasSecurityConfig ? traduction('SECURITY_HISTORY_DISABLED_TIP') : '',
-  value: null as any,
+  tip: hasSecurityConfig ? traduction('SECURITY_HISTORY_DISABLED_TIP', { m: MaxPreviousPasswordsDisallowedCount.value }) : '',
+  value: '',
   initValue: '',
-  options: [...new Array(6).keys()].map(value => ({ value, label: value })),
   associated: IAuthorityEnum.previousPasswordsDisallowedCount,
   disabled: !hasSecurityConfig,
-} as ISelectOption);
+} as IInputOption);
 
 // 登录失败锁定
-const loginFailSelect = reactive({
+const loginFailLockInput = reactive({
   label: `${traduction('SECURITY_LOGIN_FAILURE_LOCK')}(${traduction('SECURITY_NUMBER_FAILURES')})`,
-  id: 'loginFailSelect',
-  options: initLoginFailOpt(),
-  value: null as any,
+  id: 'loginFailLockInput',
+  show: true,
+  value: '',
   initValue: '',
+  locked: true,
+  initLocked: true,
+  tip: traduction('VALID_VALUE_RANGE_TIP', [1, MaxAccountLockoutThreshold.value]),
   associated: IAuthorityEnum.accountLockoutThreshold,
   disabled: !hasSecurityConfig,
-  changeFn: () => {
-    loginFailInput.value = loginFailInput.initValue;
-    detectChange();
-  },
-} as ILoginFailSelect);
+} as IInputOption);
 
 const loginFailInput = reactive({
   id: 'loginFailInput',
@@ -239,7 +240,7 @@ const loginFailInput = reactive({
   show: true,
   initValue: '',
   value: '',
-  tip: traduction('VALID_VALUE_RANGE_TIP', [1, 30]),
+  tip: traduction('VALID_VALUE_RANGE_TIP', [1, MaxAccountLockoutDuration.value]),
   associated: IAuthorityEnum.accountLockoutDuration,
   disabled: !hasSecurityConfig,
 } as IInputOption);
@@ -422,7 +423,7 @@ const formComponents = [
   inactivity,
   emergencyUser,
   banPassword,
-  loginFailSelect,
+  loginFailLockInput,
   loginFailInput,
   expireWarning,
   dnsBinding,
@@ -447,7 +448,7 @@ const formComponentsObj = reactive({
   inactivity: inactivity,
   emergencyUser: emergencyUser,
   banPassword: banPassword,
-  loginFailSelect: loginFailSelect,
+  loginFailLockInput: loginFailLockInput,
   loginFailInput: loginFailInput,
   expireWarning: expireWarning,
   dnsBinding: dnsBinding,
@@ -566,6 +567,12 @@ const detectChange = (data?: string): any => {
       isChange = true;
       return;
     }
+    if (form.associated === IAuthorityEnum.accountLockoutThreshold) {
+      if (!isEqual(form.locked, form.initLocked)) {
+        isChange = true;
+        return;
+      }
+    }
   });
   buttonDisable.value = !isChange;
 };
@@ -620,6 +627,11 @@ function save() {
       }
       return true;
     }
+    if (form.associated === IAuthorityEnum.accountLockoutThreshold) {
+      if (!isEqual(form.locked, form.initLocked)) {
+        return true;
+      }
+    }
     return false;
   });
   if (hasTls) {
@@ -665,13 +677,33 @@ function save() {
 }
 
 const formRules = reactive({
+  banPasswordValid: {
+    type: 'number',
+    required: true,
+    isInteger: true,
+    min: 0,
+    max: MaxPreviousPasswordsDisallowedCount.value,
+    message: hasSecurityConfig ? traduction('SECURITY_HISTORY_DISABLED_TIP', { m: MaxPreviousPasswordsDisallowedCount.value }) : '',
+    validator: rangeVerification,
+    trigger: 'blur',
+  },
+  loginFailLockValid: {
+    type: 'number',
+    required: true,
+    isInteger: true,
+    min: 1,
+    max: MaxAccountLockoutThreshold.value,
+    message: traduction('VALID_VALUE_RANGE_TIP', [1, MaxAccountLockoutThreshold.value]),
+    validator: rangeVerification,
+    trigger: 'blur',
+  },
   loginFailValid: {
     type: 'number',
     required: true,
     isInteger: true,
     min: 1,
-    max: 30,
-    message: traduction('VALID_VALUE_RANGE_TIP', [1, 30]),
+    max: MaxAccountLockoutDuration.value,
+    message: traduction('VALID_VALUE_RANGE_TIP', [1, MaxAccountLockoutDuration.value]),
     validator: rangeVerification,
     trigger: 'blur',
   },
@@ -853,12 +885,24 @@ function initValue(authData: any) {
   minimumPasswordLength = String(authData.minimumPasswordLength);
   inactivity.value = String(authData.accountInactiveTimelimit);
   emergencyUser.value = authData.emergencyLoginUser;
-  banPassword.value = authData.previousPasswordsDisallowedCount;
-  const loginFailItem = loginFailSelect.options.find(item => {
-    return item.value === authData.accountLockoutThreshold;
-  }) as ILoginFailOption;
-  loginFailSelect.value = loginFailItem.value;
+  banPassword.value = String(authData.previousPasswordsDisallowedCount);
+  banPassword.tip = hasSecurityConfig ? traduction('SECURITY_HISTORY_DISABLED_TIP', { m: authData.MaxPreviousPasswordsDisallowedCount }) : '';
+  formRules.banPasswordValid.max = authData.MaxPreviousPasswordsDisallowedCount;
+  formRules.banPasswordValid.message = hasSecurityConfig ? traduction('SECURITY_HISTORY_DISABLED_TIP', { m: authData.MaxPreviousPasswordsDisallowedCount }) : '';
+  if (authData.accountLockoutThreshold === 0) {
+    loginFailLockInput.locked = true;
+    loginFailLockInput.value = '5';
+  } else {
+    loginFailLockInput.locked = false;
+    loginFailLockInput.value = String(authData.accountLockoutThreshold);
+  }
+  loginFailLockInput.tip = traduction('VALID_VALUE_RANGE_TIP', [1, authData.MaxAccountLockoutThreshold]);
+  formRules.loginFailLockValid.max = authData.MaxAccountLockoutThreshold;
+  formRules.loginFailLockValid.message = traduction('VALID_VALUE_RANGE_TIP', [1, authData.MaxAccountLockoutThreshold]);
   loginFailInput.value = String(authData.accountLockoutDuration);
+  loginFailInput.tip = traduction('VALID_VALUE_RANGE_TIP', [1, authData.MaxAccountLockoutDuration]);
+  formRules.loginFailValid.max = authData.MaxAccountLockoutDuration;
+  formRules.loginFailValid.message = traduction('VALID_VALUE_RANGE_TIP', [1, authData.MaxAccountLockoutDuration]);
   expireWarning.value = String(authData.certificateOverdueWarningTime);
   crlOverdueWarningMode.value = String(authData.crlOverdueWarningMode);
   crlOverdueWarningTime.value = String(authData.crlOverdueWarningTime);
@@ -916,6 +960,9 @@ function setInitValue(): void {
   for (const form of formComponents) {
     if (form.value !== undefined) {
       form.initValue = form.value;
+      if (form.associated === IAuthorityEnum.accountLockoutThreshold) {
+        form.initLocked = form.locked;
+      }
     } else if (typeof form.value === 'object') {
       form.initValue = Object.assign({}, form.value);
     } else {
@@ -1087,73 +1134,91 @@ function setSystemLockDownEnabled(value: boolean) {
       <div class="form-row" v-if="LDAP_PAGE_ENABLED">
         <!-- 登录失败锁定 -->
         <div class="form-row-item">
-          <el-form-item :label="loginFailSelect.label" class="item loginError">
-          <el-select
-            v-model="loginFailSelect.value"
-            v-addId.select="loginFailSelect.id"
-            :teleported="false"
-            :disabled="systemLockDownEnabled || loginFailSelect.disabled"
-            :suffix-icon="PullDownTriangle"
-            @change="loginFailSelect.changeFn"
-          >
-            <el-option
-              v-for="item in loginFailSelect.options"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            ></el-option>
-          </el-select>
+          <el-form-item :label="loginFailLockInput.label" class="item loginError" :rules="formRules.loginFailLockValid" prop="loginFailLockInput.value">
+            <el-popover
+              v-model:visible="popoverVisible[loginFailLockInput.id]"
+              popper-class="no-wrap-popover"
+              placement="right"
+              :content="loginFailLockInput.tip"
+              trigger="focus"
+              trigger-keys
+            >
+              <template #reference>
+                <el-input
+                  v-model="loginFailLockInput.value"
+                  v-addId.input="loginFailLockInput.id"
+                  v-clearable
+                  clearable
+                  type="text"
+                  :disabled="systemLockDownEnabled || loginFailLockInput.disabled || loginFailLockInput.locked"
+                  @focus="focus(loginFailLockInput.id)"
+                  @blur="blur(loginFailLockInput.id)"
+                  @input="input(loginFailLockInput, $event, 'loginFailLockValid')"
+                  @clear="clear(loginFailLockInput.id)"
+                >
+                  <template #suffix>
+                    <ErrorIcon />
+                    <ClearableIcon />
+                  </template>
+                </el-input>
+              </template>
+            </el-popover>
+            <el-checkbox
+              v-model="loginFailLockInput.locked"
+              class="unlimited-tip"
+              size="large"
+              :label="$t('SECURITY_UNLIMITED')"
+              :disabled="systemLockDownEnabled || loginFailLockInput.disabled"
+              @change="detectChange()"
+            ></el-checkbox>
           <div
-            v-if="loginFailSelect.value === 0"
+            v-if="loginFailLockInput.locked"
             v-t="'SECURITY_LOGIN_FAILED_LOCK_TIP'"
             class="lock-tip"
           ></div>
           </el-form-item>
-
-        </div>
-        <!-- 锁定时间 -->
-        <div class="form-row-item">
-          <el-form-item
-            :label="loginFailInput.label"
-            :rules="formRules.loginFailValid"
-            prop="loginFailInput.value"
-            class="item"
-          >
-            <div v-if="loginFailInput.show">
-              <el-popover
-                v-model:visible="popoverVisible[loginFailInput.id]"
-                popper-class="no-wrap-popover"
-                placement="right"
-                :content="loginFailInput.tip"
-                trigger="focus"
-                trigger-keys
-              >
-                <template #reference>
-                  <el-input
-                    v-if="loginFailSelect.value !== 0"
-                    v-model="loginFailInput.value"
-                    v-addId.input="loginFailInput.id"
-                    v-clearable
-                    clearable
-                    type="text"
-                    :disabled="loginFailInput.disabled || systemLockDownEnabled"
-                    @focus="focus(loginFailInput.id)"
-                    @blur="blur(loginFailInput.id)"
-                    @input="input(loginFailInput, $event, 'loginFailValid')"
-                    @clear="clear(loginFailInput.id)"
-                  >
-                    <template #suffix>
-                      <ErrorIcon />
-                      <ClearableIcon />
-                    </template>
-                  </el-input>
-                  <el-input v-else v-addId.input="loginFailInput.id" :disabled="true"></el-input>
-                </template>
-              </el-popover>
-            </div>
-          </el-form-item>
         </div>
       </div>
+      <!-- 锁定时间 -->
+      <el-form-item
+        :label="loginFailInput.label"
+        :rules="formRules.loginFailValid"
+        prop="loginFailInput.value"
+        class="item"
+      >
+        <div v-if="loginFailInput.show">
+          <el-popover
+            v-model:visible="popoverVisible[loginFailInput.id]"
+            popper-class="no-wrap-popover"
+            placement="right"
+            :content="loginFailInput.tip"
+            trigger="focus"
+            trigger-keys
+          >
+            <template #reference>
+              <el-input
+                v-if="!loginFailLockInput.locked"
+                v-model="loginFailInput.value"
+                v-addId.input="loginFailInput.id"
+                v-clearable
+                clearable
+                type="text"
+                :disabled="loginFailInput.disabled || systemLockDownEnabled"
+                @focus="focus(loginFailInput.id)"
+                @blur="blur(loginFailInput.id)"
+                @input="input(loginFailInput, $event, 'loginFailValid')"
+                @clear="clear(loginFailInput.id)"
+              >
+                <template #suffix>
+                  <ErrorIcon />
+                  <ClearableIcon />
+                </template>
+              </el-input>
+              <el-input v-else v-addId.input="loginFailInput.id" :disabled="true"></el-input>
+            </template>
+          </el-popover>
+        </div>
+      </el-form-item>
       <!-- 证书过期提前告警时间 -->
       <el-form-item
         :label="expireWarning.label"
@@ -1386,24 +1451,35 @@ function setSystemLockDownEnabled(value: boolean) {
         </el-popover>
       </el-form-item>
       <!-- 禁用历史密码 -->
-      <el-form-item :label="banPassword.label">
-        <el-tooltip :content="banPassword.tip" :disabled="banPassword.tip === ''" placement="right" trigger-keys>
-          <el-select
-            v-model="banPassword.value"
-            v-addId.select="banPassword.id"
-            :teleported="false"
-            :disabled="systemLockDownEnabled || banPassword.disabled"
-            :suffix-icon="PullDownTriangle"
-            @change="detectChange()"
-          >
-            <el-option
-              v-for="item in banPassword.options"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            ></el-option>
-          </el-select>
-        </el-tooltip>
+      <el-form-item :label="banPassword.label" class="item" :rules="formRules.banPasswordValid" prop="banPassword.value">
+        <el-popover
+          v-model:visible="popoverVisible[banPassword.id]"
+          popper-class="no-wrap-popover"
+          placement="right"
+          :content="banPassword.tip"
+          trigger="focus"
+          trigger-keys
+        >
+          <template #reference>
+            <el-input
+              v-model="banPassword.value"
+              v-addId.input="banPassword.id"
+              v-clearable
+              clearable
+              type="text"
+              :disabled="systemLockDownEnabled || banPassword.disabled"
+              @focus="focus(banPassword.id)"
+              @blur="blur(banPassword.id)"
+              @input="input(banPassword, $event, 'banPasswordValid')"
+              @clear="clear(banPassword.id)"
+            >
+              <template #suffix>
+                <ErrorIcon />
+                <ClearableIcon />
+              </template>
+            </el-input>
+          </template>
+        </el-popover>
       </el-form-item>
       <div class="form-row">
         <!-- 本地用户密码校验规则 -->
@@ -1644,7 +1720,9 @@ function setSystemLockDownEnabled(value: boolean) {
     width: 264px;
     word-wrap: break-word;
     line-height: 16px;
-    margin-bottom: 8px;
+  }
+  .unlimited-tip {
+    margin-left: 32px;
   }
   :deep(.el-form-item__label::before) {
     display: none;
@@ -1668,7 +1746,6 @@ function setSystemLockDownEnabled(value: boolean) {
     :deep(.el-form-item__content){
       display: block !important;
     }
-    margin-bottom: 0px;
   }
 }
 </style>
