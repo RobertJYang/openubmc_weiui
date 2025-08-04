@@ -46,7 +46,7 @@
           </span>
         </el-form-item>
         <!-- trp模式 -->
-        <el-form-item v-show="v3Show" id="trapMode" :label="traduction('ALARM_REPORT_TRAP_MODE')">
+        <el-form-item id="trapMode" :label="traduction('ALARM_REPORT_TRAP_MODE')">
           <el-select
             v-model="formTrap.trapMode.value"
             v-addId.select="'trapMode'"
