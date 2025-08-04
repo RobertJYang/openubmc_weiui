@@ -551,9 +551,15 @@ const detectChange = (data?: string): any => {
 
   for (let key in validateResult) {
     // 任意一个校验失败
-    if (!validateResult[key]) {
-      buttonDisable.value = true;
-      return;
+    // 输入框校验失败，勾选永不锁定时，将失败锁定输入框重置为原始值
+    if (key === 'loginFailLockInput.value' && loginFailLockInput.locked) {
+      buttonDisable.value = false;
+      loginFailLockInput.value = '5';
+    } else {
+      if (!validateResult[key]) {
+        buttonDisable.value = true;
+        return;
+      }
     }
   }
 
