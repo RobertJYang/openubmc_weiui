@@ -457,6 +457,7 @@ function initFPGACard(bodyData: any): IFPGACard {
   const mcuFirmwareVersion = isOtherEmptyProperty(bodyData.McuFirmwareVersion) || ' ';
   const firmwareVersion = isOtherEmptyProperty(bodyData.FirmwareVersion) || ' ';
   const memoryCapacity = isOtherEmptyProperty(bodyData.MemoryCapacityMB) || ' ';
+  const serialNumber = isOtherEmptyProperty(bodyData.SerialNumber) || ' ';
   const extendTitleArr = [
     {
       label: 'COMMON_NAME',
@@ -497,6 +498,11 @@ function initFPGACard(bodyData: any): IFPGACard {
       content: 'memoryCapacity',
       hide: memoryCapacity === '--',
     },
+    {
+      label: 'COMMON_SERIALNUMBER',
+      content: 'serialNumber',
+      hide: serialNumber === '--',
+    },
   ];
   return {
     productName,
@@ -508,6 +514,7 @@ function initFPGACard(bodyData: any): IFPGACard {
     extendTitleArr,
     firmwareVersion,
     memoryCapacity,
+    serialNumber,
   };
 }
 

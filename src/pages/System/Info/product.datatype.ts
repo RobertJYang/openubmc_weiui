@@ -501,6 +501,7 @@ export interface IFPGACard {
   memoryCapacity: number;
   firmwareVersion: string;
   extendTitleArr?: object[];
+  serialNumber: string;
 }
 export interface ISDICard {
   productName: string;
