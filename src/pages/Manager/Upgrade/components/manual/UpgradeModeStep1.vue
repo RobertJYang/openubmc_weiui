@@ -192,7 +192,6 @@ const uploadConfig = reactive({
     uploadConfig.disabled = isSystemLock.value || uploadDisabled.value;
   },
   onBeforeUpload: (file: UploadFile) => {
-    // 如果支持生效分离则加上ActiveMode参数
     if (upgradeActiveModeSupported.value) {
       (file as any).formData = {
         ActiveMode: activeMode.value ? 'Immediately' : 'ResetBMC',
@@ -689,22 +688,20 @@ onUnmounted(() => {
         <Dialog ref="dialogRef" :config="dialogConfig" @close="submitUpload"></Dialog>
         <!-- 不保留配置项提示弹窗 -->
         <Dialog ref="tipRef" :config="tipConfig" class="config-dialog" @close="tipClose">
-          <template #other>
-            <div>
-              <div class="tip-title">
-                <div class="d-icon">
-                  <el-icon :size="16">
-                    <IconRemind />
-                  </el-icon>
-                </div>
-                <div class="d-container">
-                  <div>{{ $t('CONFIG_SAVED_IBMC_RISK') }}</div>
-                  <div>{{ $t('CONFIG_SAVED_BIOS_RISK') }}</div>
-                </div>
+          <div slot="other">
+            <div class="tip-title">
+              <div class="d-icon">
+                <el-icon :size="16">
+                  <IconRemind />
+                </el-icon>
               </div>
-              <div class="tip-word">{{ $t('COMMON_ASK_OK') }}</div>
+              <div class="d-container">
+                <div>{{ $t('CONFIG_SAVED_IBMC_RISK') }}</div>
+                <div>{{ $t('CONFIG_SAVED_BIOS_RISK') }}</div>
+              </div>
             </div>
-          </template>
+            <div class="tip-word">{{ $t('COMMON_ASK_OK') }}</div>
+          </div>
         </Dialog>
       </el-form-item>
     </el-form>

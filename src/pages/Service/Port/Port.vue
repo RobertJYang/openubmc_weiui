@@ -226,7 +226,6 @@ function computeSaveState() {
   }
 }
 
-// 根据变化的数据，提取参数
 function cteateChangeParam() {
   const temp: { [key: string]: any } = {};
   tableData.value.forEach(item => {
@@ -399,7 +398,7 @@ onMounted(() => {
           <el-button
             v-if="!isEdit && !isLocked"
             id="portEdit"
-            v-privil.securityConfig.security
+            v-privil.security
             type="primary"
             @click="editPort(true)"
           >
