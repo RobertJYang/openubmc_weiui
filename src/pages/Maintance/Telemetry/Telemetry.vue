@@ -81,19 +81,39 @@
             </el-select>
           </el-form-item>
           <el-form-item :label="$t('TELEMETRY_TRACE_SAMPLING_RATE')" class="input-item" :error="samplingRateError">
-            <el-input
-              v-model="formTelemetry.samplingRate.left" :disabled="isSystemLock || !hasUserConfigPrivil"
-              :placeholder="$t('TELEMETRY_TRACE_SAMPLING_RATE')" 
-              @input="handleSamplingRateInput"
-              @blur="validateSamplingRate"
-            />
+            <el-popover
+              :visible="samplingRateVisible"
+              popper-class="no-wrap-popover"
+              placement="right"
+              :content="samplingRateTip"
+            >
+              <template #reference>
+                <el-input
+                  v-model="formTelemetry.samplingRate.left" :disabled="isSystemLock || !hasUserConfigPrivil"
+                  :placeholder="$t('TELEMETRY_TRACE_SAMPLING_RATE')" 
+                  @input="handleSamplingRateInput"
+                  @focus="samplingRateVisible = true"
+                  @blur="validateSamplingRate"
+                />
+              </template>
+            </el-popover>
           </el-form-item>
           <el-form-item :label="$t('TELEMETRY_TRACE_EXPORT_INTERVAL')" class="input-item" :error="tracePeriodError">
-            <el-input
-              v-model="formTelemetry.samplingRate.right" :disabled="isSystemLock || !hasUserConfigPrivil"
-              :placeholder="$t('TELEMETRY_TRACE_EXPORT_INTERVAL')" @input="changeBtnStatus"
-              @blur="validateTraceExportInterval"
-            />
+            <el-popover
+              :visible="tracePeriodVisible"
+              popper-class="no-wrap-popover"
+              placement="right"
+              :content="tracePeriodTip"
+            >
+              <template #reference>
+                <el-input
+                  v-model="formTelemetry.samplingRate.right" :disabled="isSystemLock || !hasUserConfigPrivil"
+                  :placeholder="$t('TELEMETRY_TRACE_EXPORT_INTERVAL')" @input="changeBtnStatus"
+                  @focus="tracePeriodVisible = true"
+                  @blur="validateTraceExportInterval"
+                />
+              </template>
+            </el-popover>
           </el-form-item>
         </div>
 
@@ -113,11 +133,21 @@
             </div>
           </el-form-item>
           <el-form-item :label="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" class="input-item" :error="metricsPeriodError">
-            <el-input
-              v-model="formTelemetry.metricsReportPeriod" :disabled="isSystemLock || !hasUserConfigPrivil"
-              :placeholder="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" @input="changeBtnStatus"
-              @blur="validateMetricsPeriod"
-            />
+            <el-popover
+              :visible="metricsPeriodVisible"
+              popper-class="no-wrap-popover"
+              placement="right"
+              :content="metricsPeriodTip"
+            >
+              <template #reference>
+                <el-input
+                  v-model="formTelemetry.metricsReportPeriod" :disabled="isSystemLock || !hasUserConfigPrivil"
+                  :placeholder="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" @input="changeBtnStatus"
+                  @focus="metricsPeriodVisible = true"
+                  @blur="validateMetricsPeriod"
+                />
+              </template>
+            </el-popover>
           </el-form-item>
         </div>
 
@@ -131,10 +161,21 @@
             ></el-switch>
           </el-form-item>
           <el-form-item :label="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" class="input-item" :error="logPeriodError">
-            <el-input
-              v-model="formTelemetry.logReportPeriod" :disabled="isSystemLock || !hasUserConfigPrivil"
-              :placeholder="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" @input="changeBtnStatus" @blur="validateLogPeriod"
-            />
+            <el-popover
+              :visible="logPeriodVisible"
+              popper-class="no-wrap-popover"
+              placement="right"
+              :content="logPeriodTip"
+            >
+              <template #reference>
+                <el-input
+                  v-model="formTelemetry.logReportPeriod" :disabled="isSystemLock || !hasUserConfigPrivil"
+                  :placeholder="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" @input="changeBtnStatus"
+                  @focus="logPeriodVisible = true"
+                  @blur="validateLogPeriod"
+                />
+              </template>
+            </el-popover>
           </el-form-item>
         </div>
 
@@ -372,11 +413,22 @@ const metricsPeriodError = ref('');
 const logPeriodError = ref('');
 const requiredError = traduction('VALID_REQUIRED_ERR');
 
+const samplingRateTip = traduction('VALID_VALUE_RANGE_TIP', [0, 1]);
+const tracePeriodTip = traduction('VALIDTOR_INTGER_RANGE', [2, 60]);
+const metricsPeriodTip = traduction('VALIDTOR_INTGER_RANGE', [5, 3600]);
+const logPeriodTip = traduction('VALIDTOR_INTGER_RANGE', [2, 60]);
+
+const samplingRateVisible = ref(false);
+const tracePeriodVisible = ref(false);
+const metricsPeriodVisible = ref(false);
+const logPeriodVisible = ref(false);
+
 function isEmpty(val: any): boolean {
   return val === null || val === undefined || (typeof val === 'string' && val.trim() === '');
 }
 
 function validateSamplingRate() {
+  samplingRateVisible.value = false;
   const val = formTelemetry.samplingRate.left;
   if (isEmpty(val)) {
     samplingRateError.value = requiredError;
@@ -384,7 +436,7 @@ function validateSamplingRate() {
   }
   const num = Number(val);
   if (isNaN(num) || num < 0 || num > 1) {
-    samplingRateError.value = traduction('VALID_VALUE_RANGE_TIP', [0, 1]);
+    samplingRateError.value = samplingRateTip;
     return false;
   }
   samplingRateError.value = '';
@@ -392,6 +444,7 @@ function validateSamplingRate() {
 }
 
 function validateTraceExportInterval() {
+  tracePeriodVisible.value = false;
   const val = formTelemetry.samplingRate.right;
   if (isEmpty(val)) {
     tracePeriodError.value = requiredError;
@@ -399,7 +452,7 @@ function validateTraceExportInterval() {
   }
   const num = Number(val);
   if (isNaN(num) || !Number.isInteger(num) || num < 2 || num > 60) {
-    tracePeriodError.value = traduction('VALIDTOR_INTGER_RANGE', [2, 60]);
+    tracePeriodError.value = tracePeriodTip;
     return false;
   }
   tracePeriodError.value = '';
@@ -407,6 +460,7 @@ function validateTraceExportInterval() {
 }
 
 function validateMetricsPeriod() {
+  metricsPeriodVisible.value = false;
   const val = formTelemetry.metricsReportPeriod;
   if (isEmpty(val)) {
     metricsPeriodError.value = requiredError;
@@ -414,7 +468,7 @@ function validateMetricsPeriod() {
   }
   const num = Number(val);
   if (isNaN(num) || !Number.isInteger(num) || num < 5 || num > 3600) {
-    metricsPeriodError.value = traduction('VALIDTOR_INTGER_RANGE', [5, 3600]);
+    metricsPeriodError.value = metricsPeriodTip;
     return false;
   }
   metricsPeriodError.value = '';
@@ -422,6 +476,7 @@ function validateMetricsPeriod() {
 }
 
 function validateLogPeriod() {
+  logPeriodVisible.value = false;
   const val = formTelemetry.logReportPeriod;
   if (isEmpty(val)) {
     logPeriodError.value = requiredError;
@@ -429,7 +484,7 @@ function validateLogPeriod() {
   }
   const num = Number(val);
   if (isNaN(num) || !Number.isInteger(num) || num < 2 || num > 60) {
-    logPeriodError.value = traduction('VALIDTOR_INTGER_RANGE', [2, 60]);
+    logPeriodError.value = logPeriodTip;
     return false;
   }
   logPeriodError.value = '';
