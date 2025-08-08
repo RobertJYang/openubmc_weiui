@@ -496,6 +496,7 @@
   "IBMC_UP_FIRMWARE_ERR_WRONG_ME_STATUS": "The ME status does not support BIOS upgrade.",
   "IBMC_UP_WHITEBRAND_FILE_MISMATCH": "The version of the language update pack does not match the current web interface version.",
   "IBMC_UP_FIRMWARE_ERR_RETRY": "Powering on... Failed to upgrade the firmware.",
+  "IBMC_UP_COMPROCESSOR_FIRMWARE_UPGRADE_FAILED": "BMC coprocessor firmware upgrade failed.",
   "IBMC_UP_COMM_FILE_TOO_EARLY": "The upgrade package version is too early.",
   "IBMC_UP_POWER_SUPPLY_INSUFFICIENT": "Insufficient power supply.",
   "IBMC_UP_VRD_UPGRADE_IS_IN_PROGRESS": "The MCU or VRD cannot be upgraded because the VRD is being validated.",
