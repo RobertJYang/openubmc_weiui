@@ -2396,6 +2396,7 @@
   "IBMC_AVAILABLE_AZVERSION": "Image de partition disponible de {softwareName}",
   "IBMC_LCN_SOFTWARE_VERSION": "Logiciel système LinkBoard{boardIndex}",
   "IBMC_LCN_PATCH_VERSION": "Correctif logiciel LinkBoard{boardIndex}",
+  "IBMC_UP_COMPROCESSOR_FIRMWARE_UPGRADE_FAILED": "La mise à niveau du firmware du coprocesseur du BMC a échoué.",
   "IBMC_UP_COMM_FILE_TOO_EARLY": "La version du paquet de mise à jour est trop ancienne.",
   "IBMC_UP_POWER_SUPPLY_INSUFFICIENT": "Alimentation électrique insuffisante.",
   "IBMC_UP_VRD_UPGRADE_IS_IN_PROGRESS": "Le MCU ou le VRD ne peuvent pas être mis à niveau parce que le VRD est en cours de validation.",

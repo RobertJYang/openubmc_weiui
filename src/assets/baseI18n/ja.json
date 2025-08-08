@@ -2396,6 +2396,7 @@
   "IBMC_AVAILABLE_AZVERSION": "{softwareName}使用可能パーティションイメージ",
   "IBMC_LCN_SOFTWARE_VERSION": "LinkBoard{boardIndex}システムソフトウェア",
   "IBMC_LCN_PATCH_VERSION": "LinkBoard{boardIndex}ソフトウェアパッチ",
+  "IBMC_UP_COMPROCESSOR_FIRMWARE_UPGRADE_FAILED": "BMCコプロセッサファームウェアのアップグレードに失敗しました。",
   "IBMC_UP_COMM_FILE_TOO_EARLY": "アップグレードパッケージのバージョンが古すぎます。",
   "IBMC_UP_POWER_SUPPLY_INSUFFICIENT": "電力供給が不足しています。",
   "IBMC_UP_VRD_UPGRADE_IS_IN_PROGRESS": "VRDが検証中のため、MCUまたはVRDをアップグレードできません。",

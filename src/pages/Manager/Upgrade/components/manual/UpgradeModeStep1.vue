@@ -540,6 +540,9 @@ function getErrMsg(errorCode: number): string {
     case 35:
       msg = traduction('IBMC_UP_FIRMWARE_REVOKED');
       break;
+    case 40:
+      msg = traduction('IBMC_UP_COMPROCESSOR_FIRMWARE_UPGRADE_FAILED');
+      break;
     case 70:
       msg = traduction('IBMC_UP_COMM_FILE_TOO_EARLY');
       break;
