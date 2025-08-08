@@ -894,10 +894,10 @@ watch(capsLockState, initCapsLock);
                       :size="scope.iconSize"
                     >
                       <img
-                        v-if="scope.isRecording"
+                        v-show="scope.isRecording"
                         src="/src/assets/assets-bmc/default/html5-video.svg"
                       />
-                      <i v-else class="html5-icon-uniE906"></i>
+                      <i v-show="!scope.isRecording" class="html5-icon-uniE906"></i>
                     </el-icon>
                   </el-tooltip>
                   <span v-if="scope.isExpand" v-t="'REMOTE_KINESCOPE'" class="expand-title"></span>
