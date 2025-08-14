@@ -41,7 +41,6 @@ import './static/style/icon-caps-lock.css';
 // 自定义 全局样式
 import '@/assets/common/style/common/custom-global-style.scss';
 
-import SvgIcon from '@/components/SvgIcon.vue';
 import i18nInstance from './utils/i18n-init';
 import $http from './utils/http-service';
 import * as echarts from 'echarts/core';
@@ -69,7 +68,6 @@ import { getThemeMode } from './utils/utils';
 document.cookie = `tiny_language=0;expires=${new Date(1970, 0, 1)}`;
 kvmParamInit();
 
-// 查询Login接口，确定支持的语种
 async function getLogin() {
   const result = await getLoginInfo();
   setStoreData('loct', 'sn', result.data.SoftwareName);
@@ -85,7 +83,6 @@ const app = createApp(App);
 const pinia = createPinia();
 app.use(pinia);
 
-// 若存在用户信息，则发送keepAlive
 if (getStoreData('loct', 'rn')) {
   $http.keepAlive('Activate');
 }
@@ -105,7 +102,6 @@ function bindingApp() {
   saveI18nInstance(i18nInstance);
   app.component('WarningFilled', WarningFilled);
   app.component('CloseIcon', Close);
-  app.component('SvgIcon', SvgIcon);
   app.use(router).use(i18nInstance).mount('#app');
 }
 
@@ -116,7 +112,6 @@ Promise.all([getLogin(), getWebStyle(), getStyleConfig()]).then(resArr => {
   const customService = new CustomizeService();
   let isCustomizeToolConfig = false;
 
-  // 接口中不存在配置数据时，从localStorage里面读取styleConfig数据
   let useLocal =
     (styleConfig === null ||
     (Object.prototype.toString.call(styleConfig) === '[object Object]' &&

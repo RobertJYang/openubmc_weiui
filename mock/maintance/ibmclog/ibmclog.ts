@@ -33,7 +33,10 @@ export default [
     method: 'get',
     response: ({ query }) => {
       const { Skip = 0, Top = 10 } = query;
-      return resultPageSuccess(Skip, Top, ibmcOpLogData.Logs, ibmcOpLogData.TotalCount);
+      return {
+        Logs: ibmcOpLogData.Logs.slice(Number(Skip), Number(Top + Skip)),
+        TotalCount: ibmcOpLogData.TotalCount
+      };
     }
   },
   // 获取运行日志table数据地址
@@ -43,7 +46,10 @@ export default [
     method: 'get',
     response: ({ query }) => {
       const { Skip = 0, Top = 10 } = query;
-      return resultPageSuccess(Skip, Top, ibmcRunlogData.Logs, ibmcRunlogData.TotalCount);
+      return {
+        Logs: ibmcRunlogData.Logs.slice(Number(Skip), Number(Top + Skip)),
+        TotalCount: ibmcRunlogData.TotalCount
+      };
     }
   },
   // 获取安全日志table数据地址
@@ -53,7 +59,10 @@ export default [
     method: 'get',
     response: ({ query }) => {
       const { Skip = 0, Top = 10 } = query;
-      return resultPageSuccess(Skip, Top, ibmcSecurityLogData.Logs, ibmcSecurityLogData.TotalCount);
+      return {
+        Logs: ibmcSecurityLogData.Logs.slice(Number(Skip), Number(Top + Skip)),
+        TotalCount: ibmcSecurityLogData.TotalCount
+      };
     }
   },
   // 获取操作日志下载地址
