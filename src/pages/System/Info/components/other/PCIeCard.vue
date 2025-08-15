@@ -95,6 +95,10 @@ function getPCleData() {
     });
 }
 
+function emptyFallback(val: any): any {
+  return isOtherEmptyProperty(val) || ' ';
+}
+
 function parseData(board: any): IPCIeCard {
   const type = board.FunctionType;
   let extendAttr = {};
@@ -105,17 +109,19 @@ function parseData(board: any): IPCIeCard {
   }
   return {
     id: board?.Id ? board.Id.substring(8) : '',
-    slotId: isOtherEmptyProperty(board.Description) || ' ',
-    description: isOtherEmptyProperty(board.Description) || ' ',
-    position: isOtherEmptyProperty(board.Position) || ' ',
-    manufacturer: isOtherEmptyProperty(board.Manufacturer) || ' ',
-    vendorId: isOtherEmptyProperty(board?.PCIeFunctionDate?.VendorId) || ' ',
-    deviceId: isOtherEmptyProperty(board?.PCIeFunctionDate?.DeviceId) || ' ',
-    subsystemVendorId: isOtherEmptyProperty(board?.PCIeFunctionDate?.SubsystemVendorId) || ' ',
-    subsystemId: isOtherEmptyProperty(board?.PCIeFunctionDate?.SubsystemId) || ' ',
-    associatedResource: isOtherEmptyProperty(board?.PCIeFunctionDate?.AssociatedResource) || ' ',
-    partNumber: isOtherEmptyProperty(board.PartNumber) || ' ',
-    componentUniqueID: isOtherEmptyProperty(board.ComponentUniqueID) || ' ',
+    slotId: emptyFallback(board.Description),
+    description: emptyFallback(board.Description),
+    position: emptyFallback(board.Position),
+    manufacturer: emptyFallback(board.Manufacturer),
+    vendorId: emptyFallback(board?.PCIeFunctionDate?.VendorId),
+    deviceId: emptyFallback(board?.PCIeFunctionDate?.DeviceId),
+    subsystemVendorId: emptyFallback(board?.PCIeFunctionDate?.SubsystemVendorId),
+    subsystemId: emptyFallback(board?.PCIeFunctionDate?.SubsystemId),
+    associatedResource: emptyFallback(board?.PCIeFunctionDate?.AssociatedResource),
+    partNumber: emptyFallback(board.PartNumber),
+    componentUniqueID: emptyFallback(board.ComponentUniqueID),
+    rootBdf: emptyFallback(board.RootBDF),
+    deviceBdf: emptyFallback(board.DeviceBDF),
     extendAttr,
   };
 }
@@ -136,7 +142,7 @@ const columns = [
   },
   {
     title: 'COMMON_MANUFACTURER',
-    width: '15%',
+    width: '12%',
     show: true,
     content: 'manufacturer',
   },
@@ -184,9 +190,21 @@ const columns = [
   },
   {
     title: 'UID',
-    width: '10%',
+    width: '12%',
     show: true,
     content: 'componentUniqueID',
+  },
+  {
+    title: 'BUS_INFO_BDF',
+    width: '10%',
+    show: true,
+    content: 'rootBdf',
+  },
+  {
+    title: 'DEVICE_INFO_BDF',
+    width: '10%',
+    show: true,
+    content: 'deviceBdf',
   },
 ];
 

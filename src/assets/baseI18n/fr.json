@@ -1141,6 +1141,7 @@
   "NET_TEAM_DEVICE": "Team périphériques",
   "NET_BRIDGE_DEVICE": "Bridge périphériques",
   "BUS_INFO_BDF": "Info de bus",
+  "DEVICE_INFO_BDF": "Informations sur le bus de l'appareil",
   "PCIE_SLOTID": "N° de l'emplacement PCIe",
   "NET_RIGHT_CERITICAL": "Crédit d'appareil peer",
   "NET_LOCAL_CERITICAL": "Crédit d'appareil local",

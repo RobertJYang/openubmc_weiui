@@ -1145,6 +1145,7 @@
   "NET_TEAM_DEVICE": "Teamデバイス",
   "NET_BRIDGE_DEVICE": "ブリッジ装置",
   "BUS_INFO_BDF": "バス情報",
+  "DEVICE_INFO_BDF": "デバイスバス情報",
   "PCIE_SLOTID": "PCIeスロット番号",
   "NET_RIGHT_CERITICAL": "ピアデバイスクレジット",
   "NET_LOCAL_CERITICAL": "ローカルデバイスクレジット",
