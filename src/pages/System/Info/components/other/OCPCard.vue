@@ -71,6 +71,8 @@ function parseData(board: any): IOCPCard {
     subsystemId: isOtherEmptyProperty(board.OCPFunctionDate.SubsystemId) || ' ',
     associatedResource: isOtherEmptyProperty(board.OCPFunctionDate.AssociatedResource) || ' ',
     productName: isOtherEmptyProperty(board.ProductName) || ' ',
+    rootBdf: isOtherEmptyProperty(board.RootBDF) || ' ',
+    deviceBdf: isOtherEmptyProperty(board.DeviceBDF) || ' ',
     extendTitleArr,
   };
 }
@@ -129,6 +131,18 @@ const columns = [
     width: '10%',
     show: true,
     content: 'associatedResource',
+  },
+  {
+    title: 'BUS_INFO_BDF',
+    width: '10%',
+    show: true,
+    content: 'rootBdf',
+  },
+  {
+    title: 'DEVICE_INFO_BDF',
+    width: '10%',
+    show: true,
+    content: 'deviceBdf',
   },
 ];
 </script>

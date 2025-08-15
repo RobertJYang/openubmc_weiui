@@ -1158,6 +1158,7 @@
   "NET_TEAM_DEVICE": "Team设备",
   "NET_BRIDGE_DEVICE": "Bridge设备",
   "BUS_INFO_BDF": "总线信息",
+  "DEVICE_INFO_BDF": "设备总线信息",
   "PCIE_SLOTID": "PCIe 槽位号",
   "NET_RIGHT_CERITICAL": "对端设备信用值",
   "NET_LOCAL_CERITICAL": "本端设备信用值",

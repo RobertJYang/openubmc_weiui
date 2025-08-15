@@ -1274,6 +1274,7 @@
   "NET_TEAM_DEVICE": "Team Devices",
   "NET_BRIDGE_DEVICE": "Bridge Devices",
   "BUS_INFO_BDF": "Bus Info",
+  "DEVICE_INFO_BDF": "Device Bus Information",
   "PCIE_SLOTID": "PCIe Slot No.",
   "NET_RIGHT_CERITICAL": "Peer Device Credit",
   "NET_LOCAL_CERITICAL": "Local Device Credit",
