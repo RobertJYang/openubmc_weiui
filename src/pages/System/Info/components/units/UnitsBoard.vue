@@ -25,6 +25,7 @@ let boardData: any = {};
 const boardTableData = reactive([] as any);
 const isBasicComputingUnit = ref(false);
 const isExtensionUnit = ref(false);
+const isStorageExtensionUnit = ref(false);
 
 // 不同卡对应的初始数据函数数组
 const parseDataMap = new Map<string, Function>([['Basic Card', initBasicCard]]);
@@ -43,6 +44,7 @@ function getCurrentData(): any {
   // 基础计算组件存在显示差异
   isBasicComputingUnit.value = boardData.type === 'BasicComputingUnit';
   isExtensionUnit.value = boardData.type === 'ExtensionUnit';
+  isStorageExtensionUnit.value = boardData.type === 'StorageExtensionUnit';
 
   if (data.currentNumber && data.currentNumber > 0) {
     loading(true);
@@ -205,13 +207,20 @@ function getUnitsCardExtendArr(extendInfo: any): any[] {
       hide: true,
     }]);
   }
-  const otherColumns = [
+  let otherColumns = [
     {
       label: 'COMMIN_CPLD_VERSION',
       content: 'cpldVersion',
       hide: true,
     },
   ];
+  if (isStorageExtensionUnit.value) {
+    otherColumns = otherColumns.concat([{
+      label: 'COMMIN_DRIVE_COUNT',
+      content: 'driveNumber',
+      hide: true,
+    }]);
+  }
   return [
     ...unitsCardExtendArr,
     ...((isBasicComputingUnit.value || isExtensionUnit.value) ? isBasicComputeColumns : otherColumns),
@@ -230,6 +239,7 @@ function getExtendData(bodyData: any) {
   const powerWatts = isOtherEmptyProperty(bodyData?.PowerWatts) === 0 ?
     '--' : isOtherEmptyProperty(bodyData?.PowerWatts) || ' ';
   const fPGAVersion = isOtherEmptyProperty(bodyData?.ExtendInfo?.FPGAVersion) || ' ';
+  const driveNumber = isOtherEmptyProperty(bodyData?.DriveNumber) || ' ';
   return {
     serialNumber,
     npuName,
@@ -242,6 +252,7 @@ function getExtendData(bodyData: any) {
     mcuVersion,
     powerWatts,
     fPGAVersion,
+    driveNumber,
     extendTitleArr: JSON.parse(JSON.stringify(getUnitsCardExtendArr(bodyData?.ExtendInfo))),
   };
 }
