@@ -849,6 +849,7 @@
   "POWER_OFF_TIME": "Délai de mise hors tension (s)",
   "POWER_ON": "Mise sous tension",
   "POWER_OUTPUT_VOLTAGE": "Tension de sortie",
+  "POWER_CAPACITOR_HARDWARE_VERSION": "Version matérielle du condensateur",
   "POWER_PANLE_BUTTON": "Le bouton d'alimentation du panneau",
   "POWER_PANLE_BUTTON_OFF": "Désactiver le bouton d'alimentation du panneau",
   "POWER_WAKE_ON_LAN_STATUS": "Statut du réveil par le réseau",
