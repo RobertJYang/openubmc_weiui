@@ -156,6 +156,7 @@
   "COMMIN_CPLD1_VERSION": "CPLD1 Version",
   "COMMIN_CPLD2_VERSION": "CPLD2 Version",
   "COMMIN_CPLD_VERSION_CUSTOM": "CPLD{0} Version",
+  "COMMIN_DRIVE_COUNT": "Drive Count",
   "COMMIN_FPGA_VERSION": "FPGA Version",
   "COMMON_NAME": "Name",
   "COMMON_CAPACITY": "Capacity",

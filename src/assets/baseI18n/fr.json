@@ -155,6 +155,7 @@
   "COMMIN_CPLD1_VERSION": "CPLD1 Version",
   "COMMIN_CPLD2_VERSION": "CPLD2 Version",
   "COMMIN_CPLD_VERSION_CUSTOM": "Version du CPLD{0}",
+  "COMMIN_DRIVE_COUNT": "Nombre de lecteurs",
   "COMMIN_FPGA_VERSION": "Version de FPGA",
   "COMMON_NPU_NAME": "NPU",
   "COMMON_FIXED_VERSION": "Version du micrologiciel",

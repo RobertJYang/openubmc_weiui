@@ -165,6 +165,7 @@
   "COMMIN_CPLD1_VERSION": "Версия CPLD1",
   "COMMIN_CPLD2_VERSION": "Версия CPLD2",
   "COMMIN_CPLD_VERSION_CUSTOM": "Версия CPLD{0}",
+  "COMMIN_DRIVE_COUNT": "Количество дисков",
   "COMMIN_FPGA_VERSION": "Версия FPGA",
   "COMMON_NPU_NAME": "Нейропроцессор",
   "COMMON_RESOURCE_OWNER": "Подключение к",

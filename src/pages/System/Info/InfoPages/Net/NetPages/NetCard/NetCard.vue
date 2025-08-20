@@ -114,6 +114,10 @@ const nicFields: IFields[] = [
     key: 'SerialNumber',
     lable: traduction('COMMON_SERIALNUMBER'),
   },
+  {
+    key: 'Presence',
+    lable: traduction('STORE_IN_POSITION'),
+  },
 ];
 
 // 修改弹窗显示状态
@@ -170,6 +174,9 @@ function initData() {
   tableData.value = [];
   const data = JSON.parse(JSON.stringify(props.showData));
 
+  if (data.Presence === 0 || data.Presence) {
+    data.Presence = data.Presence === 0 ? traduction('COMMON_NO') : traduction('COMMON_YES');
+  }
   // 网卡设备
   initShowData(data, nicFields, nicDeviceData);
 
