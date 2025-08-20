@@ -1613,6 +1613,7 @@
   "POWER_SUPPLY_TYPE": "Режим работы",
   "POWER_LINE_INPUT_VOLTAGE": "Напряжение на входе",
   "POWER_OUTPUT_VOLTAGE": "Напряжение на выходе",
+  "POWER_CAPACITOR_HARDWARE_VERSION": "Версия АО конденсаторов",
   "POWER_INFO": "Данные об энергопотреблении",
   "POWER_CONVERTER": "Силовой преобразователь",
   "POWER_CONVERTER_NAME": "Силовой преобразователь ",

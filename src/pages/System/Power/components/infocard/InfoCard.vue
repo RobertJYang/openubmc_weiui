@@ -106,6 +106,12 @@ function init() {
     label: traduction('POWER_OUTPUT_VOLTAGE'),
     value: OutputVoltage || OutputVoltage === 0 ? `${OutputVoltage} V` : '--',
   });
+  if (infoData.Capacitor) {
+    showList.push({
+      label: traduction('POWER_CAPACITOR_HARDWARE_VERSION'),
+      value: infoData.Capacitor.HardwareVersion ?? '--',
+    });
+  }
 }
 
 onMounted(() => {

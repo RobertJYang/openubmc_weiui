@@ -1618,6 +1618,7 @@
   "POWER_SUPPLY_TYPE": "输入模式",
   "POWER_LINE_INPUT_VOLTAGE": "输入电压",
   "POWER_OUTPUT_VOLTAGE": "输出电压",
+  "POWER_CAPACITOR_HARDWARE_VERSION": "电容硬件版本号",
   "POWER_INFO": "电源信息",
   "POWER_CONVERTER": "电源转换器",
   "POWER_CONVERTER_NAME": "电源转换器",

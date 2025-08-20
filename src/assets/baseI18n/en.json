@@ -1166,6 +1166,7 @@
   "POWER_OFF_TIME": "Power-off Timeout (s)",
   "POWER_ON": "Power On",
   "POWER_OUTPUT_VOLTAGE": "Output Voltage ",
+  "POWER_CAPACITOR_HARDWARE_VERSION": "Capacitor Hardware Version",
   "POWER_PANLE_BUTTON": "Panel Power Button ",
   "POWER_PANLE_BUTTON_OFF": "Disable Panel Power Button",
   "POWER_WAKE_ON_LAN_STATUS": "Wake On LAN Status",

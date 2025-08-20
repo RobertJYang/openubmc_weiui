@@ -849,6 +849,7 @@
   "POWER_OFF_TIME": "パワーオフのタイムアウト（秒）",
   "POWER_ON": "パワーオン",
   "POWER_OUTPUT_VOLTAGE": "出力電圧",
+  "POWER_CAPACITOR_HARDWARE_VERSION": "コンデンサハードウェアバージョン",	
   "POWER_PANLE_BUTTON": "パネル電源ボタン",
   "POWER_PANLE_BUTTON_OFF": "パネル電源ボタンの無効",
   "POWER_WAKE_ON_LAN_STATUS": "Wake-on-LAN状態",
