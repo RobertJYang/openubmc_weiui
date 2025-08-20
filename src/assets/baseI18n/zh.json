@@ -690,6 +690,7 @@
   "CERT_IMPORT_SERVER_CERT": "导入服务器证书",
   "CERT_SERVER_FORMAT": "服务器证书格式支持.CRT、.CER、.PEM、.DER",
   "CERT_CUSTOM_FORMAT": "自定义证书格式支持.PFX、.P12",
+  "CERT_IMPORT_WARNING": "证书已成功导入，但该证书的部分属性（如签名算法、密钥长度、基本约束或者密钥用法）无法提供足够的安全性，请谨慎使用",
   "SERVICE_WBS_CRE_CUSTOM": "自定义",
   "SERVICE_WBS_CRE_WINDOWS": "Windows",
   "SERVICE_WBS_SERVER_CRE_INFO": "证书信息",

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { IUploadConfig } from '@/model/base-interface';
-import { setStoreData, showFailedMessage, showSuccessMessage } from '@/utils/composition';
+import { setStoreData, showFailedMessage, showSuccessMessage, showWarningMessage } from '@/utils/composition';
 import { getErrorTranslate, traduction } from '@/utils/language';
 import { nextTick, onMounted, reactive, ref } from 'vue';
 import Dialog from '@/components/Dialog/Dialog.vue';
@@ -190,8 +190,12 @@ function updateServerCertificate(file: any, pass: string) {
   clientFormData.append('imgfile', file, file.name);
   CaCertificateService.uploadCerFile(clientFormData).then(() => {
     CaCertificateService.importDiyCerCtrl(file.name, pass)
-      .then(() => {
-        showSuccessMessage();
+      .then((res) => {
+        if (res?.data?.ValidateResult !== 0) {
+          showWarningMessage(traduction('CERT_IMPORT_WARNING'));
+        } else {
+          showSuccessMessage();
+        }
         isNeedRefresh = true;
         dialogClose(false);
       })

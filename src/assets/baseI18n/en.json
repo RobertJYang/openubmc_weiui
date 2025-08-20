@@ -344,6 +344,7 @@
   "CERT_IMPORT_SERVER_CERT": "Import Server Certificate",
   "CERT_SERVER_FORMAT": "The server certificate must be in CRT, CER, PEM or DER format.",
   "CERT_CUSTOM_FORMAT": "The custom certificate must be in PFX or P12 format.",
+  "CERT_IMPORT_WARNING": "The certificate has been successfully imported but fails to meet certain security standards, such as the signature algorithm, key length, basic constraints, or key usage. Exercise caution when using it.",
   "SERVICE_WBS_CRE_CUSTOM": "Custom",
   "SERVICE_WBS_CRE_WINDOWS": "Windows",
   "SERVICE_WBS_SERVER_CRE_INFO": "Server Certificate Information",

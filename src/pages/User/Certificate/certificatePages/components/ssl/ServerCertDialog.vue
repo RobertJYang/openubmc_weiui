@@ -14,7 +14,7 @@ import { strVerification } from '@/validators/validation-functions';
 import ClearableIcon from '@/components/ClearableIcon/ClearableIcon.vue';
 import ErrorIcon from '@/components/ErrorIcon/ErrorIcon.vue';
 import { escapeHeader, showElMessage } from '@/utils/utils';
-import { setStoreData, showFailedMessage, showSuccessMessage } from '@/utils/composition';
+import { setStoreData, showFailedMessage, showSuccessMessage, showWarningMessage } from '@/utils/composition';
 import step1Check from '@/assets/common/image/ssl-step1-check.svg';
 import step1Complete from '@/assets/common/image/ssl-step1-complete.svg';
 import step1CompleteHover from '@/assets/common/image/ssl-step1-complete-hover.svg';
@@ -436,8 +436,12 @@ function updateServerCertificate(file: any) {
   CaCertificateService.uploadCerFile(clientFormData)
     .then(() => {
       CaCertificateService.importServersCerCtrl(file.name)
-        .then(() => {
-          showSuccessMessage();
+        .then((res) => {
+          if (res?.data?.ValidateResult !== 0) {
+            showWarningMessage(traduction('CERT_IMPORT_WARNING'));
+          } else {
+            showSuccessMessage();
+          }
           handleDialogClose(true);
         })
         .catch(error => {
