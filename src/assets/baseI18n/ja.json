@@ -287,6 +287,7 @@
   "CERT_IMPORT_SERVER_CERT": "サーバー証明書のインポート",
   "CERT_SERVER_FORMAT": "サーバー証明書は、CRT、CER、PEM、またはDER形式である必要があります。",
   "CERT_CUSTOM_FORMAT": "カスタム証明書は、PFXまたはP12形式である必要があります。",
+  "CERT_IMPORT_WARNING": "証明書は正常にインポートされましたが、署名アルゴリズム、鍵の長さ、基本制約、鍵の使用法など、特定のセキュリティ基準を満たしていません。使用の際はご注意ください。",
   "SERVICE_WBS_CRE_CUSTOM": "カスタマイズ",
   "SERVICE_WBS_CRE_WINDOWS": "Windows",
   "SERVICE_WBS_SERVER_CRE_INFO": "サーバー証明書情報",

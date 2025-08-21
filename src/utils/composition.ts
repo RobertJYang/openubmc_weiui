@@ -51,6 +51,13 @@ export function showSuccessMessage(successMsg?: string) {
   });
 }
 
+export function showWarningMessage(warningMsg: string): void {
+  setStoreData('event', 'alertMessage', {
+    type: 'warning',
+    message: warningMsg,
+  });
+}
+
 export function showFailedMessage(errorMsg?: string) {
   setStoreData('event', 'alertMessage', {
     type: 'error',

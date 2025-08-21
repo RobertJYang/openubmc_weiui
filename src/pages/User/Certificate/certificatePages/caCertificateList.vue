@@ -14,7 +14,7 @@ import CaCardItem from './components/CaCardItem.vue';
 import SearchInput from '@/components/SearchInput/SearchInput.vue';
 import CaCertificateService from '../../../../services/caCertificate.service';
 import GlobalStoreService from '@/services/gloabal-store-service';
-import { showFailedMessage, showSuccessMessage } from '@/utils/composition';
+import { showFailedMessage, showSuccessMessage, showWarningMessage } from '@/utils/composition';
 import { getErrorTranslate } from '@/utils/language';
 import NoDataAvailable from '@/components/NoDataAvailable/NoDataAvailable.vue';
 import { IconAlarm } from '@computing/opendesign-icons';
@@ -132,8 +132,12 @@ function updateServerCertificate(file: any) {
   clientFormData.append('imgfile', file, file.name);
   CaCertificateService.uploadCerFile(clientFormData).then(() => {
     CaCertificateService.imporCACertificate(file.name)
-      .then(() => {
-        showSuccessMessage();
+      .then((res) => {
+        if (res?.data?.ValidateResult !== 0) {
+          showWarningMessage(traduction('CERT_IMPORT_WARNING'));
+        } else {
+          showSuccessMessage();
+        }
         dataList.splice(0);
         getData();
       })
