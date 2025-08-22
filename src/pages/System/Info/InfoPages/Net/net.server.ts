@@ -45,6 +45,20 @@ export function getNetDataDetail(id: string, type?: string): any {
   });
 }
 
+
+export function getNetDataPort(id: string, port: number): any {
+  return new Promise((resolve, reject) => {
+    $http
+      .get(`${reqPath.net.getNetData}/${id}/NetworkPorts/${port}`)
+      .then((res: any) => {
+        resolve(res.data);
+      })
+      .catch((err: any) => {
+        reject(err);
+      });
+  });
+}
+
 // 点击 热插拔操作的请求
 export function getNetworkSettings() {
   return new Promise((resolve, reject) => {

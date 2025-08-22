@@ -42,6 +42,7 @@ const treeData: Ref<Array<INetData>> = ref([]);
 
 let showComponent = shallowRef();
 let showData: any = reactive({});
+let showRef: any = ref();
 const treeRef = ref(null);
 let timer: any = null;
 let netCardData: any[] = [];
@@ -297,6 +298,10 @@ function getNetDetail(adapterId: string, item?: any, noLoading?: any) {
   getNetDataDetail(adapterId, item?.key || '')
     .then((data: any) => {
       if (data) {
+        data.adapterId = adapterId || '';
+        if (showRef?.value?.resetPort) {
+          showRef.value.resetPort(data.adapterId);
+        }
         changeShowComponent(data, item);
       } else {
         showElMessage('error', errorMsg);
@@ -433,7 +438,7 @@ onUnmounted(() => {
     </div>
 
     <div class="right-content">
-      <component :is="showComponent" :show-data="showData" @change-dialog-show="changeDialogShow" />
+      <component ref="showRef" :is="showComponent" :show-data="showData" @change-dialog-show="changeDialogShow" />
       <!-- 点击热插拔操作的弹窗 -->
       <Dialog ref="dialog" :config="dialogConfig" @close="sureSetting" />
     </div>

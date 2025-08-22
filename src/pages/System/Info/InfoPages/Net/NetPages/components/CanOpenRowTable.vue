@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PropType } from 'vue';
+import { PropType, reactive } from 'vue';
 import { IBasicAttribute, IColumns } from '@/model/System/net-interface';
 
 import OpenRowData from './OpenRowData.vue';
@@ -28,6 +28,9 @@ defineProps({
   },
 });
 
+const emits = defineEmits(['expandChange']);
+let expandedShowRows = reactive([]);
+
 const linkStatus = {
   LinkUp: 'LinkUp',
   NoLink: 'NoLink',
@@ -36,6 +39,11 @@ const linkStatus = {
   Connected: traduction('NET_CONNECT'),
   Disconnected: traduction('NET_DISCONNECT'),
 };
+
+function expandChange(row: any, expandedRows: any[]) {
+  expandedShowRows = JSON.parse(JSON.stringify(expandedRows));
+  emits('expandChange', { row, expandedRows: expandedShowRows});
+}
 
 </script>
 
@@ -47,6 +55,7 @@ const linkStatus = {
       border
       :data="tableData"
       row-key="PhysicalPortNumber"
+      @expand-change="expandChange"
     >
       <el-table-column type="expand">
         <template #default="scope">
