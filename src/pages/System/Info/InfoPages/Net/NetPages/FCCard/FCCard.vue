@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { deepClone } from '@/utils/utils';
 import { traduction } from '@/utils/language';
-import { PropType, reactive, watch } from 'vue';
+import { PropType, reactive, watch, Ref, ref } from 'vue';
 import {
   haveDataJudgments,
   dealRate,
@@ -18,6 +18,7 @@ import {
 
 import DataList from '@/components/DataList/DataList.vue';
 import CanOpenRowTable from '@/pages/System/Info/InfoPages/Net/NetPages/components/CanOpenRowTable.vue';
+import { getNetDataPort } from '@/pages/System/Info/InfoPages/Net/net.server';
 
 const props = defineProps({
   showData: {
@@ -38,7 +39,8 @@ watch(
 );
 
 const nicDivieceData: ILabelValue[] = reactive([]);
-let tableData: IBasicAttribute[] = reactive([]);
+const tableData: Ref<any[]> = ref([]);
+let openRow = reactive([] as any);
 
 const columns: IColumns[] = [
   {
@@ -103,6 +105,10 @@ const nicFields: IFields[] = [
   {
     key: 'PcieSlotId',
     lable: traduction('PCIE_SLOTID'),
+  },
+  {
+    key: 'Presence',
+    lable: traduction('STORE_IN_POSITION'),
   },
 ];
 
@@ -174,30 +180,75 @@ const openRowFields: IFields[] = [
 // 初始化数据
 function initData(): void {
   nicDivieceData.splice(0);
-  tableData.splice(0);
+  tableData.value.splice(0);
   const data = deepClone(props.showData);
+  if (data.Presence === 0 || data.Presence) {
+    data.Presence = data.Presence === 0 ? traduction('COMMON_NO') : traduction('COMMON_YES');
+  }
   // 网卡设备
   initShowData(data, nicFields, nicDivieceData);
 
   // 端口属性
   if (data.PortProperties && data.PortProperties.length > 0) {
     data.PortProperties.forEach((item: IBasicAttribute) => {
-      if (item.BasicAttribute) {
-        item.BasicAttribute.Name = haveDataJudgments(item.BasicAttribute.Name);
-        item.BasicAttribute.FC_ID = haveDataJudgments(item.BasicAttribute.FC_ID);
-        item.BasicAttribute.InterfaceType = initInterfaceType(item.BasicAttribute.InterfaceType);
-        item.BasicAttribute.LinkStatus = haveDataJudgments(item.BasicAttribute.LinkStatus);
-      }
-
-      if (item.NetworkAttribute) {
-        let arr: ILabelValue[] = reactive([]);
-        initShowData(item.NetworkAttribute, openRowFields, arr);
-        item.NetworkAttribute.dataList = arr;
-      }
-
-      tableData.push({ ...item.BasicAttribute, extendData: item });
+      item.Name = haveDataJudgments(item.Name);
+      item.FC_ID = haveDataJudgments(item.FC_ID);
+      item.InterfaceType = initInterfaceType(item.InterfaceType);
+      item.LinkStatus = haveDataJudgments(item.LinkStatus);
+      const checkItem = openRow.find((i: any) => i.PhysicalPortNumber === item.PhysicalPortNumber);
+      if (checkItem) {
+          tableData.value.push(checkItem);
+        } else {
+          tableData.value.push({ ...item, adapterId: data.adapterId, extendData: { showExpendData: {} } });
+        }
     });
   }
+  resetPort(data.adapterId);
+}
+
+function expandChange(obj: any) {
+  openRow = JSON.parse(JSON.stringify(obj.expandedRows));
+  const checkItem = openRow.find((item: any) => item.PhysicalPortNumber === obj.row.PhysicalPortNumber);
+  if (checkItem) {
+    getPortData(
+      checkItem.adapterId,
+      obj.row.PhysicalPortNumber,
+      obj.row,
+      obj
+    );
+  }
+}
+
+function getPortData(id: string, port: number, row: any, obj?: any) {
+  getNetDataPort(id, port)
+    .then((res: any) => {
+      const checkIndex = tableData.value.findIndex(
+        (item: any) => item.PhysicalPortNumber === row.PhysicalPortNumber
+      );
+      if (checkIndex > -1) {
+        tableData.value[checkIndex].extendData = JSON.parse(JSON.stringify(res));
+        if (tableData.value[checkIndex].extendData?.NetworkAttribute) {
+          let arr: ILabelValue[] = reactive([]);
+          initShowData(tableData.value[checkIndex].extendData.NetworkAttribute, openRowFields, arr);
+          tableData.value[checkIndex].extendData.NetworkAttribute.dataList = arr;
+        }
+      }
+    })
+    .finally(() => {
+      if (obj) {
+        openRow = JSON.parse(JSON.stringify(obj.expandedRows));
+      }
+    });
+}
+
+function resetPort(adapterId: string) {
+  openRow.forEach((element: any) => {
+    getPortData(
+      adapterId,
+      element.PhysicalPortNumber,
+      element
+    );
+  });
 }
 
 initData();
@@ -222,7 +273,7 @@ initData();
       </div>
 
       <div class="table-box">
-        <CanOpenRowTable :columns="columns" :table-data="tableData" :open-row-type="'normal'" />
+        <CanOpenRowTable :columns="columns" :table-data="tableData" :open-row-type="'normal'" @expand-change="expandChange"/>
       </div>
     </div>
   </div>

@@ -18,6 +18,7 @@ import { PropType, reactive, Ref, ref, watch } from 'vue';
 import DataList from '@/components/DataList/DataList.vue';
 import CanOpenRowTable from '@/pages/System/Info/InfoPages/Net/NetPages/components/CanOpenRowTable.vue';
 import { initExpendTableData } from '../components/initExpendData';
+import { getNetDataPort } from '@/pages/System/Info/InfoPages/Net/net.server';
 
 const props = defineProps({
   showData: {
@@ -40,7 +41,8 @@ watch(
 );
 
 const nicDeviceData: ILabelValue[] = reactive([]);
-const tableData: Ref<IBasicAttribute[]> = ref([]);
+const tableData: Ref<any[]> = ref([]);
+let openRow = reactive([] as any[]);
 
 const columns: IColumns[] = [
   {
@@ -183,25 +185,78 @@ function initData() {
   // 端口属性
   if (data.PortProperties && data.PortProperties.length > 0) {
     data.PortProperties.forEach((item: IBasicAttribute) => {
-      if (item.BasicAttribute) {
-        item.BasicAttribute.PhysicalPortNumber = haveDataJudgments(
-          item.BasicAttribute.PhysicalPortNumber,
-          'Port',
-        );
+        item.PhysicalPortNumber = haveDataJudgments(item.PhysicalPortNumber, 'Port');
         // 网口类型：物理网口或者虚拟网口
-        item.BasicAttribute.InterfaceType = initInterfaceType(item.BasicAttribute.InterfaceType);
+        item.InterfaceType = initInterfaceType(item.InterfaceType);
         // 介质类型：电口或者光口
-        item.BasicAttribute.MediaType = initMediaType(item.BasicAttribute.MediaType);
-        tableData.value.push({ ...item.BasicAttribute, extendData: item });
-      }
-
-      if (item.NetworkAttribute) {
-        initNetworkAttribute(item);
-      }
+        item.MediaType = initMediaType(item.MediaType);
+        const checkItem = openRow.find((i: any) => i.PhysicalPortNumber === item.PhysicalPortNumber);
+        if (checkItem) {
+          tableData.value.push(checkItem);
+        } else {
+          tableData.value.push({ ...item, adapterId: data.adapterId , extendData: { showExpendData: {} } });
+        }
     });
-    initExpandData();
+  }
+  resetPort(data.adapterId);
+}
+
+function expandChange(obj: any) {
+  openRow = JSON.parse(JSON.stringify(obj.expandedRows));
+  const checkItem = openRow.find((item: any) => item.PhysicalPortNumber === obj.row.PhysicalPortNumber);
+  if (checkItem) {
+    getPortData(
+      checkItem.adapterId,
+      obj.row.PhysicalPortNumber?.split('')
+        ?.splice(4)
+        ?.join(''),
+      obj.row,
+      obj
+    );
   }
 }
+
+function getPortData(id: string, port: number, row: any, obj?: any) {
+  getNetDataPort(id, port)
+    .then((res: any) => {
+      const checkIndex = tableData.value.findIndex(
+        (item: any) => item.PhysicalPortNumber === row.PhysicalPortNumber
+      );
+      if (checkIndex > -1) {
+        tableData.value[checkIndex].extendData = JSON.parse(JSON.stringify(res));
+        if (tableData.value[checkIndex].extendData?.NetworkAttribute) {
+          initNetworkAttribute(tableData.value[checkIndex].extendData);
+        }
+        if (tableData.value[checkIndex] && tableData.value[checkIndex]?.extendData) {
+          initExpendTableData(
+            tableData.value[checkIndex].extendData,
+            tableData.value[checkIndex].LinkStatus || ''
+          );
+        }
+      }
+    })
+    .finally(() => {
+      if (obj) {
+        openRow = JSON.parse(JSON.stringify(obj.expandedRows));
+      }
+    });
+}
+
+function resetPort(adapterId: string) {
+  openRow.forEach((element: any) => {
+    getPortData(
+      adapterId,
+      element.PhysicalPortNumber.split('')
+        .splice(4)
+        .join(''),
+      element
+    );
+  });
+}
+
+defineExpose({
+  resetPort
+});
 
 initData();
 </script>
@@ -247,7 +302,7 @@ initData();
       </div>
 
       <div class="table-box">
-        <CanOpenRowTable id="netCardPort" :columns="columns" :table-data="tableData" />
+        <CanOpenRowTable id="netCardPort" :columns="columns" :table-data="tableData"  @expand-change="expandChange"/>
       </div>
     </div>
   </div>
