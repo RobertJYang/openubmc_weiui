@@ -8,10 +8,19 @@
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
 import { getEncryptKey } from '@/utils/common-api';
-import { IbmcHttp } from '@/utils/http-service';
+import { IbmcHttp, default as $http } from '@/utils/http-service';
 import axios, { AxiosError, AxiosResponse } from 'axios';
+import { arrayBufferToHexStr, importRsaPublicKey, rsaEncrypt } from './crypto';
+import { deepClone } from './utils';
 
 const expireDays = 7;
+
+interface ReauthOptionalParams {
+  [key: string]: any;
+  ReauthKey?: string;
+}
+
+type MappedHandler<T extends ReauthOptionalParams> = (params: T) => IbmcHttp;
 
 export const update = async (): Promise<string> => {
   const newKey = (await getEncryptKey()).data?.PubKey ?? '';
@@ -44,8 +53,8 @@ class SensitiveRequest extends IbmcHttp {
   private parentReject: (error: AxiosResponse) => void = noop;
 
   constructor(
-      private encryptedPaths: PathLike[],
-      private paramGetter: (pubKey: string) => Promise<any>
+    private encryptedPaths: PathLike[],
+    private paramGetter: (pubKey: string) => Promise<any>,
   ) {
     super();
   }
@@ -56,9 +65,9 @@ class SensitiveRequest extends IbmcHttp {
   }
 
   override async rejectOperate(
-      resolve: (value: (AxiosResponse | PromiseLike<AxiosResponse>)) => void,
-      reject: (error?: AxiosResponse) => void,
-      _: AxiosError
+    resolve: (value: (AxiosResponse | PromiseLike<AxiosResponse>)) => void,
+    reject: (error?: AxiosResponse) => void,
+    _: AxiosError,
   ): Promise<void> {
     this.parentResolve = resolve;
     this.parentReject = reject;
@@ -91,17 +100,17 @@ class SensitiveRequest extends IbmcHttp {
     }
   }
 
-  override get = async (url: string, config?: any): Promise<AxiosResponse> =>
-      await super.get(url, await this.getParams(), this.getConfig(config));
+  override get = async (url: string, _?: never, config?: any): Promise<AxiosResponse> =>
+    await super.get(url, await this.getParams(), this.getConfig(config));
 
-  override post = async (url: string, config?: any): Promise<AxiosResponse> =>
-      await super.post(url, await this.getParams(), this.getConfig(config));
+  override post = async (url: string, _?: never, config?: any): Promise<AxiosResponse> =>
+    await super.post(url, await this.getParams(), this.getConfig(config));
 
-  override patch = async (url: string, config?: any): Promise<AxiosResponse> =>
-      await super.patch(url, await this.getParams(), this.getConfig(config));
+  override patch = async (url: string, _?: never, config?: any): Promise<AxiosResponse> =>
+    await super.patch(url, await this.getParams(), this.getConfig(config));
 
-  override delete = async (url: string, config?: any): Promise<AxiosResponse> =>
-      await super.delete(url, await this.getParams(), this.getConfig(config));
+  override delete = async (url: string, _?: never, config?: any): Promise<AxiosResponse> =>
+    await super.delete(url, await this.getParams(), this.getConfig(config));
 
   private async getParams(): Promise<any> {
     try {
@@ -130,3 +139,46 @@ class SensitiveRequest extends IbmcHttp {
 export default function sensitive(encryptedPaths: PathLike[], paramGetter: (pubKey: string) => any): SensitiveRequest {
   return new SensitiveRequest(encryptedPaths, paramGetter);
 };
+
+export function mapReauth<T extends ReauthOptionalParams>(keys: PathLike[] = []): MappedHandler<T> {
+  return (params: T): IbmcHttp => {
+    const reauthRequired = params.ReauthKey !== undefined && params.ReauthKey !== '';
+    const encPaths = [...keys].filter((key) => key !== 'ReauthKey');
+    const encHeaders = [...encPaths, ...(reauthRequired ? ['ReauthKey'] : [])];
+    
+    if (encPaths.length === 0 && !reauthRequired) {
+      return $http;
+    }
+
+    const paramGetter = async (rawPubKey: string): Promise<T> => {
+      const pubKey = await importRsaPublicKey(rawPubKey, 'SHA-1');
+      const paramsCopy = deepClone(params) as T;
+
+      await Promise.all(encPaths.map(async (encPath) => {
+        if (Array.isArray(encPath)) {
+          const leafPath = encPath[encPath.length - 1];
+          let preLeaf: any = paramsCopy;
+          encPath.slice(0, -1).forEach((path) => {
+            preLeaf = preLeaf?.[path];
+          });
+          if (typeof preLeaf[leafPath] !== 'string') {
+            return;
+          }
+          preLeaf[leafPath] = arrayBufferToHexStr(
+            await rsaEncrypt(preLeaf[leafPath] as string, pubKey)) as T[keyof T];
+        } else {
+          const key = encPath as keyof T;
+          paramsCopy[key] = arrayBufferToHexStr(await rsaEncrypt(params[key] as string, pubKey)) as T[keyof T];
+        }
+      }));
+
+      if (reauthRequired) {
+        paramsCopy.ReauthKey = arrayBufferToHexStr(await rsaEncrypt(params.ReauthKey as string, pubKey));
+      }
+      return paramsCopy;
+    };
+    return sensitive(encHeaders, paramGetter);
+  };
+}
+
+export const reauthHandler = <T extends ReauthOptionalParams>(params: T): IbmcHttp => mapReauth()(params);

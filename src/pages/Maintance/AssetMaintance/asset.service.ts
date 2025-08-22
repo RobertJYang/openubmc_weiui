@@ -9,12 +9,13 @@
 //  See the Mulan PSL v2 for more details.
 import $http from '@/utils/http-service';
 import { reqPath } from '@/api/reqPath';
+import { reauthHandler } from '@/utils/sensitive';
 
 const api = reqPath.maintance.asset;
 
 // 资产报废
 export function assetRetire(data: object): any {
-  return $http.post(api.retire, data);
+  return reauthHandler(data).post(api.retire, data);
 }
 
 export function retireProcess(): any {
@@ -37,7 +38,7 @@ export function getAssetData(): Promise<any> {
 
 export function refreshInfo(params: any): Promise<any> {
   return new Promise((resolve, reject) => {
-    $http
+    reauthHandler(params)
       .post(api.refreshChange, params)
       .then((res: any) => {
         resolve(res.data);

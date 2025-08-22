@@ -10,6 +10,7 @@
 import $http from '@/utils/http-service';
 import { IResponseUserData, ICustError } from '../pages/User/models/type';
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
+import { mapReauth } from '@/utils/sensitive';
 
 export default class CaCertificateService {
   // 查询证书列表
@@ -157,9 +158,10 @@ export default class CaCertificateService {
   // 导入自定义证书
   public static importDiyCerCtrl(fileName: string, pwd: string) {
     let data = { Content: `/tmp/web/${fileName}`, CertificateType: 'Custom', Password: pwd || '' };
+    const pwdPath = data.Password ? ['Password'] : [];
     return new Promise((resolve, reject) => {
       const url = '/UI/Rest/Services/WEBService/ImportCertificate';
-      $http
+      mapReauth(pwdPath)(data)
         .post(url, data)
         .then((res: any) => {
           resolve(res);
