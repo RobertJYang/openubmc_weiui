@@ -10,9 +10,10 @@
 import $http from '@/utils/http-service';
 import { reqPath } from '@/api/reqPath';
 import { IKrbSave } from '@/model/Users/kerberos-interface';
-import { ILoginRule, IKerberos, IGroupItem, IGroup } from '@/pages/User/models/type';
+import { IKerberos, IGroupItem, IGroup } from '@/pages/User/models/type';
 import { UserRoleList } from '@/pages/User/models/model';
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
+import { reauthHandler } from '@/utils/sensitive';
 
 // 获取kerberos信息
 export function getKerberos(): Promise<any> {
@@ -62,7 +63,7 @@ export function saveKerberos(param: IKrbSave, pwd: string): Promise<any> {
       if (pwd !== '') {
         param.ReauthKey = window.btoa(pwd);
       }
-      $http
+      reauthHandler(param)
         .patch(reqPath.userAndSecurity.kerberos, param)
         .then(res => {
           const item = {
@@ -89,7 +90,7 @@ export function saveGroup(params: any, password?: string): Promise<any> {
     if (password !== undefined && password !== '') {
       params.ReauthKey = window.btoa(password);
     }
-    return $http
+    return reauthHandler(params)
       .patch(reqPath.userAndSecurity.kerberos, params)
       .then(res => {
         resolve(res);

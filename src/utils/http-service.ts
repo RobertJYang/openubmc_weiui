@@ -201,9 +201,9 @@ export class IbmcHttp {
   }
 
   protected rejectOperate(
-      resolve: ((value: AxiosResponse | PromiseLike<AxiosResponse>) => void),
-      reject: (error?: AxiosResponse) => void,
-      error: AxiosError
+    resolve: ((value: AxiosResponse | PromiseLike<AxiosResponse>) => void),
+    reject: (error?: AxiosResponse) => void,
+    error: AxiosError,
   ): void {
     reject(error.response);
   }

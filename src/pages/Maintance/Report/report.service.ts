@@ -10,6 +10,7 @@
 import useStore from '@/stores';
 import $http from '@/utils/http-service';
 import { traduction } from '@/utils/language';
+import { mapReauth } from '@/utils/sensitive';
 
 export function getSyslogInfo() {
   return $http.get('/UI/Rest/Maintenance/SyslogNotification');
@@ -35,7 +36,8 @@ export function getEmailInfo() {
   return $http.get('/UI/Rest/Maintenance/EmailNotification');
 }
 export function emailSaveFun(params: any) {
-  return $http.patch(
+  const senderPassPath = params.EmailInfo.SenderPassword ? [['EmailInfo', 'SenderPassword']] : [];
+  return mapReauth(senderPassPath)(params).patch(
     '/UI/Rest/Maintenance/EmailNotification',
     params,
   );
@@ -52,7 +54,8 @@ export function getTrapInfoFun() {
   return $http.get('/UI/Rest/Maintenance/TrapNotification');
 }
 export function trapSave(params: any) {
-  return $http.patch(
+  const comuNamePath = params.CommunityName ? ['CommunityName'] : [];
+  return mapReauth(comuNamePath)(params).patch(
     '/UI/Rest/Maintenance/TrapNotification',
     params,
   );

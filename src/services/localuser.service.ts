@@ -336,7 +336,7 @@ export default class LocaluserService {
   public static async addUserParamGen(
     key: string,
     param: IAddUser,
-    password: string
+    password: string,
   ): Promise<any> {
     const pubKey = await importRsaPublicKey(key, 'SHA-1');
     const encUser = arrayBufferToHexStr(await rsaEncrypt(param.UserName, pubKey));
@@ -364,7 +364,7 @@ export default class LocaluserService {
   public static async addUserSensitive(param: IAddUser, password: string): Promise<any> {
     const encryptedPaths = ['UserName', 'Password', 'ReauthKey'];
     return await $sensitive(encryptedPaths, key =>
-      LocaluserService.addUserParamGen(key, param, password)
+      LocaluserService.addUserParamGen(key, param, password),
     ).post('/UI/Rest/AccessMgnt/Accounts');
   }
 
@@ -396,7 +396,7 @@ export default class LocaluserService {
   public static async editUserParamGen(
     key: string,
     param: ISaveUser,
-    password: string
+    password: string,
   ): Promise<any> {
     const pubKey = await importRsaPublicKey(key, 'SHA-1');
     const encUser = param.UserName ? arrayBufferToHexStr(await rsaEncrypt(param.UserName, pubKey)) : undefined;
@@ -430,7 +430,7 @@ export default class LocaluserService {
   public static async editUserSensitive(param: ISaveUser, password: string): Promise<any> {
     const encryptedPaths = ['UserName', 'Password', 'ReauthKey', 'SNMPV3PrivPasswd'];
     return await $sensitive(encryptedPaths, key =>
-      LocaluserService.editUserParamGen(key, param, password)
+      LocaluserService.editUserParamGen(key, param, password),
     ).patch(`/UI/Rest/AccessMgnt/Accounts/${param.Id}`);
   }
 
@@ -527,7 +527,7 @@ export default class LocaluserService {
   ): Promise<any> {
     const encryptedPaths = ['ReauthKey'];
     return await $sensitive(encryptedPaths, key =>
-      LocaluserService.modifyUserParamGen(key, password, state)
+      LocaluserService.modifyUserParamGen(key, password, state),
     ).patch(`/UI/Rest/AccessMgnt/Accounts/${userId}`);
   }
 

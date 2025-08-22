@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import { reqPath } from '@/api/reqPath';
 import $http from '@/utils/http-service';
+import { reauthHandler } from '@/utils/sensitive';
 
 // 获取SP管理数据
 export function getSpData() {
@@ -41,7 +42,7 @@ export function editSpData(params: any) {
 // 创建SP恢复出厂设置配置
 export function SPRestore(params: any) {
   return new Promise((resolve, reject) => {
-    $http
+    reauthHandler(params)
       .post(reqPath.manager.sp.SPRestore, params)
       .then((res: any) => {
         resolve(res.data);

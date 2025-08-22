@@ -11,6 +11,7 @@ import { UI_REST_GENERALDOWNLOAD } from '@/api/api';
 import { reqPath } from '@/api/reqPath';
 import { downloadFileWithResponse } from '@/utils/common-service';
 import $http from '@/utils/http-service';
+import { reauthHandler } from '@/utils/sensitive';
 
 export function getOverView(): Promise<any> {
   return new Promise((resolve, reject) => {
@@ -41,7 +42,7 @@ export function getThermalOverView(): Promise<any> {
 // 恢复配置
 export function reset(params: any): Promise<any> {
   const url = '/UI/Rest/RestoreFactory';
-  return $http.post(url, params);
+  return reauthHandler(params).post(url, params);
 }
 
 // 一键收集

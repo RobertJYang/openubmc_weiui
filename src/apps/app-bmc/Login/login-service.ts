@@ -8,7 +8,7 @@
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
 import $http from '@/utils/http-service';
-import $sensitive from '@/utils/sensitive';
+import $sensitive, { mapReauth } from '@/utils/sensitive';
 import {
   UI_REST_LOGIN,
   UI_REST_RIGHT_MANAGEMENT,
@@ -62,7 +62,7 @@ export function getTwoFactor(): Promise<any> {
 }
 
 export function modifyUserInfo(url: string, params: any): Promise<any> {
-  return $http.patch(url, params);
+  return mapReauth(['Password'])(params).patch(url, params);
 }
 
 export function getV1Info() {

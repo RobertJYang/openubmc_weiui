@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import { reqPath } from '@/api/reqPath';
 import $http from '@/utils/http-service';
+import { mapReauth } from '@/utils/sensitive';
 
 // 获取VNC数据
 export function getVncData() {
@@ -87,7 +88,7 @@ function setVncPwd(params: any, pwd: string) {
   return new Promise((resolve, reject) => {
     if (pwd !== '') {
       params.ReauthKey = window.btoa(pwd);
-      $http
+      mapReauth(['VNCPassword'])(params)
         .patch(reqPath.vnc.password, params)
         .then(res => {
           resolve(res);

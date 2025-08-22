@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import $http from '@/utils/http-service';
 import { UI_REST_IMPORTCONFIG, UI_REST_IMPORT_PROGRESS } from '@/api/api';
+import { reauthHandler } from '@/utils/sensitive';
 
 export function queryProgress(url?: string) {
   return $http.get(url ?? UI_REST_IMPORT_PROGRESS);
@@ -19,5 +20,5 @@ export function importConfig(path: string, password: string) {
     Content: path,
     ReauthKey: window.btoa(password),
   };
-  return $http.post(UI_REST_IMPORTCONFIG, params);
+  return reauthHandler(params).post(UI_REST_IMPORTCONFIG, params);
 }

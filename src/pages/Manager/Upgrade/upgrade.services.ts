@@ -11,6 +11,7 @@ import $http from '@/utils/http-service';
 import { reqPath } from '@/api/reqPath';
 import { escapeHeader } from '@/utils/utils';
 import { UI_REST_FIRMWAREINVENTORY, UI_REST_REAUTH } from '@/api/api';
+import { reauthHandler } from '@/utils/sensitive';
 
 const loct = localStorage.getItem('loct');
 // 获取版本信息
@@ -44,9 +45,10 @@ export function uploadUpgradeFile(formData: FormData) {
 }
 // 上传文件二次密码校验
 export function reauth(key: string): Promise<any> {
-  return $http.post(UI_REST_REAUTH, {
+  const params = {
     ReauthKey: window.btoa(key),
-  });
+  };
+  return reauthHandler(params).post(UI_REST_REAUTH, params);
 }
 
 // 导入固件升级文件

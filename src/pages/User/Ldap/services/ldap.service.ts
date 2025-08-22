@@ -22,6 +22,7 @@ import { LdapCertificate } from '../model/certificate';
 import { LdapGroup } from '../model/group';
 import { getStoreData } from '@/utils/composition';
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
+import { reauthHandler } from '@/utils/sensitive';
 
 // 获取LDAP使能
 export function getLdapState(): Promise<ILdapState> {
@@ -112,7 +113,7 @@ export function saveLdap(rul: string, param: { [key: string]: any }, pwd: string
   if (!isNoPwd && pwd !== '') {
     param.ReauthKey = window.btoa(pwd);
   }
-  return $http.patch(rul, param);
+  return reauthHandler(param).patch(rul, param);
 }
 
 // 删除LDAP用户组
@@ -121,7 +122,7 @@ export function saveLdapGroup(url: string, param: any, pwd: string) {
   if (!isNoPwd && pwd !== '') {
     param.ReauthKey = window.btoa(pwd);
   }
-  return $http.patch(url, param);
+  return reauthHandler(param).patch(url, param);
 }
 
 // 上传LDAP证书文件

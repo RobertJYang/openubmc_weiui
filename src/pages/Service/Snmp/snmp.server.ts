@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import { reqPath } from '@/api/reqPath';
 import $http from '@/utils/http-service';
+import { mapReauth } from '@/utils/sensitive';
 
 // 获取SNMP数据
 export function getSnmpData() {
@@ -25,9 +26,11 @@ export function getSnmpData() {
 }
 
 // 编辑SNMP数据
-export function editSnmpData(params: string) {
+export function editSnmpData(params: any) {
   return new Promise((resolve, reject) => {
-    $http
+    const roPath = params.SNMPv1v2.ROCommunityName ? [['SNMPv1v2', 'ROCommunityName']] : [];
+    const rwPath = params.SNMPv1v2.RWCommunityName ? [['SNMPv1v2', 'RWCommunityName']] : [];
+    mapReauth([...roPath, ...rwPath])(params)
       .patch(reqPath.snmp, params)
       .then((res: any) => {
         resolve(res.data);

@@ -9,24 +9,25 @@
 //  See the Mulan PSL v2 for more details.
 
 import $http from '@/utils/http-service';
+import { reauthHandler } from '@/utils/sensitive';
 
 export function getTPCMBasicInfo(): any {
-  return $http.get(`/UI/Rest/AccessMgnt/TPCMBasicInfo`);
+  return $http.get('/UI/Rest/AccessMgnt/TPCMBasicInfo');
 }
 
 export function getTPCMDetailedInfo(): Promise<any> {
-  return $http.get(`/UI/Rest/AccessMgnt/TPCMDetailedInfo`).then(res => res.data.Members);
+  return $http.get('/UI/Rest/AccessMgnt/TPCMDetailedInfo').then(res => res.data.Members);
 }
 
 export function getTpcmService(): any {
-  return $http.get(`/UI/Rest/AccessMgnt/TpcmService`);
+  return $http.get('/UI/Rest/AccessMgnt/TpcmService');
 }
 
 export function setTpcmService(param: any): any {
-  return $http.patch(`/UI/Rest/AccessMgnt/TpcmService`, param);
+  return reauthHandler(param).patch('/UI/Rest/AccessMgnt/TpcmService', param);
 }
 export function updateService(param: any): any {
-  return $http.patch(`/UI/Rest/AccessMgnt/TpcmService/SetStandardDigest`, param);
+  return reauthHandler(param).patch('/UI/Rest/AccessMgnt/TpcmService/SetStandardDigest', param);
 }
 
 export async function getHardwareIdentity(): Promise<any> {
@@ -47,11 +48,8 @@ export function getSecureBoot(): any {
 
 export function refreshHardwareBase(password?: string): any {
   const params = password ? { ['ReauthKey']: window.btoa(password) } : {};
-  const header = {
-    ['Content-Type']: 'application/json;charset=utf-8',
-    ['From']: 'WebUI',
-  };
-  return $http.post('/UI/Rest/TrustedComputing/HardwareIdentity/ResetComponentStandardDigest', params, { header });
+  return reauthHandler(params)
+    .post('/UI/Rest/TrustedComputing/HardwareIdentity/ResetComponentStandardDigest', params);
 }
 
 function normalize(rawData: any[]): any {
