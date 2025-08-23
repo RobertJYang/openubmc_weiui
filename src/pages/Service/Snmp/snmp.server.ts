@@ -28,8 +28,8 @@ export function getSnmpData() {
 // 编辑SNMP数据
 export function editSnmpData(params: any) {
   return new Promise((resolve, reject) => {
-    const roPath = params.SNMPv1v2.ROCommunityName ? [['SNMPv1v2', 'ROCommunityName']] : [];
-    const rwPath = params.SNMPv1v2.RWCommunityName ? [['SNMPv1v2', 'RWCommunityName']] : [];
+    const roPath = params.SNMPv1v2?.ROCommunityName ? [['SNMPv1v2', 'ROCommunityName']] : [];
+    const rwPath = params.SNMPv1v2?.RWCommunityName ? [['SNMPv1v2', 'RWCommunityName']] : [];
     mapReauth([...roPath, ...rwPath])(params)
       .patch(reqPath.snmp, params)
       .then((res: any) => {

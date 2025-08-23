@@ -36,7 +36,7 @@ export function getEmailInfo() {
   return $http.get('/UI/Rest/Maintenance/EmailNotification');
 }
 export function emailSaveFun(params: any) {
-  const senderPassPath = params.EmailInfo.SenderPassword ? [['EmailInfo', 'SenderPassword']] : [];
+  const senderPassPath = params.EmailInfo?.SenderPassword ? [['EmailInfo', 'SenderPassword']] : [];
   return mapReauth(senderPassPath)(params).patch(
     '/UI/Rest/Maintenance/EmailNotification',
     params,
