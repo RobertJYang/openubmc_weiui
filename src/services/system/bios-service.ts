@@ -105,3 +105,11 @@ export function importBiosWebConfig(params: any): Promise<any> {
 export function resetFirmware(params: any): Promise<any> {
   return $http.post(reqPath.ibmc.resetFirmware, params);
 }
+
+export function exportBiosConfig(): Promise<any> {
+  return $http.post('/UI/Rest/System/Bios/ExportFirmware', {});
+}
+
+export function getTask(url: string): Promise<any> {
+  return $http.get(url);
+}

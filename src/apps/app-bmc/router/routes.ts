@@ -86,6 +86,9 @@ const routeList = {
   '/navigate/system/power/control': {
     access: ['QueryEnabled'],
   },
+  '/navigate/system/power/psumode': {
+    access: ['QueryEnabled'],
+  },
   '/navigate/system/power/multi-control': {
     access: ['QueryEnabled'],
   },
@@ -117,6 +120,9 @@ const routeList = {
     access: ['QueryEnabled'],
   },
   '/navigate/system/bios-settings/setting': {
+    access: ['QueryEnabled'],
+  },
+  '/navigate/system/bios-settings/export': {
     access: ['QueryEnabled'],
   },
   '/navigate/system/battery': {

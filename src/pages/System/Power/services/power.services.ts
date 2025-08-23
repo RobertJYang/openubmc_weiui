@@ -11,6 +11,35 @@ import { UI_REST_GENERALDOWNLOAD, UI_REST_SYSTEM_THERMAL } from '@/api/api';
 import $http from '@/utils/http-service';
 import { traduction } from '@/utils/language';
 import imgUrl from '@/assets/common/image/line.png';
+import { reauthHandler } from '@/utils/sensitive';
+
+export interface PowerSupplyMode {
+  operateState: SwitchStatus;
+  currentPowerSupplyMode: number;
+  expectedPowerSupplyMode: number;
+}
+
+export enum SwitchStatusText {
+  RUNNING = 'POWER_SUPPLY_SWITCH_RUNNING',
+  FINISHED = 'POWER_SUPPLY_SWITCH_FINISHED',
+  FAILED = 'POWER_SUPPLY_SWITCH_FAILED',
+  IDLE = 'POWER_SUPPLY_SWITCH_IDLE',
+}
+
+export enum SwitchStatus {
+  IDLE = 0,
+  RUNNING = 1,
+  FINISHED = 2,
+  FAILED = 3,
+}
+
+export const switchStatusMap = new Map<SwitchStatus, SwitchStatusText>([
+  [SwitchStatus.IDLE, SwitchStatusText.IDLE],
+  [SwitchStatus.RUNNING, SwitchStatusText.RUNNING],
+  [SwitchStatus.FINISHED, SwitchStatusText.FINISHED],
+  [SwitchStatus.FAILED, SwitchStatusText.FAILED],
+]);
+
 // 电源信息
 export function getpowerSupply(): Promise<any> {
   return $http.get('/UI/Rest/System/PowerSupply');
@@ -145,8 +174,32 @@ export function downloadData(type: string) {
       TransferProtocol: 'HTTPS',
     },
   };
-  return $http.post(UI_REST_GENERALDOWNLOAD, data[type || 'System'], { responseType: 'blob' });
+  return $http.post(UI_REST_GENERALDOWNLOAD, data[type as keyof typeof data || 'System'], { responseType: 'blob' });
 }
+
+export async function getPowerSupplyMode(): Promise<PowerSupplyMode | null> {
+  const res = await $http.get('/UI/Rest/System/PowerSupply/PowerSupplySource');
+  return res.data ? {
+    operateState: res.data.OperateState,
+    currentPowerSupplyMode: res.data.CurrentSupplySource,
+    expectedPowerSupplyMode: res.data.ExpectedSupplySource,
+  } : null;
+}
+
+export async function getPowerSwitchProgress(): Promise<number> {
+  const res = await $http.get('/UI/Rest/System/PowerSupply/PowerSupplySource/GetOperationTaskProgress');
+  const progressLiteral = res.data?.OperateProgress;
+  if (!progressLiteral) {
+    return -1;
+  }
+  return parseInt(progressLiteral.split('%')[0], 10);
+}
+
+export async function setPowerSupplyMode(source: number, pwd?: string): Promise<void> {
+  const params = { ['SupplySource']: source, ...pwd ? { ReauthKey: pwd } : {} };
+  await reauthHandler(params).post('/UI/Rest/System/PowerSupply/PowerSupplySource/SetPowerSupplySource', params);
+}
+
 function generateXLabels(timeArray: any) {
   const start = new Date(timeArray[timeArray.length - 1]).getTime();
   const end = new Date(timeArray[0]).getTime();
