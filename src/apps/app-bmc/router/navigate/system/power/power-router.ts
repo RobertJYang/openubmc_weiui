@@ -40,6 +40,10 @@ const powerRoutes: Array<RouteRecordRaw> = [
     beforeEnter: storageGuard,
   },
   {
+    path: '/navigate/system/power/psumode',
+    component: () => import('@/pages/System/Power/components/psumode/PowerSupplyMode.vue'),
+  },
+  {
     path: '/navigate/system/power/multi-control',
     component: () => import('@/pages/System/Power/components/control/MultiPowerControl.vue'),
     beforeEnter: multihostGuard,

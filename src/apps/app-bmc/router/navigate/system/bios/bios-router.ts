@@ -28,6 +28,10 @@ const biosRoutes: Array<RouteRecordRaw> = [
     beforeEnter: storageGuard,
   },
   {
+    path: '/navigate/system/bios-settings/export',
+    component: () => import('@/pages/System/BiosConfig/Export/BiosExport.vue'),
+  },
+  {
     path: '',
     redirect: '/navigate/system/bios-settings/bios',
     beforeEnter: storageGuard,

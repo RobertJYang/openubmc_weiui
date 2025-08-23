@@ -36,6 +36,12 @@ let tabList = [
     router: '/navigate/system/power/control',
     id: 'powerControlTab',
   },
+  { 
+    index: '7',
+    label: 'SYSTEM_POWER_SUPPLY_MODE',
+    router: '/navigate/system/power/psumode',
+    id: 'powerSupplyModeTab',
+  },
 ];
 let checkTabIndex = '';
 const showTabList = ref<ITabList[]>([]);

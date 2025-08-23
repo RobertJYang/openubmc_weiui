@@ -34,6 +34,13 @@ const tabList = [
     name: 'cpu',
     router: '/navigate/system/bios-settings/setting',
   },
+  {
+    id: 'biosConfigExportTab',
+    index: '3',
+    label: 'BIOS_CONFIG_EXPORT',
+    name: 'export',
+    router: '/navigate/system/bios-settings/export',
+  },
 ];
 
 const currentTabItem = tabList.find(item => {
