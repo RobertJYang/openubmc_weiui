@@ -62,7 +62,8 @@ export function getTwoFactor(): Promise<any> {
 }
 
 export function modifyUserInfo(url: string, params: any): Promise<any> {
-  return mapReauth(['Password'])(params).patch(url, params);
+  const passPath = params.Password ? ['Password'] : [];
+  return mapReauth(passPath)(params).patch(url, params);
 }
 
 export function getV1Info() {
