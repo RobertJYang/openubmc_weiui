@@ -22,7 +22,7 @@ import { LdapCertificate } from '../model/certificate';
 import { LdapGroup } from '../model/group';
 import { getStoreData } from '@/utils/composition';
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
-import { reauthHandler } from '@/utils/sensitive';
+import { mapReauth, reauthHandler } from '@/utils/sensitive';
 
 // 获取LDAP使能
 export function getLdapState(): Promise<ILdapState> {
@@ -113,7 +113,8 @@ export function saveLdap(rul: string, param: { [key: string]: any }, pwd: string
   if (!isNoPwd && pwd !== '') {
     param.ReauthKey = window.btoa(pwd);
   }
-  return reauthHandler(param).patch(rul, param);
+  const bindPwdPath = param.Controller?.BindPwd ? [['Controller', 'BindPwd']] : [];
+  return mapReauth(bindPwdPath)(param).patch(rul, param);
 }
 
 // 删除LDAP用户组
