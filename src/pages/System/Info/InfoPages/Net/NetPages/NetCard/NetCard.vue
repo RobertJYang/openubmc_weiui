@@ -120,6 +120,10 @@ const nicFields: IFields[] = [
     key: 'Presence',
     lable: traduction('STORE_IN_POSITION'),
   },
+  {
+    key: 'Position',
+    lable: traduction('MEMORY_POSITION'),
+  },
 ];
 
 // 修改弹窗显示状态
