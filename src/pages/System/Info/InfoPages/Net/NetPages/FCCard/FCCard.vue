@@ -110,6 +110,10 @@ const nicFields: IFields[] = [
     key: 'Presence',
     lable: traduction('STORE_IN_POSITION'),
   },
+  {
+    key: 'Position',
+    lable: traduction('MEMORY_POSITION'),
+  },
 ];
 
 const openRowFields: IFields[] = [
