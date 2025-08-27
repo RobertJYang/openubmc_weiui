@@ -62,6 +62,7 @@ const DEFAULT_USER_INFO = {
   assetChange: null,
   powerSupplySupported: null,
   powerConverterSupported: null,
+  powerSourceSwitchSupported: null,
   dynamicEnergySavingSupported: null,
   syslog: {
     ProtocolSupported: {

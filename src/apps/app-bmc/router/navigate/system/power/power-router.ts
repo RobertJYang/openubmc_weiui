@@ -17,6 +17,7 @@ import {
 } from '@/apps/app-bmc/guard';
 import { energyGuard } from '@/apps/app-bmc/guard/energy.guard';
 import { storageGuard } from '@/apps/app-bmc/guard/storage.guard';
+import { psuModeGuard } from '@/apps/app-bmc/guard/psumode.guard';
 
 const powerRoutes: Array<RouteRecordRaw> = [
   {
@@ -42,6 +43,7 @@ const powerRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/power/psumode',
     component: () => import('@/pages/System/Power/components/psumode/PowerSupplyMode.vue'),
+    beforeEnter: psuModeGuard,
   },
   {
     path: '/navigate/system/power/multi-control',

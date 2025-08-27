@@ -16,7 +16,7 @@ import { updateLocalLoginCount } from '@/utils/utils';
 import { getSecurityInfo } from '@/services/security-enhance.service';
 import { findMainMenu, getStoreData, setMenuStoreData, setStoreData } from '@/utils/composition';
 import { getGenericInfo } from '@/services/header/header.service';
-import { getEnergySavingService } from '@/pages/System/Power/services/power.services';
+import { getEnergySavingService, getPowerSupplyMode } from '@/pages/System/Power/services/power.services';
 import { IGeneric, IMainMenu, INavData, ISecondMenu } from '@/model/base-interface';
 import { saveStoreToLocal } from '@/utils/common-service';
 import { getSupplyChainConfig } from '@/pages/Maintance/AssetMaintance/asset.service';
@@ -118,6 +118,19 @@ function getSecurityInfoData() {
         getSecurityInfoData();
       }, 10000);
     });
+}
+
+async function getPowerSourceSwitchSupported() {
+  let powerSourceSwitchSupported = true;
+  try {
+    await getPowerSupplyMode();
+  } catch (error: any) {
+    if (error.status === 404) {
+      powerSourceSwitchSupported = false;
+    }
+  } finally {
+    setStoreData('loct', 'powerSourceSwitchSupported', powerSourceSwitchSupported);
+  }
 }
 
 function getGeneric() {
@@ -336,6 +349,8 @@ onMounted(() => {
 
   // 页面登录进来就查一次锁定状态的值
   getSecurityInfoData();
+
+  getPowerSourceSwitchSupported();
 
   // 设置导航模式
   const navStyle = localStorage.getItem('customizeStyle')

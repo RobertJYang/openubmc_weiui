@@ -36,12 +36,6 @@ let tabList = [
     router: '/navigate/system/power/control',
     id: 'powerControlTab',
   },
-  { 
-    index: '7',
-    label: 'SYSTEM_POWER_SUPPLY_MODE',
-    router: '/navigate/system/power/psumode',
-    id: 'powerSupplyModeTab',
-  },
 ];
 let checkTabIndex = '';
 const showTabList = ref<ITabList[]>([]);
@@ -66,6 +60,14 @@ function getInitTableList() {
       id: 'energySavingTab',
       label: 'BIOS_ENERGY_SAVING',
       router: '/navigate/system/power/energy-saving',
+    });
+  }
+  if (getStoreData('loct', 'powerSourceSwitchSupported')) {
+    tabList.push({ 
+      index: '7',
+      label: 'SYSTEM_POWER_SUPPLY_MODE',
+      router: '/navigate/system/power/psumode',
+      id: 'powerSupplyModeTab',
     });
   }
   if (!powerSupplySupported.value && !powerConverterSupported.value) {
