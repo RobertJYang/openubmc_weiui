@@ -274,6 +274,14 @@ const METRICS_LABEL_MAP: Record<string, string> = {
   'bmc.rpc.client.request': 'TELEMETRY_METRICS_RPC_CLIENT_REQUEST',
   'bmc.persistence.server.request': 'TELEMETRY_METRICS_PERSISTENCE_SERVER_REQUEST',
   'bmc.persistence.flash.io': 'TELEMETRY_METRICS_PERSISTENCE_FLASH_IO',
+  'bmc.broadcast.producer.send': 'TELEMETRY_METRICS_BROADCAST_PRODUCER_SEND',
+  'bmc.system.uptime': 'TELEMETRY_METRICS_SYSTEM_UPTIME',
+  'bmc.system.cpu.usage': 'TELEMETRY_METRICS_SYSTEM_CPU_USAGE',
+  'bmc.system.memory.usage': 'TELEMETRY_METRICS_SYSTEM_MEMORY_USAGE',
+  'bmc.process.cpu.usage': 'TELEMETRY_METRICS_PROCESS_CPU_USAGE',
+  'bmc.process.memory.usage': 'TELEMETRY_METRICS_PROCESS_MEMORY_USAGE',
+  'bmc.system.flash.io': 'TELEMETRY_METRICS_SYSTEM_FLASH_IO',
+  'bmc.system.flash.lifeleft': 'TELEMETRY_METRICS_SYSTEM_FLASH_LIFELEFT',
 };
 
 interface ReceiverItem {
