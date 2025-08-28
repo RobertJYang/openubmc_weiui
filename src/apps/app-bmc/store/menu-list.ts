@@ -105,7 +105,7 @@ const maintanceSecondMenu: Array<ISecondMenu> = [
   },
   {
     label: 'COMMON_MAINTANCE_IBMC_LOG',
-    router: '/navigate/maintenance/ibmc-logs',
+    router: '/navigate/maintenance/bmc-logs',
     iconClass: 'icon-ibmcLog',
     id: MaintanceId.IbmcLog,
     navId: 'secMainIbmcLog',

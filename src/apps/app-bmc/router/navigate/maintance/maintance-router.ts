@@ -38,9 +38,9 @@ const managerRoutes: Array<RouteRecordRaw> = [
     component: () => import('@/pages/Maintance/Systemlog/Systemlog.vue'),
   },
   {
-    path: '/navigate/maintenance/ibmc-logs',
+    path: '/navigate/maintenance/bmc-logs',
     component: () => import('@/pages/Maintance/Ibmclog.vue'),
-    redirect: '/navigate/maintenance/ibmc-logs/operation',
+    redirect: '/navigate/maintenance/bmc-logs/operation',
     children: ibmcRoutes,
   },
   {

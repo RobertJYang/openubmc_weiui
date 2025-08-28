@@ -154,16 +154,16 @@ const routeList = {
   '/navigate/maintenance/diagnostics': {
     access: ['DiagnosisEnabled'],
   },
-  '/navigate/maintenance/ibmc-logs': {
+  '/navigate/maintenance/bmc-logs': {
     access: ['QueryEnabled'],
   },
-  '/navigate/maintenance/ibmc-logs/operation': {
+  '/navigate/maintenance/bmc-logs/operation': {
     access: ['QueryEnabled'],
   },
-  '/navigate/maintenance/ibmc-logs/run': {
+  '/navigate/maintenance/bmc-logs/run': {
     access: ['QueryEnabled'],
   },
-  '/navigate/maintenance/ibmc-logs/security': {
+  '/navigate/maintenance/bmc-logs/security': {
     access: ['QueryEnabled'],
   },
   '/navigate/maintenance/work-records': {

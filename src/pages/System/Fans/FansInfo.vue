@@ -82,7 +82,7 @@ const all = [
   {
     index: '3',
     label: 'SERCURITY_LOG',
-    router: '/navigate/maintenance/ibmc-logs/security',
+    router: '/navigate/maintenance/bmc-logs/security',
     id: 'securityLog',
   },
 ];
