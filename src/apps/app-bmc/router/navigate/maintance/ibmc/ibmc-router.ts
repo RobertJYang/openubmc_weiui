@@ -11,15 +11,15 @@ import { RouteRecordRaw } from 'vue-router';
 
 const ibmcRoutes: Array<RouteRecordRaw> = [
   {
-    path: '/navigate/maintenance/ibmc-logs/operation',
+    path: '/navigate/maintenance/bmc-logs/operation',
     component: () => import('@/pages/Maintance/IbmcPages/OperationLog.vue'),
   },
   {
-    path: '/navigate/maintenance/ibmc-logs/run',
+    path: '/navigate/maintenance/bmc-logs/run',
     component: () => import('@/pages/Maintance/IbmcPages/RunLog.vue'),
   },
   {
-    path: '/navigate/maintenance/ibmc-logs/security',
+    path: '/navigate/maintenance/bmc-logs/security',
     component: () => import('@/pages/Maintance/IbmcPages/SecurityLog.vue'),
   },
 ];

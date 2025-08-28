@@ -19,19 +19,19 @@ const all = [
   {
     index: '1',
     label: 'OPERATE_LOG',
-    router: '/navigate/maintenance/ibmc-logs/operation',
+    router: '/navigate/maintenance/bmc-logs/operation',
     id: 'operationLog',
   },
   {
     index: '2',
     label: 'RUNNING_LOG',
-    router: '/navigate/maintenance/ibmc-logs/run',
+    router: '/navigate/maintenance/bmc-logs/run',
     id: 'runLog',
   },
   {
     index: '3',
     label: 'SERCURITY_LOG',
-    router: '/navigate/maintenance/ibmc-logs/security',
+    router: '/navigate/maintenance/bmc-logs/security',
     id: 'securityLog',
   },
 ];
@@ -39,7 +39,7 @@ const restrict = [
   {
     index: '1',
     label: 'RUNNING_LOG',
-    router: '/navigate/maintenance/ibmc-logs/run',
+    router: '/navigate/maintenance/bmc-logs/run',
     id: 'runLog',
   },
 ];
