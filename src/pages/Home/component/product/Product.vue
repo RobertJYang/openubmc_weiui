@@ -57,6 +57,12 @@ const productinfoArr = [
     hide: multihost.value,
   },
   {
+    id: 'biosDate',
+    label: traduction('HOME_BIOS_DATE'),
+    value: deviceData.BIOSReleaseDate || '--',
+    hide: multihost.value,
+  },
+  {
     id: 'tee',
     label: traduction('HOME_TEEOS_FIRMWARE_VERSION'),
     value: deviceData.TEEOSVersion || '--',

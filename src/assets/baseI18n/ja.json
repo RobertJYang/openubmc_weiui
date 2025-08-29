@@ -662,6 +662,7 @@
   "HOME_HOST_NAME_DETAIL": "ホスト名",
   "HOME_IBMC_VERSION": "{softwareName}ファームウェアバージョン",
   "HOME_BIOS_VERSION": "BIOSファームウェアバージョン",
+  "HOME_BIOS_DATE": "BIOSファームウェアのリリース日",
   "NET_MAC_ADDRESS": "MACアドレス",
   "HOME_GUID_TAG": "GUID",
   "HOME_TEEOS_FIRMWARE_VERSION": "TEE OSファームウェアバージョン",

@@ -985,6 +985,7 @@
   "HOME_HOST_NAME_DETAIL": "Имя хоста",
   "HOME_IBMC_VERSION": "Версия встроенного ПО {softwareName}",
   "HOME_BIOS_VERSION": "Версия встроенного ПО BIOS",
+  "HOME_BIOS_DATE": "Дата выпуска встроенного ПО BIOS",
   "NET_MAC_ADDRESS": "MAC-адрес",
   "HOME_GUID_TAG": "GUID",
   "HOME_TEEOS_FIRMWARE_VERSION": "Версия встроенного ПО TEE OS",

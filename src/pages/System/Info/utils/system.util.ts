@@ -204,6 +204,7 @@ export function getProductData(product: any, store: any): ISystemInfo {
     },
     { label: 'INFO_PRODUCT_NUMBER', id: productId.bomNumber, data: product.PartNumber },
     { label: 'INFO_MAIN_BOARD_BIOS_VERSION', id: productId.biosVersion, data: product.BIOSVersion },
+    { label: 'HOME_BIOS_DATE', id: productId.biosReleaseDate, data: product.BIOSReleaseDate },
     {
       label: 'INFO_MAIN_BOARD_IBMC_VERSION',
       id: productId.ibmcVersion,

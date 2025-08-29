@@ -662,6 +662,7 @@
   "HOME_HOST_NAME_DETAIL": "Nom d'hôte",
   "HOME_IBMC_VERSION": "Version du micrologiciel de l'{softwareName}",
   "HOME_BIOS_VERSION": "Version du micrologiciel du BIOS",
+  "HOME_BIOS_DATE": "Date de publication du firmware du BIOS",
   "NET_MAC_ADDRESS": "Adresse MAC",
   "HOME_GUID_TAG": "GUID",
   "HOME_TEEOS_FIRMWARE_VERSION": "Version du micrologiciel du TEE OS",

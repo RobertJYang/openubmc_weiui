@@ -16,6 +16,7 @@ export enum productId {
   bomNumber = 'bomNumber',
   systemSN = 'systemSN',
   biosVersion = 'biosVersion',
+  biosReleaseDate = 'BIOSReleaseDate',
   ibmcVersion = 'ibmcVersion',
   mainBoot = 'mainBoot',
   backupBoot = 'backupBoot',
