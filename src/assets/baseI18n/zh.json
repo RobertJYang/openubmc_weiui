@@ -993,6 +993,7 @@
   "HOME_HOST_NAME_DETAIL": "主机名",
   "HOME_IBMC_VERSION": "{softwareName}固件版本",
   "HOME_BIOS_VERSION": "BIOS固件版本",
+  "HOME_BIOS_DATE": "BIOS固件发布日期",
   "NET_MAC_ADDRESS": "MAC地址",
   "HOME_GUID_TAG": "全局唯一标识符",
   "HOME_TEEOS_FIRMWARE_VERSION": "TEE OS固件版本",

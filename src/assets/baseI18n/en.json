@@ -625,6 +625,7 @@
   "HOME_HOST_NAME_DETAIL": "Host Name",
   "HOME_IBMC_VERSION": "{softwareName} Firmware Version",
   "HOME_BIOS_VERSION": "BIOS Firmware Version",
+  "HOME_BIOS_DATE": "BIOS Firmware Release Date",
   "NET_MAC_ADDRESS": "MAC Address",
   "HOME_GUID_TAG": "GUID",
   "HOME_TEEOS_FIRMWARE_VERSION": "TEE OS Firmware Version",
