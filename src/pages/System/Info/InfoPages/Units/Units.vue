@@ -16,6 +16,7 @@ const transformLabelList = {
   BasicComputingUnit: traduction('COMPONENTS_BASIC_COMPUTING'),
   AccelerationUnit: traduction('COMPONENTS_ACCELERATOR'),
   PowerSupplyUnit: traduction('COMPONENTS_POWER_SUPPLY'),
+  PowerExtensionUnit: traduction('COMPONENTS_POWER_EXTENSION'),
 };
 
 getUnitsBoards().then((res: any) => {
@@ -104,7 +105,7 @@ function tabCheck(index: number) {
     background: var(--o-border-color-base);
     border-radius: 2px;
     margin-top: 8px;
-    max-width: 222px;
+    max-width: 242px;
     border: none;
     &:hover {
       background: var(--o-color-primary-secondary);

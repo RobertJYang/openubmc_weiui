@@ -90,6 +90,7 @@ const hddVersion = ref<any[]>([]);
 const cpuVersion = ref<any[]>([]);
 const expVersion = ref<any[]>([]);
 const fanVersion = ref<any[]>([]);
+const peuVersion = ref<any[]>([]);
 const nicVersion = ref<any[]>([]);
 const powerVersion = ref<any[]>([]);
 const sdiVersion = ref<any[]>([]);
@@ -226,6 +227,7 @@ watch(
     cpuVersion.value = getVersionList(props.versionList, 'CpuBoard');
     expVersion.value = getVersionList(props.versionList, 'ExpBoard');
     fanVersion.value = getVersionList(props.versionList, 'FanBoard');
+    peuVersion.value = getVersionList(props.versionList, 'PeuBoard');
     nicVersion.value = getVersionList(props.versionList, 'NIC');
     powerVersion.value = getVersionList(props.versionList, 'Power');
     sdiVersion.value = getVersionList(props.versionList, 'SDI');
@@ -267,6 +269,7 @@ watch(
         <VersionCard :title="$t('IBMC_VERSION_FAN_BOARD')" :version-list="fanVersion" />
         <VersionCard :title="$t('IBMC_VERSION_NIC')" :version-list="nicVersion" />
         <VersionCard :title="$t('IBMC_VERSION_POWER')" :version-list="powerVersion" />
+        <VersionCard :title="$t('IBMC_VERSION_PEU')" :version-list="peuVersion" />
         <VersionCard :title="$t('IBMC_VERSION_SDI')" :version-list="sdiVersion" />
         <VersionCard :title="$t('IBMC_VERSION_LCN')" :version-list="lcnVersion" />
       </div>
