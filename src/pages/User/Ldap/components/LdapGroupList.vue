@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ILdap, ILdapUserGroup } from '@/model/Users/ldap-interface';
 import { ref, PropType, reactive, computed, nextTick, provide } from 'vue';
-import { getRuleText } from '@/utils/utils';
+import { deepClone, getRuleText } from '@/utils/utils';
 import { saveLdapGroup } from '../services/ldap.service';
 import { SecondAuthorityFail } from '../../models/model';
 import { getStoreData, loading, showSuccessMessage } from '@/utils/composition';
@@ -124,7 +124,7 @@ function closeHalfModal() {
 // 点确定删除LDAP组用户
 function closeModal(res: { reason: boolean; password: string }) {
   if (res.reason) {
-    const param = { LdapGroup: [] };
+    const param: any = { LdapGroup: [] };
     let position = 0;
     props.data.LdapGroup.forEach((item, index) => {
       if (openRow.ID === item.ID) {
@@ -132,8 +132,14 @@ function closeModal(res: { reason: boolean; password: string }) {
       }
     });
     while (position > 0) {
-      param.LdapGroup.push({} as never);
       position--;
+      const originalData = deepClone(props.data.LdapGroup[position]);
+      if (originalData.Name === '') {
+        continue;
+      }
+      delete originalData.ID;
+      delete originalData.RoleLabel;
+      param.LdapGroup.push({ ...originalData });
     }
     param.LdapGroup.push({ Name: '' } as never);
     loading(true);
