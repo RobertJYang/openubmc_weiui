@@ -37,7 +37,7 @@ const dialogConfig = reactive({
   content: '',
 });
 
-const rootKeys = ['NetCard', 'FCCard', 'Team', 'Bridge'];
+const rootKeys = ['NetCard', 'FCCard', 'Team', 'Bridge', 'IBCard'];
 const treeData: Ref<Array<INetData>> = ref([]);
 
 let showComponent = shallowRef();
@@ -224,6 +224,8 @@ function initData(data: any) {
   for (const key in data) {
     if (key === 'NetCard' && data[key].length > 0 && rootKeys.includes(key)) {
       // 因为卡的名称可能存在重复的，可能导致多个卡同时处于选择状态，所以这里使用唯一的id属性，而不是name来作为currentNodeKey
+      const ibCardData = data.NetCard.filter((card: any) => card.NetDevFuncCapabilities === 32);
+      data.NetCard = data.NetCard.filter((card: any) => !ibCardData.includes(card));
       arr.push({
         type: 'root',
         key: 'NetCard',
@@ -232,6 +234,23 @@ function initData(data: any) {
         children: getNetCardData(data, key),
       });
       netCardData = getNetCardData(data, key);
+      if (ibCardData.length > 0) {
+        arr.push({
+          type: 'root',
+          key: 'IBCard',
+          name: 'IBCard',
+          id: 'IBCard',
+          children: ibCardData.map((item: any, index: number) => {
+            return {
+              type: 'leaf',
+              key: 'IBCard',
+              name: item.CardName || item.Name,
+              adapterId: item.AdapterId,
+              id: `IBCard_${index}`,
+            };
+          }),
+        });
+      }
     } else if (rootKeys.includes(key) && data[key]?.length > 0) {
       arr.push({
         type: 'root',
