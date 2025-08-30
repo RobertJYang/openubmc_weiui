@@ -330,7 +330,7 @@ function resolveSecondAuthFailed(errorId: string | undefined) {
 
 // 根据当前row的位置，填充空对象
 function fillEmptyData() {
-  const arr: never[] = [];
+  const arr: any[] = [];
   let position = 0;
   props.data.LdapGroup.forEach((item: any, index: number) => {
     if (item.ID === ldapData?.row?.ID) {
@@ -338,8 +338,14 @@ function fillEmptyData() {
     }
   });
   while (position > 0) {
-    arr.push({} as never);
     position--;
+    const originalData = deepClone(props.data.LdapGroup[position]);
+    if (originalData.Name === '') {
+      continue;
+    }
+    delete originalData.ID;
+    delete originalData.RoleLabel;
+    arr.push({ ...originalData });
   }
   return arr;
 }
