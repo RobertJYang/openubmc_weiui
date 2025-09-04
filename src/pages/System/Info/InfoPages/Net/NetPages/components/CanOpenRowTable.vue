@@ -38,6 +38,8 @@ const linkStatus = {
   'N/A': '--',
   Connected: traduction('NET_CONNECT'),
   Disconnected: traduction('NET_DISCONNECT'),
+  Down: traduction('NET_DISCONNECT'),
+  Up: traduction('NET_CONNECT'),
 };
 
 function expandChange(row: any, expandedRows: any[]) {
@@ -75,19 +77,20 @@ function expandChange(row: any, expandedRows: any[]) {
         <template #default="scope">
           <span v-if="item.key === 'PhysicalPortNumber'" :id="'port' + scope.$index">{{ scope.row[item.key] }}</span>
           <div v-else-if="item.key === 'LinkStatus'">
-            <span v-if="scope.row[item.key] === 'N/A'">{{ linkStatus[scope.row[item.key]] }}</span>
+            <span v-if="scope.row[item.key] === 'N/A' || scope.row[item.key] === null">{{ linkStatus[scope.row[item.key]] || '--' }}</span>
+            <el-tooltip v-else placement="top" :content="linkStatus[scope.row[item.key]] || scope.row[item.key]">
             <el-tag
-              v-else
               :id="'status' + scope.$index"
               size="small"
               :type="
-                scope.row[item.key] === 'Connected' || scope.row[item.key] === 'LinkUp'
+                ['Connected', 'LinkUp', 'Up'].includes(scope.row[item.key])
                   ? 'success'
                   : 'info'
               "
             >
-              {{ linkStatus[scope.row[item.key]] }}
+              {{ linkStatus[scope.row[item.key]] || scope.row[item.key] }}
             </el-tag>
+            </el-tooltip>
           </div>
           <span 
             v-else-if="item.key==='InterfaceType'" 
