@@ -31,6 +31,7 @@ export default {
   EUROPE_JERSEY: 'Jersey',
   EUROPE_KALININGRAD: 'Kaliningrad',
   EUROPE_KIEV: 'Kiev',
+  EUROPE_KYIV: 'Kyiv',
   EUROPE_KIROV: 'Kirov',
   EUROPE_LISBON: 'Lisbon',
   EUROPE_LJUBLJANA: 'Ljubljana',
