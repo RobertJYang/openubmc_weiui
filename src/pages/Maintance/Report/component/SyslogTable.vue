@@ -323,14 +323,8 @@ function checkDomin(value: any, callback: (error?: Error) => void) {
 
 // 表单校验发生时 - 控制保存按钮状态 state:校验结果
 function validateAction(row: any) {
-  if (protocolType.value === 'TLS') {
-    row.canSave =
-      rangeVerification(formRules.port, row.port, () => {}) &&
-      checkDomin(row.serviceAddr, () => {});
-  } else {
-    row.canSave =
-      rangeVerification(formRules.port, row.port, () => {}) && checkIp(row.serviceAddr, () => {});
-  }
+  row.canSave =
+    rangeVerification(formRules.port, row.port, () => {}) && checkIp(row.serviceAddr, () => {});
   const action = (key: any, value: boolean) => {
     validateResult[key] = value;
     nextTick(() => {
@@ -398,8 +392,7 @@ watch(
   () => props.data,
   val => {
     protocolType.value = val[0].type;
-    formRules.serviceAddr =
-      protocolType.value === 'TLS' ? DomainValidators.domin() : DomainValidators.ipv46AndDomin();
+    formRules.serviceAddr = DomainValidators.ipv46AndDomin();
     val.map((item: any) => {
       popoverVisible.serviceAddr[item.num] = false;
       popoverVisible.port[item.num] = false;

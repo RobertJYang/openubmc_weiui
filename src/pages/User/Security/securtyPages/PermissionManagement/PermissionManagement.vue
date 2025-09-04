@@ -272,7 +272,9 @@ function action(item: any, state: boolean, index: number, type?: Exclude<ActionT
     submitForm();
   } else {
     saveIndex = index;
-    delDialog.value.show();
+    if (type === 'delete') {
+      delDialog.value.show();
+    }
   }
 }
 

@@ -101,6 +101,11 @@ export default [
     value: 'Europe/Kiev',
   },
   {
+    content: 'EUROPE_KYIV',
+    value: 'Europe/Kyiv',
+    relatedContent: 'EUROPE_KIEV',
+  },
+  {
     content: 'EUROPE_KIROV',
     value: 'Europe/Kirov',
   },

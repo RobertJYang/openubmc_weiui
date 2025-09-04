@@ -446,7 +446,12 @@ function back() {
               <span v-if="scope.row[item.content] === 'ResetBMC'">
                 {{ traduction('IBMC_REST_IBMC', { softwareName: store.state.loct.sn }) }}
               </span>
-              <span v-else>{{ $t('UPDATE_POWER_OFF') }}</span>
+              <span v-else-if="scope.row[item.content] === 'PowerOff'">
+                {{ $t('UPDATE_POWER_OFF') }}
+              </span>
+              <span v-else-if="scope.row[item.content] === 'ACCycle'">
+                {{ $t('IBMC_AC_CYCLE', { softwareName: store.state.loct.sn }) }}
+              </span>
             </div>
             <span v-else :id="item.content + scope.row.id" :class="item.content">
               {{ scope.row[item.content] }}
