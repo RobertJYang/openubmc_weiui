@@ -11,6 +11,7 @@ import { forbidGuard } from '@/apps/app-bmc/guard/forbid.guard';
 import { spGuard } from '@/apps/app-bmc/guard/sp.guard';
 import { ibmaGuard } from '@/apps/app-bmc/guard/ibma.guard';
 import { licenseGuard } from '@/apps/app-bmc/guard/license.guard';
+import { langGuard } from '@/apps/app-bmc/guard/lang.guard';
 import { RouteRecordRaw } from 'vue-router';
 import spRoutes from './sp/sp.router';
 import { ibmcManageMentSecondMenu } from '@/apps/app-bmc/store/menu-list';
@@ -35,6 +36,7 @@ const managerRoutes: Array<RouteRecordRaw> = [
   {
     path: ibmcManageMentSecondMenu[4].router,
     component: () => import('@/pages/Manager/Language/Language.vue'),
+    beforeEnter: [langGuard],
   },
   {
     path: ibmcManageMentSecondMenu[5].router,
