@@ -121,14 +121,22 @@ export function protocolEnabledEN(mode: any, networkPortType: any, networkConfig
     },
   };
   if (mode.value === 'Fixed') {
-    // 固定模式 则只能选择一种模式，那种模式被选中，则传哪个模式的参数
-    const type = networkPortType.Type;
-    const portNumber = getPortNumber(type, networkConfigObj);
-
-    queryParams.NetworkPort.ManagementNetworkPort = {
-      Type: type,
-      PortNumber: portNumber,
-    };
+    const {
+      dedicatedPort,
+      aggregationPort,
+      lomPort,
+      flexIOPort,
+      externalPCIePort,
+      ocpPort,
+      ocpPort2,
+    } = getAutomaticData(networkConfigObj);
+    (queryParams.NetworkPort.Members as any).Dedicated = dedicatedPort;
+    (queryParams.NetworkPort.Members as any).Aggregation = aggregationPort;
+    (queryParams.NetworkPort.Members as any).LOM = lomPort;
+    (queryParams.NetworkPort.Members as any).FlexIO = flexIOPort;
+    (queryParams.NetworkPort.Members as any).ExternalPCIe = externalPCIePort;
+    (queryParams.NetworkPort.Members as any).OCP = ocpPort;
+    (queryParams.NetworkPort.Members as any).OCP2 = ocpPort2;
     (queryParams.NetworkPort as any).Mode = mode.value;
   } else if (mode.value === 'Automatic') {
     const {

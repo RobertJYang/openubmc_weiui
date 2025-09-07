@@ -20,12 +20,41 @@ export function initNetworkData(data: any) {
   if (data.LLDP) {
     Object.assign(lldpData, lldpDataDetails(data));
   }
+  let tempD = [];
+  if (data.NetworkPort.MultiEthernetInterfaceSupported) {
+    let tempA = data.NetworkPort.ManagementNetworkPorts;
+    let tempB = data.NetworkPort.EthernetInterfaceGroups.map((ele: any) => {
+      return networkProtocolDetails(ele);
+    });
+    let tempC = data.NetworkPort.EthernetInterfaceGroups.map((ele: any) => {
+      return networkVlanDetails(ele);
+    });
+    tempD = tempA.map((itemA: any, idx: any) => (
+      {
+        multiSupported: data.NetworkPort.MultiEthernetInterfaceSupported,
+        title: itemA,
+        MACddress: data.NetworkPort.EthernetInterfaceGroups[idx].PermanentMACaddress,
+        networkProtocol: tempB[idx],
+        networkVlan: tempC[idx],
+      }
+    ));
+  } else {
+    let tempA = data.NetworkPort.ManagementNetworkPort;
+    let tempB = networkProtocolDetails(data);
+    let tempC = networkVlanDetails(data);
+    tempD = {
+      multiSupported: data.NetworkPort.MultiEthernetInterfaceSupported,
+      title: tempA,
+      networkProtocol: tempB,
+      networkVlan: tempC,
+    };
+  }
   return {
     networkPort: portDetails(data),
     networkProtocol: networkProtocolDetails(data),
     networkDns: networkDnsDetails(data),
     networkLldp: lldpData,
-    networkVlan: networkVlanDetails(data),
+    networkVlan: tempD,
     dedicatedVlan: networkDedicatedVLANDetails(data),
   };
 }
@@ -156,6 +185,7 @@ function initDedicated4(managerPort: any, data: any) {
   const status = protDedicated.LinkStatus || 'Disconnected';
   const oRadio = {
     key: protDedicated.PortName,
+    netName: protDedicated.PortName,
     Type: 'Dedicated',
     id: protDedicated.PortNumber,
     status,
@@ -163,6 +193,7 @@ function initDedicated4(managerPort: any, data: any) {
   };
   const oCheckbox = {
     title: protDedicated.PortName,
+    netName: protDedicated.PortName,
     checked: protDedicated.AdaptiveFlag,
     Type: 'Dedicated',
     id: protDedicated.PortNumber,
@@ -189,6 +220,7 @@ function initDedicated1(managerPort: any, data: any) {
     const status = initOriginalData(item.LinkStatus, 'Disconnected');
     const oRadio = {
       key: `Port${item.PortNumber}`,
+      netName: item.PortName,
       Type: 'Dedicated',
       id: item.PortNumber,
       status: status,
@@ -197,6 +229,7 @@ function initDedicated1(managerPort: any, data: any) {
 
     const oCheckbox = {
       title: `Port${item.PortNumber}`,
+      netName: item.PortName,
       checked: item.AdaptiveFlag,
       Type: 'Dedicated',
       id: item.PortNumber,
@@ -267,6 +300,7 @@ function initAggregation(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'Aggregation',
         id: item.PortNumber,
         status: status,
@@ -275,6 +309,7 @@ function initAggregation(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'Aggregation',
         id: item.PortNumber,
@@ -319,6 +354,7 @@ function initLom(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'LOM',
         id: item.PortNumber,
         status: status,
@@ -327,6 +363,7 @@ function initLom(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'LOM',
         id: item.PortNumber,
@@ -371,6 +408,7 @@ function initFlexIO(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'FlexIO',
         id: item.PortNumber,
         status: status,
@@ -379,6 +417,7 @@ function initFlexIO(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'FlexIO',
         id: item.PortNumber,
@@ -422,6 +461,7 @@ function initExternalPCIe(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'ExternalPCIe',
         id: item.PortNumber,
         status: status,
@@ -430,6 +470,7 @@ function initExternalPCIe(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'ExternalPCIe',
         id: item.PortNumber,
@@ -474,6 +515,7 @@ function initOcp(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'OCP',
         id: item.PortNumber,
         status: status,
@@ -482,6 +524,7 @@ function initOcp(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'OCP',
         id: item.PortNumber,
@@ -516,6 +559,7 @@ function initOcp2(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'OCP2',
         id: item.PortNumber,
         status: status,
@@ -524,6 +568,7 @@ function initOcp2(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'OCP2',
         id: item.PortNumber,
@@ -593,6 +638,7 @@ export function portDetails(networkeData: any) {
   initOcp2(managerPort, data);
   data.schemaRadio = networkeData.NetworkPort.Mode;
   data.networkPortType = networkeData.NetworkPort.ManagementNetworkPort;
+  data.MultiEthernetInterfaceSupported = networkeData.NetworkPort.ManagementNetworkPort;
   return data;
 }
 

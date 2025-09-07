@@ -10,7 +10,7 @@
 from conanbase import ConanBase
 import os
 
-required_conan_version = ">=1.42.0"
+
 
 
 def build_ldap_enabled_configure():
