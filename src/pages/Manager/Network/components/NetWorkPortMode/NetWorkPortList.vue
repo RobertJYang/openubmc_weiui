@@ -72,6 +72,18 @@ const props = defineProps({
     },
     required: false,
   },
+  disabledPort: {
+    type: Array,
+    default: () => {
+      return [];
+    },
+    required: true,
+  },
+  multiSupported: {
+    type: Boolean,
+    default: false,
+    required: true,
+  },
 });
 
 const emits = defineEmits(['setSaveBtnState', 'networkInternetChange']);
@@ -94,18 +106,28 @@ function setSaveBtnState() {
 function networkInternetChange(item: any, value: string) {
   emits('networkInternetChange', { checkRadioItem: item, value });
 }
+const isDisabled: any = ref([]);
+watch(
+  () => props.disabledPort,
+  (val: any) => {
+    isDisabled.value = props.disabledPort.map((item: any) => item.type);
+  },
+  {
+    deep: true,
+  }
+);
 </script>
 
 <template>
   <!-- 固定设置 -->
   <div v-show="mode === 'Fixed'" class="td value">
-    <div class="checks">
+    <div v-if="!multiSupported" class="checks">
       <el-radio
         v-for="(item, index) in data.option"
         :key="index"
         v-model="showFixedValue"
         v-addId.radio="fixedItemId + item.id"
-        :disabled="item.disabled || !permission || lock"
+        :disabled="item.disabled || !permission || lock || isDisabled.includes(item.Type)"
         :label="item.id"
         size="large"
         @change="networkInternetChange(item, $event)"
@@ -120,6 +142,29 @@ function networkInternetChange(item: any, value: string) {
         <span v-else-if="item.status === 'Connected'" class="circle bg1"></span>
         <span v-else-if="item.status === 'Disconnected'" class="circle bg2"></span>
       </el-radio>
+    </div>
+    <div v-else>
+      <div v-if="data.Type === 'Dedicated'" class="checks">
+      <el-checkbox
+        v-for="(item, index) in data.checkList"
+        :key="index"
+        v-model="item.checked"
+        v-addId.checkbox="automaticItemId + item.id"
+        :disabled="item.disabled || !permission || lock || isDisabled.includes(item.Type)"
+        size="large"
+        @change="setSaveBtnState"
+      >
+        <span class="item-title">{{ item.title }}</span>
+        <el-icon
+          v-if="item.status === 'Connected' && baseNetPort.Type === item.Type && baseNetPort.PortNumber === item.id"
+          class="success-icon"
+        >
+          <IconSuccess />
+        </el-icon>
+        <span v-else-if="item.status === 'Connected'" class="circle bg1"></span>
+        <span v-else-if="item.status === 'Disconnected'" class="circle bg2"></span>
+      </el-checkbox>
+    </div>
     </div>
   </div>
 
