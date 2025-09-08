@@ -30,10 +30,15 @@ const props = defineProps({
     default: false,
     required: false,
   },
-  isNCSI: {
-    type: Boolean,
-    default: true,
+  address: {
+    type: String,
+    default: '',
     required: false,
+  },
+  multiSupported: {
+    type: Boolean,
+    default: false,
+    required: true,
   },
 });
 
@@ -133,14 +138,15 @@ function setSaveBtnState() {
 
 // 保存
 function vlanButton() {
-  if (props.isNCSI) {
-    queryParams = { NcsiVLAN: {} };
+  if (props.multiSupported) {
+    queryParams = { VLAN: {}, PermanentMACAddress: '' };
     if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
-      queryParams.NcsiVLAN['Enabled'] = netVlanForm.vlanEnable;
+      queryParams.VLAN['Enabled'] = netVlanForm.vlanEnable;
     }
     if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
-      queryParams.NcsiVLAN['VLANId'] = Number(netVlanForm.vlanId);
+      queryParams.VLAN['VLANId'] = Number(netVlanForm.vlanId);
     }
+    queryParams.PermanentMACAddress = props.address;
   } else {
     queryParams = { DedicatedVLAN: {} };
     if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
@@ -164,26 +170,6 @@ function vlanButton() {
     });
 }
 
-// 获取标题————getVlanTitle
-function getVlanTitle(res: any) {
-  if (props.isNCSI) {
-    switch (res) {
-      case 'IBMC':
-        vlanTitle.value = traduction('IBMC_VLAN');
-        break;
-      case 'IRM':
-        vlanTitle.value = traduction('IRM_VLAN');
-        break;
-      case 'EMM':
-        break;
-      default:
-        break;
-    }
-  } else {
-    vlanTitle.value = 'Dedicated VLAN';
-  }
-}
-
 // 数据初始化
 function vlanInit(vlanData: any) {
   validateResult = {};
@@ -199,8 +185,6 @@ function vlanInit(vlanData: any) {
   preVlanData = deepClone(vlanData);
   // 初始化展示数据
   Object.assign(netVlanForm, deepClone(vlanData));
-
-  getVlanTitle(productType.value);
 
   // 设置保存按钮和vlanId的状态
   saveBtnState.value = true;
@@ -243,8 +227,8 @@ vlanInit(props.data);
 
 <template>
   <!-- 内容区 -->
-  <div :id="isNCSI ? 'netwotkVlan' : 'dedicatedVlan'" class="box">
-    <div class="part-title">{{ vlanTitle }}</div>
+  <div class="box">
+    <div class="part-title">{{ $t('IBMC_IP_CONFIG') }}</div>
     <el-form
       ref="ruleFormRef"
       :rules="rules"
@@ -257,7 +241,6 @@ vlanInit(props.data);
       <!-- VLAN使能 -->
       <el-form-item :label="$t('IBMC_IP_ADDRESS08')" class="switch-item network-page-label">
         <el-switch
-          :id="isNCSI ? 'networkVlanEnable' : 'dedicatedVlanEnable'"
           v-model="netVlanForm.vlanEnable"
           :disabled="!permission || lock"
           @change="vlanEnableChange"
@@ -314,10 +297,10 @@ vlanInit(props.data);
 </template>
 
 <style lang="scss" scoped>
-#netwotkVlan,#dedicatedVlan {
+.box {
   margin-top: 8px;
-  padding: 24px;
-  background-color: var(--o-bg-color-base);
+  padding: 16px;
+  border: 1px solid #dfe5ef;
   border-radius: 4px;
   :deep(.have-right-text-item) {
     .el-form-item__content {
