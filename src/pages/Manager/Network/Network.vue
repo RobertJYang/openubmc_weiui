@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import useStore from '@/stores';
-import { reactive, computed, nextTick, ref } from 'vue';
+import { reactive, computed, nextTick } from 'vue';
 import { traduction } from '@/utils/language';
 import { showElMessage } from '@/utils/utils';
 import { getNetWorkData } from './network.server';
@@ -33,17 +33,7 @@ const networkDns: any = reactive({});
 const networkVlan: any = reactive({});
 const dedicatedVlan: any = reactive({});
 const networkLldp: any = reactive({});
-const multiSupported = ref(false);
-let networkData: any = reactive([]);
-const networkPortMap: any = {
-  Dedicated: traduction('IBMC_DEDICATED_NETWORK'),
-  Aggregation:traduction('IBMC_DEDICATED_NETWORK01'),
-  LOM:traduction('IBMC_DEDICATED_NETWORK02'),
-  FlexIO:traduction('IBMC_DEDICATED_NETWORK03'),
-  ExternalPCIe: traduction('IBMC_DEDICATED_NETWORK04'),
-  OCP: traduction('IBMC_DEDICATED_NETWORK05'),
-  OCP2:traduction('IBMC_DEDICATED_NETWORK06'),
-};
+
 // 设置网口模式、网络协议、DNS、VLAN、LLDP的label的宽度相同，取其中的最大值
 function initLabelWidth() {
   const list: any = document.querySelectorAll('.network-page-label');
@@ -78,8 +68,6 @@ function initShowData(data: any) {
   Object.assign(networkVlan, showData.networkVlan);
   Object.assign(dedicatedVlan, showData.dedicatedVlan);
   Object.assign(networkLldp, showData.networkLldp);
-  networkData = networkData.concat(showData.networkData);
-  multiSupported.value = networkData[0].multiSupported;
 }
 
 // 获取数据
@@ -129,39 +117,39 @@ getData();
         @init-show-data="initShowData"
       />
 
-      <div v-for="(item, index) in networkData" :key="index" class="net-configs">
-        <div class="net-config">
-          <span class="net-title">{{ networkPortMap[item?.title?.Type] }}</span>
-          <el-tag class="ml-8" effect="dark" type="info" :round="true">
-            {{ item?.title?.PortName }}
-          </el-tag>
-        </div>
-        <!-- 网络协议 -->
-        <NetworkProtocols
-          :data="item?.networkProtocol"
-          :permission="permission"
-          :lock="isSystemLock"
-          :address="item?.MACaddress"
-          :multi-supported="multiSupported"
-          @init-show-data="initShowData"
-        />
-        <!-- Vlan配置 -->
-        <Vlan
-          v-if="networkVlan.productTypeVlan"
-          :permission="permission"
-          :lock="isSystemLock"
-          :data="item?.networkVlan"
-          :address="item?.MACaddress"
-          :multi-supported="multiSupported"
-          @init-show-data="initShowData"
-        />
-      </div>
+      <!-- 网络协议 -->
+      <NetworkProtocols
+        :data="networkProtocol"
+        :permission="permission"
+        :lock="isSystemLock"
+        @init-show-data="initShowData"
+      />
 
       <!-- DNS -->
       <Dns
         :data="networkDns"
         :permission="permission"
         :lock="isSystemLock"
+        @init-show-data="initShowData"
+      />
+
+      <!-- Ncsi VLAN -->
+      <Vlan
+        v-if="networkVlan.productTypeVlan"
+        :permission="permission"
+        :lock="isSystemLock"
+        :data="networkVlan"
+        :is-n-c-s-i="true"
+        @init-show-data="initShowData"
+      />
+
+      <!-- Dedicated VLAN -->
+      <Vlan
+        v-if="dedicatedVlan.productTypeVlan"
+        :permission="permission"
+        :lock="isSystemLock"
+        :data="dedicatedVlan"
+        :is-n-c-s-i="false"
         @init-show-data="initShowData"
       />
 
@@ -207,28 +195,6 @@ getData();
 
     .el-form-item__label-wrap {
       margin-right: 0 !important;
-    }
-  }
-  .net-configs {
-    margin-top: 8px;
-    padding: 24px;
-    background-color: var(--o-bg-color-base);
-    .ml-8 {
-      margin-left: 8px;
-    }
-    .net-config {
-      display: flex;
-      align-items: center;
-      margin-bottom: 16px;
-      .net-title {
-        font-size: 16px;
-        line-height: 24px;
-        font-weight: medium;
-        color: #000000;
-      }
-      .el-tag.is-round {
-        border-radius: 20px !important;
-      }
     }
   }
 }

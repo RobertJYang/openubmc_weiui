@@ -35,11 +35,6 @@ const props = defineProps({
     default: false,
     required: false,
   },
-  multiSupported: {
-    type: Boolean,
-    default: false,
-    required: true,
-  },
 });
 
 const emits = defineEmits(['initShowData']);
@@ -63,7 +58,6 @@ let baseNetPort: any = reactive({
   PortNumber: null,
 });
 
-let mulBaseNetPort: any = reactive([]);
 // 初始化的时候保存的数据，方便进行保存按钮的状态判断
 let backDedicatedCheckbox: any[] = [];
 let backAggregationCheckbox: any[] = [];
@@ -77,78 +71,54 @@ let backOcpCheckbox2: any[] = [];
 let networkConfigObj = reactive({
   // 专用网口
   dedicatedInternetAc: {
-    Type: 'Dedicated',
-    title: traduction('IBMC_DEDICATED_NETWORK'),
     option: [],
     value: '',
     disabledNum: null,
     checkList: [],
   },
   onboardInternetAc: {
-    Type: 'Aggregation',
-    title: traduction('IBMC_DEDICATED_NETWORK01'),
     option: [],
     value: '',
     disabledNum: null,
     checkList: [],
   },
   extendInternetAc: {
-    Type: 'LOM',
-    title: traduction('IBMC_DEDICATED_NETWORK02'),
     option: [],
     value: '',
     disabledNum: null,
     checkList: [],
   },
   extendInternetAc2: {
-    Type: 'FlexIO',
-    title: traduction('IBMC_DEDICATED_NETWORK03'),
     option: [],
     value: '',
     disabledNum: null,
     checkList: [],
   },
   pcieInternetAc: {
-    Type: 'ExternalPEIe',
-    title: traduction('IBMC_DEDICATED_NETWORK04'),
     option: [],
     value: '',
     disabledNum: null,
     checkList: [],
   },
   ocpInternetAc: {
-    Type: 'OCP',
-    title: traduction('IBMC_DEDICATED_NETWORK05'),
     option: [],
     value: '',
     disabledNum: null,
     checkList: [],
   },
   ocpInternetAc2: {
-    Type: 'OCP2',
-    title: traduction('IBMC_DEDICATED_NETWORK06'),
     option: [],
     value: '',
     disabledNum: null,
     checkList: [],
   },
 });
-const networkPortMap: any = {
-  Dedicated: traduction('IBMC_DEDICATED_NETWORK'),
-  Aggregation: traduction('IBMC_DEDICATED_NETWORK'),
-  LOM: traduction('IBMC_DEDICATED_NETWORK'),
-  FlexIO: traduction('IBMC_DEDICATED_NETWORK'),
-  ExternalPEIe: traduction('IBMC_DEDICATED_NETWORK'),
-  OCP: traduction('IBMC_DEDICATED_NETWORK'),
-  OCP2: traduction('IBMC_DEDICATED_NETWORK'),
-};
+
 let networkPortType = reactive({
   Type: '',
   PortNumber: '',
 });
-let mulNetworkPortType = reactive([]);
-// 禁用端口
-let disabledPortType = reactive([]);
+
 let portParams = {};
 
 function clearOcpInternetAc() {
@@ -274,27 +244,15 @@ function portInit(networkPort: any) {
 
   // Radio 根据接口的管理网口字段，来选中固定设置具体的网口和端口
   const relationRadio = getRelationRadio(networkPort);
-  if (props.multiSupported) {
-    networkPortType.forEach(item => {
-      const type = item.Type;
-      const PortNumber = item.PortNumber;
-      if (relationRadio[type] && relationRadio[type].origin) {
-        const found = relationRadio[type].origin.find(obj => obj.id === PortNumber);
-        if (found) {
-          relationRadio[type].target.value = PortNumber;
+
+  if (baseNetPort.Type) {
+    const tarRadio: any = relationRadio[baseNetPort.Type] || {};
+    if (tarRadio.origin) {
+      tarRadio.origin.forEach((itemData: any) => {
+        if (itemData.id === baseNetPort.PortNumber) {
+          tarRadio.target.value = itemData.id;
         }
-      }
-    });
-  } else {
-    if (baseNetPort.Type) {
-      const tarRadio: any = relationRadio[baseNetPort.Type] || {};
-      if (tarRadio.origin) {
-        tarRadio.origin.forEach((itemData: any) => {
-          if (itemData.id === baseNetPort.PortNumber) {
-            tarRadio.target.value = itemData.id;
-          }
-        });
-      }
+      });
     }
   }
 
@@ -303,105 +261,20 @@ function portInit(networkPort: any) {
 
 portInit(deepClone(props.data));
 
-// 取消选择
-function deSelect(Type: string) {
-  baseNetPort = baseNetPort.filter((item: any) => item.Type !== Type);
-  disabledPortType = [];
-  switch (Type) {
-    case 'Aggregation':
-      networkConfigObj.onboardInternetAc.value = '';
-      break;
-    case 'LOM':
-      networkConfigObj.extendInternetAc.value = '';
-      break;
-    case 'FlexIO':
-      networkConfigObj.extendInternetAc2.value = '';
-      break;
-    case 'ExternalPEIe':
-      networkConfigObj.pcieInternetAc.value = '';
-      break;
-    case 'OCP':
-      networkConfigObj.ocpInternetAc.value = '';
-      break;
-    case 'OCP2':
-      networkConfigObj.ocpInternetAc2.value = '';
-      break;
-    default:
-      break;
-  }
-  setSaveBtnState();
-}
-
-// 已启用网口，每次只能修改一个
-function checkOnlyOneModified(curArr: any, originArr: any) {
-  const len = curArr.length;
-  if (len !== originArr.length) {
-    return;
-  }
-  let diffIdx = -1;
-  for (let i = 0; i < curArr.length; i++) {
-    if (curArr[i].Type === originArr[i].Type && curArr[i].PortNumber !== originArr[i].PortNumber) {
-      diffIdx = i;
-      break;
-    }
-  }
-  if (diffIdx !== -1) {
-    for (let i = 0; i < len; i++) {
-      if (i !== diffIdx) {
-        disabledPortType.push(originArr[i]);
-      }
-    }
-  }
-}
-// 固定设置-多网口时
-function comparePortNumbers(a: any, b: any) {
-  const len = a.length;
-  if (len !== b.length) {
-    return true;
-  }
-  for (let i = 0; i < len; i++) {
-    if (a[i].PortNumber !== b[i].PortNumber) {
-      return true;
-    }
-  }
-  return false;
-}
 // 固定模式-单选框发生change事件
 function networkInternetChange(part: any, data: { checkRadioItem: any; value: string }) {
-  if (!props.multiSupported) {
-    networkConfigObj.dedicatedInternetAc.value = '';
-    networkConfigObj.onboardInternetAc.value = '';
-    networkConfigObj.extendInternetAc.value = '';
-    networkConfigObj.extendInternetAc2.value = '';
-    networkConfigObj.pcieInternetAc.value = '';
-    networkConfigObj.ocpInternetAc.value = '';
-    networkConfigObj.ocpInternetAc2.value = '';
-  }
+  networkConfigObj.dedicatedInternetAc.value = '';
+  networkConfigObj.onboardInternetAc.value = '';
+  networkConfigObj.extendInternetAc.value = '';
+  networkConfigObj.extendInternetAc2.value = '';
+  networkConfigObj.pcieInternetAc.value = '';
+  networkConfigObj.ocpInternetAc.value = '';
+  networkConfigObj.ocpInternetAc2.value = '';
   const { checkRadioItem, value } = data;
   part.value = value;
   // 当前选中的网口模式;
-  if (props.multiSupported) {
-    let portTemp = reactive({
-      PortNumber: data.checkRadioItem.id,
-      PortName: data.checkRadioItem.netName,
-      Type: data.checkRadioItem.Type
-    });
-    // 看当前更改的数据是不是启用网口
-    const isIncluded = baseNetPort.some((t: any) => t.Type === portTemp.Type);
-    if (isIncluded) {
-      baseNetPort.forEach((item: any) => {
-        if (item.Type === portTemp.Type) {
-          item.PortNumber === portTemp.PortNumber;
-        }
-      });
-      checkOnlyOneModified(baseNetPort, networkPortType);
-    } else {
-      baseNetPort = [...baseNetPort, ...[portTemp]];
-    }
-  } else {
-    networkPortType.Type = checkRadioItem.Type;
-    networkPortType.PortNumber = checkRadioItem.id;
-  }
+  networkPortType.Type = checkRadioItem.Type;
+  networkPortType.PortNumber = checkRadioItem.id;
   setSaveBtnState();
 }
 
@@ -415,18 +288,12 @@ function setSaveBtnState() {
   // 其次，当时固定模式时，校验radioList数据是否变化，否则校验checkList值是否变化
   let flag2 = false;
   if (mode.value === 'Fixed') {
-    if (props.multiSupported) {
-      if (comparePortNumbers(baseNetPort, networkPortType)) {
-        flag2 = true;
-      }
-    } else {
-      // 固定模式下的对比是按照，当前选中的
-      if (
-        baseNetPort.Type !== networkPortType.Type ||
-        baseNetPort.PortNumber !== networkPortType.PortNumber
-      ) {
-        flag2 = true;
-      }
+    // 固定模式下的对比是按照，当前选中的
+    if (
+      baseNetPort.Type !== networkPortType.Type ||
+      baseNetPort.PortNumber !== networkPortType.PortNumber
+    ) {
+      flag2 = true;
     }
   } else {
     flag2 = compareArray(backDedicatedCheckbox, networkConfigObj.dedicatedInternetAc.checkList);
@@ -460,7 +327,7 @@ function setSaveBtnState() {
 
 // 点击确认
 function sureSetting() {
-  const queryParams = protocolEnabledEN(mode, networkPortType, networkConfigObj, props.multiSupported);
+  const queryParams = protocolEnabledEN(mode, networkPortType, networkConfigObj);
   globalStoreService.setValue('isLoading', true);
   editNetworkData(queryParams)
     .then(data => {
@@ -552,10 +419,7 @@ function sureSetting() {
             </el-popover>
           </div>
 
-          <div v-if="multiSupported" class="net-tip">
-            <el-alert :title="$t('IBMC_NETWORK_TIP')" class="ml-4" type="info" show-icon />
-          </div>
-          <div v-if="mode" class="table-box" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">
+          <div v-if="mode" class="table-box">
             <!-- 专用网口 -->
             <div
               v-if="
@@ -564,20 +428,16 @@ function sureSetting() {
                   networkConfigObj.dedicatedInternetAc.option.length
               "
               class="tr"
-              :class="multiSupported ? 'mul-support' : 'mul-unsupport'"
             >
-              <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">{{ $t('IBMC_DEDICATED_NETWORK') }}</div>
+              <div class="td key">{{ $t('IBMC_DEDICATED_NETWORK') }}</div>
               <NetWorkPortList
                 :mode="mode"
-                :multi-supported="multiSupported"
                 :data="networkConfigObj.dedicatedInternetAc"
                 :fixed-item-id="'dedicatedRadio'"
                 :automatic-item-id="'dedicatedCheck'"
                 :lock="lock"
                 :permission="permission"
                 :base-net-port="baseNetPort"
-                :mul-base-net-port="mulBaseNetPort"
-                :disabled-port="disabledPortType"
                 @set-save-btn-state="setSaveBtnState"
                 @network-internet-change="
                   networkInternetChange(networkConfigObj.dedicatedInternetAc, $event)
@@ -593,36 +453,16 @@ function sureSetting() {
                   networkConfigObj.onboardInternetAc.option.length
               "
               class="tr"
-              :class="multiSupported ? 'mul-support' : 'mul-unsupport'"
             >
-              <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">{{ $t('IBMC_DEDICATED_NETWORK01') }}
-                <el-tag 
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-4"
-                  type="info"
-                  size="large">
-                  {{$t('IBMC_SHARED')}}
-                </el-tag>
-                <el-button
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-32"
-                  text
-                  @click="deSelect('Aggregation')"
-                >
-                  {{ $('IBMC_CANCLE_CHOOSE') }}
-                </el-button>
-              </div>
+              <div class="td key">{{ $t('IBMC_DEDICATED_NETWORK01') }}</div>
               <NetWorkPortList
                 :mode="mode"
-                :multi-supported="multiSupported"
                 :data="networkConfigObj.onboardInternetAc"
                 :fixed-item-id="'onboardRadio'"
                 :automatic-item-id="'onboardCheck'"
                 :lock="lock"
                 :permission="permission"
                 :base-net-port="baseNetPort"
-                :mul-base-net-port="mulBaseNetPort"
-                :disabled-port="disabledPortType"
                 @set-save-btn-state="setSaveBtnState"
                 @network-internet-change="
                   networkInternetChange(networkConfigObj.onboardInternetAc, $event)
@@ -638,35 +478,15 @@ function sureSetting() {
                   networkConfigObj.extendInternetAc.option.length
               "
               class="tr"
-              :class="multiSupported ? 'mul-support' : 'mul-unsupport'"
             >
-              <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">{{ $t('IBMC_DEDICATED_NETWORK02') }}
-                <el-tag 
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-4"
-                  type="info"
-                  size="large">
-                  {{$t('IBMC_SHARED')}}
-                </el-tag>
-                <el-button
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-32"
-                  text
-                  @click="deSelect('LOM')"
-                >
-                  {{ $('IBMC_CANCLE_CHOOSE') }}
-                </el-button>
-              </div>
+              <div class="td key">{{ $t('IBMC_DEDICATED_NETWORK02') }}</div>
               <NetWorkPortList
                 :mode="mode"
-                :multi-supported="multiSupported"
                 :data="networkConfigObj.extendInternetAc"
                 :fixed-item-id="'extendRadio'"
                 :automatic-item-id="'extendCheck'"
                 :lock="lock"
                 :permission="permission"
-                :mul-base-net-port="mulBaseNetPort"
-                :disabled-port="disabledPortType"
                 :base-net-port="baseNetPort"
                 @set-save-btn-state="setSaveBtnState"
                 @network-internet-change="
@@ -683,36 +503,15 @@ function sureSetting() {
                   networkConfigObj.extendInternetAc2.option.length
               "
               class="tr"
-              :class="multiSupported ? 'mul-support' : 'mul-unsupport'"
             >
-              <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">
-                {{ $t('IBMC_DEDICATED_NETWORK03') }}
-                <el-tag 
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-4"
-                  type="info"
-                  size="large">
-                  {{$t('IBMC_SHARED')}}
-                </el-tag>
-                <el-button
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-32"
-                  text
-                  @click="deSelect('LOM')"
-                >
-                  {{ $('IBMC_CANCLE_CHOOSE') }}
-                </el-button>
-              </div>
+              <div class="td key">{{ $t('IBMC_DEDICATED_NETWORK03') }}</div>
               <NetWorkPortList
                 :mode="mode"
-                :multi-supported="multiSupported"
                 :data="networkConfigObj.extendInternetAc2"
                 :fixed-item-id="'extendAcRadio'"
                 :automatic-item-id="'extendAcCheck'"
                 :lock="lock"
                 :permission="permission"
-                :mul-base-net-port="mulBaseNetPort"
-                :disabled-port="disabledPortType"
                 :base-net-port="baseNetPort"
                 @set-save-btn-state="setSaveBtnState"
                 @network-internet-change="
@@ -729,35 +528,15 @@ function sureSetting() {
                   networkConfigObj.pcieInternetAc.option.length
               "
               class="tr"
-              :class="multiSupported ? 'mul-support' : 'mul-unsupport'"
             >
-              <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">{{ $t('IBMC_DEDICATED_NETWORK04') }}
-                <el-tag 
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-4"
-                  type="info"
-                  size="large">
-                  {{$t('IBMC_SHARED')}}
-                </el-tag>
-                <el-button
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-32"
-                  text
-                  @click="deSelect('LOM')"
-                >
-                  {{ $('IBMC_CANCLE_CHOOSE') }}
-                </el-button>
-              </div>
+              <div class="td key">{{ $t('IBMC_DEDICATED_NETWORK04') }}</div>
               <NetWorkPortList
                 :mode="mode"
-                :multi-supported="multiSupported"
                 :data="networkConfigObj.pcieInternetAc"
                 :fixed-item-id="'pcieRadio'"
                 :automatic-item-id="'pcieCheck'"
                 :lock="lock"
                 :permission="permission"
-                :mul-base-net-port="mulBaseNetPort"
-                :disabled-port="disabledPortType"
                 :base-net-port="baseNetPort"
                 @set-save-btn-state="setSaveBtnState"
                 @network-internet-change="
@@ -774,35 +553,15 @@ function sureSetting() {
                   networkConfigObj.ocpInternetAc.option.length
               "
               class="tr"
-              :class="multiSupported ? 'mul-support' : 'mul-unsupport'"
             >
-              <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">{{ $t('IBMC_DEDICATED_NETWORK05') }}
-                <el-tag 
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-4"
-                  type="info"
-                  size="large">
-                  {{$t('IBMC_SHARED')}}
-                </el-tag>
-                <el-button
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-32"
-                  text
-                  @click="deSelect('LOM')"
-                >
-                  {{ $('IBMC_CANCLE_CHOOSE') }}
-                </el-button>
-              </div>
+              <div class="td key">{{ $t('IBMC_DEDICATED_NETWORK05') }}</div>
               <NetWorkPortList
                 :mode="mode"
-                :multi-supported="multiSupported"
                 :data="networkConfigObj.ocpInternetAc"
                 :fixed-item-id="'ocpRadio'"
                 :automatic-item-id="'ocpCheck'"
                 :lock="lock"
                 :permission="permission"
-                :mul-base-net-port="mulBaseNetPort"
-                :disabled-port="disabledPortType"
                 :base-net-port="baseNetPort"
                 @set-save-btn-state="setSaveBtnState"
                 @network-internet-change="
@@ -819,36 +578,16 @@ function sureSetting() {
                   networkConfigObj.ocpInternetAc2.option.length
               "
               class="tr"
-              :class="multiSupported ? 'mul-support' : 'mul-unsupport'"
             >
-              <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">{{ $t('IBMC_DEDICATED_NETWORK06') }}
-                <el-tag 
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-4"
-                  type="info"
-                  size="large">
-                  {{$t('IBMC_SHARED')}}
-                </el-tag>
-                <el-button
-                  v-if="networkConfigObj.onboardInternetAc.value"
-                  class="ml-32"
-                  text
-                  @click="deSelect('LOM')"
-                >
-                  {{ $('IBMC_CANCLE_CHOOSE') }}
-                </el-button>
-              </div>
+              <div class="td key">{{ $t('IBMC_DEDICATED_NETWORK06') }}</div>
 
               <NetWorkPortList
                 :mode="mode"
-                :multi-supported="multiSupported"
                 :data="networkConfigObj.ocpInternetAc2"
                 :fixed-item-id="'ocpRadio2'"
                 :automatic-item-id="'ocpCheck2'"
                 :lock="lock"
                 :permission="permission"
-                :mul-base-net-port="mulBaseNetPort"
-                :disabled-port="disabledPortType"
                 :base-net-port="baseNetPort"
                 @set-save-btn-state="setSaveBtnState"
                 @network-internet-change="
@@ -970,30 +709,16 @@ function sureSetting() {
           color: var(--o-text-color-primary);
           font-weight: 600;
         }
-        .net-tip {
-          margin-top: 12px;
-        }
 
         .table-box {
           margin-top: 8px;
-          &.mul-unsupport {
-            display: table;
-          }
+          display: table;
 
           :deep(.tr) {
-            &.mul-unsupport {
-              display: table-row;
-            }
-            &.mul-support {
-              background-color: white;
-              padding: 16px;
-              margin-bottom: 8px;
-            }
+            display: table-row;
 
             .td {
-              &.mul-unsupport {
-                display: table-cell;
-              }
+              display: table-cell;
               padding: 8px 0;
 
               .checks {
@@ -1054,12 +779,6 @@ function sureSetting() {
 
             .value {
               vertical-align: top;
-            }
-            .ml-4 {
-              margin-left: 4px;
-            }
-            .ml-32 {
-              margin-left: 32px;
             }
           }
         }
