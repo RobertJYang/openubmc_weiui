@@ -31,16 +31,6 @@ const props = defineProps({
     default: false,
     required: false,
   },
-  address: {
-    type: String,
-    default: '',
-    required: false,
-  },
-  multiSupported: {
-    type: Boolean,
-    default: false,
-    required: true,
-  },
 });
 
 const emits = defineEmits(['initShowData']);
@@ -52,7 +42,7 @@ watch(
       protocolInit(val);
     });
   },
-  { deep: true, immediate: true },
+  { deep: true },
 );
 
 // 保存按钮状态
@@ -206,9 +196,6 @@ function modelChangeV6() {
 // 点击确认
 function sureSetting() {
   globalStoreService.setValue('isLoading', true);
-  if (props.multiSupported) {
-    queryParams.PermanentMACaddress = props.address;
-  }
   editNetworkData(queryParams)
     .then((data: any) => {
       // 因为网络协议的配置会影响DNS的展示效果，所以这里得到返回数据后进行页面数据重新装填
@@ -762,15 +749,16 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .box {
-  padding: 16px;
-  border: 1px solid #dfe5ef;
+  margin-top: 8px;
+  padding: 24px;
+  background-color: var(--o-bg-color-base);
   border-radius: 4px;
 
   .part-title {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
     color: var(--o-text-color-primary);
-    line-height: 22px;
+    line-height: 24px;
     margin-bottom: 16px;
   }
 
