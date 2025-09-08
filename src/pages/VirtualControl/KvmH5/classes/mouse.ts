@@ -53,7 +53,7 @@ export class Mouse {
       (Number(this._client._display._fullscreen) === 1 &&
         e.clientX > xStartFull &&
         e.clientX < xEndFull &&
-        e.clientY < 4 &&
+        e.clientY < 10 &&
         e.clientY > 0)
     ) {
       const floatToolbar = document.getElementById('toolbar');

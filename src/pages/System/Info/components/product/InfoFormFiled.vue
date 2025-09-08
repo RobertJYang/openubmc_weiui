@@ -40,7 +40,7 @@ const hasBasicConfig = checkPrivil(UserPrivil.baseConfig);
         <div v-if="data.id === 'electronicPolicy'" class="disclaimer">
           {{ $t('INFO_WARRANTY_DISCLAIMER') }}
         </div>
-        <div v-for="(item, index) in data?.data" :key="index">
+        <template v-for="(item, index) in data?.data" :key="index">
           <div
             v-if="item.hide !== true"
             :id="item.id"
@@ -155,7 +155,7 @@ const hasBasicConfig = checkPrivil(UserPrivil.baseConfig);
               </div>
             </div>
           </div>
-        </div>
+        </template>
       </div>
       <div v-else>
         <div class="no-data">
