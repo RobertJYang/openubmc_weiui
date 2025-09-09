@@ -612,7 +612,7 @@ function sureSetting() {
               <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">
                 {{ $t('IBMC_DEDICATED_NETWORK01') }}
                 <el-tag 
-                  v-if="mode === 'Fixed' && networkConfigObj.onboardInternetAc.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.onboardInternetAc.value"
                   class="ml-4"
                   type="info"
                   size="large"
@@ -620,7 +620,7 @@ function sureSetting() {
                   {{ $t('IBMC_SHARED') }}
                 </el-tag>
                 <el-button
-                  v-if="mode === 'Fixed' && networkConfigObj.onboardInternetAc.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.onboardInternetAc.value"
                   class="ml-32"
                   text
                   @click="deSelect('Aggregation')"
@@ -658,7 +658,7 @@ function sureSetting() {
               <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">
                 {{ $t('IBMC_DEDICATED_NETWORK02') }}
                 <el-tag 
-                  v-if="mode === 'Fixed' && networkConfigObj.extendInternetAc.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.extendInternetAc.value"
                   class="ml-4"
                   type="info"
                   size="large"
@@ -666,7 +666,7 @@ function sureSetting() {
                   {{ $t('IBMC_SHARED') }}
                 </el-tag>
                 <el-button
-                  v-if="mode === 'Fixed' && networkConfigObj.extendInternetAc.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.extendInternetAc.value"
                   class="ml-32"
                   text
                   @click="deSelect('LOM')"
@@ -704,7 +704,7 @@ function sureSetting() {
               <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">
                 {{ $t('IBMC_DEDICATED_NETWORK03') }}
                 <el-tag 
-                  v-if="mode === 'Fixed' && networkConfigObj.extendInternetAc2.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.extendInternetAc2.value"
                   class="ml-4"
                   type="info"
                   size="large"
@@ -712,7 +712,7 @@ function sureSetting() {
                   {{ $t('IBMC_SHARED') }}
                 </el-tag>
                 <el-button
-                  v-if="mode === 'Fixed' && networkConfigObj.extendInternetAc2.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.extendInternetAc2.value"
                   class="ml-32"
                   text
                   @click="deSelect('FlexIO')"
@@ -750,7 +750,7 @@ function sureSetting() {
               <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">
                 {{ $t('IBMC_DEDICATED_NETWORK04') }}
                 <el-tag 
-                  v-if="mode === 'Fixed' && networkConfigObj.pcieInternetAc.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.pcieInternetAc.value"
                   class="ml-4"
                   type="info"
                   size="large"
@@ -758,7 +758,7 @@ function sureSetting() {
                   {{ $t('IBMC_SHARED') }}
                 </el-tag>
                 <el-button
-                  v-if="mode === 'Fixed' && networkConfigObj.pcieInternetAc.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.pcieInternetAc.value"
                   class="ml-32"
                   text
                   @click="deSelect('ExternalPCIe')"
@@ -796,7 +796,7 @@ function sureSetting() {
               <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">
                 {{ $t('IBMC_DEDICATED_NETWORK05') }}
                 <el-tag 
-                  v-if="mode === 'Fixed' && networkConfigObj.ocpInternetAc.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.ocpInternetAc.value"
                   class="ml-4"
                   type="info"
                   size="large"
@@ -804,7 +804,7 @@ function sureSetting() {
                   {{ $t('IBMC_SHARED') }}
                 </el-tag>
                 <el-button
-                  v-if="mode === 'Fixed' && networkConfigObj.ocpInternetAc.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.ocpInternetAc.value"
                   class="ml-32"
                   text
                   @click="deSelect('OCP')"
@@ -842,7 +842,7 @@ function sureSetting() {
               <div class="td key" :class="multiSupported ? 'mul-support' : 'mul-unsupport'">
                 {{ $t('IBMC_DEDICATED_NETWORK06') }}
                 <el-tag 
-                  v-if="mode === 'Fixed' && networkConfigObj.ocpInternetAc2.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.ocpInternetAc2.value"
                   class="ml-4"
                   type="info"
                   size="large"
@@ -850,7 +850,7 @@ function sureSetting() {
                   {{ $t('IBMC_SHARED') }}
                 </el-tag>
                 <el-button
-                  v-if="mode === 'Fixed' && networkConfigObj.ocpInternetAc2.value"
+                  v-if="mode === 'Fixed' && multiSupported && networkConfigObj.ocpInternetAc2.value"
                   class="ml-32"
                   text
                   @click="deSelect('OCP2')"
