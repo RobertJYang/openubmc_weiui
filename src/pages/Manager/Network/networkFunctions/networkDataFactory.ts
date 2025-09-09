@@ -150,17 +150,20 @@ function initDedicated0(managerPort: any, data: any) {
   const protDedicated = managerPort.Dedicated;
   protDedicated?.forEach((item: any) => {
     const status = item.LinkStatus || 'Disconnected';
-    let tempA = data.ManagementNetworkPorts;
-    const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
-    const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
-    const oFixedCheckbox = {
-      title: item.PortName,
-      checked: isDedicated,
-      Type: 'Dedicated',
-      id: item.PortNumber,
-      status,
-      disable: status === 'Disabled',
-    };
+    if (data.MultiEthernetInterfaceSupported) {
+      let tempA = data.ManagementNetworkPorts;
+      const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
+      const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
+      const oFixedCheckbox = {
+        title: item.PortName,
+        checked: isDedicated,
+        Type: 'Dedicated',
+        id: item.PortNumber,
+        status,
+        disable: status === 'Disabled',
+      };
+      tempFixedCheckDedicated.push(oFixedCheckbox);
+    }
     const oRadio = {
       key: item.PortName,
       Type: 'Dedicated',
@@ -176,7 +179,6 @@ function initDedicated0(managerPort: any, data: any) {
       status,
       disable: status === 'Disabled',
     };
-    tempFixedCheckDedicated.push(oFixedCheckbox);
     tempDedicated.push(oRadio);
     tempCheckDedicated.push(oCheckbox);
     if (status === 'Disabled') {
@@ -199,22 +201,24 @@ function initDedicated4(managerPort: any, data: any) {
   const tempCheckDedicated: any = [];
   const protDedicated = managerPort.Dedicated;
   const status = protDedicated.LinkStatus || 'Disconnected';
-  let tempA = data.ManagementNetworkPorts;
-  tempA.forEach((item: any) => {
-    if (item.Type === 'Dedicated') {
-      const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
-      const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
-      const oFixedCheckbox = {
-        title: item.PortName,
-        checked: isDedicated,
-        Type: 'Dedicated',
-        id: item.PortNumber,
-        status,
-        disable: status === 'Disabled',
-      };
-      tempFixedCheckDedicated.push(oFixedCheckbox);
-    }
-  });
+  if (data.MultiEthernetInterfaceSupported) {
+    let tempA = data.ManagementNetworkPorts;
+    tempA.forEach((item: any) => {
+      if (item.Type === 'Dedicated') {
+        const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
+        const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
+        const oFixedCheckbox = {
+          title: item.PortName,
+          checked: isDedicated,
+          Type: 'Dedicated',
+          id: item.PortNumber,
+          status,
+          disable: status === 'Disabled',
+        };
+        tempFixedCheckDedicated.push(oFixedCheckbox);
+      }
+    });
+  }
   const oRadio = {
     key: protDedicated.PortName,
     netName: protDedicated.PortName,
@@ -252,17 +256,20 @@ function initDedicated1(managerPort: any, data: any) {
   const tempCheckDedicated: any = [];
   managerPort.Dedicated.forEach((item: any) => {
     const status = initOriginalData(item.LinkStatus, 'Disconnected');
-    let tempA = data.ManagementNetworkPorts;
-    const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
-    const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
-    const oFixedCheckbox = {
-      title: item.PortName,
-      Type: 'Dedicated',
-      checked: isDedicated,
-      id: item.PortNumber,
-      status,
-      disable: status === 'Disabled',
-    };
+    if (data.MultiEthernetInterfaceSupported) {
+      let tempA = data.ManagementNetworkPorts;
+      const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
+      const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
+      const oFixedCheckbox = {
+        title: item.PortName,
+        Type: 'Dedicated',
+        checked: isDedicated,
+        id: item.PortNumber,
+        status,
+        disable: status === 'Disabled',
+      };
+      tempFixedCheckDedicated.push(oFixedCheckbox);
+    }
     const oRadio = {
       key: `Port${item.PortNumber}`,
       netName: item.PortName,
@@ -290,7 +297,6 @@ function initDedicated1(managerPort: any, data: any) {
       oCheckbox.title += ' (10GE)';
     }
     tempDedicated.push(oRadio);
-    tempFixedCheckDedicated.push(oFixedCheckbox);
     tempCheckDedicated.push(oCheckbox);
   });
   Object.assign(data, {
@@ -308,22 +314,24 @@ function initDedicated2(managerPort: any, data: any) {
   const tempCheckDedicated: any = [];
   const item = managerPort.Dedicated;
   const status = initOriginalData(item.LinkStatus, 'Disconnected');
-  let tempA = data.ManagementNetworkPorts;
-  tempA.forEach((ele: any) => {
-    if (ele.Type === 'Dedicated') {
-      const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
-      const isDedicated = dedicatedPorts.some((port: any) => ele.PortNumber === port.PortNumber);
-      const oFixedCheckbox = {
-        title: ele.PortName,
-        checked: isDedicated,
-        Type: 'Dedicated',
-        id: ele.PortNumber,
-        status,
-        disable: status === 'Disabled',
-      };
-      tempFixedCheckDedicated.push(oFixedCheckbox);
-    }
-  });
+  if (data.MultiEthernetInterfaceSupported) {
+    let tempA = data.ManagementNetworkPorts;
+    tempA.forEach((ele: any) => {
+      if (ele.Type === 'Dedicated') {
+        const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
+        const isDedicated = dedicatedPorts.some((port: any) => ele.PortNumber === port.PortNumber);
+        const oFixedCheckbox = {
+          title: ele.PortName,
+          checked: isDedicated,
+          Type: 'Dedicated',
+          id: ele.PortNumber,
+          status,
+          disable: status === 'Disabled',
+        };
+        tempFixedCheckDedicated.push(oFixedCheckbox);
+      }
+    });
+  }
   const oRadio = {
     key: 'eth2',
     Type: 'Dedicated',
@@ -661,6 +669,7 @@ export function portDetails(networkeData: any) {
   const data: any = {};
   // 主机名
   data.hostName = networkeData.HostName;
+  data.MultiEthernetInterfaceSupported = networkeData.MultiEthernetInterfaceSupported;
   data.ManagementNetworkPorts = networkeData.NetworkPort.ManagementNetworkPorts;
   // 网口模式是否显示
   if (networkeData.NetworkPort?.Members) {
@@ -705,8 +714,8 @@ export function portDetails(networkeData: any) {
   data.schemaRadio = networkeData.NetworkPort.Mode;
   data.MultiEthernetInterfaceSupported = networkeData.MultiEthernetInterfaceSupported;
   data.networkPortType = networkeData.MultiEthernetInterfaceSupported
-  ? networkeData.NetworkPort.ManagementNetworkPorts
-  : networkeData.NetworkPort.ManagementNetworkPort;
+    ? networkeData.NetworkPort.ManagementNetworkPorts
+    : networkeData.NetworkPort.ManagementNetworkPort;
   return data;
 }
 
