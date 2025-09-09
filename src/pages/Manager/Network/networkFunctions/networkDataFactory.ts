@@ -20,6 +20,35 @@ export function initNetworkData(data: any) {
   if (data.LLDP) {
     Object.assign(lldpData, lldpDataDetails(data));
   }
+  let tempD: any = [];
+  if (data.MultiEthernetInterfaceSupported) {
+    let tempA = data.NetworkPort.ManagementNetworkPorts;
+    let tempB = data.EthernetInterfaceGroups.map((ele: any) => {
+      return networkProtocolDetails(ele);
+    });
+    let tempC = data.EthernetInterfaceGroups.map((ele: any) => {
+      return networkVlanDetails(ele);
+    });
+    tempD = tempA.map((itemA: any, idx: any) => ({
+      multiSupported: data.MultiEthernetInterfaceSupported,
+      title: itemA,
+      MACAddress: data.EthernetInterfaceGroups[idx].PermanentMACAddress,
+      networkProtocol: tempB[idx],
+      networkVlan: tempC[idx],
+    }));
+  } else {
+    let tempA = data.NetworkPort.ManagementNetworkPort;
+    let tempB = networkProtocolDetails(data);
+    let tempC = networkDedicatedVLANDetails(data);
+    tempD = [
+      {
+        multiSupported: data.MultiEthernetInterfaceSupported,
+        title: tempA,
+        networkProtocol: tempB,
+        networkVlan: tempC,
+      },
+    ];
+  }
   return {
     networkPort: portDetails(data),
     networkProtocol: networkProtocolDetails(data),
@@ -27,6 +56,7 @@ export function initNetworkData(data: any) {
     networkLldp: lldpData,
     networkVlan: networkVlanDetails(data),
     dedicatedVlan: networkDedicatedVLANDetails(data),
+    networkData: tempD,
   };
 }
 
@@ -115,10 +145,22 @@ export function lldpDataDetails(networkeData: any) {
 function initDedicated0(managerPort: any, data: any) {
   let countDedicated = 0;
   const tempDedicated: any = [];
+  const tempFixedCheckDedicated: any = [];
   const tempCheckDedicated: any = [];
   const protDedicated = managerPort.Dedicated;
   protDedicated?.forEach((item: any) => {
     const status = item.LinkStatus || 'Disconnected';
+    let tempA = data.ManagementNetworkPorts;
+    const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
+    const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
+    const oFixedCheckbox = {
+      title: item.PortName,
+      checked: isDedicated,
+      Type: 'Dedicated',
+      id: item.PortNumber,
+      status,
+      disable: status === 'Disabled',
+    };
     const oRadio = {
       key: item.PortName,
       Type: 'Dedicated',
@@ -134,6 +176,7 @@ function initDedicated0(managerPort: any, data: any) {
       status,
       disable: status === 'Disabled',
     };
+    tempFixedCheckDedicated.push(oFixedCheckbox);
     tempDedicated.push(oRadio);
     tempCheckDedicated.push(oCheckbox);
     if (status === 'Disabled') {
@@ -144,6 +187,7 @@ function initDedicated0(managerPort: any, data: any) {
     countDedicated,
     tempDedicated,
     tempCheckDedicated,
+    tempFixedCheckDedicated,
   });
 }
 
@@ -151,11 +195,29 @@ function initDedicated0(managerPort: any, data: any) {
 function initDedicated4(managerPort: any, data: any) {
   let countDedicated = 0;
   const tempDedicated: any = [];
+  const tempFixedCheckDedicated: any = [];
   const tempCheckDedicated: any = [];
   const protDedicated = managerPort.Dedicated;
   const status = protDedicated.LinkStatus || 'Disconnected';
+  let tempA = data.ManagementNetworkPorts;
+  tempA.forEach((item: any) => {
+    if (item.Type === 'Dedicated') {
+      const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
+      const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
+      const oFixedCheckbox = {
+        title: item.PortName,
+        checked: isDedicated,
+        Type: 'Dedicated',
+        id: item.PortNumber,
+        status,
+        disable: status === 'Disabled',
+      };
+      tempFixedCheckDedicated.push(oFixedCheckbox);
+    }
+  });
   const oRadio = {
     key: protDedicated.PortName,
+    netName: protDedicated.PortName,
     Type: 'Dedicated',
     id: protDedicated.PortNumber,
     status,
@@ -163,6 +225,7 @@ function initDedicated4(managerPort: any, data: any) {
   };
   const oCheckbox = {
     title: protDedicated.PortName,
+    netName: protDedicated.PortName,
     checked: protDedicated.AdaptiveFlag,
     Type: 'Dedicated',
     id: protDedicated.PortNumber,
@@ -178,17 +241,31 @@ function initDedicated4(managerPort: any, data: any) {
     countDedicated,
     tempDedicated,
     tempCheckDedicated,
+    tempFixedCheckDedicated,
   });
 }
 
 // 专用网口
 function initDedicated1(managerPort: any, data: any) {
   const tempDedicated: any = [];
+  const tempFixedCheckDedicated: any = [];
   const tempCheckDedicated: any = [];
   managerPort.Dedicated.forEach((item: any) => {
     const status = initOriginalData(item.LinkStatus, 'Disconnected');
+    let tempA = data.ManagementNetworkPorts;
+    const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
+    const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
+    const oFixedCheckbox = {
+      title: item.PortName,
+      Type: 'Dedicated',
+      checked: isDedicated,
+      id: item.PortNumber,
+      status,
+      disable: status === 'Disabled',
+    };
     const oRadio = {
       key: `Port${item.PortNumber}`,
+      netName: item.PortName,
       Type: 'Dedicated',
       id: item.PortNumber,
       status: status,
@@ -197,6 +274,7 @@ function initDedicated1(managerPort: any, data: any) {
 
     const oCheckbox = {
       title: `Port${item.PortNumber}`,
+      netName: item.PortName,
       checked: item.AdaptiveFlag,
       Type: 'Dedicated',
       id: item.PortNumber,
@@ -212,11 +290,13 @@ function initDedicated1(managerPort: any, data: any) {
       oCheckbox.title += ' (10GE)';
     }
     tempDedicated.push(oRadio);
+    tempFixedCheckDedicated.push(oFixedCheckbox);
     tempCheckDedicated.push(oCheckbox);
   });
   Object.assign(data, {
     tempDedicated,
     tempCheckDedicated,
+    tempFixedCheckDedicated,
   });
 }
 
@@ -224,9 +304,26 @@ function initDedicated1(managerPort: any, data: any) {
 function initDedicated2(managerPort: any, data: any) {
   let countDedicated = 0;
   const tempDedicated: any = [];
+  const tempFixedCheckDedicated: any = [];
   const tempCheckDedicated: any = [];
   const item = managerPort.Dedicated;
   const status = initOriginalData(item.LinkStatus, 'Disconnected');
+  let tempA = data.ManagementNetworkPorts;
+  tempA.forEach((ele: any) => {
+    if (ele.Type === 'Dedicated') {
+      const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
+      const isDedicated = dedicatedPorts.some((port: any) => ele.PortNumber === port.PortNumber);
+      const oFixedCheckbox = {
+        title: ele.PortName,
+        checked: isDedicated,
+        Type: 'Dedicated',
+        id: ele.PortNumber,
+        status,
+        disable: status === 'Disabled',
+      };
+      tempFixedCheckDedicated.push(oFixedCheckbox);
+    }
+  });
   const oRadio = {
     key: 'eth2',
     Type: 'Dedicated',
@@ -252,6 +349,7 @@ function initDedicated2(managerPort: any, data: any) {
     countDedicated,
     tempDedicated,
     tempCheckDedicated,
+    tempFixedCheckDedicated,
   });
 }
 
@@ -267,6 +365,7 @@ function initAggregation(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'Aggregation',
         id: item.PortNumber,
         status: status,
@@ -275,6 +374,7 @@ function initAggregation(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'Aggregation',
         id: item.PortNumber,
@@ -319,6 +419,7 @@ function initLom(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'LOM',
         id: item.PortNumber,
         status: status,
@@ -327,6 +428,7 @@ function initLom(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'LOM',
         id: item.PortNumber,
@@ -371,6 +473,7 @@ function initFlexIO(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'FlexIO',
         id: item.PortNumber,
         status: status,
@@ -379,6 +482,7 @@ function initFlexIO(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'FlexIO',
         id: item.PortNumber,
@@ -422,6 +526,7 @@ function initExternalPCIe(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'ExternalPCIe',
         id: item.PortNumber,
         status: status,
@@ -430,6 +535,7 @@ function initExternalPCIe(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'ExternalPCIe',
         id: item.PortNumber,
@@ -474,6 +580,7 @@ function initOcp(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'OCP',
         id: item.PortNumber,
         status: status,
@@ -482,6 +589,7 @@ function initOcp(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'OCP',
         id: item.PortNumber,
@@ -516,6 +624,7 @@ function initOcp2(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
+        netName: item.PortName,
         Type: 'OCP2',
         id: item.PortNumber,
         status: status,
@@ -524,6 +633,7 @@ function initOcp2(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
+        netName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'OCP2',
         id: item.PortNumber,
@@ -551,6 +661,7 @@ export function portDetails(networkeData: any) {
   const data: any = {};
   // 主机名
   data.hostName = networkeData.HostName;
+  data.ManagementNetworkPorts = networkeData.NetworkPort.ManagementNetworkPorts;
   // 网口模式是否显示
   if (networkeData.NetworkPort?.Members) {
     data.productType = true;
@@ -592,7 +703,10 @@ export function portDetails(networkeData: any) {
   // OCP2扩展网口
   initOcp2(managerPort, data);
   data.schemaRadio = networkeData.NetworkPort.Mode;
-  data.networkPortType = networkeData.NetworkPort.ManagementNetworkPort;
+  data.MultiEthernetInterfaceSupported = networkeData.MultiEthernetInterfaceSupported;
+  data.networkPortType = networkeData.MultiEthernetInterfaceSupported
+  ? networkeData.NetworkPort.ManagementNetworkPorts
+  : networkeData.NetworkPort.ManagementNetworkPort;
   return data;
 }
 
@@ -610,19 +724,19 @@ export function networkDnsDetails(networkeData: any) {
   };
 }
 
-// ncsi vlan
+// vlan
 export function networkVlanDetails(networkeData: any) {
   let productName: boolean = true;
-  if (!networkeData.NcsiVLAN) {
+  if (!networkeData.VLAN) {
     productName = false;
   }
 
   return {
-    vlanEnable: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.Enabled : '',
-    vlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.VLANId : '',
+    vlanEnable: networkeData.VLAN ? networkeData.VLAN.Enabled : '',
+    vlanId: networkeData.VLAN ? networkeData.VLAN.VLANId : '',
     productTypeVlan: productName,
-    minVlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.MinVLANId ?? 1 : 1,
-    maxVlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.MaxVLANId ?? 4094 : 4094,
+    minVlanId: networkeData.VLAN ? networkeData.VLAN.MinVLANId ?? 1 : 1,
+    maxVlanId: networkeData.VLAN ? networkeData.VLAN.MaxVLANId ?? 4094 : 4094,
   };
 }
 
