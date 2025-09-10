@@ -134,6 +134,15 @@ function dialogClose(reason: boolean) {
       secondRef.value.show();
     } else {
       loading(true);
+      setPowerSupplyMode(modeSelected.value)
+        .catch((error) => {
+          const errorCode = error?.data?.error?.[0]?.code || '';
+          showFailedMessage(getErrorTranslate(errorCode));
+        })
+        .finally(() => {
+          refreshMode();
+          loading(false);
+        });
     }
   }
 }
@@ -156,6 +165,7 @@ async function refreshMode(): Promise<void> {
 
   if (operateState === SwitchStatus.RUNNING) {
     isSwitching.value = true;
+    switchText.value = '';
     pullProgress();
   } else {
     switchText.value = switchStatusMap.get(operateState) as SwitchStatusText;
@@ -175,9 +185,9 @@ function onSave(param: { reason: boolean; password: string }) {
   if (reason) {
     setPowerSupplyMode(modeSelected.value, window.btoa(password)).then(
       () => {
-        loading(false);
         secondRef.value.hide();
         refreshMode();
+        loading(false);
       },
       error => {
         const errorCode = error?.data?.error?.[0]?.code || '';
@@ -187,8 +197,11 @@ function onSave(param: { reason: boolean; password: string }) {
         ) {
           secondRef.value.setErrorId();
           secondRef.value.clearPassword();
+        } else {
+          secondRef.value.hide();
+          showFailedMessage(getErrorTranslate(errorCode));
+          refreshMode();
         }
-        showFailedMessage(getErrorTranslate(errorCode));
       },
     );
   } else {
