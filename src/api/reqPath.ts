@@ -74,6 +74,7 @@ const ibmc = {
 const exportConfig = {
   genericInfo: '/UI/Rest/GenericInfo',
   exportConfig: '/UI/Rest/BMCSettings/Configuration/ExportConfig',
+  recordOperationLog: '/UI/Rest/RecordOperationLog',
 };
 
 const maintance = {
