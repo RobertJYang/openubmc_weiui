@@ -1,7 +1,7 @@
 {
   "name": "webui",
   "type": "configuration",
-  "version": "1.90.32",
+  "version": "1.90.33",
   "author": "Huawei",
   "license": "Mulan PSL v2",
   "dependencies": {

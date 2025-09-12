@@ -10,6 +10,7 @@ import {
   getDownLoadFileContent,
   getGenericInfo,
   oneKeyCollect,
+  sendMsg,
 } from '../../services/home.service';
 
 const props = defineProps({
@@ -124,6 +125,11 @@ function queryCollectProgress(fileName: string) {
   );
 }
 
+function sendCompletedMsg(msg: string) {
+  // 此处仅作为日志记录作用，无需界面提示成功失败
+  sendMsg(msg).then(res => {});
+}
+
 function queryDownloadUrl(fileName: string) {
   getDownLoadFileContent().then(
     res => {
@@ -132,12 +138,14 @@ function queryDownloadUrl(fileName: string) {
         emit('progressClose');
         collectPercent.value = 0;
         showElMessage('success', traduction('COMMON_SUCCESS'));
+        sendCompletedMsg(`Download ${fileName} successful`);
       }, 3000);
     },
     () => {
       emit('progressClose');
       collectPercent.value = 0;
       showFailedMessage();
+      sendCompletedMsg(`Download ${fileName} failed`);
     },
   );
 }

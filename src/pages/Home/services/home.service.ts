@@ -126,3 +126,16 @@ export function getDownLoadRaidFileContent(fileName: string) {
   };
   return $http.post(UI_REST_GENERALDOWNLOAD, data, { responseType: 'blob' });
 }
+
+export function sendMsg(msg: any): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .post(reqPath.manager.exportConfig.recordOperationLog, { Message: msg })
+      .then((res: any) => {
+        resolve(res.data);
+      })
+      .catch(error => {
+        reject(error);
+      });
+  });
+}
