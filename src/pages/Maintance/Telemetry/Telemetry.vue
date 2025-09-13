@@ -98,7 +98,7 @@
               </template>
             </el-popover>
           </el-form-item>
-          <el-form-item :label="$t('TELEMETRY_TRACE_EXPORT_INTERVAL')" class="input-item" :error="tracePeriodError">
+          <el-form-item :label="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" class="input-item" :error="tracePeriodError">
             <el-popover
               :visible="tracePeriodVisible"
               popper-class="no-wrap-popover"
@@ -108,7 +108,7 @@
               <template #reference>
                 <el-input
                   v-model="formTelemetry.samplingRate.right" :disabled="isSystemLock || !hasUserConfigPrivil"
-                  :placeholder="$t('TELEMETRY_TRACE_EXPORT_INTERVAL')" @input="changeBtnStatus"
+                  @input="changeBtnStatus"
                   @focus="tracePeriodVisible = true"
                   @blur="validateTraceExportInterval"
                 />
@@ -142,7 +142,7 @@
               <template #reference>
                 <el-input
                   v-model="formTelemetry.metricsReportPeriod" :disabled="isSystemLock || !hasUserConfigPrivil"
-                  :placeholder="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" @input="changeBtnStatus"
+                  @input="changeBtnStatus"
                   @focus="metricsPeriodVisible = true"
                   @blur="validateMetricsPeriod"
                 />
@@ -170,7 +170,7 @@
               <template #reference>
                 <el-input
                   v-model="formTelemetry.logReportPeriod" :disabled="isSystemLock || !hasUserConfigPrivil"
-                  :placeholder="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" @input="changeBtnStatus"
+                  @input="changeBtnStatus"
                   @focus="logPeriodVisible = true"
                   @blur="validateLogPeriod"
                 />
@@ -422,9 +422,9 @@ const logPeriodError = ref('');
 const requiredError = traduction('VALID_REQUIRED_ERR');
 
 const samplingRateTip = traduction('VALID_VALUE_RANGE_TIP', [0, 1]);
-const tracePeriodTip = traduction('VALIDTOR_INTGER_RANGE', [2, 60]);
-const metricsPeriodTip = traduction('VALIDTOR_INTGER_RANGE', [5, 3600]);
-const logPeriodTip = traduction('VALIDTOR_INTGER_RANGE', [2, 60]);
+const tracePeriodTip = traduction('VALIDTOR_TELE_INTGER_RANGE', [2, 60]);
+const metricsPeriodTip = traduction('VALIDTOR_TELE_INTGER_RANGE', [5, 3600]);
+const logPeriodTip = traduction('VALIDTOR_TELE_INTGER_RANGE', [2, 60]);
 
 const samplingRateVisible = ref(false);
 const tracePeriodVisible = ref(false);
