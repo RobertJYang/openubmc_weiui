@@ -112,7 +112,7 @@ const isDisabled: any = ref([]);
 watch(
   () => props.disabledPort,
   (val: any) => {
-    isDisabled.value = props.disabledPort.map((item: any) => item.Type);
+    isDisabled.value = props.disabledPort;
   },
   {
     deep: true,
