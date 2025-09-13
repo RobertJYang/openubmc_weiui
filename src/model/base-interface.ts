@@ -325,3 +325,10 @@ export interface IAssetInventoryTable {
   manufactureDate?: string;
   [propName: string]: any;
 }
+export interface VlanDetails {
+  vlanEnable: string;
+  vlanId: string;
+  productTypeVlan: boolean;
+  minVlanId: number;
+  maxVlanId: number;
+}

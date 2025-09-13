@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import { traduction } from '@/utils/language';
 import { initOriginalData } from '@/utils/utils';
+import { VlanDetails } from '@/model/base-interface';
 let isIRM210 = false;
 
 // 初始化接口返回数据
@@ -39,7 +40,7 @@ export function initNetworkData(data: any) {
   } else {
     let tempA = data.NetworkPort.ManagementNetworkPort;
     let tempB = networkProtocolDetails(data);
-    let tempC = networkDedicatedVLANDetails(data);
+    let tempC = tempA.Type === 'Dedicated' ? networkDedicatedVLANDetails(data) : networkNcsiVlanDetails(data);
     tempD = [
       {
         multiSupported: data.MultiEthernetInterfaceSupported,
@@ -156,6 +157,7 @@ function initDedicated0(managerPort: any, data: any) {
       const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
       const oFixedCheckbox = {
         title: item.PortName,
+        PortName: item.PortName,
         checked: isDedicated,
         Type: 'Dedicated',
         id: item.PortNumber,
@@ -166,6 +168,7 @@ function initDedicated0(managerPort: any, data: any) {
     }
     const oRadio = {
       key: item.PortName,
+      PortName: item.PortName,
       Type: 'Dedicated',
       id: item.PortNumber,
       status,
@@ -173,6 +176,7 @@ function initDedicated0(managerPort: any, data: any) {
     };
     const oCheckbox = {
       title: item.PortName,
+      PortName: item.PortName,
       checked: item.AdaptiveFlag,
       Type: 'Dedicated',
       id: item.PortNumber,
@@ -209,6 +213,7 @@ function initDedicated4(managerPort: any, data: any) {
         const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
         const oFixedCheckbox = {
           title: item.PortName,
+          PortName: item.PortName,
           checked: isDedicated,
           Type: 'Dedicated',
           id: item.PortNumber,
@@ -221,7 +226,7 @@ function initDedicated4(managerPort: any, data: any) {
   }
   const oRadio = {
     key: protDedicated.PortName,
-    netName: protDedicated.PortName,
+    PortName: protDedicated.PortName,
     Type: 'Dedicated',
     id: protDedicated.PortNumber,
     status,
@@ -229,7 +234,7 @@ function initDedicated4(managerPort: any, data: any) {
   };
   const oCheckbox = {
     title: protDedicated.PortName,
-    netName: protDedicated.PortName,
+    PortName: protDedicated.PortName,
     checked: protDedicated.AdaptiveFlag,
     Type: 'Dedicated',
     id: protDedicated.PortNumber,
@@ -262,6 +267,7 @@ function initDedicated1(managerPort: any, data: any) {
       const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
       const oFixedCheckbox = {
         title: item.PortName,
+        PortName: item.PortName,
         Type: 'Dedicated',
         checked: isDedicated,
         id: item.PortNumber,
@@ -272,7 +278,7 @@ function initDedicated1(managerPort: any, data: any) {
     }
     const oRadio = {
       key: `Port${item.PortNumber}`,
-      netName: item.PortName,
+      PortName: item.PortName,
       Type: 'Dedicated',
       id: item.PortNumber,
       status: status,
@@ -281,7 +287,7 @@ function initDedicated1(managerPort: any, data: any) {
 
     const oCheckbox = {
       title: `Port${item.PortNumber}`,
-      netName: item.PortName,
+      PortName: item.PortName,
       checked: item.AdaptiveFlag,
       Type: 'Dedicated',
       id: item.PortNumber,
@@ -322,6 +328,7 @@ function initDedicated2(managerPort: any, data: any) {
         const isDedicated = dedicatedPorts.some((port: any) => ele.PortNumber === port.PortNumber);
         const oFixedCheckbox = {
           title: ele.PortName,
+          PortName: ele.PortName,
           checked: isDedicated,
           Type: 'Dedicated',
           id: ele.PortNumber,
@@ -334,6 +341,7 @@ function initDedicated2(managerPort: any, data: any) {
   }
   const oRadio = {
     key: 'eth2',
+    PortName: 'eth2',
     Type: 'Dedicated',
     id: item.PortNumber,
     status: status,
@@ -341,6 +349,7 @@ function initDedicated2(managerPort: any, data: any) {
   };
   const oCheckbox = {
     title: 'eth2',
+    PortName: 'eth2',
     checked: item.AdaptiveFlag === true ? true : false,
     Type: 'Dedicated',
     id: item.PortNumber,
@@ -373,7 +382,7 @@ function initAggregation(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         Type: 'Aggregation',
         id: item.PortNumber,
         status: status,
@@ -382,7 +391,7 @@ function initAggregation(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'Aggregation',
         id: item.PortNumber,
@@ -427,7 +436,7 @@ function initLom(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         Type: 'LOM',
         id: item.PortNumber,
         status: status,
@@ -436,7 +445,7 @@ function initLom(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'LOM',
         id: item.PortNumber,
@@ -481,7 +490,7 @@ function initFlexIO(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         Type: 'FlexIO',
         id: item.PortNumber,
         status: status,
@@ -490,7 +499,7 @@ function initFlexIO(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'FlexIO',
         id: item.PortNumber,
@@ -534,7 +543,7 @@ function initExternalPCIe(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         Type: 'ExternalPCIe',
         id: item.PortNumber,
         status: status,
@@ -543,7 +552,7 @@ function initExternalPCIe(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'ExternalPCIe',
         id: item.PortNumber,
@@ -588,7 +597,7 @@ function initOcp(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         Type: 'OCP',
         id: item.PortNumber,
         status: status,
@@ -597,7 +606,7 @@ function initOcp(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'OCP',
         id: item.PortNumber,
@@ -632,7 +641,7 @@ function initOcp2(managerPort: any, data: any) {
       const status = initOriginalData(item.LinkStatus, 'Disconnected');
       const oRadio = {
         key: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         Type: 'OCP2',
         id: item.PortNumber,
         status: status,
@@ -641,7 +650,7 @@ function initOcp2(managerPort: any, data: any) {
 
       const oCheckbox = {
         title: `Port${item.PortNumber}`,
-        netName: item.PortName,
+        PortName: item.PortName,
         checked: item.AdaptiveFlag,
         Type: 'OCP2',
         id: item.PortNumber,
@@ -713,6 +722,7 @@ export function portDetails(networkeData: any) {
   initOcp2(managerPort, data);
   data.schemaRadio = networkeData.NetworkPort.Mode;
   data.MultiEthernetInterfaceSupported = networkeData.MultiEthernetInterfaceSupported;
+  data.allManagerPort = networkeData.NetworkPort.Members;
   data.networkPortType = networkeData.MultiEthernetInterfaceSupported
     ? networkeData.NetworkPort.ManagementNetworkPorts
     : networkeData.NetworkPort.ManagementNetworkPort;
@@ -734,7 +744,7 @@ export function networkDnsDetails(networkeData: any) {
 }
 
 // vlan
-export function networkVlanDetails(networkeData: any) {
+export function networkVlanDetails(networkeData: any): VlanDetails {
   let productName: boolean = true;
   if (!networkeData.VLAN) {
     productName = false;
@@ -750,7 +760,7 @@ export function networkVlanDetails(networkeData: any) {
 }
 
 // Dedicated VLAN
-export function networkDedicatedVLANDetails(networkeData: any) {
+export function networkDedicatedVLANDetails(networkeData: any): VlanDetails {
   let productName: boolean = true;
   if (!networkeData.DedicatedVLAN) {
     productName = false;
@@ -762,5 +772,20 @@ export function networkDedicatedVLANDetails(networkeData: any) {
     productTypeVlan: productName,
     minVlanId: networkeData.DedicatedVLAN ? networkeData.DedicatedVLAN.MinVLANId ?? 1 : 1,
     maxVlanId: networkeData.DedicatedVLAN ? networkeData.DedicatedVLAN.MaxVLANId ?? 4094 : 4094,
+  };
+}
+// ncsi vlan
+export function networkNcsiVlanDetails(networkeData: any): VlanDetails {
+  let productName: boolean = true;
+  if (!networkeData.NcsiVLAN) {
+    productName = false;
+  }
+
+  return {
+    vlanEnable: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.Enabled : '',
+    vlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.VLANId : '',
+    productTypeVlan: productName,
+    minVlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.MinVLANId ?? 1 : 1,
+    maxVlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.MaxVLANId ?? 4094 : 4094,
   };
 }

@@ -40,6 +40,11 @@ const props = defineProps({
     default: false,
     required: true,
   },
+  netType: {
+    type: String,
+    default: '',
+    required: true,
+  },
 });
 
 const emits = defineEmits(['initShowData']);
@@ -148,15 +153,24 @@ function vlanButton() {
     }
     queryParams.PermanentMACAddress = props.address;
   } else {
-    queryParams = { DedicatedVLAN: {} };
-    if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
-      queryParams.DedicatedVLAN['Enabled'] = netVlanForm.vlanEnable;
-    }
-    if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
-      queryParams.DedicatedVLAN['VLANId'] = Number(netVlanForm.vlanId);
+    if (props.netType === 'Dedicated') {
+      queryParams = { DedicatedVLAN: {} };
+      if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
+        queryParams.DedicatedVLAN['Enabled'] = netVlanForm.vlanEnable;
+      }
+      if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
+        queryParams.DedicatedVLAN['VLANId'] = Number(netVlanForm.vlanId);
+      }
+    } else {
+      queryParams = { NcsiVLAN: {} };
+      if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
+        queryParams.NcsiVLAN['Enabled'] = netVlanForm.vlanEnable;
+      }
+      if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
+        queryParams.NcsiVLAN['VLANId'] = Number(netVlanForm.vlanId);
+      }
     }
   }
-
   $http
     .patch(reqPath.manager.networkSettings, queryParams)
     .then((res: any) => {
