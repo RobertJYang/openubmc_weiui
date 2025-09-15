@@ -135,7 +135,7 @@ watch(
         size="large"
         @change="networkInternetChange(item, $event)"
       >
-        <span class="item-title">{{ item.key }}</span>
+        <span class="item-title">{{ item.PortName }}</span>
         <el-icon
           v-if="item.status === 'Connected' && baseNetPort.Type === item.Type && baseNetPort.PortNumber === item.id"
           class="success-icon"
@@ -158,7 +158,7 @@ watch(
           size="large"
           @change="networkInternetChange(item, $event)"
         >
-          <span class="item-title">{{ item.title }}</span>
+          <span class="item-title">{{ item.PortName }}</span>
           <el-icon
             v-if="item.status === 'Connected' && baseNetPort.Type === item.Type && baseNetPort.PortNumber === item.id"
             class="success-icon"
@@ -180,7 +180,7 @@ watch(
           size="large"
           @change="networkInternetChange(item, $event)"
         >
-          <span class="item-title">{{ item.key }}</span>
+          <span class="item-title">{{ item.PortName }}</span>
           <el-icon
             v-if="item.status === 'Connected' && baseNetPort.Type === item.Type && baseNetPort.PortNumber === item.id"
             class="success-icon"
@@ -206,7 +206,7 @@ watch(
         size="large"
         @change="setSaveBtnState"
       >
-        <span class="item-title">{{ item.title }}</span>
+        <span class="item-title">{{ item.PortName }}</span>
         <el-icon
           v-if="item.status === 'Connected' && baseNetPort.Type === item.Type && baseNetPort.PortNumber === item.id"
           class="success-icon"
