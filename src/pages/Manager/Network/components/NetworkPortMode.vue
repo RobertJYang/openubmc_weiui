@@ -422,10 +422,18 @@ function networkInternetChange(part: any, data: { checkRadioItem: any; value: st
           });
         }
       } else {
-        networkPortType = [
-          ...JSON.parse(JSON.stringify(networkPortType)),
-          JSON.parse(JSON.stringify(portTemp)),
-        ];
+        // 新增网口类型/切换网口的端口
+        let isContained = networkPortType.some(item => item.Type === portTemp.Type);
+        if (!isContained) {
+          networkPortType.push(portTemp);
+        } else {
+          networkPortType.forEach((item: any) => {
+            if (item.Type === portTemp.Type) {
+              item.PortName = portTemp.PortName;
+              item.PortNumber = portTemp.PortNumber;
+            }
+          });
+        }
         disabledPortType.value = baseNetPort.map(item => item.Type);
       }
       if (!comparePortNumbers(baseNetPort, networkPortType)) {

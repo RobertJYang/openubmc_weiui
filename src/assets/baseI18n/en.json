@@ -516,7 +516,7 @@
   "IBMC_NETWORK_PROTOCOL": "Network Protocol Configuration",
   "IBMC_IP_CONFIG": "VLAN Configuration",
   "IBMC_NETWORK_TIP": "When multiple network ports are configured, only one type of activated port can be modified per configuration change for switching between enabled network port types. Only one shared port may be activated for each type. ",
-  "IBMC_NETWORK_NOT_ALLOW": "The current network port does not allow disabling.",
+  "IBMC_NETWORK_NOT_ALLOW": "The current network port cannot be deactivated.",
   "IBMC_SHARED": "Share",
   "IBMC_CANCLE_CHOOSE": "Cancel",
   "IBMC_DNS": "DNS",
