@@ -23,7 +23,7 @@ export function initNetworkData(data: any) {
   }
   let tempD: any = [];
   if (data.MultiEthernetInterfaceSupported) {
-    let tempA = data.NetworkPort.ManagementNetworkPorts;
+    let tempA = data?.NetworkPort?.ManagementNetworkPorts;
     let tempB = data.EthernetInterfaceGroups.map((ele: any) => {
       return networkProtocolDetails(ele);
     });
@@ -38,9 +38,9 @@ export function initNetworkData(data: any) {
       networkVlan: tempC[idx],
     }));
   } else {
-    let tempA = data.NetworkPort.ManagementNetworkPort;
+    let tempA = data?.NetworkPort?.ManagementNetworkPort;
     let tempB = networkProtocolDetails(data);
-    let tempC = tempA.Type === 'Dedicated' ? networkDedicatedVLANDetails(data) : networkNcsiVlanDetails(data);
+    let tempC = tempA?.Type === 'Dedicated' ? networkDedicatedVLANDetails(data) : networkNcsiVlanDetails(data);
     tempD = [
       {
         multiSupported: data.MultiEthernetInterfaceSupported,
@@ -679,7 +679,7 @@ export function portDetails(networkeData: any) {
   // 主机名
   data.hostName = networkeData.HostName;
   data.MultiEthernetInterfaceSupported = networkeData.MultiEthernetInterfaceSupported;
-  data.ManagementNetworkPorts = networkeData.NetworkPort.ManagementNetworkPorts;
+  data.ManagementNetworkPorts = networkeData?.NetworkPort?.ManagementNetworkPorts;
   // 网口模式是否显示
   if (networkeData.NetworkPort?.Members) {
     data.productType = true;
@@ -724,8 +724,8 @@ export function portDetails(networkeData: any) {
   data.MultiEthernetInterfaceSupported = networkeData.MultiEthernetInterfaceSupported;
   data.allManagerPort = networkeData.NetworkPort.Members;
   data.networkPortType = networkeData.MultiEthernetInterfaceSupported
-    ? networkeData.NetworkPort.ManagementNetworkPorts
-    : networkeData.NetworkPort.ManagementNetworkPort;
+    ? networkeData?.NetworkPort?.ManagementNetworkPorts
+    : networkeData?.NetworkPort?.ManagementNetworkPort;
   return data;
 }
 
