@@ -155,7 +155,7 @@ getData();
           :data="item?.networkVlan"
           :address="item?.MACAddress"
           :multi-supported="multiSupported"
-          :net-type="item.title.Type"
+          :net-type="item?.title?.Type"
           @init-show-data="initShowData"
         />
       </div>
