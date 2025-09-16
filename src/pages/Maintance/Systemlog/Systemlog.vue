@@ -357,9 +357,17 @@ function closeNPUModal(reason: boolean) {
         return;
       }
       item.down = true;
-      let npuId =
+      const pattern_multi = /^NPU\d+-\d+$/;
+      const pattern_single = /^NPU\d+$/;
+      let npuId: number = 0;
+      if (pattern_multi.test(item.title)) {
+        npuId =
         ((Number(item.title.slice(3).split('-')[0]) - 1) * 2) +
         Number(item.title.slice(3).split('-')[1]);
+      } else if (pattern_single.test(item.title)) {
+        const match = item.title.match(/^(?<npuId>NPU\d+)$/);
+        npuId = Number(match.group.npuId.slice(3));
+      } else {}
       const url = `/UI/Rest/Maintenance/SystemDiagnostic/DownloadNPUDeviceLog`;
       const params = { NpuId: npuId, LogType: npuType.value };
       item.fileName = 'npu_device_log.tar.gz';
