@@ -37,6 +37,7 @@ export interface IGeneric {
   tceSupport: boolean;
   tpcmSupport: boolean;
   secureBootVerificationEnabled: boolean;
+  observabilitySupported: boolean;
   copyRight: string;
   currentTime: string;
   customizedId: number;
