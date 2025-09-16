@@ -84,7 +84,7 @@ export class IbmcHttp {
     }).catch(error => {});
   }
 
-  public get(url: string, param?: any, config?: { keepAlive: boolean }): Promise<AxiosResponse> {
+  public get(url: string, param?: any, config?: { keepAlive: boolean }, injectSource?: any): Promise<AxiosResponse> {
     return new Promise((resolve, reject) => {
       if (getStoreData('glob', 'isTimeOut')) {
         return;
@@ -93,7 +93,12 @@ export class IbmcHttp {
       if (config?.keepAlive) {
         this.keepAlive('Activate');
       }
-      let source = axios.CancelToken.source();
+      let source;
+      if (injectSource) {
+        source = injectSource;
+      } else {
+        source = axios.CancelToken.source();
+      }
       requestPool.push(source);
       axios.get(url, {...param, cancelToken: source.token}).then(
         (res: AxiosResponse) => {

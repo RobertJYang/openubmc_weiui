@@ -24,6 +24,7 @@ import { IconSuccess, IconRemind } from '@computing/opendesign-icons';
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
 import { ITableStep2 } from '@/model/Manager/upgrade-interface';
 import { ITableColumns } from '@/model/base-interface';
+import axios from 'axios';
  
 const store = useStore();
 const isSystemLock = computed(() => {
@@ -404,6 +405,19 @@ function handleReqError(err: any) {
   } else {
     clearQueryProgress();
     modeDisabled.value = false;
+    bmcUpdating = false;
+    elNotification.closeAll();
+    onUpgrade.value = false;
+    retainedDisabled.value = false;
+    configRadioDisabled.value = false;
+    modeDisabled.value = false;
+    uploadDisabled.value = false;
+    uploadConfig.disabled = false;
+    uploadRef.value.clear();
+    isInit.value = false;
+    tableData.splice(0);
+    filteredTable.value.splice(0);
+    failCount.value = 0;
     elNotification({
       title: traduction('IBMC_FIMWARE_FAILED'),
       position: 'bottom-right',
@@ -429,8 +443,14 @@ function formatEta(eta?: number): string {
 async function queryParallelTask() {
   await getTipResult();
   let res: any;
+  const CancelToken = axios.CancelToken;
+  const source = CancelToken.source();
+  const timeoutId = setTimeout(() => {
+    source.cancel('Request timeout');
+  }, 3000);
   try {
-    res = await queryParallelUpdateProgress();
+    res = await queryParallelUpdateProgress(source);
+    clearTimeout(timeoutId);
   } catch (err) {
     handleReqError(err);
     return;

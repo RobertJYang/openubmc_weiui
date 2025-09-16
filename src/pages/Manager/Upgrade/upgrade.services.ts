@@ -67,8 +67,8 @@ export function importParallelUpdate(fileName: string, _: any): Promise<any> {
   return $http.post(reqPath.ibmc.parallelUpdate, data);
 }
 
-export function queryParallelUpdateProgress(): Promise<any> {
-  return $http.get(reqPath.ibmc.queryTaskProgress);
+export function queryParallelUpdateProgress(cancelSource: any): Promise<any> {
+  return $http.get(reqPath.ibmc.queryTaskProgress, {}, { keepAlive: false }, cancelSource);
 }
 
 export function importFileByConfig(formData: FormData): Promise<any> {
