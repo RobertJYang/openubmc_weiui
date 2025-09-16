@@ -15,6 +15,7 @@ import ibmcRoutes from './ibmc/ibmc-router';
 import assetRoutes from './asset/asset-router';
 import reportRoutes from './report/report-router';
 import { kvmMultiGuard } from '@/apps/app-bmc/guard/kvmMulti.guard';
+import { telemetryGuard } from '@/apps/app-bmc/guard/telemetry.guard';
 
 const managerRoutes: Array<RouteRecordRaw> = [
   {
@@ -56,6 +57,7 @@ const managerRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/maintenance/telemetry-data',
     component: () => import('@/pages/Maintance/Telemetry/Telemetry.vue'),
+    beforeEnter: [telemetryGuard],
   },
   {
     path: '',

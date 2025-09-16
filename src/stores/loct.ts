@@ -44,6 +44,7 @@ const DEFAULT_USER_INFO = {
   platform: null,
   tpcmspt: null,
   sbootspt: null,
+  obsspt: null,
   privil: [],
   twofac: null,
   isLogin: null,

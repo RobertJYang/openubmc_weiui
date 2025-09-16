@@ -256,6 +256,7 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'platform', res.armSupport ? 'Arm' : 'x86');
   setStoreData('loct', 'customizedId', res.customizedId || 0);
   setStoreData('loct', 'tpcmspt', res.tpcmSupport || false);
+  setStoreData('loct', 'obsspt', res.observabilitySupported || false);
   setStoreData('loct', 'sbootspt', res.secureBootVerificationEnabled || false); 
   setStoreData('loct', 'powerState', res.powerState);
   setStoreData(
@@ -314,6 +315,7 @@ function updateMenu(res: IGeneric) {
   toggleMenu(manageMenu, [ManageId.Sp], res.spSupport);
   toggleMenu(userMenu, [UserId.TrustedCompute], res.tpcmSupport);
   toggleMenu(manageMenu, [ManageId.USB], res.usbSupport);
+  toggleMenu(maintanceMenu, [MaintanceId.Data], res.observabilitySupported);
 
   // multiHost裁剪
   toggleMenu(systemMenu, [SysId.Storage], !multihost);
