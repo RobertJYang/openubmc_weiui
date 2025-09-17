@@ -10,6 +10,8 @@
     "gzip": "node ./node_modules/gzipper/bin/index.js compress ./dist/ --gzip-level 9",
     "serve": "vite preview",
     "lint": "eslint src/**/*.{js,ts,vue,jsx,tsx} --fix",
+    "test": "vitest",
+	  "coverage": "vitest run --coverage",
     "report": "eslint src/**/*.{js,ts,vue,jsx,tsx} -o result.html -f html",
     "license": "node ./scripts/addCopyRight.js"
   },
@@ -26,6 +28,10 @@
     "pinia": "2.2.2"
   },
   "devDependencies": {
+    "vitest": "0.28.5",
+    "happy-dom": "^10.11.2",
+    "@vitest/coverage-c8": "0.28.5",
+    "@vue/test-utils": "2.4.5",
     "@vitejs/plugin-basic-ssl": "^1.1.0",
     "@vitejs/plugin-vue": "^4.5.0",
     "@vitejs/plugin-vue-jsx": "^3.0.0",

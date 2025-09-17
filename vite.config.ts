@@ -75,5 +75,17 @@ export default ({ command, mode }: ConfigEnv): UserConfig => {
         },
       },
     },
+    test: {
+      environment: 'happy-dom',
+      reporter: ['default', 'verbose', 'junit'],
+      outputFile: {
+        junit: './tests/reports/js_test.xml',
+      },
+      coverage: {
+        enabled: true,
+        reporter: ['html'],
+        reportsDirectory: './tests/reports',
+      },
+    },
   };
 };
