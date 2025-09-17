@@ -23,17 +23,19 @@ export function initNetworkData(data: any) {
   }
   let tempD: any = [];
   if (data.MultiEthernetInterfaceSupported) {
-    let tempA = data?.NetworkPort?.ManagementNetworkPorts;
+    data.EthernetInterfaceGroups = data.EthernetInterfaceGroups.filter(
+      (item: any) => item.NetworkProtocols.IPv4Config.PermanentMACAddress !== undefined && item.NetworkProtocols.IPv4Config.PermanentMACAddress !== '',
+    );
     let tempB = data.EthernetInterfaceGroups.map((ele: any) => {
       return networkProtocolDetails(ele);
     });
     let tempC = data.EthernetInterfaceGroups.map((ele: any) => {
       return networkVlanDetails(ele);
     });
-    tempD = tempA.map((itemA: any, idx: any) => ({
+    tempD = data.EthernetInterfaceGroups.map((itemA: any, idx: any) => ({
       multiSupported: data.MultiEthernetInterfaceSupported,
-      title: itemA,
-      MACAddress: data.EthernetInterfaceGroups[idx].PermanentMACAddress,
+      title: itemA.NetworkPort.ManagementNetworkPorts[0],
+      MACAddress: itemA.NetworkProtocols.IPv4Config.PermanentMACAddress,
       networkProtocol: tempB[idx],
       networkVlan: tempC[idx],
     }));
