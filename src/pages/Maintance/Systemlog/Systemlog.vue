@@ -360,17 +360,18 @@ function closeNPUModal(reason: boolean) {
       const pattern_multi = /^NPU\d+-\d+$/;
       const pattern_single = /^NPU\d+$/;
       let npuId: number = 0;
+      item.fileName = 'npu_device_log.tar.gz';
       if (pattern_multi.test(item.title)) {
         npuId =
         ((Number(item.title.slice(3).split('-')[0]) - 1) * 2) +
         Number(item.title.slice(3).split('-')[1]);
       } else if (pattern_single.test(item.title)) {
         const match = item.title.match(/^(?<npuId>NPU\d+)$/);
-        npuId = Number(match.group.npuId.slice(3));
+        npuId = Number(match.groups.npuId.slice(3));
+        item.fileName = `npu${npuId}_device_log.tar.gz`;
       } else {}
       const url = `/UI/Rest/Maintenance/SystemDiagnostic/DownloadNPUDeviceLog`;
       const params = { NpuId: npuId, LogType: npuType.value };
-      item.fileName = 'npu_device_log.tar.gz';
       getDownloadUrl(url, params)
         .then((data: any) => {
           item.showProgress = true;
