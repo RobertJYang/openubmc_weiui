@@ -126,12 +126,16 @@
   "CannotDisableLastAdministrator": {
     "type": "error",
     "errorMessage": "操作失败",
-    "attrMessage": "最后一个管理员账户无法禁用。"
+    "attrMessage": "最后一个能够执行操作的管理员账户无法禁用。"
   },
   "CannotDeleteLastAdministrator": {
     "type": "error",
     "errorMessage": "操作失败",
-    "attrMessage": "最后一个管理员账户无法删除。"
+    "attrMessage": "最后一个能够执行操作的管理员账户无法删除。"
+  },
+  "SettingPropertyFailedExtend": {
+    "type": "error",
+    "errorMessage": "操作失败"
   },
   "InvalidPasswordSameWithHistory": {
     "type": "error",
