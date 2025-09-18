@@ -330,10 +330,10 @@ vlanInit(props.data);
   }
 
   .part-title {
-    font-size: 16px;
+    font-size: 14px;
     font-weight: bold;
     color: var(--o-text-color-primary);
-    line-height: 24px;
+    line-height: 22px;
     margin-bottom: 16px;
   }
   :deep(.el-input) {

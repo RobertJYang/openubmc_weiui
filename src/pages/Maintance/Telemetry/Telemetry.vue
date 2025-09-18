@@ -89,7 +89,7 @@
             >
               <template #reference>
                 <el-input
-                  v-model="formTelemetry.samplingRate.left" :disabled="isSystemLock || !hasUserConfigPrivil"
+                  v-model="formTelemetry.samplingRate.left" :disabled="isSystemLock || !hasUserConfigPrivil || formTelemetry.tracePolicy.value === 'Adaptive'"
                   :placeholder="$t('TELEMETRY_TRACE_SAMPLING_RATE')" 
                   @input="handleSamplingRateInput"
                   @focus="samplingRateVisible = true"
@@ -218,7 +218,7 @@
 
 <script lang="ts" setup>
 import { getErrorTranslate, traduction } from '@/utils/language';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import {
   telemetrySave,
   getTelemetryInfo,
@@ -349,7 +349,7 @@ const srcData = reactive({
   data: <any[]>[],
 });
 
-let defaultData: any;
+let defaultData: any = ref();
 let response: TelemetryResponse;
 
 const commonDialogConfig = reactive({
@@ -511,14 +511,21 @@ const isFormValid = computed(() => {
   return validateAll();
 });
 
-const isSaveBtnDisabled = computed(() => {
-  const basicEqual = checkBasicFieldsEqual();
-  const traceEqual = checkTraceFieldsEqual();
-  const metricsEqual = checkMetricsFieldsEqual();
-  const logEqual = checkLogFieldsEqual();
-  const hasDiff = !(basicEqual && traceEqual && metricsEqual && logEqual);
-  return isSystemLock.value || !isFormValid.value || !hasDiff;
-});
+let isSaveBtnDisabled = ref(true);
+watch(
+  [defaultData.value, formTelemetry],
+  (newValues, oldValues) => {
+    const basicEqual = checkBasicFieldsEqual();
+    const traceEqual = checkTraceFieldsEqual();
+    const metricsEqual = checkMetricsFieldsEqual();
+    const logEqual = checkLogFieldsEqual();
+    const hasDiff = !(basicEqual && traceEqual && metricsEqual && logEqual);
+    isSaveBtnDisabled.value = isSystemLock.value || !isFormValid.value || !hasDiff;
+  },
+  {
+    deep: true,
+  },
+);
 
 function isDataEqual(current: any, original: any, defaultValue: any): boolean {
   const convertedCurrent = typeof defaultValue === 'number' ? Number(current) : current;
@@ -553,16 +560,16 @@ function authModeChange(): void {
 }
 
 function checkBasicFieldsEqual(): boolean {
-  const serviceEnabled = defaultData?.ServiceEnabled;
-  const tlsMode = defaultData?.TLSMode;
-  const serverIdentity = defaultData?.ServerIdentity;
+  const serviceEnabled = defaultData.value?.ServiceEnabled;
+  const tlsMode = defaultData.value?.TLSMode;
+  const serverIdentity = defaultData.value?.ServerIdentity;
   return isDataEqual(formTelemetry.state, serviceEnabled, false) &&
     isDataEqual(formTelemetry.authMode.value, tlsMode, 'TLS') &&
     isDataEqual(formTelemetry.serverIdentity.value, serverIdentity, 'BoardSN');
 }
 
 function checkTraceFieldsEqual(): boolean {
-  const tracesData = defaultData?.Traces || {};
+  const tracesData = defaultData.value?.Traces || {};
   const samplingPolicyEqual = isDataEqual(
     formTelemetry.tracePolicy.value,
     tracesData.SamplingPolicy,
@@ -588,14 +595,14 @@ function checkTraceFieldsEqual(): boolean {
 }
 
 function checkOptionsFieldEqual(): boolean {
-  const metricsData = defaultData?.Metrics || {};
+  const metricsData = defaultData.value?.Metrics || {};
   const currentOptions = JSON.stringify(formTelemetry.metrics.activatedOptions.sort());
   const originalOptions = JSON.stringify((metricsData.ActivatedMetrics || []).sort());
   return currentOptions === originalOptions;
 }
 
 function checkMetricsFieldsEqual(): boolean {
-  const metricsData = defaultData?.Metrics || {};
+  const metricsData = defaultData.value?.Metrics || {};
   const periodEqual = isDataEqual(
     formTelemetry.metricsReportPeriod,
     metricsData.ExportIntervalSeconds,
@@ -605,7 +612,7 @@ function checkMetricsFieldsEqual(): boolean {
 }
 
 function checkLogFieldsEqual(): boolean {
-  const logsData = defaultData?.Logs || {};
+  const logsData = defaultData.value?.Logs || {};
   const enabledEqual = isDataEqual(formTelemetry.logEnabled, logsData.Enabled, false);
   const periodEqual = isDataEqual(
     formTelemetry.logReportPeriod,
@@ -621,13 +628,13 @@ function changeBtnStatus(): void {
 
 function buildBasicSaveParams(): Record<string, any> {
   const params: Record<string, any> = {};
-  if (formTelemetry.state !== defaultData?.ServiceEnabled) {
+  if (formTelemetry.state !== defaultData.value?.ServiceEnabled) {
     params.ServiceEnabled = formTelemetry.state;
   }
-  if (formTelemetry.authMode.value !== defaultData?.TLSMode) {
+  if (formTelemetry.authMode.value !== defaultData.value?.TLSMode) {
     params.TLSMode = formTelemetry.authMode.value;
   }
-  if (formTelemetry.serverIdentity.value !== defaultData?.ServerIdentity) {
+  if (formTelemetry.serverIdentity.value !== defaultData.value?.ServerIdentity) {
     params.ServerIdentity = formTelemetry.serverIdentity.value;
   }
   return params;
@@ -648,7 +655,7 @@ function checkTracesChanges(tracesData: any): Record<string, boolean> {
 }
 
 function buildTracesParams(): Partial<TracesConfig> {
-  const tracesData = defaultData?.Traces || {};
+  const tracesData = defaultData.value?.Traces || {};
   const tracesParam: Partial<TracesConfig> = {};
   const changes = checkTracesChanges(tracesData);
   if (changes.policyChanged) {
@@ -667,7 +674,7 @@ function buildTracesParams(): Partial<TracesConfig> {
 }
 
 function buildMetricsParams(): Partial<MetricsConfig> {
-  const metricsData = defaultData?.Metrics || {};
+  const metricsData = defaultData.value?.Metrics || {};
   const metricsParam: Partial<MetricsConfig> = {};
   const defaultExportInterval = metricsData.ExportIntervalSeconds ||
     DEFAULT_VALUES.METRICS_EXPORT_INTERVAL;
@@ -681,7 +688,7 @@ function buildMetricsParams(): Partial<MetricsConfig> {
 }
 
 function buildLogsParams(): Partial<LogsConfig> {
-  const logsData = defaultData?.Logs || {};
+  const logsData = defaultData.value?.Logs || {};
   const logsParam: Partial<LogsConfig> = {};
   const defaultEnabled = logsData.Enabled || false;
   const defaultExportInterval = logsData.ExportIntervalSeconds ||
@@ -779,7 +786,7 @@ function getInfo(): void {
   globalStoreService.setValue('isLoading', true);
   getTelemetryInfo()
     .then((res: any) => {
-      defaultData = res.data;
+      defaultData.value = res.data;
       response = res.data as TelemetryResponse;
       init(response);
       if (response.Receivers && response.Receivers.length > 0) {
