@@ -73,6 +73,16 @@ export interface IGeneric {
       UDP: boolean;
       RELP: boolean;
     }>;
+    LogTypeSupported: Partial<{
+      IntrusionDetectionLog: false;
+      OperationLog: boolean;
+      SecurityLog: boolean;
+      EventLog: boolean;
+      DiagnosticLog: boolean;
+      BmcComLog: boolean;
+      SysComLog: boolean;
+      ChipLog: boolean;
+    }>;
   };
 }
 

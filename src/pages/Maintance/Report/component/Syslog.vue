@@ -870,7 +870,7 @@ function _resetLogType(arr: { checked: any; id: any }[]) {
   return result;
 }
 function setLog() {
-  return [
+  const logTypeArr = [
     {
       id: 'OperationLog',
       text: 'OPERATE_LOG',
@@ -912,6 +912,18 @@ function setLog() {
       checked: false,
     },
   ];
+  if (isSyslog?.value?.LogTypeSupported) {
+    const logTypeSupported = isSyslog.value.LogTypeSupported;
+    const itemsToRemove = Object.keys(logTypeSupported).filter(item => !logTypeSupported[item]);
+    
+    itemsToRemove.forEach(item => {
+        const index = logTypeArr.findIndex(i => i.id === item);
+        if (index !== -1) {
+            logTypeArr.splice(index, 1);
+        }
+    });
+  }
+  return JSON.parse(JSON.stringify(logTypeArr));
 }
 function _setChecked(arr: any, selected: [] = []) {
   for (const key of arr) {
