@@ -7,10 +7,10 @@
 # EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 # MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 # See the Mulan PSL v2 for more details.
-from conanbase import ConanBase
-import os
+from conanbase import ConanBase, copy, os
 
 
+required_conan_version = ">=1.60.0"
 
 
 def build_ldap_enabled_configure():
@@ -35,11 +35,11 @@ def build_energy_enabled_configure():
 class WebUIConan(ConanBase):
     name = "webui"
     license = "BSD licence"
-    generators="make"
+    generators = "VirtualBuildEnv"
     homepage = "https://www.huawei.com/"
     description = ""
     chost = None
-    settings = "os", "arch"
+    settings = "arch"
 
     def build(self):
         ldap_enabled = self.options.ldap_enabled
@@ -55,6 +55,11 @@ class WebUIConan(ConanBase):
         self.run(f"rm -rf node_modules")
         self.run(f"npm install --production")
         if os.path.isfile("public/permissions.ini"):
-            self.copy("permissions.ini", src="public")
+            copy(self, "permissions.ini", src=os.path.join(self.source_folder, "public"), 
+                dst=self.package_folder, keep_path=True)
         # 切换dist为工作目录
-        self.copy("*", src="dist", dst="opt/bmc/web/htdocs/")
+        copy(self, "*", src=os.path.join(self.source_folder, "dist"), 
+            dst=os.path.join(self.package_folder, "opt/bmc/web/htdocs/"))
+    
+    def layout(self):
+        pass
