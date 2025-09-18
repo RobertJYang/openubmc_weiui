@@ -264,7 +264,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"
@@ -415,7 +415,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"
@@ -546,7 +546,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"
@@ -692,7 +692,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"
@@ -823,7 +823,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"
