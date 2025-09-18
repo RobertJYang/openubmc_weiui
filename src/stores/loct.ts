@@ -72,6 +72,16 @@ const DEFAULT_USER_INFO = {
       UDP: true,
       RELP: false,
     },
+    LogTypeSupported: {
+      IntrusionDetectionLog: false,
+      OperationLog: true,
+      SecurityLog: true,
+      EventLog: true,
+      DiagnosticLog: false,
+      BmcComLog: true,
+      SysComLog: true,
+      ChipLog: true,
+    },
   },
   customerType: '',
 };

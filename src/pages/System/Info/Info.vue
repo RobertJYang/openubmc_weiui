@@ -6,6 +6,7 @@ import { getStoreData } from '@/utils/composition';
 
 const $router = useRouter();
 const unitsSupport = computed(() => getStoreData('loct', 'unitspt'));
+const isMultihost = getStoreData('loct', 'multihost');
 
 let checkTabIndex = '1';
 let tabList = reactive([
@@ -45,15 +46,17 @@ let tabList = reactive([
     router: '/navigate/system/info/discrete-sensors',
     id: 'discreteInfoSensor',
   },
-  {
-    index: '9',
-    label: 'FRU_INFO',
-    router: '/navigate/system/info/fru-info',
-    id: 'fruInfo',
-  },
 ]);
 // 判断信息页面中，只有天池板才添加组件页签
 function getInitTableList() {
+  if (!isMultihost) {
+    tabList.push({
+      index: '9',
+      label: 'FRU_INFO',
+      router: '/navigate/system/info/fru-info',
+      id: 'fruInfo'
+    });
+  }
   if (unitsSupport.value) {
     tabList.push(
       {
