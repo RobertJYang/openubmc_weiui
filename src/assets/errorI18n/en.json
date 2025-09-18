@@ -126,12 +126,16 @@
   "CannotDisableLastAdministrator": {
     "type": "error",
     "errorMessage": "Operation failed.",
-    "attrMessage": "The last administrator cannot be disabled."
+    "attrMessage": "The last admin account that can perform operations cannot be disabled."
   },
   "CannotDeleteLastAdministrator": {
     "type": "error",
     "errorMessage": "Operation failed.",
-    "attrMessage": "The last administrator cannot be deleted."
+    "attrMessage": "The last admin account that can perform operations cannot be deleted."
+  },
+  "SettingPropertyFailedExtend": {
+    "type": "error",
+    "errorMessage": "Operation failed."
   },
   "InvalidPasswordSameWithHistory": {
     "type": "error",

@@ -122,12 +122,16 @@
   "CannotDisableLastAdministrator": {
     "type": "error",
     "errorMessage": "操作に失敗",
-    "attrMessage": "最後の管理者は無効化できません。"
+    "attrMessage": "操作を実行できる最後の管理者アカウントは無効にできません。"
   },
   "CannotDeleteLastAdministrator": {
     "type": "error",
     "errorMessage": "操作に失敗",
-    "attrMessage": "最後の管理者は削除できません。"
+    "attrMessage": "操作を実行できる最後の管理者アカウントは削除できません。"
+  },
+  "SettingPropertyFailedExtend": {
+    "type": "error",
+    "errorMessage": "操作に失敗"
   },
   "InvalidPasswordSameWithHistory": {
     "type": "error",

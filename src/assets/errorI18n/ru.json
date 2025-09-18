@@ -126,12 +126,16 @@
   "CannotDisableLastAdministrator": {
     "type": "error",
     "errorMessage": "Сбой операции.",
-    "attrMessage": "Последний администратор не может быть отключен."
+    "attrMessage": "Невозможно выключить последний аккаунт администратора, с помощью которого можно выполнять операции."
   },
   "CannotDeleteLastAdministrator": {
     "type": "error",
     "errorMessage": "Сбой операции.",
-    "attrMessage": "Последний администратор не может быть удален."
+    "attrMessage": "Невозможно удалить последний аккаунт администратора, с помощью которого можно выполнять операции."
+  },
+  "SettingPropertyFailedExtend": {
+    "type": "error",
+    "errorMessage": "Сбой операции."
   },
   "InvalidPasswordSameWithHistory": {
     "type": "error",

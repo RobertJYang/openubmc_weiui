@@ -122,12 +122,16 @@
   "CannotDisableLastAdministrator": {
     "type": "error",
     "errorMessage": "Opération a échoué.",
-    "attrMessage": "Le dernier administrateur ne peut pas être désactivé."
+    "attrMessage": "Le dernier compte administrateur pouvant effectuer des opérations ne peut pas être désactivé."
   },
   "CannotDeleteLastAdministrator": {
     "type": "error",
     "errorMessage": "Opération a échoué.",
-    "attrMessage": "Le dernier administrateur ne peut pas être supprimé."
+    "attrMessage": "Le dernier compte administrateur pouvant effectuer des opérations ne peut pas être supprimé."
+  },
+  "SettingPropertyFailedExtend": {
+    "type": "error",
+    "errorMessage": "L'opération a échoué."
   },
   "InvalidPasswordSameWithHistory": {
     "type": "error",
