@@ -1168,6 +1168,7 @@
   "POWER_OS_SHUTDOWN": "Takes effect after OS shutdown",
   "POWER_NO_STAND": "No standby PSU is detected.",
   "POWER_OFF": "Power Off",
+  "POWER_LOG_ONLY": "Record only event logs",
   "POWER_OFF_POWER_ON_TIP": "A forced power cycle may damage programs or unsaved data of the server. Are you sure you want to continue?",
   "POWER_AC_LABLE_TIP": "Are you sure you want to perform the AC power cycle? AC power cycling may damage user programs or unsaved data.",
   "POWER_SAFE_LABLE_TIP": "Are you sure you want to perform the safe power cycle? Safe power cycling may damage user programs or unsaved data.",

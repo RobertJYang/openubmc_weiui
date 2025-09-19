@@ -1604,6 +1604,7 @@
   "POWER_SYSTEM_STATE": "系统状态",
   "POWER_ON": "上电",
   "POWER_OFF": "下电",
+  "POWER_LOG_ONLY": "仅记录事件日志",
   "POWER_VIRTUAL_KEYS": "虚拟按键",
   "POWER_OFF_TIME": "下电时限（秒）",
   "POWER_STRONG_DOWN": "强制下电",
