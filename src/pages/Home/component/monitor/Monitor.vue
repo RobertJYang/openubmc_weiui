@@ -12,6 +12,7 @@ import { factoryMonitorInfo, getChartData } from '../../utils/monitor.util';
 import { useRouter } from 'vue-router';
 import { Resolution, useHome, WebStyleType } from '../../hooks/useHome';
 import { getStoreData } from '@/utils/composition';
+import { ENERGY_PAGE_ENABLED } from '@/model/configure'; 
 
 const kvmSupported = computed(() => {
   return getStoreData('loct', 'kvmspt');
