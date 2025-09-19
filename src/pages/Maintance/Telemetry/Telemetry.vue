@@ -623,6 +623,9 @@ function checkLogFieldsEqual(): boolean {
 }
 
 function changeBtnStatus(): void {
+  if (formTelemetry.tracePolicy.value === 'Adaptive') {
+    formTelemetry.samplingRate.left = defaultData.value?.Traces.SamplingRate;
+  }
   isFormValid.value;
 }
 
