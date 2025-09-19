@@ -143,6 +143,10 @@ const rules: any = reactive({
 
 const capfailureList = reactive([
   {
+    label: traduction('POWER_LOG_ONLY'),
+    value: 'LogEventOnly',
+  },
+  {
     label: traduction('POWER_NO_OPERATION'),
     value: 'NoAction',
   },

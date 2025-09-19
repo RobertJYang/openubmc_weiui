@@ -851,6 +851,7 @@
   "POWER_OS_SHUTDOWN": "Prendra effet après l'arrêt du système d'exploitation",
   "POWER_NO_STAND": "Aucune alimentation de secours n'est détectée.",
   "POWER_OFF": "Éteindre",
+  "POWER_LOG_ONLY": "Enregistrer uniquement les journaux d'événements",
   "POWER_OFF_POWER_ON_TIP": "Un cycle d'alimentation forcé peut endommager les programmes ou les données non sauvegardées du serveur. Vous êtes sûr de vouloir continuer ?",
   "POWER_AC_LABLE_TIP": "Voulez-vous vraiment effectuer le cycle d'alimentation en CA ? Le cycle d'alimentation en CA peut endommager les programmes ou les données non sauvegardées de l'utilisateur.",
   "POWER_SAFE_LABLE_TIP": "Voulez-vous vraiment effectuer le cycle d'alimentation sécurisé ? Le cycle d'alimentation sécurisé peut endommager les programmes ou les données non sauvegardées de l'utilisateur.",
