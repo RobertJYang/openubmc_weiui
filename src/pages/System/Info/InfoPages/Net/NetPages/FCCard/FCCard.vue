@@ -201,7 +201,7 @@ function initData(): void {
       item.LinkStatus = haveDataJudgments(item.LinkStatus);
       const checkItem = openRow.find((i: any) => i.PhysicalPortNumber === item.PhysicalPortNumber);
       if (checkItem) {
-          tableData.value.push(checkItem);
+          tableData.value.push({ ...checkItem, ...item, adapterId: data.adapterId});
         } else {
           tableData.value.push({ ...item, adapterId: data.adapterId, extendData: { showExpendData: {} } });
         }
