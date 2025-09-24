@@ -97,7 +97,6 @@ let timer: any[] = [];
 let isSecondEntry: boolean = false;
 let hostSecondEntry = false;
 
-let npuLogProgressUrl: any = sessionStorage.getItem('npuLogProgressUrl');
 let npuLogProgressItem: any = {};
 const str = sessionStorage.getItem('npuLogProgressItem');
 if (str) {
@@ -183,6 +182,21 @@ function getAllProcessor() {
     .then((data: any) => {
       if (data.NPU) {
         npuCards.push(...parsingInfo(data.NPU));
+        const npuArr = sessionStorage.getItem('npuLogProgressItem');
+        if (npuArr) {
+          const targetArr = JSON.parse(npuArr);
+          isSecondEntry = true;
+          const npuCardsMap = npuCards.reduce((map, npu) => {
+              map[npu.title] = npu;
+              return map;
+          }, {});
+          targetArr.forEach((target: any) => {
+            const targetItem = npuCardsMap[target.title];
+            if (targetItem) {
+              taskService(target.url, targetItem);
+            }
+          });
+        }
       }
       globalStoreService.setValue('isLoading', false);
     })
@@ -375,8 +389,14 @@ function closeNPUModal(reason: boolean) {
       getDownloadUrl(url, params)
         .then((data: any) => {
           item.showProgress = true;
-          sessionStorage.setItem('npuLogProgressUrl', data.url);
-          sessionStorage.setItem('npuLogProgressItem', JSON.stringify(item));
+          item.url = data.url;
+          if (sessionStorage.getItem('npuLogProgressItem')) {
+            const targetArr = JSON.parse(sessionStorage.getItem('npuLogProgressItem') as string) ?? [];
+            targetArr.push(item);
+            sessionStorage.setItem('npuLogProgressItem', JSON.stringify(targetArr));
+          } else {
+            sessionStorage.setItem('npuLogProgressItem', JSON.stringify([item]));
+          }
           taskService(data.url, item);
         })
         .catch(err => {
@@ -422,10 +442,10 @@ function beginDownLoad(item: any) {
       showElMessage('error', traduction('DOWNLOAD_FAILED'));
     });
 }
-function setPercent(data: any, id: string) {
+function setPercent(data: any, id: string, item: any) {
   if (id === 'NPU') {
-    percent.value = data.prepare_progress ? data.prepare_progress + '%' : '0%';
-    percentValue.value = data.prepare_progress;
+    item.percent = data.prepare_progress ? data.prepare_progress + '%' : '0%';
+    item.percentValue = data.prepare_progress;
   }
 }
 function setTaskStatus(item: any) {
@@ -495,7 +515,7 @@ function taskService(url: string, item: any) {
         item.hostPercent = data.prepare_progress ? data.prepare_progress + '%' : '0%';
         item.hostPercentValue = data.prepare_progress;
       }
-      setPercent(data, item.id);
+      setPercent(data, item.id, item);
       if (data.prepare_progress === 100 && data.state === 'Completed') {
         setTaskStatus(item);
         beginDownLoad(item);
@@ -535,8 +555,16 @@ function clearHostTask(item: any) {
 }
 // 清除下载状态
 function clearTask(item: any) {
-  sessionStorage.removeItem('npuLogProgressItem');
-  sessionStorage.removeItem('npuLogProgressUrl');
+  const targetItem = sessionStorage.getItem('npuLogProgressItem');
+  if (targetItem) {
+    const targetArr = JSON.parse(targetItem);
+    const updatedArr = targetArr.filter((npu: any) => npu.title !== item.title);
+    if (updatedArr.length === 0) {
+      sessionStorage.removeItem('npuLogProgressItem');
+    } else {
+      sessionStorage.setItem('npuLogProgressItem', JSON.stringify(updatedArr));
+    }
+  }
   const timerItem = setTimeout(() => {
     percentValue.value = 0;
     percent.value = '0%';
@@ -583,10 +611,6 @@ function getData() {
 
 onMounted(() => {
   getData();
-  if (npuLogProgressUrl) {
-    isSecondEntry = true;
-    taskService(npuLogProgressUrl, npuLogProgressItem);
-  }
   if (hostLogProgressUrl) {
     hostSecondEntry = true;
     let idx = hostLogCards.value.findIndex((v: hostItemT) => v.title === hostLogProgressItem.title);
@@ -791,11 +815,11 @@ onUnmounted(() => {
               <div class="file-name">{{ item.title }}</div>
               <div v-if="item.showProgress" class="progress">
                 <el-progress
-                  :percentage="percentValue"
+                  :percentage="item.percentValue"
                   :format="progressFormat"
                   :status="item.progressResult"
                 />
-                <span class="percent">{{ percent }}</span>
+                <span class="percent">{{ item.percent }}</span>
                 <!-- 成功 -->
                 <span v-if="item.isCollectingOk" class="download-res">
                   <el-icon>

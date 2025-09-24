@@ -48,8 +48,11 @@ function parsingNPUInfo(npu: any) {
     temp.showProgress = false;
     temp.isCollectingOk = false;
     temp.isCollectingErr = false;
-    if (npuLogProgressUrl && npuLogProgressItem && npuLogProgressItem.title === temp.title) {
-      temp = npuLogProgressItem;
+    if (npuLogProgressItem && Array.isArray(npuLogProgressItem)) {
+      const npuIndex = npuLogProgressItem.findIndex((item) => item.title === temp?.title);
+      if (npuIndex > -1) {
+      temp = npuLogProgressItem[npuIndex];
+      }
     }
     return temp;
   }
