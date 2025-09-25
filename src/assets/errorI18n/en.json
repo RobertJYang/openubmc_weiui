@@ -612,6 +612,10 @@
     "type": "error",
     "errorMessage": "Operation failed. This operation is not supported in the current status. Try again later."
   },
+  "ResetOperationInPost": {
+    "type": "error",
+    "errorMessage": "Operation failed, reboot is not allowed during the BIOS post phase."
+  },
   "TrapV3loginUser": {
     "type": "error",
     "errorMessage": "When SNMP is enabled, the SNMPv3 user name cannot be changed."

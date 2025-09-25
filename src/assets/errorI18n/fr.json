@@ -620,6 +620,10 @@
     "type": "error",
     "errorMessage": "Échec de l\"opération. Cette opération n\"est pas prise en charge dans l\"état actuel. Réessayez ultérieurement."
   },
+  "ResetOperationInPost": {
+    "type": "error",
+    "errorMessage": "Échec de l'opération, le redémarrage n'est pas autorisé à ce stade du BIOS POST."
+  },
   "CertificateExpired": {
     "type": "error",
     "errorMessage": "Le certificat a expiré."

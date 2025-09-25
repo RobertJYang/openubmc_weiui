@@ -612,6 +612,10 @@
     "type": "error",
     "errorMessage": "Сбой операции. Эта операция не поддерживается в текущем статусе. Повторите попытку позже."
   },
+  "ResetOperationInPost": {
+    "type": "error",
+    "errorMessage": "Операция не удалась, перезагрузка не разрешена на этапе BIOS POST."
+  },
   "TrapV3loginUser": {
     "type": "error",
     "errorMessage": "Если SNMP включен, имя пользователя SNMPv3 изменить нельзя."

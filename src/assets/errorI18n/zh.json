@@ -612,6 +612,10 @@
     "type": "error",
     "errorMessage": "操作失败，当前状态不支持此操作，请稍后重试。"
   },
+  "ResetOperationInPost": {
+    "type": "error",
+    "errorMessage": "操作失败，当前处于bios post阶段不允许重启"
+  },
   "TrapV3loginUser": {
     "type": "error",
     "errorMessage": "SNMP使能下，SNMPv3用户无法修改用户名。"
