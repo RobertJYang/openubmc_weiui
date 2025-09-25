@@ -14,6 +14,7 @@ import VersionCard from './VersionCard.vue';
 
 const router = useRouter();
 const store = useStore();
+const CURMSG = 'current status';
 // 系统锁定状态
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
@@ -144,7 +145,12 @@ function resets() {
     })
     .catch(error => {
       const errorId = getMessageId(error.data);
-      const errorMsg = getErrorTranslate(errorId[0].code as string);
+      let errorMsg = '';
+      if (error.data.error[0]?.message?.indexOf(CURMSG) > -1) {
+        errorMsg = getErrorTranslate(errorId[0].code as string);
+      } else {
+        errorMsg = traduction('ResetOperationInPost.errorMessage');
+      }
       showElMessage('error', errorMsg);
     });
 }

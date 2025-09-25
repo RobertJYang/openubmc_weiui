@@ -620,6 +620,10 @@
     "type": "error",
     "errorMessage": "操作に失敗しました。この操作は現在の状態ではサポートされていません。後で再試行してください。"
   },
+  "ResetOperationInPost": {
+    "type": "error",
+    "errorMessage": "操作に失敗しました。現在BIOS POST段階にあるため、再起動は許可されていません。"
+  },
   "CertificateExpired": {
     "type": "error",
     "errorMessage": "証明書の有効期限が切れています。"
