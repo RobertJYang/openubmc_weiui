@@ -524,6 +524,7 @@
   "IBMC_START01": "Connecté.",
   "IBMC_START02": "Déconnecté.",
   "IBMC_START03": "Connecté et utilisé comme port de gestion {softwareName}. Un seul port peut être dans cet état à tout moment.",
+  "IBMC_START04": "Connecté et utilisé comme port de gestion de {softwareName}.",
   "IBMC_NETWORK_CONFIG_TIP": "La modification de la configuration peut déconnecter les connexions établies. Assurez-vous que vous voulez continuer?",
   "VIDEO_RECORDING_SCREEN": "Capture d'écran",
   "VIDEO_RECORDING_FUNCTION": "Enregistrement vidéo",

@@ -622,7 +622,7 @@
   },
   "ResetOperationInPost": {
     "type": "error",
-    "errorMessage": "操作に失敗しました。現在BIOS POST段階にあるため、再起動は許可されていません。"
+    "errorMessage": "操作が失敗しました。BIOS POST段階ではリセットは許可されていません。"
   },
   "CertificateExpired": {
     "type": "error",

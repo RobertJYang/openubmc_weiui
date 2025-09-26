@@ -622,7 +622,7 @@
   },
   "ResetOperationInPost": {
     "type": "error",
-    "errorMessage": "Échec de l'opération, le redémarrage n'est pas autorisé à ce stade du BIOS POST."
+    "errorMessage": "L'opération a échoué. La réinitialisation n'est pas autorisée lors de l'étape POST du BIOS."
   },
   "CertificateExpired": {
     "type": "error",
