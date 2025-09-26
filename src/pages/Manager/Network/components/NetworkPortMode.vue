@@ -590,7 +590,7 @@ function sureSetting() {
                   <span class="icon-help"></span>
                 </el-icon>
               </template>
-              <NetworkPortModeHelpPopperContent />
+              <NetworkPortModeHelpPopperContent :multi-supported="multiSupported" />
             </el-popover>
           </div>
 

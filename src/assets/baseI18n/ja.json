@@ -524,6 +524,7 @@
   "IBMC_START01": "接続されています。",
   "IBMC_START02": "切断されています。",
   "IBMC_START03": "接続されており、{softwareName}管理ポートとして使用しています。この状態に設定できるポートは1つのみになります。",
+  "IBMC_START04": "接続されており、{softwareName}管理ポートとして使用しています。",
   "IBMC_NETWORK_CONFIG_TIP": "設定を変更すると、確立された接続が切断される可能性があります。続行しますか？",
   "VIDEO_RECORDING_SCREEN": "スクリーンショット",
   "VIDEO_RECORDING_FUNCTION": "録画",

@@ -1,5 +1,12 @@
 <script lang="ts" setup>
 import { IconSuccess } from '@computing/opendesign-icons';
+const props = defineProps({
+  multiSupported: {
+    type: Boolean,
+    default: false,
+    required: true,
+  },
+});
 </script>
 
 <template>
@@ -16,7 +23,8 @@ import { IconSuccess } from '@computing/opendesign-icons';
       <el-icon>
         <IconSuccess />
       </el-icon>
-      <span>{{ $t('IBMC_START03') }}</span>
+      <span v-if="multiSupported">{{ $t('IBMC_START03') }}</span>
+      <span v-else>{{ $t('IBMC_START04') }}</span>
     </div>
   </div>
 </template>

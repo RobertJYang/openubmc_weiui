@@ -585,6 +585,7 @@
   "IBMC_START01": "Connected.",
   "IBMC_START02": "Disconnected.",
   "IBMC_START03": "Connected and used as the {softwareName} management port. Only one port can be in this state at any time.",
+  "IBMC_START04": "Connected and used as the {softwareName} management port.",
   "IBMC_NETWORK_CONFIG_TIP": "Modifying the configuration may disconnect established connections. Are you sure you want to continue?",
   "VIDEO_RECORDING_SCREEN": "Screenshot",
   "VIDEO_RECORDING_FUNCTION": "Video Recording",

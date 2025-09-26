@@ -932,6 +932,7 @@
   "IBMC_START01": "端口连接。",
   "IBMC_START02": "端口断开。",
   "IBMC_START03": "端口连接且作为{softwareName}使用中的管理端口，任何时刻使用中的管理端口只有一个。",
+  "IBMC_START04": "端口连接且作为{softwareName}使用中的管理端口。",
   "IBMC_NETWORK_CONFIG_TIP": "修改配置参数可能会导致链接断开，确定保存？",
   "VIDEO_RECORDING_SCREEN": "屏幕截图",
   "VIDEO_RECORDING_FUNCTION": "录像功能使能",

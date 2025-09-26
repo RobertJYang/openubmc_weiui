@@ -614,7 +614,7 @@
   },
   "ResetOperationInPost": {
     "type": "error",
-    "errorMessage": "Операция не удалась, перезагрузка не разрешена на этапе BIOS POST."
+    "errorMessage": "Сбой выполнения операции. Перезагрузка запрещена на этапе BIOS POST."
   },
   "TrapV3loginUser": {
     "type": "error",

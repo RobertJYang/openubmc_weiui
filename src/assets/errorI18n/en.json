@@ -614,7 +614,7 @@
   },
   "ResetOperationInPost": {
     "type": "error",
-    "errorMessage": "Operation failed, reboot is not allowed during the BIOS post phase."
+    "errorMessage": "Operation failed. Reset is not allowed in BIOS POST stage."
   },
   "TrapV3loginUser": {
     "type": "error",
