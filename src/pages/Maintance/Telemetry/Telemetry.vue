@@ -80,23 +80,21 @@
               ></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item :label="$t('TELEMETRY_TRACE_SAMPLING_RATE')" class="input-item" :error="samplingRateError">
-            <el-popover
-              :visible="samplingRateVisible"
-              popper-class="no-wrap-popover"
-              placement="right"
-              :content="samplingRateTip"
+          <el-form-item :label="$t('TELEMETRY_TRACE_SAMPLING_RATE')" class="input-item">
+            <el-select
+              v-model="formTelemetry.samplingRate.left" :disabled="isSystemLock || !hasUserConfigPrivil || formTelemetry.tracePolicy.value === 'Adaptive'"
+              v-addId.select="'samplingRate'"
+              :teleported="false"
+              :suffix-icon="PullDownTriangle"
+              @change="changeBtnStatus"
             >
-              <template #reference>
-                <el-input
-                  v-model="formTelemetry.samplingRate.left" :disabled="isSystemLock || !hasUserConfigPrivil || formTelemetry.tracePolicy.value === 'Adaptive'"
-                  :placeholder="$t('TELEMETRY_TRACE_SAMPLING_RATE')" 
-                  @input="handleSamplingRateInput"
-                  @focus="samplingRateVisible = true"
-                  @blur="validateSamplingRate"
-                />
-              </template>
-            </el-popover>
+              <el-option
+                v-for="item in formTelemetry.samplingRate.options"
+                :key="item.id"
+                :label="item.label"
+                :value="item.id"
+              ></el-option>
+            </el-select>
           </el-form-item>
           <el-form-item :label="$t('TELEMETRY_EXPORT_PERIOD_SECONDS')" class="input-item" :error="tracePeriodError">
             <el-popover
@@ -250,9 +248,9 @@ const DEFAULT_VALUES = {
   SAMPLING_POLICY: SamplingPolicy.FIXED,
   SAMPLING_LEVEL: SamplingLevel.SYSTEM_LEVEL,
   SAMPLING_RATE: 0,
-  TRACE_EXPORT_INTERVAL: 5,
-  METRICS_EXPORT_INTERVAL: 30,
-  LOG_EXPORT_INTERVAL: 5,
+  TRACE_EXPORT_INTERVAL: 20,
+  METRICS_EXPORT_INTERVAL: 60,
+  LOG_EXPORT_INTERVAL: 20,
 } as const;
 
 const SAMPLING_POLICY_OPTIONS = [
@@ -404,6 +402,7 @@ const formTelemetry = reactive({
   samplingRate: {
     left: DEFAULT_VALUES.SAMPLING_RATE as number | string,
     right: DEFAULT_VALUES.TRACE_EXPORT_INTERVAL,
+    options: [] as string[],
   },
   metrics: {
     supportedOptions: [] as Array<{ value: string; label: string }>,
@@ -415,40 +414,21 @@ const formTelemetry = reactive({
 });
 
 const formRef = ref();
-const samplingRateError = ref('');
 const tracePeriodError = ref('');
 const metricsPeriodError = ref('');
 const logPeriodError = ref('');
 const requiredError = traduction('VALID_REQUIRED_ERR');
 
-const samplingRateTip = traduction('VALID_VALUE_RANGE_TIP', [0, 1]);
-const tracePeriodTip = traduction('VALIDTOR_TELE_INTGER_RANGE', [2, 60]);
-const metricsPeriodTip = traduction('VALIDTOR_TELE_INTGER_RANGE', [5, 3600]);
-const logPeriodTip = traduction('VALIDTOR_TELE_INTGER_RANGE', [2, 60]);
+const tracePeriodTip = traduction('VALIDTOR_TELE_INTGER_RANGE', [10, 30]);
+const metricsPeriodTip = traduction('VALIDTOR_TELE_INTGER_RANGE', [30, 3600]);
+const logPeriodTip = traduction('VALIDTOR_TELE_INTGER_RANGE', [10, 30]);
 
-const samplingRateVisible = ref(false);
 const tracePeriodVisible = ref(false);
 const metricsPeriodVisible = ref(false);
 const logPeriodVisible = ref(false);
 
 function isEmpty(val: any): boolean {
   return val === null || val === undefined || (typeof val === 'string' && val.trim() === '');
-}
-
-function validateSamplingRate() {
-  samplingRateVisible.value = false;
-  const val = formTelemetry.samplingRate.left;
-  if (isEmpty(val)) {
-    samplingRateError.value = requiredError;
-    return false;
-  }
-  const num = Number(val);
-  if (isNaN(num) || num < 0 || num > 1) {
-    samplingRateError.value = samplingRateTip;
-    return false;
-  }
-  samplingRateError.value = '';
-  return true;
 }
 
 function validateTraceExportInterval() {
@@ -459,7 +439,7 @@ function validateTraceExportInterval() {
     return false;
   }
   const num = Number(val);
-  if (isNaN(num) || !Number.isInteger(num) || num < 2 || num > 60) {
+  if (isNaN(num) || !Number.isInteger(num) || num < 10 || num > 30) {
     tracePeriodError.value = tracePeriodTip;
     return false;
   }
@@ -475,7 +455,7 @@ function validateMetricsPeriod() {
     return false;
   }
   const num = Number(val);
-  if (isNaN(num) || !Number.isInteger(num) || num < 5 || num > 3600) {
+  if (isNaN(num) || !Number.isInteger(num) || num < 30 || num > 3600) {
     metricsPeriodError.value = metricsPeriodTip;
     return false;
   }
@@ -491,7 +471,7 @@ function validateLogPeriod() {
     return false;
   }
   const num = Number(val);
-  if (isNaN(num) || !Number.isInteger(num) || num < 2 || num > 60) {
+  if (isNaN(num) || !Number.isInteger(num) || num < 10 || num > 30) {
     logPeriodError.value = logPeriodTip;
     return false;
   }
@@ -500,11 +480,10 @@ function validateLogPeriod() {
 }
 
 function validateAll() {
-  const validSamplingRate = validateSamplingRate();
   const validTraceExportInterval = validateTraceExportInterval();
   const validMetricsPeriod = validateMetricsPeriod();
   const validLogPeriod = validateLogPeriod();
-  return validSamplingRate && validTraceExportInterval && validMetricsPeriod && validLogPeriod;
+  return validTraceExportInterval && validMetricsPeriod && validLogPeriod;
 }
 
 const isFormValid = computed(() => {
@@ -818,6 +797,10 @@ function initTraceFields(response: TelemetryResponse): void {
   formTelemetry.tracePolicy.value = defaultSamplingPolicy;
   formTelemetry.levelPolicy.value = defaultSamplingLevel;
   formTelemetry.samplingRate.left = defaultSamplingRate;
+  formTelemetry.samplingRate.options = tracesData.SupportedSamplingRate.map((item: any) => ({
+    id: item,
+    label: item,
+  }));
   formTelemetry.samplingRate.right = defaultExportInterval;
 }
 
@@ -852,7 +835,6 @@ function init(response: TelemetryResponse): void {
 
 function syslogCancelFun(): void {
   init(response);
-  validateSamplingRate();
   validateTraceExportInterval();
   validateMetricsPeriod();
   validateLogPeriod();
@@ -1029,25 +1011,6 @@ function callbackFail(redirectType: number): void {
 onMounted(() => {
   getInfo();
 });
-
-function handleSamplingRateInput(val: string) {
-  if (val === '') {
-    formTelemetry.samplingRate.left = '';
-    changeBtnStatus();
-    return;
-  }
-
-  const match = val.match(/^(\d+)(\.(\d*))?$/);
-  if (match) {
-    let integerPart = match[1];
-    let decimalPart = match[3] || '';
-    if (decimalPart.length > 6) {
-      decimalPart = decimalPart.slice(0, 6);
-    }
-    formTelemetry.samplingRate.left = integerPart + (match[2] ? '.' + decimalPart : '');
-  }
-  changeBtnStatus();
-}
 </script>
 
 <style lang="scss" scoped>

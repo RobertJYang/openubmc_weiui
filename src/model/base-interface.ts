@@ -337,6 +337,7 @@ export interface IAssetInventoryTable {
   [propName: string]: any;
 }
 export interface VlanDetails {
+  type: string;
   vlanEnable: string;
   vlanId: string;
   productTypeVlan: boolean;

@@ -23,7 +23,7 @@ const props = defineProps({
       <el-icon>
         <IconSuccess />
       </el-icon>
-      <span v-if="multiSupported">{{ $t('IBMC_START03') }}</span>
+      <span v-if="!multiSupported">{{ $t('IBMC_START03') }}</span>
       <span v-else>{{ $t('IBMC_START04') }}</span>
     </div>
   </div>
