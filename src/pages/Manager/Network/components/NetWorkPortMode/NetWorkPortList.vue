@@ -160,7 +160,7 @@ watch(
         >
           <span class="item-title">{{ item.PortName }}</span>
           <el-icon
-             v-if="item.status === 'Connected' && baseNetPort.map(b => b.Type).includes(item.Type) && baseNetPort.map(b => b.PortNumber).includes(item.id)"
+            v-if="item.status === 'Connected' && baseNetPort.map(b => b.Type).includes(item.Type) && baseNetPort.map(b => b.PortNumber).includes(item.id)"
             class="success-icon"
           >
             <IconSuccess />
@@ -182,7 +182,7 @@ watch(
         >
           <span class="item-title">{{ item.PortName }}</span>
           <el-icon
-             v-if="item.status === 'Connected' && baseNetPort.map(b => b.Type).includes(item.Type) && baseNetPort.map(b => b.PortNumber).includes(item.id)"
+            v-if="item.status === 'Connected' && baseNetPort.map(b => b.Type).includes(item.Type) && baseNetPort.map(b => b.PortNumber).includes(item.id)"
             class="success-icon"
           >
             <IconSuccess />
@@ -208,7 +208,8 @@ watch(
       >
         <span class="item-title">{{ item.PortName }}</span>
         <el-icon
-          v-if="item.status === 'Connected' && baseNetPort.Type === item.Type && baseNetPort.PortNumber === item.id"
+          v-if="(!multiSupported && item.status === 'Connected' && baseNetPort.Type === item.Type && baseNetPort.PortNumber === item.id) ||
+                (multiSupported && item.status === 'Connected' && baseNetPort.map(b => b.Type).includes(item.Type) && baseNetPort.map(b => b.PortNumber).includes(item.id))"
           class="success-icon"
         >
           <IconSuccess />

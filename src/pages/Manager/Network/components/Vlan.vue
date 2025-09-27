@@ -144,12 +144,22 @@ function setSaveBtnState() {
 // 保存
 function vlanButton() {
   if (props.multiSupported) {
-    queryParams = { VLAN: {}, PermanentMACAddress: '' };
-    if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
-      queryParams.VLAN['Enabled'] = netVlanForm.vlanEnable;
-    }
-    if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
-      queryParams.VLAN['VLANId'] = Number(netVlanForm.vlanId);
+    if (props.data.type === 'Dedicated') {
+      queryParams = { DedicatedVLAN: {}, PermanentMACAddress: '' };
+      if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
+        queryParams.DedicatedVLAN['Enabled'] = netVlanForm.vlanEnable;
+      }
+      if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
+        queryParams.DedicatedVLAN['VLANId'] = Number(netVlanForm.vlanId);
+      }
+    } else {
+      queryParams = { NcsiVLAN: {}, PermanentMACAddress: '' };
+      if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
+        queryParams.NcsiVLAN['Enabled'] = netVlanForm.vlanEnable;
+      }
+      if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
+        queryParams.NcsiVLAN['VLANId'] = Number(netVlanForm.vlanId);
+      }
     }
     queryParams.PermanentMACAddress = props.address;
   } else {

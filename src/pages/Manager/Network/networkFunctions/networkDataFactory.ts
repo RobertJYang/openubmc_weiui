@@ -30,7 +30,7 @@ export function initNetworkData(data: any) {
       return networkProtocolDetails(ele);
     });
     let tempC = data.EthernetInterfaceGroups.map((ele: any) => {
-      return networkVlanDetails(ele);
+      return ele.DedicatedVLAN ? networkDedicatedVLANDetails(ele) : networkNcsiVlanDetails(ele);
     });
     tempD = data.EthernetInterfaceGroups.map((itemA: any, idx: any) => ({
       multiSupported: data.MultiEthernetInterfaceSupported,
@@ -57,7 +57,7 @@ export function initNetworkData(data: any) {
     networkProtocol: networkProtocolDetails(data),
     networkDns: networkDnsDetails(data),
     networkLldp: lldpData,
-    networkVlan: networkVlanDetails(data),
+    networkVlan: networkNcsiVlanDetails(data),
     dedicatedVlan: networkDedicatedVLANDetails(data),
     networkData: tempD,
   };
@@ -745,22 +745,6 @@ export function networkDnsDetails(networkeData: any) {
   };
 }
 
-// vlan
-export function networkVlanDetails(networkeData: any): VlanDetails {
-  let productName: boolean = true;
-  if (!networkeData.VLAN) {
-    productName = false;
-  }
-
-  return {
-    vlanEnable: networkeData.VLAN ? networkeData.VLAN.Enabled : '',
-    vlanId: networkeData.VLAN ? networkeData.VLAN.VLANId : '',
-    productTypeVlan: productName,
-    minVlanId: networkeData.VLAN ? networkeData.VLAN.MinVLANId ?? 1 : 1,
-    maxVlanId: networkeData.VLAN ? networkeData.VLAN.MaxVLANId ?? 4094 : 4094,
-  };
-}
-
 // Dedicated VLAN
 export function networkDedicatedVLANDetails(networkeData: any): VlanDetails {
   let productName: boolean = true;
@@ -769,6 +753,7 @@ export function networkDedicatedVLANDetails(networkeData: any): VlanDetails {
   }
 
   return {
+    type: 'Dedicated',
     vlanEnable: networkeData.DedicatedVLAN ? networkeData.DedicatedVLAN.Enabled : '',
     vlanId: networkeData.DedicatedVLAN ? networkeData.DedicatedVLAN.VLANId : '',
     productTypeVlan: productName,
@@ -784,6 +769,7 @@ export function networkNcsiVlanDetails(networkeData: any): VlanDetails {
   }
 
   return {
+    type: 'Ncsi',
     vlanEnable: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.Enabled : '',
     vlanId: networkeData.NcsiVLAN ? networkeData.NcsiVLAN.VLANId : '',
     productTypeVlan: productName,
