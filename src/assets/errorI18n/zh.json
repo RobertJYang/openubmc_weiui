@@ -614,7 +614,7 @@
   },
   "ResetOperationInPost": {
     "type": "error",
-    "errorMessage": "操作失败，当前处于bios post阶段不允许重启"
+    "errorMessage": "操作失败，当前处于BIOS POST阶段不允许重启"
   },
   "TrapV3loginUser": {
     "type": "error",
