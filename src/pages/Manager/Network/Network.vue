@@ -149,13 +149,32 @@ getData();
         />
         <!-- Vlan配置 -->
         <Vlan
-          v-if="item?.networkVlan.productTypeVlan"
+          v-if="multiSupported && item?.networkVlan.productTypeVlan"
           :permission="permission"
           :lock="isSystemLock"
           :data="item?.networkVlan"
           :address="item?.MACAddress"
           :multi-supported="multiSupported"
           :net-type="item?.title?.Type"
+          @init-show-data="initShowData"
+        />
+              <!-- Ncsi VLAN -->
+        <Vlan
+          v-if="!multiSupported && networkVlan.productTypeVlan"
+          :permission="permission"
+          :lock="isSystemLock"
+          :data="networkVlan"
+          :is-n-c-s-i="true"
+          @init-show-data="initShowData"
+        />
+
+        <!-- Dedicated VLAN -->
+        <Vlan
+          v-if="!multiSupported && dedicatedVlan.productTypeVlan"
+          :permission="permission"
+          :lock="isSystemLock"
+          :data="dedicatedVlan"
+          :is-n-c-s-i="false"
           @init-show-data="initShowData"
         />
       </div>
