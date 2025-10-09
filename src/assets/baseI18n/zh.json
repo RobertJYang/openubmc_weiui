@@ -1644,6 +1644,7 @@
   "POWER_MEMORY_CURRT_POWER_CONSUMPTION": "内存当前功耗",
   "POWER_SYSTEM_CUMULATIVE_POWER_CONSUMPTION": "系统累计耗电量",
   "POWER_TO": "功率达到{0}进行封顶",
+  "POWER_AUTO_LOG": "，封顶失效仅记录日志",
   "POWER_NOT_POWER_OFF": "，封顶失效不操作",
   "POWER_AUTO_POWER_OFF": "，封顶失效自动关机",
   "POWER_AUTO_RESTART": "，封顶失效自动重启",

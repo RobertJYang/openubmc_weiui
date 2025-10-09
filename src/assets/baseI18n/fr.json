@@ -843,6 +843,7 @@
   "POWER_NMI_TIP": "Cliquez sur ce bouton pour générer une interruption non masquable, uniquement lorsque le système d'exploitation est anormal. Ne cliquez pas sur ce bouton si le serveur fonctionne normalement.",
   "POWER_PANEL_BTN_TIP": "L'activation de cette fonction désactivera le bouton d'alimentation du panneau du serveur.",
   "POWER_TO": "Quand la puissance atteint {0}, le plafonnement de l'alimentation sera déclenché. ",
+  "POWER_AUTO_LOG": "Seul un évènement est enregistré en cas d'échec du plafonnement de puissance.",
   "POWER_NOT_POWER_OFF": "，Le système ne sera pas mis hors tension si le plafonnement de l'alimentation échoue.",
   "POWER_AUTO_POWER_OFF": "Le système sera automatiquement mis hors tension si le plafonnement de l'alimentation échoue.",
   "POWER_AUTO_RESTART": ", Redémarrage automatique en cas de défaillance du bouchon",

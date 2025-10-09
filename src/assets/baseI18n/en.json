@@ -1110,6 +1110,7 @@
   "POWER_MPC": "MPC-Based Fan Speed Adjustment",
   "POWER_RESTART": "Reboot",
   "POWER_TO": "When the power reaches {0} power capping will be triggered. ",
+  "POWER_AUTO_LOG": "Only an event is recorded if the power capping fails.",
   "POWER_NOT_POWER_OFF": "，The system will not be powered off if the power capping fails.",
   "POWER_AUTO_POWER_OFF": "The system will be automatically powered off if the power capping fails. ",
   "POWER_AUTO_RESTART": ", The system automatically restarts when the cap fails.",
