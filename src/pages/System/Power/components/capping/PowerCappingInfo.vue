@@ -145,21 +145,28 @@ const capfailureList = reactive([
   {
     label: traduction('POWER_LOG_ONLY'),
     value: 'LogEventOnly',
+    text: traduction('POWER_AUTO_LOG'),
   },
   {
     label: traduction('POWER_NO_OPERATION'),
     value: 'NoAction',
+    text: traduction('POWER_NOT_POWER_OFF'),
   },
   {
     label: traduction('POWER_OFF'),
     value: 'HardPowerOff',
+    text: traduction('POWER_AUTO_POWER_OFF'),
   },
   {
     label: traduction('POWER_RESTART'),
     value: 'Reset',
+    text: traduction('POWER_AUTO_RESTART'),
   },
 ]);
-
+const capfailureText = computed(() => {
+  let item = capfailureList.find(v => v.value === powerCappingInfo.powerLimit.limitException);
+  return item?.text || '';
+});
 if (!isArm) {
   capfailureList.pop();
 }
@@ -561,14 +568,8 @@ function pcieChange(value:any, type: string) {
             <span>
               {{ $t('POWER_TO', [powerCappingInfo.powerLimit.limitInWatts + unit]) }}
             </span>
-            <span v-if="powerCappingInfo.powerLimit.limitException === capfailureList[0]?.value">
-              {{ $t('POWER_NOT_POWER_OFF') }}
-            </span>
-            <span v-if="powerCappingInfo.powerLimit.limitException === capfailureList[1]?.value">
-              {{ $t('POWER_AUTO_POWER_OFF') }}
-            </span>
-            <span v-if="powerCappingInfo.powerLimit.limitException === capfailureList[2]?.value">
-              {{ $t('POWER_AUTO_RESTART') }}
+            <span>
+              {{ capfailureText }}
             </span>
           </div>
           <div v-else class="tip-list">
