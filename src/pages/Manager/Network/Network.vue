@@ -147,36 +147,6 @@ getData();
           :multi-supported="multiSupported"
           @init-show-data="initShowData"
         />
-        <!-- Vlan配置 -->
-        <Vlan
-          v-if="multiSupported && item?.networkVlan.productTypeVlan"
-          :permission="permission"
-          :lock="isSystemLock"
-          :data="item?.networkVlan"
-          :address="item?.MACAddress"
-          :multi-supported="multiSupported"
-          :net-type="item?.title?.Type"
-          @init-show-data="initShowData"
-        />
-              <!-- Ncsi VLAN -->
-        <Vlan
-          v-if="!multiSupported && networkVlan.productTypeVlan"
-          :permission="permission"
-          :lock="isSystemLock"
-          :data="networkVlan"
-          :is-n-c-s-i="true"
-          @init-show-data="initShowData"
-        />
-
-        <!-- Dedicated VLAN -->
-        <Vlan
-          v-if="!multiSupported && dedicatedVlan.productTypeVlan"
-          :permission="permission"
-          :lock="isSystemLock"
-          :data="dedicatedVlan"
-          :is-n-c-s-i="false"
-          @init-show-data="initShowData"
-        />
       </div>
 
       <!-- DNS -->
@@ -186,7 +156,25 @@ getData();
         :lock="isSystemLock"
         @init-show-data="initShowData"
       />
+      <!-- Ncsi VLAN -->
+      <Vlan
+        v-if="networkVlan.productTypeVlan"
+        :permission="permission"
+        :lock="isSystemLock"
+        :data="networkVlan"
+        :is-n-c-s-i="true"
+        @init-show-data="initShowData"
+      />
 
+      <!-- Dedicated VLAN -->
+      <Vlan
+        v-if="dedicatedVlan.productTypeVlan"
+        :permission="permission"
+        :lock="isSystemLock"
+        :data="dedicatedVlan"
+        :is-n-c-s-i="false"
+        @init-show-data="initShowData"
+      />
       <!-- LLDP -->
       <Lldp
         v-if="networkLldp.lldpSupport"
