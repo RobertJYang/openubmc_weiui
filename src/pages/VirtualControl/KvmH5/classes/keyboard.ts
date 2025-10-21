@@ -1312,6 +1312,18 @@ export class Keyboard {
       e.key,
       hasPs
     );
+    // obj可以区分软键盘和物理键盘
+    if (obj) {
+      if (customerType === 'ByteDance') {
+        if (keyCode === JS_KEY_ESC) {
+          this._isLongPressTriggered = false; // 重置触发状态
+        }
+        if (keyCode === JS_KEY_ESC && this._esclockTimer != null) {
+          clearTimeout(this._esclockTimer);
+          this._esclockTimer = null;
+        }
+      }
+    }
     let condition = hasShift || hasCtrl || hasAlt || hasPs;
     if (obj && condition && ![0x10, 0x11, 0x12, JS_KEY_LWIN, 0x2c].includes(keyCode)) {
       this._KeyUp(e);
