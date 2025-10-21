@@ -274,9 +274,8 @@ vlanInit(props.data);
 
 <template>
   <!-- 内容区 -->
-  <div :id="isNCSI ? 'netwotkVlan' : 'dedicatedVlan'" class="box">	
-    <div v-if="!multiSupported" class="part-title">{{ vlanTitle }}</div>
-    <div v-else class="part-title">{{ $t('IBMC_IP_CONFIG') }}</div>
+  <div :id="isNCSI ? 'netwotkVlan' : 'dedicatedVlan'" class="box">
+    <div class="part-title">{{ vlanTitle }}</div>
     <el-form
       ref="ruleFormRef"
       :rules="rules"
@@ -289,6 +288,7 @@ vlanInit(props.data);
       <!-- VLAN使能 -->
       <el-form-item :label="$t('IBMC_IP_ADDRESS08')" class="switch-item network-page-label">
         <el-switch
+          :id="isNCSI ? 'networkVlanEnable' : 'dedicatedVlanEnable'"
           v-model="netVlanForm.vlanEnable"
           :disabled="!permission || lock"
           @change="vlanEnableChange"
@@ -345,10 +345,10 @@ vlanInit(props.data);
 </template>
 
 <style lang="scss" scoped>
-.box {
+#netwotkVlan,#dedicatedVlan {
   margin-top: 8px;
-  padding: 16px;
-  border: 1px solid #dfe5ef;
+  padding: 24px;
+  background-color: var(--o-bg-color-base);
   border-radius: 4px;
   :deep(.have-right-text-item) {
     .el-form-item__content {
