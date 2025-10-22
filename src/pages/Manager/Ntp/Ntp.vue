@@ -301,7 +301,7 @@ function dialogClose(reason: boolean) {
             ></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item v-if="false" :label="$t('NTP_AUTHEN')" :class="'small-height'">
+        <el-form-item :label="$t('NTP_AUTHEN')" :class="'small-height'">
           <el-switch
             id="authenSwitch"
             v-model="ntpData.authEnabled"
@@ -310,7 +310,6 @@ function dialogClose(reason: boolean) {
           ></el-switch>
         </el-form-item>
         <el-form-item
-          v-if="false"
           :label="$t('NTP_UPLOAD')"
           class="ntp-key"
           :class="'small-height'"
@@ -348,7 +347,6 @@ function dialogClose(reason: boolean) {
   .upload {
     width: fit-content;
     display: inline-block;
-    margin-top: -4px;
   }
 
   .key-status {
@@ -359,7 +357,6 @@ function dialogClose(reason: boolean) {
     padding: 0 14px;
     text-align: center;
     white-space: nowrap;
-    margin-top: -8px;
   }
   .uploaded {
     background: var(--o-color-success);
