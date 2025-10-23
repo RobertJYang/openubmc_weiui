@@ -15,6 +15,7 @@ import SingleLineFailurePrompt from '@/components/SingleLineFailurePrompt/Single
 import { deepClone } from '@/utils/utils';
 import { systemId } from '../../../Info/product.datatype';
 import { IconAlarm, IconError, IconSuccess } from '@computing/opendesign-icons';
+import { showFWMessage } from '@/pages/System/Power/utils/common';
 
 const store = useStore();
 // 系统锁定状态
@@ -689,6 +690,9 @@ function dialogClose(reason: boolean) {
       } else {
         setPowerOnOff(powerControlParam, obj.id).then(res => {
           showElMessage('success', `${obj.name} ${traduction('COMMON_SUCCESS')}`);
+        })
+        .catch((err: any) => {
+          showFWMessage(err);
         });
       }
     }

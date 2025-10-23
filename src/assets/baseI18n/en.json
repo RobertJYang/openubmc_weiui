@@ -2906,5 +2906,6 @@
   "BIOS_CONFIG_EXPORT": "Firmware Export",
   "BIOS_EXPORT_SUCCESS": "BIOS Firmware Export Successful",
   "BIOS_EXPORTING": "BIOS Firmware Exporting",
-  "BIOS_EXPORT_FAILED": "BIOS Firmware Export Failed"
+  "BIOS_EXPORT_FAILED": "BIOS Firmware Export Failed",
+  "FIRMWARE_UPGADING_FAILED": "Firmware {0} upgrading, power-on is not allowed."
 }

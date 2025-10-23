@@ -2905,5 +2905,6 @@
   "BIOS_CONFIG_EXPORT": "ファームウェアエクスポート",
   "BIOS_EXPORT_SUCCESS": "BIOSファームウェアエクスポート完了",
   "BIOS_EXPORTING": "BIOSファームウェアエクスポート中",
-  "BIOS_EXPORT_FAILED": "BIOSファームウェアエクスポート失敗"
+  "BIOS_EXPORT_FAILED": "BIOSファームウェアエクスポート失敗",
+  "FIRMWARE_UPGADING_FAILED": "ファームウェア{0}のアップグレード中です。電源投入は許可されていません。"
 }
