@@ -13,6 +13,7 @@ import { compareObjectEqual, showElMessage } from '@/utils/utils';
 import { loading, getStoreData, setStoreData } from '@/utils/composition';
 import SingleLineFailurePrompt from '@/components/SingleLineFailurePrompt/SingleLineFailurePrompt.vue';
 import { IconAlarm, IconError, IconSuccess } from '@computing/opendesign-icons';
+import { showFWMessage } from '@/pages/System/Power/utils/common';
 
 const store = useStore();
 // 系统锁定状态
@@ -697,6 +698,9 @@ function dialogClose(reason: boolean) {
   if (reason) {
     setPowerOnOff(powerControlParam).then(res => {
       showElMessage('success', traduction('COMMON_SUCCESS'));
+    })
+    .catch((error: any) => {
+      showFWMessage(error);
     });
   }
 }

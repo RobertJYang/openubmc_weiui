@@ -2914,5 +2914,6 @@
   "BIOS_CONFIG_EXPORT": "固件导出",
   "BIOS_EXPORT_SUCCESS": "BIOS固件导出完成",
   "BIOS_EXPORTING": "BIOS固件导出中",
-  "BIOS_EXPORT_FAILED": "BIOS固件导出失败"
+  "BIOS_EXPORT_FAILED": "BIOS固件导出失败",
+  "FIRMWARE_UPGADING_FAILED": "固件{0}正在升级，不允许上电。"
 }

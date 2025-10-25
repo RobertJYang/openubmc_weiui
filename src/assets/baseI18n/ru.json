@@ -2909,5 +2909,6 @@
   "BIOS_CONFIG_EXPORT": "Экспорт конфигурации BIOS",
   "BIOS_EXPORT_SUCCESS": "Экспорт конфигурации BIOS завершен",
   "BIOS_EXPORTING": "Экспорт конфигурации BIOS",
-  "BIOS_EXPORT_FAILED": "Экспорт конфигурации BIOS не удался"
+  "BIOS_EXPORT_FAILED": "Экспорт конфигурации BIOS не удался",
+  "FIRMWARE_UPGADING_FAILED": "Выполняется обновление встроенного ПО {0}, включение запрещено."
 }

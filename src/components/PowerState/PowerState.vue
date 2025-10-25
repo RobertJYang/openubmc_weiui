@@ -8,6 +8,7 @@ import { getStoreData, loading, setStoreData } from '@/utils/composition';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
 import { IconAlarm, IconError, IconSuccess } from '@computing/opendesign-icons';
+import { showFWMessage } from '@/pages/System/Power/utils/common';
 
 const multihost = computed(() => getStoreData('loct', 'multihost'));
 const computeDomain = computed(() => getStoreData('loct', 'computeDomain'));
@@ -209,6 +210,9 @@ function closeModal(reason: boolean) {
         setTimeout(() => {
           emits('reload');
         }, 2000);
+      })
+      .catch((error: any) => {
+        showFWMessage(error);
       })
       .finally(() => {
         loading(false);
