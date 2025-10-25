@@ -72,6 +72,7 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.dynamicEnergySavingSupported = data.DynamicEnergySavingSupported;
       result.langSupported = data.LanguageSetSupported;
       result.syslog = data.Syslog;
+      result.SystemIds = data.SystemIds || [];
       resolve(result);
     });
   });
