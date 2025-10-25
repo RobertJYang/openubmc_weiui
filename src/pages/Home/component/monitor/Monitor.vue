@@ -982,7 +982,7 @@ onMounted(() => {
 }
 
 .dashboard-overview-com-monitor-default {
-  width: calc(100% - 360px) !important;
+  width: calc(100% - 390px) !important;
   float: left !important;
   height: 100% !important;
   padding: 24px !important;
