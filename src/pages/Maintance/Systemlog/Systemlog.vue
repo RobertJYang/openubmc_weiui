@@ -13,6 +13,7 @@ import {
   getDownloadUrl,
   processor,
   systemDiagnostic,
+  getPCIeCard,
 } from './systemlog.server';
 import { parsingInfo } from './systemlogFunctons';
 import { showFailedMessage } from '@/utils/composition';
@@ -28,6 +29,7 @@ const npuTypeDialogRef = ref();
 const checkAll = ref(false);
 const isIndeterminate = ref(false);
 const npuType = ref([] as any);
+const npuSupportedPartNumber = ['03029WRV', '03028DFH', '0302018194', '0302034997', '06030667'];
 const npuTypeList = [
   {
     id: 0,
@@ -178,25 +180,47 @@ function getAllHostLog() {
 // 获取处理器集合数据
 function getAllProcessor() {
   npuCards.splice(0);
-  processor()
-    .then((data: any) => {
-      if (data.NPU) {
-        npuCards.push(...parsingInfo(data.NPU));
-        const npuArr = sessionStorage.getItem('npuLogProgressItem');
-        if (npuArr) {
-          const targetArr = JSON.parse(npuArr);
-          isSecondEntry = true;
-          const npuCardsMap = npuCards.reduce((map, npu) => {
-              map[npu.title] = npu;
-              return map;
-          }, {});
-          targetArr.forEach((target: any) => {
-            const targetItem = npuCardsMap[target.title];
-            if (targetItem) {
-              taskService(target.url, targetItem);
-            }
+  Promise.all([processor(), getPCIeCard()])
+    .then(res => {
+      const moduleResp = res[0] as any;
+      const moduleNPU = parsingInfo((moduleResp.NPU ?? []).filter((npu :any) => npu.State !== 'Absent'));
+      const cardBody = res[1];
+      let cardNPU = [] as any[];
+      if (cardBody && Array.isArray(cardBody)) {
+        const adaptedRes = cardBody
+          .filter(
+            item =>
+              ['NPU'].some(itemTemp =>
+                (item.FunctionType as string)?.toUpperCase().includes(itemTemp)
+              ) && npuSupportedPartNumber.includes(item.PartNumber)
+          )
+          .map(item => {
+            const match = (item.Id as string).match(/\d+/) as any;
+            const slotNumber = parseInt(match[0], 10);
+            return isNaN(slotNumber)
+              ? null
+              : {
+                  slotNumber,
+                  ...item
+                };
           });
-        }
+        cardNPU = parsingInfo(adaptedRes) as any[];
+      }
+      npuCards.push(...moduleNPU, ...cardNPU);
+      const npuArr = sessionStorage.getItem('npuLogProgressItem');
+      if (npuArr) {
+        const targetArr = JSON.parse(npuArr);
+        isSecondEntry = true;
+        const npuCardsMap = npuCards.reduce((map, npu) => {
+            map[npu.title] = npu;
+            return map;
+        }, {});
+        targetArr.forEach((target: any) => {
+          const targetItem = npuCardsMap[target.title];
+          if (targetItem) {
+            taskService(target.url, targetItem);
+          }
+        });
       }
       globalStoreService.setValue('isLoading', false);
     })
@@ -371,19 +395,7 @@ function closeNPUModal(reason: boolean) {
         return;
       }
       item.down = true;
-      const pattern_multi = /^NPU\d+-\d+$/;
-      const pattern_single = /^NPU\d+$/;
-      let npuId: number = 0;
-      item.fileName = 'npu_device_log.tar.gz';
-      if (pattern_multi.test(item.title)) {
-        npuId =
-        ((Number(item.title.slice(3).split('-')[0]) - 1) * 2) +
-        Number(item.title.slice(3).split('-')[1]);
-      } else if (pattern_single.test(item.title)) {
-        const match = item.title.match(/^(?<npuId>NPU\d+)$/);
-        npuId = Number(match.groups.npuId.slice(3));
-        item.fileName = `npu${npuId}_device_log.tar.gz`;
-      } else {}
+      let npuId: number = getParams(item);
       const url = `/UI/Rest/Maintenance/SystemDiagnostic/DownloadNPUDeviceLog`;
       const params = { NpuId: npuId, LogType: npuType.value };
       getDownloadUrl(url, params)
@@ -414,34 +426,27 @@ function closeNPUModal(reason: boolean) {
   }
 }
 
-// 开始下载
-function beginDownLoad(item: any) {
-  let tempFileName = '';
-  if (item.currentDownType === 'sdiBlackBox') {
-    tempFileName = item.fileNameSDIBlackBox;
-  } else {
-    tempFileName = item.fileName;
-  }
-  downloadData(tempFileName)
-    .then((res: any) => {
-      const fileName = res.headers['content-disposition'].split('=')[1];
-      downloadFileWithResponse(res.data, fileName);
-      if (item.currentDownType === 'sdiBlackBox') {
-        item.downSDIBlackBox = false;
-      } else {
-        item.down = false;
-      }
-      showElMessage('success', traduction('DOWNLOAD_SUCCESS'));
-    })
-    .catch(() => {
-      if (item.currentDownType === 'sdiBlackBox') {
-        item.downSDIBlackBox = false;
-      } else {
-        item.down = false;
-      }
-      showElMessage('error', traduction('DOWNLOAD_FAILED'));
-    });
+function getParams(item: any) {
+  const pattern_multi = /^NPU\d+-\d+$/;
+  const pattern_single = /^NPU\d+$/;
+  const pattern_card = /^(NPU Card )\d+$/;
+  let npuId: number = 0;
+  item.fileName = 'npu_device_log.tar.gz';
+  if (pattern_multi.test(item.title)) {
+    npuId =
+    ((Number(item.title.slice(3).split('-')[0]) - 1) * 2) +
+    Number(item.title.slice(3).split('-')[1]);
+  } else if (pattern_single.test(item.title)) {
+    const match = item.title.match(/^(?<npuId>NPU\d+)$/);
+    npuId = Number(match.groups.npuId.slice(3));
+    item.fileName = `npu${npuId}_device_log.tar.gz`;
+  } else if (pattern_card.test(item.title)) {
+    npuId = parseInt(((item.title as string).match(/\d+/) as any[])[0], 10);
+    npuId = (npuId * 2) - 1; 
+  } else {}
+  return npuId;
 }
+
 function setPercent(data: any, id: string, item: any) {
   if (id === 'NPU') {
     item.percent = data.prepare_progress ? data.prepare_progress + '%' : '0%';

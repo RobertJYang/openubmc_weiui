@@ -39,6 +39,20 @@ export function processor() {
   });
 }
 
+// 获取处理器集合数据
+export function getPCIeCard(): any {
+  return new Promise((resolve, reject) => {
+    $http
+      .get('/UI/Rest/System/Boards/PCIeCard')
+      .then((res: any) => {
+        resolve(res.data);
+      })
+      .catch((err: any) => {
+        reject(err);
+      });
+  });
+}
+
 // 修改PCLe、黑匣子功能、系统串口数据记录功能 数据
 export function editSystemDiagnostic(params: any) {
   return new Promise((resolve, reject) => {

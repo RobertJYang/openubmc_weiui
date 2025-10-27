@@ -41,7 +41,7 @@ function parsingNPUInfo(npu: any) {
   };
   if (npu.State !== 'Absent') {
     temp.fileName = 'npu.tar.gz';
-    temp.title = npu.Name;
+    temp.title = npu.slotNumber ? `NPU Card ${npu.slotNumber}` : npu.Name;
     temp.id = 'NPU';
     temp.status = true;
     temp.down = false;
