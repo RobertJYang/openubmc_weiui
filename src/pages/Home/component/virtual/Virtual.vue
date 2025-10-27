@@ -266,7 +266,7 @@ function searchKvmActiveStatus(): void {
           </el-tooltip>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img html5-img" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? '' : 'margin'"></div>
-            <el-divider class="console-divider" direction="vertical"></el-divider>
+            <el-divider class="console-divider" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? 'mv-20' : 'mr-24'" direction="vertical"></el-divider>
             <p v-if="SystemIds.length === 2" class="console-host">{{ $t('HOME_HOST_0') }}</p>
             <div class="console-select">
               <el-tooltip
@@ -304,7 +304,7 @@ function searchKvmActiveStatus(): void {
         <div v-if="SystemIds.length === 2" class="console-box">
           <div id="html5Console" class="html virtual-item">
             <div class="console-img html5-img" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? '' : 'margin'"></div>
-            <el-divider class="console-divider" direction="vertical"></el-divider>
+            <el-divider class="console-divider" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? 'mv-20' : 'mr-24'" direction="vertical"></el-divider>
             <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
             <div class="console-select">
               <el-select
@@ -341,8 +341,8 @@ function searchKvmActiveStatus(): void {
             </p>
           </el-tooltip>
           <div class="java virtual-item">
-            <div class="console-img java-img"></div>
-            <el-divider class="console-divider" direction="vertical"></el-divider>
+            <div class="console-img java-img" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? '' : 'margin'"></div>
+            <el-divider class="console-divider" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? 'mv-20' : 'mr-24'" direction="vertical"></el-divider>
             <div class="console-select" :class="SystemIds.length === 2 ? 'ml-45' : ''">
               <el-tooltip
                 v-if="SystemIds.length !== 2 || (SystemIds.length !== 2 && virtualOptions.java[0].show)"
@@ -1370,7 +1370,12 @@ function searchKvmActiveStatus(): void {
 
     .console-divider {
       height: 24px;
-      margin-left: 20px;
+      &.mv-20 {
+        margin: 0 20px;
+      }
+      &.mr-24 {
+        margin-right: 24px;
+      }
     }
     .console-host {
       white-space: nowrap;
