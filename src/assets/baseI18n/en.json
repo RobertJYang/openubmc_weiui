@@ -1109,6 +1109,8 @@
   "POWER_UNIT": "Power (W)",
   "POWER_ENERGY_BEFORE": "Power before opening",
   "POWER_SELECT_MODE": "Select a speed adjustment mode",
+  "POWER_SPEED_THRESHOLD": "Rotational Speed Alarm Threshold",
+"POWER_SPEED_THRESHOLD_TIP": "Value range: {0} to {1}, with {1} indicating alarm disabled",
   "POWER_FAN_SELECT_MODE": "Fan",
   "POWER_MPC": "MPC-Based Fan Speed Adjustment",
   "POWER_RESTART": "Reboot",
