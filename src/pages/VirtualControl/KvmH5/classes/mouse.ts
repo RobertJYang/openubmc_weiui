@@ -43,7 +43,7 @@ export class Mouse {
     const xEnd = ((1024 - 800) / 2) + 800;
     const xStartFull = (window.screen.width - 800) / 2;
     const xEndFull = ((window.screen.width - 800) / 2) + 800;
-
+    // 经过实验，clientY<6时，检测不到变化，因此改到10
     if (
       (Number(this._client._display._fullscreen) === 0 &&
         e.offsetX > xStart &&

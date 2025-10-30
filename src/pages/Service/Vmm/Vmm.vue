@@ -12,40 +12,95 @@
         label-position="left"
         @validate="validate"
       >
-        <!-- vmm使能 -->
-        <el-form-item :label="traduction('SERVICE_VMM_LABEL')" class="key-value-item">
+        <!-- 主机1 vmm使能/vmm使能 -->
+        <el-form-item :label=" virtualMediaConfig === 2 ? $t('SERVICE_VMM_LABEL_HOST1') : $t('SERVICE_VMM_LABEL')" class="key-value-item">
           <el-switch
             id="vmmEnable"
-            v-model="form.vmmEnabbleState"
-            :disabled="vmmEnableAuthority"
+            v-model="form.vmmEnabbleState1"
+            :disabled="vmmEnableAuthority1"
             @change="vmmEnabledChange"
           ></el-switch>
         </el-form-item>
-        <!-- 端口 -->
-        <el-form-item class="vmm-port" :label="traduction('SERVICE_PORT')" prop="vmmPortValue">
+        <!-- 主机1 端口 -->
+        <el-form-item class="vmm-port" :label="virtualMediaConfig === 2 ? $t('SERVICE_PORT_HOST1') : $t('SERVICE_PORT')" prop="vmmPortValue1">
+          <el-popover
+            v-model:visible="popoverVisible1"
+            popper-class="no-wrap-popover"
+            placement="top"
+            :teleported="false"
+            trigger="focus"
+            trigger-keys
+          >
+            <span id="vmmPortInputTip">
+              {{ traduction('VALID_VALUE_RANGE_TIP', [1, 65535]) }}
+            </span>
+            <template #reference>
+              <el-input
+                v-model="form.vmmPortValue1"
+                v-addId.input="'vmmPortId'"
+                v-clearable
+                :disabled="vmmPortIdAuthority1"
+                clearable
+                @focus="focus('vmmPortValue1')"
+                @blur="blur('vmmPortValue1')"
+                @input="vmmChangePort('vmmPortValue1', $event)"
+                @clear="clear('vmmPortValue1')"
+              >
+                <template #suffix>
+                  <ErrorIcon />
+                  <ClearableIcon />
+                </template>
+              </el-input>
+            </template>
+          </el-popover>
+          <a
+            v-if="hasSecurityConfigPrivil && !systemLocked"
+            id="vmmResetPort"
+            class="resetting"
+            @click.prevent="restFN('host1')"
+          >
+            {{ traduction('SERVICE_DEFAULT_VALUE') }}
+          </a>
+        </el-form-item>
+        <!-- 主机2 vmm使能 -->
+        <el-form-item
+          v-if="virtualMediaConfig === 2"
+          :label="traduction('SERVICE_VMM_LABEL_HOST2')"
+          class="key-value-item host2"
+        >
+          <el-switch
+            id="vmmEnable2"
+            v-model="form.vmmEnabbleState2"
+            :disabled="vmmEnableAuthority2"
+            @change="vmmEnabledChange"
+          ></el-switch>
+        </el-form-item>
+        <!-- 主机2 端口 -->
+        <el-form-item
+          v-if="virtualMediaConfig === 2" class="vmm-port" :label="traduction('SERVICE_PORT_HOST2')" prop="vmmPortValue2">
           <div class="vmm-port-row">
             <el-popover
-              v-model:visible="popoverVisible"
+              v-model:visible="popoverVisible2"
               popper-class="no-wrap-popover"
               placement="top"
               :teleported="false"
               trigger="focus"
               trigger-keys
             >
-              <span id="vmmPortInputTip">
+              <span id="vmmPortInputTip2">
                 {{ traduction('VALID_VALUE_RANGE_TIP', [1, 65535]) }}
               </span>
               <template #reference>
                 <el-input
-                  v-model="form.vmmPortValue"
+                  v-model="form.vmmPortValue2"
                   v-addId.input="'vmmPortId'"
                   v-clearable
-                  :disabled="vmmPortIdAuthority"
+                  :disabled="vmmPortIdAuthority2"
                   clearable
-                  @focus="focus()"
-                  @blur="blur()"
-                  @input="vmmChangePort('vmmPortValue', $event)"
-                  @clear="clear('vmmPortValue')"
+                  @focus="focus('vmmPortValue2')"
+                  @blur="blur('vmmPortValue2')"
+                  @input="vmmChangePort('vmmPortValue2', $event)"
+                  @clear="clear('vmmPortValue2')"
                 >
                   <template #suffix>
                     <ErrorIcon />
@@ -56,9 +111,9 @@
             </el-popover>
             <a
               v-if="hasSecurityConfigPrivil && !systemLocked"
-              id="vmmResetPort"
+              id="vmmResetPort2"
               class="resetting"
-              @click.prevent="restFN()"
+              @click.prevent="restFN('host2')"
             >
               {{ traduction('SERVICE_DEFAULT_VALUE') }}
             </a>
@@ -118,7 +173,9 @@ import { UserPrivil } from '@/model/base-enum';
 import ErrorIcon from '@/components/ErrorIcon/ErrorIcon.vue';
 import ClearableIcon from '@/components/ClearableIcon/ClearableIcon.vue';
 
-const popoverVisible = ref(false);
+let virtualMediaConfig = ref(0);
+const popoverVisible1 = ref(false);
+const popoverVisible2 = ref(false);
 const vmmForm = ref();
 const store = useStore();
 let timeout = null as any;
@@ -129,18 +186,34 @@ let systemLocked = computed(() => {
 const hasSecurityConfigPrivil = checkPrivil(UserPrivil.securityConfig);
 const hasVmmPrivil = checkPrivil(UserPrivil.vmm);
 
-const vmmEnableAuthority = ref(false);
-const vmmPortIdAuthority = ref(false);
+const vmmEnableAuthority1 = ref(false);
+const vmmEnableAuthority2 = ref(false);
+const vmmPortIdAuthority1 = ref(false);
+const vmmPortIdAuthority2 = ref(false);
 const vmmEncryStateAuthority = ref(false);
 
 const form = reactive({
-  vmmEnabbleState: false,
-  vmmPortValue: 0,
+  vmmEnabbleState1: false,
+  vmmEnabbleState2: false,
+  vmmPortValue1: 0,
+  vmmPortValue2: 0,
+  systemId1: 0,
+  systemId2: 0,
   vmmMaxSession: 1,
   vmmActiveSession: 0,
 });
 const rules = reactive({
-  vmmPortValue: {
+  vmmPortValue1: {
+    type: 'number',
+    required: true,
+    isInteger: true,
+    min: 1,
+    max: 65535,
+    message: traduction('SERVICE_PORT_RANGES'),
+    validator: rangeVerification,
+    trigger: 'blur',
+  },
+  vmmPortValue2: {
     type: 'number',
     required: true,
     isInteger: true,
@@ -163,6 +236,7 @@ let queryParams = {};
 onMounted(() => {
   loading(true);
   getVmm().then((rsp: any) => {
+    virtualMediaConfig.value = rsp.data.VirtualMediaConfig.length;
     initData(rsp.data);
   });
 });
@@ -193,11 +267,30 @@ function setSaveBtnState() {
     }
   }
   // 校验成功后，进行初始值和修改值的对比，看是否发生修改
-  if (form.vmmEnabbleState !== tempData.Enabled) {
-    queryParams['Enabled'] = form.vmmEnabbleState;
-  }
-  if (form.vmmPortValue !== tempData.Port) {
-    queryParams['Port'] = getPort(form.vmmPortValue);
+  let flag = form.vmmEnabbleState1 !== tempData.VirtualMediaConfig[0].Enabled || form.vmmPortValue1 !== tempData.VirtualMediaConfig[0].Port || form.vmmEnabbleState2 !== tempData.VirtualMediaConfig[1].Enabled || form.vmmPortValue2 !== tempData.VirtualMediaConfig[1].Port;
+  if (flag) {
+    if (virtualMediaConfig.value !== 2) {
+      queryParams['VirtualMediaConfig'] = [
+        {
+          Enabled: form.vmmEnabbleState1,
+          Port: getPort(form.vmmPortValue1),
+          SystemId: form.systemId1,
+        },
+      ];
+    } else {
+      queryParams['VirtualMediaConfig'] = [
+        {
+          Enabled: form.vmmEnabbleState1,
+          Port: getPort(form.vmmPortValue1),
+          SystemId: form.systemId1,
+        },
+        {
+          Enabled: form.vmmEnabbleState2,
+          Port: getPort(form.vmmPortValue2),
+          SystemId: form.systemId2,
+        },
+      ];
+    }
   }
   buttonDisabled.value = JSON.stringify(queryParams) === '{}';
 }
@@ -206,18 +299,28 @@ function vmmEnabledChange() {
   setSaveBtnState();
 }
 function vmmChangePort(key: string, value: number) {
-  form.vmmPortValue = value;
   // 调用校验方法校验数据是否能通过，因为当前校验方式是blur，在input事件触发时不会触发校验，
   // 但是为了在输入的时候控制保存按钮的状态，需要手动去触发校验函数获取校验结果，进而控制保存按钮状态
-  validateResult[key] = rules[key].validator(rules[key], form.vmmPortValue, () => {});
+  if (key === 'vmmPortValue1') {
+    form.vmmPortValue1 = value;
+    validateResult[key] = rules[key].validator(rules[key], form.vmmPortValue1, () => {});
+  } else {
+    form.vmmPortValue2 = value;
+    validateResult[key] = rules[key].validator(rules[key], form.vmmPortValue2, () => {});
+  }
 
   nextTick(() => {
     setSaveBtnState();
   });
 }
-function restFN() {
-  form.vmmPortValue = 8208;
-  vmmForm.value.validateField('vmmPortValue');
+function restFN(host: string) {
+  if (host === 'host1') {
+    form.vmmPortValue1 = 8208;
+    vmmForm.value.validateField('vmmPortValue1');
+  } else {
+    form.vmmPortValue2 = 8308;
+    vmmForm.value.validateField('vmmPortValue2');
+  }
 }
 
 function logoutFN() {
@@ -284,10 +387,21 @@ interface vmmData {
   MaximumNumberOfSessions: number;
   NumberOfActiveSessions: number;
   Port: number;
+  VirtualMediaConfig: any;
 }
 function initData(vmmData1: vmmData) {
-  form.vmmEnabbleState = vmmData1.Enabled;
-  form.vmmPortValue = vmmData1.Port;
+  if (virtualMediaConfig.value !== 2) {
+    form.vmmEnabbleState1 = vmmData1.VirtualMediaConfig[0].Enabled;
+    form.vmmPortValue1 = vmmData1.VirtualMediaConfig[0].Port;
+    form.systemId1 = vmmData1.VirtualMediaConfig[0].SystemId;
+  } else {
+    form.vmmEnabbleState1 = vmmData1.VirtualMediaConfig[0].Enabled;
+    form.vmmEnabbleState2 = vmmData1.VirtualMediaConfig[1].Enabled;
+    form.vmmPortValue1 = vmmData1.VirtualMediaConfig[0].Port;
+    form.vmmPortValue2 = vmmData1.VirtualMediaConfig[1].Port;
+    form.systemId1 = vmmData1.VirtualMediaConfig[0].SystemId;
+    form.systemId2 = vmmData1.VirtualMediaConfig[1].SystemId;
+  }
   form.vmmMaxSession = vmmData1.MaximumNumberOfSessions;
   form.vmmActiveSession = vmmData1.NumberOfActiveSessions;
   tempData = { ...vmmData1 };
@@ -297,11 +411,15 @@ function initData(vmmData1: vmmData) {
 function vmnAuthority() {
   // 权限控制具有安全配置权限可以设置vmm使能、端口
   if (hasSecurityConfigPrivil && !systemLocked.value) {
-    vmmEnableAuthority.value = false;
-    vmmPortIdAuthority.value = false;
+    vmmEnableAuthority1.value = false;
+    vmmEnableAuthority2.value = false;
+    vmmPortIdAuthority1.value = false;
+    vmmPortIdAuthority2.value = false;
   } else {
-    vmmEnableAuthority.value = true;
-    vmmPortIdAuthority.value = true;
+    vmmEnableAuthority1.value = true;
+    vmmEnableAuthority2.value = true;
+    vmmPortIdAuthority1.value = true;
+    vmmPortIdAuthority2.value = true;
   }
   // 具有远程媒体权限可以设置通信加密、注销会话
   if (hasVmmPrivil && !systemLocked.value) {
@@ -311,18 +429,32 @@ function vmnAuthority() {
   }
   loading(false);
 }
-function focus() {
-  popoverVisible.value = true;
+function focus(key: string) {
+  if (key === 'vmmPortValue1') {
+    popoverVisible1.value = true;
+  } else {
+    popoverVisible2.value = true;
+  }
 }
 
-function blur() {
-  popoverVisible.value = false;
+function blur(key: string) {
+  if (key === 'vmmPortValue1') {
+    popoverVisible1.value = false;
+  } else {
+    popoverVisible2.value = false;
+  }
 }
 
 function clear(key: string) {
   // 如果没有focus，那么这个地方需要手动调用一次校验
-  if (!popoverVisible.value) {
-    vmmForm.value.validateField(key);
+  if (key === 'vmmPortValue1') {
+    if (!popoverVisible1.value) {
+      vmmForm.value.validateField(key);
+    }
+  } else {
+    if (!popoverVisible2.value) {
+      vmmForm.value.validateField(key);
+    }
   }
 }
 
@@ -342,7 +474,7 @@ onUnmounted(() => {
     .vmm-port .el-input {
       width: 320px;
     }
-    #vmmResetPort {
+    #vmmResetPort, #vmmResetPort2 {
       margin-left: 8px;
       cursor: pointer;
       color: var(--o-color-primary);

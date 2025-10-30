@@ -73,7 +73,8 @@ class KvmClient {
     privilege: any,
     title: string,
     token: string,
-    sessionId: string
+    sessionId: string,
+    host: number
   ): void {
     this._language = language;
     this._statusbar = new StatusBar(this, title);
@@ -81,7 +82,7 @@ class KvmClient {
     this._display = new Display(this);
     this._mouse = new Mouse(this);
     this._keyboard = new Keyboard(this);
-    this._communication = new Communication(this, ip, token, kvmPort, sessionId);
+    this._communication = new Communication(this, ip, token, kvmPort, sessionId, host);
   }
 }
 export function openKvm(scope: any, showMessage: any) {
@@ -95,7 +96,8 @@ export function openKvm(scope: any, showMessage: any) {
     kvmParams.privilege,
     kvmParams.title,
     kvmParams.token,
-    kvmParams.sessionId
+    kvmParams.sessionId,
+    kvmParams.host
   );
 }
 

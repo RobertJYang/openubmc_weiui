@@ -22,7 +22,7 @@ const kvmSupported = computed(() => {
 const vncSupported = computed(() => {
   return getStoreData('loct', 'vncspt');
 });
-
+const activatedSystemId = ref(0); // 激活的主机
 const resolution = getResolution;
 const webStyle = getWebStyle();
 const props = defineProps({
@@ -49,6 +49,20 @@ const jvmVisible = ref(false);
 const SystemIds: any = ref([]);
 const virtualOptions = reactive({
   html5: [
+    {
+      id: VirtualBtnId.h5Only,
+      label: 'HOME_HTML5_KVM_ONLY',
+      disabled: false,
+      show: true,
+    },
+    {
+      id: VirtualBtnId.h5Share,
+      label: 'HOME_HTML5_KVM_SHARE',
+      disabled: false,
+      show: true,
+    },
+  ],
+  html5Two: [
     {
       id: VirtualBtnId.h5Only,
       label: 'HOME_HTML5_KVM_ONLY',
@@ -90,13 +104,51 @@ function isPrivateDisabled() {
 function isSharedDisabled() {
   return !hasRemoteControl || virtualOptions.html5[1].disabled;
 }
+function isPrivateDisabledTwo() {
+  return !hasRemoteControl || virtualOptions.html5Two[0].disabled;
+}
+function isSharedDisabledTwo() {
+  return !hasRemoteControl || virtualOptions.html5Two[1].disabled;
+}
 
-function virtualClick(id: string) {
-  if (id === VirtualBtnId.h5Only && !isPrivateDisabled()) {
-    openKVM('Exclusive');
+function virtualClick(id: string, host?: number) {
+  // 双主机的独占
+  if (SystemIds.value.length !== 1) {
+    if (id === VirtualBtnId.h5Only) {
+      if (!isPrivateDisabled()) {
+        if (host === 1 || host === 2) {
+          openKVM('Exclusive', host);
+        }
+      } else if (!isPrivateDisabledTwo()) {
+        if (host === 1 || host === 2) {
+          openKVM('Exclusive', host);
+        }
+      }
+    }
+  } else {
+    // 单主机的独占
+    if (id === VirtualBtnId.h5Only && !isPrivateDisabled()) {
+      openKVM('Exclusive');
+    }
   }
-  if (id === VirtualBtnId.h5Share && !isSharedDisabled()) {
-    openKVM('Shared');
+  // 双主机的共享
+  if (SystemIds.value.length !== 1) {
+    if (id === VirtualBtnId.h5Share) {
+      if (!isSharedDisabled()) {
+        if (host === 1 || host === 2) {
+          openKVM('Shared', host);
+        }
+      } else if (!isSharedDisabledTwo()) {
+        if (host === 1 || host === 2) {
+          openKVM('Shared', host);
+        }
+      }
+    }
+  } else {
+    // 单主机的共享
+    if (id === VirtualBtnId.h5Share && !isSharedDisabled()) {
+      openKVM('Shared');
+    }
   }
   if (id === VirtualBtnId.javaOnly) {
     downloadFile('Exclusive');
@@ -110,9 +162,9 @@ function virtualClick(id: string) {
   localStorage.removeItem('kvmConnected');
 }
 
-function openKVM(right: string) {
+function openKVM(right: string, host?: number) {
   localStorage.setItem('H5ClientModel', right);
-  const toURL = '#/kvm_h5';
+  const toURL = SystemIds.value.length !== 1 ? `#/kvm_h5?systemIds=${host}` : '#/kvm_h5';
   const resourceId = getStoreData('loct', 'rn');
   if (!resourceId) {
     return;
@@ -202,28 +254,69 @@ function searchKvmActiveStatus(): void {
     vncSupported.value ? getVncData() : Promise.resolve(null),
   ]).then(resArr => {
     const kvmData = resArr[0].data;
+    activatedSystemId.value = kvmData.ActivatedSystemId;
     const vncData = resArr[1] as any;
     const visibleJavaKvm = kvmData.VisibleJavaKvm;
     const activeStatus = kvmData?.ActivatedSessionsType || vncData?.ActivatedSessionsType || [];
-    const allDisabled =
-      kvmData?.MaximumNumberOfSessions === kvmData?.NumberOfActiveSessions ||
-      !kvmData?.Enabled ||
-      (vncData && vncData?.MaximumNumberOfSessions === vncData?.NumberOfActiveSessions);
+    let allDisabled = false;
+    if (kvmData.GraphicalConsole.length === 1) {
+      allDisabled =
+        kvmData?.MaximumNumberOfSessions === kvmData?.NumberOfActiveSessions ||
+        !kvmData.GraphicalConsole[0].Enabled ||
+        (vncData && vncData?.MaximumNumberOfSessions === vncData?.NumberOfActiveSessions);
+    } else {
+      allDisabled =
+        kvmData?.MaximumNumberOfSessions === kvmData?.NumberOfActiveSessions ||
+        !kvmData.GraphicalConsole[0].Enabled ||
+        !kvmData.GraphicalConsole[1]?.Enabled ||
+        (vncData && vncData?.MaximumNumberOfSessions === vncData?.NumberOfActiveSessions);
+    }
     if (allDisabled || activeStatus.indexOf('Private') > -1) {
       // 置灰所有
-      virtualOptions.html5[0].disabled = true;
-      virtualOptions.html5[1].disabled = true;
+      // kvm不使能
+      if (allDisabled) {
+        if (kvmData.GraphicalConsole.length === 1) {
+          if (!kvmData.GraphicalConsole[0].Enabled) {
+            virtualOptions.html5[0].disabled = true;
+            virtualOptions.html5[1].disabled = true;
+          }
+        } else {
+          if (!kvmData.GraphicalConsole[0].Enabled) {
+            virtualOptions.html5[0].disabled = true;
+            virtualOptions.html5[1].disabled = true;
+          }
+          if (!kvmData.GraphicalConsole[1]?.Enabled) {
+            virtualOptions.html5Two[0].disabled = true;
+            virtualOptions.html5Two[1].disabled = true;
+          }
+        }
+      } else {
+        // 独占
+        if (kvmData.GraphicalConsole.length === 1) {
+          virtualOptions.html5[0].disabled = true;
+          virtualOptions.html5[1].disabled = true;
+        } else {
+          virtualOptions.html5[0].disabled = true;
+          virtualOptions.html5[1].disabled = true;
+          virtualOptions.html5Two[0].disabled = true;
+          virtualOptions.html5Two[1].disabled = true;
+        }
+      }
       virtualOptions.java[0].disabled = true;
       virtualOptions.java[1].disabled = true;
     } else if (activeStatus.indexOf('Shared') > -1) {
       // 置灰两个独占
       virtualOptions.html5[0].disabled = true;
       virtualOptions.html5[1].disabled = false;
+      virtualOptions.html5Two[0].disabled = true;
+      virtualOptions.html5Two[1].disabled = false;
       virtualOptions.java[0].disabled = true;
       virtualOptions.java[1].disabled = false;
     } else {
       virtualOptions.html5[0].disabled = false;
       virtualOptions.html5[1].disabled = false;
+      virtualOptions.html5Two[0].disabled = false;
+      virtualOptions.html5Two[1].disabled = false;
       virtualOptions.java[0].disabled = false;
       virtualOptions.java[1].disabled = false;
     }
@@ -264,6 +357,9 @@ function searchKvmActiveStatus(): void {
               {{ $t('HTML5_CONSOLE') }}
             </p>
           </el-tooltip>
+          <div v-if="SystemIds.length === 2 && activatedSystemId === 1" class="active-tag host1">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img html5-img" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? '' : 'margin'"></div>
             <el-divider class="console-divider" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? 'mv-20' : 'mr-24'" direction="vertical"></el-divider>
@@ -287,7 +383,7 @@ function searchKvmActiveStatus(): void {
                     (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
                 "
                 class="default-select"
-                @change="virtualClick"
+                @change="virtualClick($event, 1)"
               >
                 <el-option
                   v-for="item in virtualOptions.html5"
@@ -302,6 +398,9 @@ function searchKvmActiveStatus(): void {
           </div>
         </div>
         <div v-if="SystemIds.length === 2" class="console-box">
+          <div v-if="activatedSystemId === 2" class="active-tag host2">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img html5-img" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? '' : 'margin'"></div>
             <el-divider class="console-divider" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? 'mv-20' : 'mr-24'" direction="vertical"></el-divider>
@@ -313,13 +412,13 @@ function searchKvmActiveStatus(): void {
                 :placeholder="$t('HOME_START_VIRMON_STATION')"
                 :disabled="
                   !hasRemoteControl ||
-                    (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
+                    (virtualOptions.html5Two[0].disabled && virtualOptions.html5Two[1].disabled)
                 "
                 class="default-select"
-                @change="virtualClick"
+                @change="virtualClick($event, 2)"
               >
                 <el-option
-                  v-for="item in virtualOptions.html5"
+                  v-for="item in virtualOptions.html5Two"
                   :id="item.id"
                   :key="item.id"
                   :label="$t(item.label)"
@@ -409,6 +508,9 @@ function searchKvmActiveStatus(): void {
               {{ $t('HTML5_CONSOLE') }}
             </p>
           </el-tooltip>
+          <div v-if="SystemIds.length === 2 && activatedSystemId === 1" class="active-tag host1">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5ConsoleStandardSm" class="html virtual-item">
             <div class="console-img home-style-icon-HTML standard-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -432,7 +534,7 @@ function searchKvmActiveStatus(): void {
                   !hasRemoteControl ||
                     (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
                 "
-                @change="virtualClick"
+                @change="virtualClick($event, 1)"
               >
                 <el-option
                   v-for="item in virtualOptions.html5"
@@ -447,6 +549,9 @@ function searchKvmActiveStatus(): void {
           </div>
         </div>
         <div v-if="SystemIds.length === 2" class="console-box">
+          <div v-if="activatedSystemId === 2" class="active-tag host2">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML standard-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -459,12 +564,12 @@ function searchKvmActiveStatus(): void {
                 class="standard-input"
                 :disabled="
                   !hasRemoteControl ||
-                    (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
+                    (virtualOptions.html5Two[0].disabled && virtualOptions.html5Two[1].disabled)
                 "
-                @change="virtualClick"
+                @change="virtualClick($event, 2)"
               >
                 <el-option
-                  v-for="item in virtualOptions.html5"
+                  v-for="item in virtualOptions.html5Two"
                   :id="item.id"
                   :key="item.id"
                   :label="$t(item.label)"
@@ -556,6 +661,9 @@ function searchKvmActiveStatus(): void {
                 {{ $t('HTML5_CONSOLE') }}
               </p>
             </el-tooltip>
+            <div v-if="SystemIds.length === 2 && activatedSystemId === 1" class="active-tag host1">
+              {{ $t('HOME_KVM_HOST_ACTIVE') }}
+            </div>
             <div id="html5Console" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -579,7 +687,7 @@ function searchKvmActiveStatus(): void {
                       (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
                   "
                   class="default-select"
-                  @change="virtualClick"
+                  @change="virtualClick($event, 1)"
                 >
                   <el-option
                     v-for="item in virtualOptions.html5"
@@ -594,6 +702,9 @@ function searchKvmActiveStatus(): void {
             </div>
           </div>
           <div v-if="SystemIds.length === 2" class="console-box">
+            <div v-if="activatedSystemId === 2" class="active-tag host2">
+              {{ $t('HOME_KVM_HOST_ACTIVE') }}
+            </div>
             <div id="html5Console" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -605,13 +716,13 @@ function searchKvmActiveStatus(): void {
                   :placeholder="$t('HOME_START_VIRMON_STATION')"
                   :disabled="
                     !hasRemoteControl ||
-                      (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
+                      (virtualOptions.html5Two[0].disabled && virtualOptions.html5Two[1].disabled)
                   "
                   class="default-select"
-                  @change="virtualClick"
+                  @change="virtualClick($event, 2)"
                 >
                   <el-option
-                    v-for="item in virtualOptions.html5"
+                    v-for="item in virtualOptions.html5Two"
                     :id="item.id"
                     :key="item.id"
                     :label="$t(item.label)"
@@ -701,6 +812,9 @@ function searchKvmActiveStatus(): void {
                 {{ $t('HTML5_CONSOLE') }}
               </p>
             </el-tooltip>
+            <div v-if="SystemIds.length === 2 && activatedSystemId === 1" class="active-tag host1">
+              {{ $t('HOME_KVM_HOST_ACTIVE') }}
+            </div>
             <div id="html5Console" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -724,7 +838,7 @@ function searchKvmActiveStatus(): void {
                       (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
                   "
                   class="default-select"
-                  @change="virtualClick"
+                  @change="virtualClick($event, 1)"
                 >
                   <el-option
                     v-for="item in virtualOptions.html5"
@@ -739,6 +853,9 @@ function searchKvmActiveStatus(): void {
             </div>
           </div>
           <div v-if="SystemIds.length === 2" class="console-box">
+            <div v-if="activatedSystemId === 2" class="active-tag host2">
+              {{ $t('HOME_KVM_HOST_ACTIVE') }}
+            </div>
             <div id="html5Console" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -750,13 +867,13 @@ function searchKvmActiveStatus(): void {
                   :placeholder="$t('HOME_START_VIRMON_STATION')"
                   :disabled="
                     !hasRemoteControl ||
-                      (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
+                      (virtualOptions.html5Two[0].disabled && virtualOptions.html5Two[1].disabled)
                   "
                   class="default-select"
-                  @change="virtualClick"
+                  @change="virtualClick($event, 2)"
                 >
                   <el-option
-                    v-for="item in virtualOptions.html5"
+                    v-for="item in virtualOptions.html5Two"
                     :id="item.id"
                     :key="item.id"
                     :label="$t(item.label)"
@@ -847,6 +964,9 @@ function searchKvmActiveStatus(): void {
               {{ $t('HTML5_CONSOLE') }}
             </p>
           </el-tooltip>
+          <div v-if="SystemIds.length === 2 && activatedSystemId === 1" class="active-tag host1">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML simple-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -870,7 +990,7 @@ function searchKvmActiveStatus(): void {
                     (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
                 "
                 class="default-select"
-                @change="virtualClick"
+                @change="virtualClick($event, 1)"
               >
                 <el-option
                   v-for="item in virtualOptions.html5"
@@ -885,6 +1005,9 @@ function searchKvmActiveStatus(): void {
           </div>
         </div>
         <div v-if="SystemIds.length === 2" class="console-box">
+          <div v-if="activatedSystemId === 2" class="active-tag host2">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML simple-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -896,13 +1019,13 @@ function searchKvmActiveStatus(): void {
                 :placeholder="$t('HOME_START_VIRMON_STATION')"
                 :disabled="
                   !hasRemoteControl ||
-                    (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
+                    (virtualOptions.html5Two[0].disabled && virtualOptions.html5Two[1].disabled)
                 "
                 class="default-select"
-                @change="virtualClick"
+                @change="virtualClick($event, 2)"
               >
                 <el-option
-                  v-for="item in virtualOptions.html5"
+                  v-for="item in virtualOptions.html5Two"
                   :id="item.id"
                   :key="item.id"
                   :label="$t(item.label)"
@@ -992,6 +1115,9 @@ function searchKvmActiveStatus(): void {
               {{ $t('HTML5_CONSOLE') }}
             </p>
           </el-tooltip>
+          <div v-if="SystemIds.length === 2 && activatedSystemId === 1" class="active-tag host1">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -1015,7 +1141,7 @@ function searchKvmActiveStatus(): void {
                     (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
                 "
                 class="default-select"
-                @change="virtualClick"
+                @change="virtualClick($event, 1)"
               >
                 <el-option
                   v-for="item in virtualOptions.html5"
@@ -1030,6 +1156,9 @@ function searchKvmActiveStatus(): void {
           </div>
         </div>
         <div v-if="SystemIds.length === 2" class="console-box">
+          <div v-if="activatedSystemId === 2" class="active-tag host2">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -1041,13 +1170,13 @@ function searchKvmActiveStatus(): void {
                 :placeholder="$t('HOME_START_VIRMON_STATION')"
                 :disabled="
                   !hasRemoteControl ||
-                    (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
+                    (virtualOptions.html5Two[0].disabled && virtualOptions.html5Two[1].disabled)
                 "
                 class="default-select"
-                @change="virtualClick"
+                @change="virtualClick($event, 2)"
               >
                 <el-option
-                  v-for="item in virtualOptions.html5"
+                  v-for="item in virtualOptions.html5Two"
                   :id="item.id"
                   :key="item.id"
                   :label="$t(item.label)"
@@ -1117,6 +1246,9 @@ function searchKvmActiveStatus(): void {
               {{ $t('HTML5_CONSOLE') }}
             </p>
           </el-tooltip>
+          <div v-if="SystemIds.length === 2 && activatedSystemId === 1" class="active-tag host1">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -1140,7 +1272,7 @@ function searchKvmActiveStatus(): void {
                     (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
                 "
                 class="default-select"
-                @change="virtualClick"
+                @change="virtualClick($event, 1)"
               >
                 <el-option
                   v-for="item in virtualOptions.html5"
@@ -1155,6 +1287,9 @@ function searchKvmActiveStatus(): void {
           </div>
         </div>
         <div v-if="SystemIds.length === 2" class="console-box">
+          <div v-if="activatedSystemId === 2" class="active-tag host2">
+            {{ $t('HOME_KVM_HOST_ACTIVE') }}
+          </div>
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
@@ -1166,13 +1301,13 @@ function searchKvmActiveStatus(): void {
                 :placeholder="$t('HOME_START_VIRMON_STATION')"
                 :disabled="
                   !hasRemoteControl ||
-                    (virtualOptions.html5[0].disabled && virtualOptions.html5[1].disabled)
+                    (virtualOptions.html5Two[0].disabled && virtualOptions.html5Two[1].disabled)
                 "
                 class="default-select"
-                @change="virtualClick"
+                @change="virtualClick($event, 2)"
               >
                 <el-option
-                  v-for="item in virtualOptions.html5"
+                  v-for="item in virtualOptions.html5Two"
                   :id="item.id"
                   :key="item.id"
                   :label="$t(item.label)"
@@ -1332,7 +1467,6 @@ function searchKvmActiveStatus(): void {
       position: relative;
       .active-tag {
         position: absolute;
-        top: 24px;
         right: 0px;
         background: #67c23a;
         color: white;
@@ -1342,6 +1476,12 @@ function searchKvmActiveStatus(): void {
         letter-spacing: 0.5px;
         box-shadow: 0 2px 5px rgba(46, 204, 113, 0.3);
         z-index: 10;
+        &.host1 {
+          top: 24px;
+        }
+        &.host2 {
+          top: 0px;
+        }
       }
     }
     .console-img {

@@ -11,6 +11,7 @@ import { packet } from './packet';
 import { VirtualMedia } from './virtualmedia';
 import { Image2rep } from './image2rep';
 import { packed } from './packData';
+import { traduction } from '@/utils/language';
 import {
   uskeyboardTable,
   JS_KEY_A,
@@ -155,10 +156,40 @@ export class ToolBar {
       self._RecordEvent();
     };
 
-    (document.getElementById('btn_boot') as HTMLElement).onclick = () => {
+    (document.getElementById('btn_boot') as HTMLElement).onclick = (e) => {
       // 打开启动设置按钮展开子菜单时查询系统启动项的值
       if (document.getElementById('boot_submenu')?.style?.display === 'block') {
-        this._client._communication._Send(packed.packGetBootOption());
+        if (e.target.tagName.toLowerCase() === 'i') {
+          this._client._communication._Send(packed.packGetBootOption());
+          this._client._communication._Send(packed.packGetBootMethod());
+          this._client.scope.biosText.disable = true;
+        }
+        (document.getElementById('bios_save') as HTMLElement).onclick = () => {
+          const isObjectEqual = (obj: any) =>
+            this._client.scope.biosMediaSelected.value === obj.value;
+          const index = this._client.scope.biosMediaOption.findIndex(isObjectEqual);
+          let cmd1 = 0; // 介质
+          let cmd2 = this._client.scope.biosMethodSelected.value === 'permanent' ? 15 : 1; // 生效次数
+          switch (index) {
+            case 0:
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+              cmd1 = index;
+              break;
+            default:
+              return;
+          }
+          let cmd = (cmd2 * 16) + cmd1;
+          const data = packed.packSetBootOption(cmd);
+          this._client._communication._Send(data);
+          this.hideAllSubMenu();
+          // 高亮显示设置的启动项
+          this.setBootOption(cmd);
+          this._client.scope.biosText.disable = true;
+        };
       }
     };
 
@@ -177,7 +208,6 @@ export class ToolBar {
     for (let i = 0; i < bootSubmenus.length; i++) {
       bootSubmenus[i].onclick = () => {
         if (self._client._communication._sock !== null) {
-          self._BootEvent(i);
         } else {
           // kvm断开时设置启动项不生效，直接隐藏子菜单
           self.hideAllSubMenu();
@@ -281,6 +311,7 @@ export class ToolBar {
     const self = this;
     const body = document.getElementsByTagName('body')[0];
     const statusPanel = document.getElementById('status_panel') as HTMLElement;
+    const activeImgsPanel = document.getElementById('active_imgs_panel') as HTMLElement;
     if (flag === 1) {
       self._fixed = 0;
       self._client.scope.isFixed = false;
@@ -288,12 +319,14 @@ export class ToolBar {
       body.classList.remove('content');
       statusPanel.classList.remove('status-normal');
       statusPanel.classList.add('status-full-screen');
+      activeImgsPanel.classList.add('active-full-screen');
       self._client.scope.fullscreenTitle = 'REMOTE_EXIT_FULL_TIP';
       self._client.scope.iconSize = 16;
     } else {
       self._fullscreen = 0;
       body.classList.add('content');
       statusPanel.classList.remove('status-full-screen');
+      activeImgsPanel.classList.remove('active-full-screen');
       statusPanel.classList.add('status-normal');
       self._client.scope.fullscreenTitle = 'REMOTE_FULL_TIP';
       self._client.scope.iconSize = 16;
@@ -324,26 +357,6 @@ export class ToolBar {
     this.hideAllSubMenu();
   }
 
-  _BootEvent(index: number) {
-    let cmd = 0;
-    switch (index) {
-      case 0:
-      case 1:
-      case 2:
-      case 3:
-      case 4:
-      case 5:
-        cmd = index;
-        break;
-      default:
-        return;
-    }
-    const data = packed.packSetBootOption(cmd);
-    this._client._communication._Send(data);
-    this.hideAllSubMenu();
-    // 高亮显示设置的启动项
-    this.setBootOption(cmd);
-  }
 
   _KeyboardLayoutEvent(index: number) {
     switch (index) {
@@ -519,13 +532,37 @@ export class ToolBar {
         return;
     }
 
-    const bootSubmenuLi = Array.from(
-      (document.getElementById('boot_submenu') as HTMLElement).getElementsByTagName('li')
-    );
-    for (const li of bootSubmenuLi) {
-      li.classList.remove('select');
+    // 设置介质选项和生效方式
+    this._client.scope.biosMediaSelected.value = this._client.scope.biosMediaOption[index].value;
+    this._client.scope.biosMediaOriginal.value = this._client.scope.biosMediaOption[index].value;
+  }
+
+  //  后端返回1, 代表单次, 后端返回15, 代表永久, 其余默认代表单次
+  setBootMethod(option: number) {
+    this._client.scope.biosMethodSelected.value = option === 15 ? 'permanent' : 'single';
+    this._client.scope.biosMethodOriginal.value = option === 15 ? 'permanent' : 'single';
+  }
+
+  // 激活图像/主机ID更新
+  setHostInfo(status: string, hostId: number) {
+    const self = this;
+    let imgPanel = document.getElementById('active_imgs_panel') as HTMLElement;
+    const imgHostName = document.getElementById('img_host_name') as HTMLElement;
+    const hostName = document.getElementById('host_name') as HTMLElement;
+    imgHostName.innerText = `${traduction('HOME_KVM_IDLE_HOST').replace('num', String(hostId))}`;
+    hostName.innerText = `${traduction('HOME_KVM_HOST').replace('num', String(hostId))}`;
+    if (status === 'active') {
+      imgPanel.style.display = 'none';
+    } else {
+      imgPanel.style.display = 'flex';
+      // 绑定激活图像事件
+      const imgHostBtn = document.getElementById('img_host_btn') as HTMLElement;
+      imgHostBtn.onclick = () => {
+        if (self._client._communication) {
+          self._client._communication._Send(packed.packGetActiveHosts(hostId));
+        }
+      };
     }
-    (bootSubmenuLi[index] as HTMLElement).classList.add('select');
   }
 
   setMouseAcceleration(status: number) {

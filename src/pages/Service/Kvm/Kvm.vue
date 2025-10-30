@@ -42,10 +42,13 @@ const isOemSecurityMgmtUser = checkPrivil(UserPrivil.securityConfig);
 const isOemKvmUser = checkPrivil(UserPrivil.remoteControl);
 // 常规配置权限
 const isBaseConfig = checkPrivil(UserPrivil.baseConfig);
-
+let graphicalConsole = ref(0);
 const kvmData: IKVMData = reactive({
   activatedSessionsType: null,
-  enabled: false,
+  systemId1: 0,
+  systemId2: 0,
+  enabled1: false,
+  enabled2: false,
   hotEnabled: false,
   encryptionConfigurable: false,
   encryptionEnabled: false,
@@ -54,7 +57,8 @@ const kvmData: IKVMData = reactive({
   maximumNumberOfSessions: null,
   numberOfActiveSessions: null,
   persistentUSBConnectionEnabled: false,
-  port: '',
+  port1: '',
+  port2: '',
   sessionTimeoutMinutes: '',
   visibleJavaKvm: false,
   autoOSLockEnabled: false,
@@ -71,7 +75,8 @@ let saveBtnState = ref(false);
 const encryptionShow = ref(false);
 
 const popoverVisible = reactive({
-  port: false,
+  port1: false,
+  port2: false,
   sessionTimeoutMinutes: false,
 });
 const autoLockMsg = ref('');
@@ -81,13 +86,28 @@ function init(data: any) {
     sessionTimeoutMinutes = sessionTimeoutMinutes.toString();
   }
 
-  let port = data.Port;
-  if (port || port === 0) {
-    port = port.toString();
+  let port1 = data.GraphicalConsole[0].Port;
+  let port2 = data.GraphicalConsole[1]?.Port;
+  if (port1 || port1 === 0) {
+    port1 = port1.toString();
+  }
+  if (port2 || port2 === 0) {
+    port2 = port2?.toString();
   }
 
+  if (data.GraphicalConsole.length !== 2) {
+    kvmData.enabled1 = data.GraphicalConsole[0].Enabled;
+    kvmData.port1 = port1;
+    kvmData.systemId1 = data.GraphicalConsole[0].SystemId;
+  } else {
+    kvmData.enabled1 = data.GraphicalConsole[0].Enabled;
+    kvmData.enabled2 = data.GraphicalConsole[1].Enabled;
+    kvmData.port1 = port1;
+    kvmData.port2 = port2;
+    kvmData.systemId1 = data.GraphicalConsole[0].SystemId;
+    kvmData.systemId2 = data.GraphicalConsole[1].SystemId;
+  }
   kvmData.activatedSessionsType = data.ActivatedSessionsType;
-  kvmData.enabled = data.Enabled;
   kvmData.hotEnabled = data.DisableKeyboardDuringBiosStartup;
   kvmData.encryptionConfigurable = data.EncryptionConfigurable;
   kvmData.encryptionEnabled = data.EncryptionEnabled;
@@ -96,7 +116,6 @@ function init(data: any) {
   kvmData.maximumNumberOfSessions = data.MaximumNumberOfSessions;
   kvmData.numberOfActiveSessions = data.NumberOfActiveSessions;
   kvmData.persistentUSBConnectionEnabled = data.PersistentUSBConnectionEnabled;
-  kvmData.port = port;
   kvmData.sessionTimeoutMinutes = sessionTimeoutMinutes;
   kvmData.visibleJavaKvm = data.VisibleJavaKvm;
   kvmData.autoOSLockEnabled = data.AutoOSLockEnabled;
@@ -143,14 +162,22 @@ function kvmChange() {
   computedState();
 }
 // 端口
-function portChange(val: any) {
-  oldKvmData.port = oldKvmData.port.toString();
+function portChange(key: string, val: any) {
+  if (key === 'port1') {
+    oldKvmData.port1 = oldKvmData.port1.toString();
+  } else {
+    oldKvmData.port2 = oldKvmData.port2.toString();
+  }
   computedState();
 }
 
 // 恢复端口默认值
-function restFN() {
-  kvmData.port = '2198';
+function restFN(host: string) {
+  if (host === 'host1') {
+    kvmData.port1 = '2198';
+  } else {
+    kvmData.port2 = '2298';
+  }
   computedState();
 }
 // 超时时长
@@ -200,7 +227,13 @@ function clearNumberOfActiveSessions() {
 
 // 校验规则
 const kvmRules = {
-  port: [
+  port1: [
+    BaseValidators.Required({ message: traduction('VALIDTOR_RANGE') }),
+    BaseValidators.Number({ message: traduction('VALIDTOR_RANGE') }),
+    BaseValidators.Integer({ message: traduction('VALIDTOR_RANGE') }),
+    BaseValidators.Range({ range: [1, 65535] }),
+  ],
+  port2: [
     BaseValidators.Required({ message: traduction('VALIDTOR_RANGE') }),
     BaseValidators.Number({ message: traduction('VALIDTOR_RANGE') }),
     BaseValidators.Integer({ message: traduction('VALIDTOR_RANGE') }),
@@ -270,14 +303,33 @@ function getKeysym(e: any): string | number {
 // 保存按钮的状态,数据是否修改
 function computedState() {
   queryParams = {};
-  if (kvmData.enabled !== oldKvmData['enabled']) {
-    queryParams['Enabled'] = kvmData.enabled;
+  let flag = kvmData.enabled1 !== oldKvmData['enabled1'] || kvmData.port1 !== oldKvmData['port1'] || kvmData.enabled2 !== oldKvmData['enabled2'] || kvmData.port2 !== oldKvmData['port2'];
+  if (flag) {
+    if (graphicalConsole.value !== 2) {
+      queryParams['GraphicalConsole'] = [
+        {
+          Enabled: kvmData.enabled1,
+          Port: Number(kvmData.port1 as any),
+          SystemId: Number(kvmData.systemId1 as any),
+        },
+      ];
+    } else {
+      queryParams['GraphicalConsole'] = [
+        {
+          Enabled: kvmData.enabled1,
+          Port: Number(kvmData.port1 as any),
+          SystemId: Number(kvmData.systemId1 as any),
+        },
+        {
+          Enabled: kvmData.enabled2,
+          Port: Number(kvmData.port2 as any),
+          SystemId: Number(kvmData.systemId2 as any),
+        },
+      ];
+    }
   }
   if (kvmData.hotEnabled !== oldKvmData['hotEnabled']) {
     queryParams['DisableKeyboardDuringBiosStartup'] = kvmData.hotEnabled;
-  }
-  if (kvmData.port !== oldKvmData['port']) {
-    queryParams['Port'] = Number(kvmData.port as any);
   }
   if (kvmData.sessionTimeoutMinutes !== oldKvmData['sessionTimeoutMinutes']) {
     queryParams['SessionTimeoutMinutes'] = Number(kvmData.sessionTimeoutMinutes as any);
@@ -373,6 +425,7 @@ onMounted(() => {
   loading(true);
   getKvmData()
     .then(res => {
+      graphicalConsole.value = res.data.GraphicalConsole.length;
       init(res.data);
       loading(false);
     })
@@ -395,14 +448,116 @@ onMounted(() => {
       :validate-on-rule-change="false"
       :disabled="isSystemLock || !(isOemSecurityMgmtUser || isOemKvmUser || isBaseConfig)"
     >
-      <!-- kvm使能 -->
-      <el-form-item :label="$t('SERVICE_KVM_ABLE_LABEL')" class="switch-value-item" size="default">
+      <!-- 主机1 kvm使能/ kvm使能 -->
+      <el-form-item :label="graphicalConsole === 2 ? $t('SERVICE_KVM_ABLE_LABEL_HOST1') : $t('SERVICE_KVM_ABLE_LABEL')" class="switch-value-item" size="default">
         <el-switch
           id="kvmEnable"
-          v-model="kvmData.enabled"
+          v-model="kvmData.enabled1"
           :disabled="!isOemSecurityMgmtUser"
           @change="kvmChange"
         />
+      </el-form-item>
+      <!-- 主机1 端口 -->
+      <el-form-item
+        v-if="graphicalConsole === 2"
+        :label="$t('SERVICE_PORT_HOST1')"
+        prop="port1"
+        size="default"
+      >
+        <el-tooltip
+          v-model:visible="popoverVisible.port1"
+          class="box-item"
+          placement="top"
+          popper-class="kvmPortInputTip1"
+          trigger="focus"
+          trigger-keys
+        >
+          <template #content>
+            <span id="kvmPortInputTip1">{{ $t('VALIDTOR_RANGE') }}</span>
+          </template>
+          <el-input
+            v-model="kvmData.port1"
+            v-addId.input="'kvmPort'"
+            v-clearable
+            type="text"
+            clearable
+            :disabled="!isOemSecurityMgmtUser"
+            @input="portChange('port1', $event)"
+            @focus="popoverVisible.port1 = true"
+            @blur="popoverVisible.port1 = false"
+          >
+            <template #suffix>
+              <ErrorIcon />
+              <ClearableIcon />
+            </template>
+          </el-input>
+        </el-tooltip>
+        <el-button
+          v-if="isOemSecurityMgmtUser && !isSystemLock"
+          id="resetPort1"
+          type="text"
+          @click="restFN('host1')"
+        >
+          {{ $t('SERVICE_DEFAULT_VALUE') }}
+        </el-button>
+      </el-form-item>
+      <!-- 主机2 kvm使能 -->
+      <el-form-item
+        v-if="graphicalConsole === 2"
+        :label="$t('SERVICE_KVM_ABLE_LABEL_HOST2')"
+        class="switch-value-item"
+        size="default"
+      >
+        <el-switch
+          id="kvmEnable2"
+          v-model="kvmData.enabled2"
+          :disabled="!isOemSecurityMgmtUser"
+          @change="kvmChange"
+        />
+      </el-form-item>
+      <!-- 主机2 端口 -->
+      <el-form-item
+        v-if="graphicalConsole === 2"
+        :label="$t('SERVICE_PORT_HOST2')"
+        prop="port2"
+        size="default"
+      >
+        <el-tooltip
+          v-model:visible="popoverVisible.port2"
+          class="box-item"
+          placement="top"
+          popper-class="kvmPortInputTip2"
+          trigger="focus"
+          trigger-keys
+        >
+          <template #content>
+            <span id="kvmPortInputTip2">{{ $t('VALIDTOR_RANGE') }}</span>
+          </template>
+          <el-input
+            v-model="kvmData.port2"
+            v-addId.input="'kvmPort'"
+            v-clearable
+            type="text"
+            clearable
+            :disabled="!isOemSecurityMgmtUser"
+            @input="portChange('port2', $event)"
+            @focus="popoverVisible.port2 = true"
+            @blur="popoverVisible.port2 = false"
+          >
+            <template #suffix>
+              <ErrorIcon />
+              <ClearableIcon />
+            </template>
+          </el-input>
+        </el-tooltip>
+        <el-button
+          v-if="isOemSecurityMgmtUser && !isSystemLock"
+          id="resetPort2"
+          type="text"
+          @click="restFN('host2')"
+        >
+          {{ $t('SERVICE_DEFAULT_VALUE') }}
+        </el-button>
       </el-form-item>
       <!-- kvm热键使能 -->
       <el-form-item :label="$t('SERVICE_KVM_DISABLE_LABEL')" class="switch-value-item" size="default">
@@ -414,9 +569,9 @@ onMounted(() => {
         />
       </el-form-item>
       <!-- 端口 -->
-      <el-form-item :label="$t('SERVICE_PORT')" prop="port" size="default">
+      <el-form-item v-if="graphicalConsole !== 2" :label="$t('SERVICE_PORT')" prop="port1" size="default">
         <el-tooltip
-          v-model:visible="popoverVisible.port"
+          v-model:visible="popoverVisible.port1"
           class="box-item"
           placement="top"
           popper-class="kvmPortInputTip"
@@ -427,15 +582,15 @@ onMounted(() => {
             <span id="kvmPortInputTip">{{ $t('VALIDTOR_RANGE') }}</span>
           </template>
           <el-input
-            v-model="kvmData.port"
+            v-model="kvmData.port1"
             v-addId.input="'kvmPort'"
             v-clearable
             type="text"
             clearable
             :disabled="!isOemSecurityMgmtUser"
-            @input="portChange"
-            @focus="popoverVisible.port = true"
-            @blur="popoverVisible.port = false"
+            @input="portChange('port1', $event)"
+            @focus="popoverVisible.port1 = true"
+            @blur="popoverVisible.port1 = false"
           >
             <template #suffix>
               <ErrorIcon />
@@ -447,7 +602,7 @@ onMounted(() => {
           v-if="isOemSecurityMgmtUser && !isSystemLock"
           id="resetPort"
           type="text"
-          @click="restFN"
+          @click="restFN('host1')"
         >
           {{ $t('SERVICE_DEFAULT_VALUE') }}
         </el-button>

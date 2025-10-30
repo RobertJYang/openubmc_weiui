@@ -67,8 +67,8 @@ export const packed = {
     return result;
   },
   // 连接请求
-  packConnect(bodyData: number[]) {
-    return packed.packageData(CmdType.CONNECT_REQ_C, bodyData);
+  packConnect(bodyData: number[], bladeId: number) {
+    return packed.packageData(CmdType.CONNECT_REQ_C, bodyData, bladeId);
   },
   // 心跳包
   packHeartBeat() {
@@ -99,6 +99,9 @@ export const packed = {
   },
   packGetBootOption() {
     return packed.packageData(CmdType.GET_BOOT_OPTION_REQ_C);
+  },
+  packGetBootMethod() {
+    return packed.packageData(CmdType.GET_BOOT_METHOD_REQ_C);
   },
   packSetBootOption(option: number) {
     const data = new Uint8Array(1);
@@ -157,5 +160,13 @@ export const packed = {
   },
   packGetVmmPort() {
     return packed.packageData(CmdType.VMM_PORT_REQ_C);
-  }
+  },
+  // 切换激活主机
+  packGetActiveHosts(hostId: number) {
+    return packed.packageData(CmdType.SCREEN_RECODING_END_REQ_D, [hostId]);
+  },
+  // 查询当前激活主机
+  packGetCurActiveHosts() {
+    return packed.packageData(CmdType.SCREEN_RECODING_END_REQ_E);
+  },
 };
