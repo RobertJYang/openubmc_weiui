@@ -9,7 +9,10 @@
 //  See the Mulan PSL v2 for more details.
 export interface IKVMData {
   activatedSessionsType: number | null;
-  enabled: boolean;
+  systemId1:number;
+  systemId2:number;
+  enabled1: boolean;
+  enabled2: boolean;
   hotEnabled: boolean;
   encryptionConfigurable: boolean;
   encryptionEnabled: boolean;
@@ -18,7 +21,8 @@ export interface IKVMData {
   maximumNumberOfSessions: number | null;
   numberOfActiveSessions: number | null;
   persistentUSBConnectionEnabled: boolean;
-  port: string | null;
+  port1: string | null;
+  port2: string | null;
   sessionTimeoutMinutes: string | null;
   visibleJavaKvm: boolean;
   autoOSLockEnabled: boolean;

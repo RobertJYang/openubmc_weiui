@@ -11,6 +11,7 @@ export interface IPortProps {
   Port?: string;
   SparePort?: string;
   Enabled?: boolean;
+  SystemId?: number;
 }
 
 export interface IPort {
@@ -18,8 +19,8 @@ export interface IPort {
   NAT?: IPortProps;
   HTTPS?: IPortProps;
   SSH: IPortProps;
-  KVM?: IPortProps;
-  VMM?: IPortProps;
+  KVM?: IPortProps | IPortProps[];
+  VMM?: IPortProps | IPortProps[];
   VNC?: IPortProps;
   SNMPAgent?: IPortProps;
   Video?: IPortProps;

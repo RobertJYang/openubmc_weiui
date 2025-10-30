@@ -62,6 +62,78 @@ const scope = reactive({
     change(value: number) {},
     changeStop(value: number) {},
   },
+  systemIds: '',
+  biosMediaOption: [
+    {
+      id: 0,
+      value: 'NO_OVERRIDE_BOOT',
+      label: traduction('HOME_NOT_CONFIGURED'),
+    },
+    {
+      id: 1,
+      value: 'HARD_DRIVER_BOOT',
+      label: traduction('HOME_HDD'),
+    },
+    {
+      id: 2,
+      value: 'CD_ROM_BOOT',
+      label: traduction('HOME_CD'),
+    },
+    {
+      id: 3,
+      value: 'REMOVEABLE_MEDIA_BOOT',
+      label: traduction('HOME_LOPPY'),
+    },
+    {
+      id: 4,
+      value: 'PXE_BOOT',
+      label: traduction('HOME_PXE'),
+    },
+    {
+      id: 5,
+      value: 'BIOS_SETUP',
+      label: traduction('HOME_BIOS_SETUP'),
+    },
+  ],
+  biosMediaOriginal: {
+    value: '',
+  },
+  biosMediaSelected: {
+    value: '',
+  },
+  biosMethod: [
+    {
+      key: 'HOME_BIOS_METHOD_SINGLE',
+      id: 'single',
+      disable: false,
+    },
+    {
+      key: 'HOME_BIOS_METHOD_PERMANENT',
+      id: 'permanent',
+      disable: false,
+    },
+  ],
+  biosMethodOriginal: {
+    value: '',
+  },
+  biosMethodSelected: {
+    value: 'single',
+  },
+  biosText: {
+    text: 'COMMON_SAVE',
+    disable: true,
+    click() {},
+  },
+  biosMediaChange: () => {
+    if (scope.biosMediaOriginal.value !== scope.biosMediaSelected.value) {
+      scope.biosText.disable = false;
+    }
+  },
+  biosMethodChange: () => {
+    if (scope.biosMethodOriginal.value !== scope.biosMethodSelected.value) {
+      scope.biosText.disable = false;
+    }
+  },
   cdDvd: [
     {
       key: 'HOME_IMAGE_FILE',
@@ -190,8 +262,17 @@ const scope = reactive({
 onMounted(() => {
   const params = window['kvmHtml5Info'];
   if (localStorage.getItem('H5ClientModel')) {
+    const hash = window.location.hash;
+    // 从 #/kvm_h5?host=主机0 中提取参数部分
+    const questionMarkIndex = hash.indexOf('?');
+    if (questionMarkIndex !== -1) {
+      const queryString = hash.substring(questionMarkIndex + 1);
+      const param = new URLSearchParams(queryString);
+      scope.systemIds = Object.fromEntries(param);
+    }
     const queryParams = {
       Mode: localStorage.getItem('H5ClientModel'),
+      SystemId: scope.systemIds.systemIds !== undefined ? Number(scope.systemIds.systemIds) : 1,
     };
     $http.post('/UI/Rest/Services/KvmLogin', queryParams).then(
       response => {
@@ -200,6 +281,7 @@ onMounted(() => {
           IPA: res?.KvmIP,
           local: store.state.loct.locale,
           port: res?.KvmPort,
+          host: scope.systemIds.systemIds !== undefined ? Number(scope.systemIds.systemIds) : 1,
           privilege: res?.Privilege,
           title: res?.Title,
           token: res?.Token,
@@ -608,27 +690,64 @@ watch(capsLockState, initCapsLock);
                     v-t="'REMOTE_BOOTOPTION_SETUP'"
                     class="expand-title"
                   ></span>
-                  <div id="boot_submenu" class="sub-menu">
-                    <ul>
-                      <li>
-                        <span reskey="NO_OVERRIDE_BOOT">{{ $t('HOME_NOT_CONFIGURED') }}</span>
-                      </li>
-                      <li>
-                        <span reskey="HARD_DRIVER_BOOT">{{ $t('HOME_HDD') }}</span>
-                      </li>
-                      <li>
-                        <span reskey="CD_ROM_BOOT">{{ $t('HOME_CD') }}</span>
-                      </li>
-                      <li>
-                        <span reskey="REMOVEABLE_MEDIA_BOOT">{{ $t('HOME_LOPPY') }}</span>
-                      </li>
-                      <li>
-                        <span reskey="PXE_BOOT">{{ $t('HOME_PXE') }}</span>
-                      </li>
-                      <li>
-                        <span reskey="BIOS_SETUP">{{ $t('HOME_BIOS_SETUP') }}</span>
-                      </li>
-                    </ul>
+                  <div id="boot_submenu" class="sub-menu bios-menu">
+                    <div class="bios-media">
+                      <span class="bios-method">
+                        {{ $t('HOME_BIOS_MEDIA') }}
+                      </span>
+                      <div>
+                        <el-select
+                          v-model="scope.biosMediaSelected.value"
+                          :placeholder="$t('HOME_BIOS_MEDIA_PLACEHOLDER')"
+                          style="width: 240px"
+                          @change="scope.biosMediaChange"
+                        >
+                          <el-option
+                            v-for="item in scope.biosMediaOption"
+                            :key="item.value"
+                            :label="item.label"
+                            :value="item.value"
+                          >
+                            <li>
+                              <span :reskey="item.value">{{ item.label }}</span>
+                            </li>
+                          </el-option>
+                        </el-select>
+                      </div>
+                    </div>
+                    <div class="bios-media">
+                      <span class="bios-method" reskey="CD_DVD_DRIVER">
+                        {{ $t('HOME_BIOS_METHOD') }}
+                      </span>
+                      <el-radio-group
+                        v-model="scope.biosMethodSelected.value"
+                        class=""
+                        @change="scope.biosMethodChange()"
+                      >
+                        <el-radio
+                          :label="scope.biosMethod[0].id"
+                          :disabled="scope.biosMethod[0].disable"
+                        >
+                          {{ $t(scope.biosMethod[0].key) }}
+                        </el-radio>
+                        <el-radio
+                          :label="scope.biosMethod[1].id"
+                          :disabled="scope.biosMethod[1].disable"
+                        >
+                          {{ $t(scope.biosMethod[1].key) }}
+                        </el-radio>
+                      </el-radio-group>
+                    </div>
+                    <el-button
+                      id="bios_save"
+                      type="primary"
+                      class="btn-op"
+                      size="small"
+                      :disabled="scope.biosText.disable"
+                      :title="$t(scope.biosText.text)"
+                    >
+                      {{ $t(scope.biosText.text) }}
+                    </el-button>
                   </div>
                 </li>
                 <li id="btn_keyboard">
@@ -1023,10 +1142,24 @@ watch(capsLockState, initCapsLock);
             width="1024"
             height="768"
           ></canvas>
+          <div v-if="scope.systemIds !== undefined" id="active_imgs_panel" class="active-imgs">
+            <div class="active-img">
+              <img src="/src/assets/common/image/load-fail.png" />
+              <div id="img_host_name" class="active-img-host"></div>
+              <el-button id="img_host_btn" type="primary">
+                {{ $t('HOME_KVM_ACTIVE_IMG') }}
+              </el-button>
+            </div>
+          </div>
         </div>
         <div id="status_panel" class="status status-normal">
           <div class="fl status-info3">
             <span id="status_title" title="title"></span>
+            <span v-if="scope.systemIds !== undefined" class="host-info">
+              <span class="host-status">
+                <span id="host_name" class="host"></span>
+              </span>
+            </span>
           </div>
           <div class="fr status-info">
             <span reskey="KVM_FLAG_FRAME">{{ $t('HOME_FLAG_FRAME') }}</span>
@@ -1214,6 +1347,7 @@ watch(capsLockState, initCapsLock);
       border-right: 40px solid transparent;
       border-left: 40px solid transparent;
       height: 0;
+      z-index: 2;
 
       &.ja-language {
         left: calc((100% - 850px) / 2);
@@ -1293,6 +1427,18 @@ watch(capsLockState, initCapsLock);
     .sub-menu li:last-child {
       border-bottom-left-radius: 3px;
       border-bottom-right-radius: 3px;
+    }
+    .bios-menu {
+      padding: 12px 16px;
+      .bios-media {
+        display: flex;
+        margin-bottom: 16px;
+        .bios-method {
+          margin-right: 24px;
+          margin-top: 4px;
+          white-space: nowrap;
+        }
+      }
     }
 
     .defined-key {
@@ -1458,6 +1604,29 @@ watch(capsLockState, initCapsLock);
     .status-full-screen {
       display: none;
     }
+    .active-imgs {
+      display: none;
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      text-align: center;
+      background: black;
+      z-index: 1;
+      justify-content: center;
+      align-items: center;
+      width: 1024px;
+      height: 768px;
+      &.active-full-screen {
+        width: 100%;
+        height: 100%;
+      }
+      .active-img {
+        .active-img-host {
+          color: #ccc;
+          margin: 16px 0;
+        }
+      }
+    }
 
     .status-info {
       margin-left: 24px;
@@ -1477,6 +1646,21 @@ watch(capsLockState, initCapsLock);
       text-overflow: ellipsis;
       overflow: hidden;
       white-space: nowrap;
+    }
+    .host-info {
+      display: inline-block;
+      .host-status {
+        display: flex;
+        .host {
+          margin: 0 8px;
+          .active-host {
+            display: none;
+          }
+          .idle-host {
+            display: none;
+          }
+        }
+      }
     }
 
     #slider_definition {

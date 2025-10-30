@@ -21,12 +21,14 @@ export class Communication {
   public _securityWarning = 1;
   public _token;
   public _sessionId;
-  constructor(client: any, ip: string, token: string, port: number, sessionId: string) {
+  public _host;
+  constructor(client: any, ip: string, token: string, port: number, sessionId: string, host: number) {
     this._client = client;
     this._ip = ip;
     this._port = port;
     this._token = token,
     this._sessionId = sessionId;
+    this._host = host;
     this._CreateConnection();
   }
   
@@ -64,7 +66,7 @@ export class Communication {
 
   _WSOpen(event: any) {
     this._securityWarning = 0;
-    this._Send(packed.packConnect(this.getKvmToken()));
+    this._Send(packed.packConnect(this.getKvmToken(), this._host));
   }
 
   _WSClose(event: any) {
@@ -144,6 +146,10 @@ export class Communication {
         // 接收启动项的当前选中项
         this._client._toolbar.setBootOption(bodyData[0]);
         break;
+      case CmdType.GET_BOOT_METHOD_RSP_S:
+        // 接收启动项的生效方式
+        this._client._toolbar.setBootMethod(bodyData[0]);
+        break;
       case CmdType.SET_BOOT_OPTION_RSP_S:
         // 接收系统启动项设置成功与否状态
         this.showResponseTip(bodyData);
@@ -169,6 +175,9 @@ export class Communication {
       case CmdType.CUSTOM_DATA_DEL_R:
         this.getErr(bodyData, 'delete');
         break;
+      case CmdType.SCREEN_RECODING_END_REQ_F:
+        this.getF(bodyData);
+        break;
       default:
         break;
     }
@@ -186,8 +195,11 @@ export class Communication {
       this._Send(packed.packInitKeyBoard());
       // 发送查询启动项选中项请求
       this._Send(packed.packGetBootOption());
+      this._Send(packed.packGetBootMethod());
       // 发送查询自定义按键
       this._Send(packed.packGetCustom());
+      this._Send(packed.packGetCurActiveHosts());
+      this._Send(packed.packGetActiveHosts(this._host));
       localStorage.setItem('kvmConnected', JSON.stringify(true));
     }
   }
@@ -224,6 +236,20 @@ export class Communication {
 
   getErr(data: Uint8Array, type: any): void {
     this._client._toolbar._CustomErrData(data, type);
+  }
+
+  /** 主机激活状态的更新处理
+    比较当前激活的主机ID和当前会话的主机ID
+    如果不一致，说明当前主机ID未激活，显示预置图像，未激活的tag
+    如果一致，正常显示，已激活的tag
+    */
+  getF(data: Uint8Array): void {
+    const hostId = data[0];
+    if (hostId !== this._host) {
+      this._client._toolbar.setHostInfo('idle', this._host);
+    } else {
+      this._client._toolbar.setHostInfo('active', this._host);
+    }
   }
 
   public showResponseTip(bodyData: Uint8Array) {

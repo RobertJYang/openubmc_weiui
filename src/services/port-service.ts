@@ -12,15 +12,38 @@ import { IPort, IPortListItem } from '@/model/service-interface';
 import { UI_REST_SERVICE_PORT } from '@/api/api';
 import { traduction } from '@/utils/language';
 import { IResponse } from '@/model/base-interface';
-
 export function getPortInfo(): Promise<IPortListItem[]> {
   return new Promise<IPortListItem[]>((resolve, reject) => {
     const dataArr: IPortListItem[] = [];
     $http
       .get(UI_REST_SERVICE_PORT)
       .then((res: IResponse) => {
-        const data: IPort = res.data;
+        const data: IPort & Record<string, any> = res.data;
         // V3接口变更，不支持的属性也会在接口中存在，只是取值为null, 因此不显示的属性需过滤掉为null的
+        const kvmData = data.KVM;
+        if (Array.isArray(kvmData)) {
+          if (kvmData.length === 1) {
+            data.KVM = kvmData[0];
+          } else {
+            delete data.KVM;
+            kvmData.forEach(kvm => {
+              data[`KVM${kvm.SystemId}`] = kvm;
+            });
+          }
+        }
+
+        const vmmData = data.VMM;
+        if (Array.isArray(vmmData)) {
+          if (vmmData.length === 1) {
+            data.VMM = vmmData[0];
+          } else {
+            delete data.VMM;
+            vmmData.forEach(vmm => {
+              data[`VMM${vmm.SystemId}`] = vmm;
+            });
+          }
+        }
+
         Object.keys(data).forEach(key => {
           if (data[key] === null) {
             return;
@@ -111,16 +134,48 @@ const configInfoMap = {
     defaultPort: '2198',
     alias: 'KVM',
   },
-  VMM: {
+  KVM1: {
     priority: 5,
+    id1: 'editKVM1',
+    id2: '',
+    i18nKey: 'SERVICE_KVM1',
+    defaultPort: '2198',
+    alias: 'KVM1',
+  },
+  KVM2: {
+    priority: 6,
+    id1: 'editKVM2',
+    id2: '',
+    i18nKey: 'SERVICE_KVM2',
+    defaultPort: '2298',
+    alias: 'KVM2',
+  },
+  VMM: {
+    priority: 7,
     id1: 'editVMM',
     id2: '',
     i18nKey: 'SERVICE_VMM',
     defaultPort: '8208',
     alias: 'VMM',
   },
+  VMM1: {
+    priority: 8,
+    id1: 'editVMM1',
+    id2: '',
+    i18nKey: 'SERVICE_VMM1',
+    defaultPort: '8208',
+    alias: 'VMM1',
+  },
+  VMM2: {
+    priority: 9,
+    id1: 'editVMM2',
+    id2: '',
+    i18nKey: 'SERVICE_VMM2',
+    defaultPort: '8308',
+    alias: 'VMM2',
+  },
   Video: {
-    priority: 6,
+    priority: 10,
     id1: 'editVideo',
     id2: '',
     i18nKey: 'SERVICE_VIDEO',
@@ -128,7 +183,7 @@ const configInfoMap = {
     alias: 'VIDEO',
   },
   VNC: {
-    priority: 7,
+    priority: 11,
     id1: 'editVNC',
     id2: '',
     i18nKey: 'SERVICE_VNC',
@@ -136,7 +191,7 @@ const configInfoMap = {
     alias: 'VNC',
   },
   HTTP: {
-    priority: 8,
+    priority: 12,
     id1: 'editHTTP',
     id2: '',
     i18nKey: 'SERVICE_HTTP',
@@ -144,7 +199,7 @@ const configInfoMap = {
     alias: 'HTTP',
   },
   HTTPS: {
-    priority: 9,
+    priority: 13,
     id1: 'editHTTPS',
     id2: '',
     i18nKey: 'SERVICE_HTTPS',
@@ -152,7 +207,7 @@ const configInfoMap = {
     alias: 'HTTPS',
   },
   IPMILANRMCP: {
-    priority: 10,
+    priority: 14,
     id1: 'editIPMI',
     id2: 'editStandbyIPMI',
     i18nKey: 'SERVICE_IPMI',
@@ -161,7 +216,7 @@ const configInfoMap = {
     alias: 'IPMI',
   },
   IPMILANRMCPPlus: {
-    priority: 11,
+    priority: 15,
     id1: '',
     id2: '',
     i18nKey: 'SERVICE_IPMI_RMCP',

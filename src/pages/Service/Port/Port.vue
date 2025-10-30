@@ -246,6 +246,36 @@ function cteateChangeParam() {
       temp[item.name] = tempItem;
     }
   });
+
+  if (temp.KVM) {
+    temp.KVM1 = temp.KVM;
+    delete temp.KVM;
+  }
+
+  if (temp.VMM) {
+    temp.VMM1 = temp.VMM;
+    delete temp.VMM;
+  }
+
+  const keys = Object.keys(temp);
+  const kvms = keys.filter(key => key.startsWith('KVM'));
+  if (kvms.length > 0) {
+    temp.KVM = [];
+    kvms.forEach(key => {
+      temp.KVM.push({ SystemId: parseInt(key.match(/\d+$/)?.[0] ?? '1', 10), ...temp[key] });
+    });
+    kvms.filter(key => key !== 'KVM').forEach(key => delete temp[key]);
+  }
+
+  const vmms = keys.filter(key => key.startsWith('VMM'));
+  if (vmms.length > 0) {
+    temp.VMM = [];
+    vmms.forEach(key => {
+      temp.VMM.push({ SystemId: parseInt(key.match(/\d+$/)?.[0] ?? '1', 10), ...temp[key] });
+    });
+    vmms.filter(key => key !== 'VMM').forEach(key => delete temp[key]);
+  }
+
   return temp;
 }
 
@@ -353,7 +383,8 @@ function dialogRMCPClose(val: boolean) {
 function getShowData(res: IPortListItem[]): any {
   let arr = [] as any;
   res.forEach((item: any) => {
-    if (checkSupported[item.name] || checkSupported[item.name] === undefined) {
+    const checkName = (item.name as string).replace(/\d+$/, '');
+    if (checkSupported[checkName] || checkSupported[checkName] === undefined) {
       arr.push(item);
     }
   });
