@@ -360,6 +360,7 @@ export function getIntelSpeedAdjustInfo(data: any): IIntelSpeedAdjust {
       maxFanSpeedPercents: customConfig.MaxFanSpeedPercents,
       fanSpeedCustom: true,
       modelPredictiveControlEnabled: data.ModelPredictiveControlEnabled || false,
+      fanSpeedDeviationThresholdPercent: data.FanSpeedDeviationThresholdPercent || 10,
     };
   }
   return intelSpeedAdjust;

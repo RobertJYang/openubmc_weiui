@@ -74,6 +74,7 @@ const fanModeList: { key: string; id: string }[] = [
 // 表单校验结果
 let validateResult = {
   EntireRate: true,
+  alarmValue: true,
 };
 
 const loctFanInfo = computed(() => {return getStoreData('loct', 'fanInfo')}) as any;
@@ -127,6 +128,8 @@ const saveBtnState = ref(false);
 // 自定义模式参数是否正确
 let hasError = false;
 
+let customIsEqual = true;
+
 const mpcShow = ref(false);
 
 const modelPredictiveControlEnabled = ref(false);
@@ -136,6 +139,7 @@ const fanHeatForm = reactive({
   currentMode: '',
   rate: '20',
   rateMode: '0',
+  alarmValue: '10',
 });
 
 const fanHeatRule = reactive({
@@ -151,9 +155,23 @@ const fanHeatRule = reactive({
   }
 });
 
+const fanAutoRule = reactive({
+  alarmValue: {
+    type: 'number',
+    isInteger: true,
+    required: true,
+    min: 10,
+    max: 100,
+    message: traduction('VALID_RANGE_VALUE_ERR_MSG', [10, 100]),
+    validator: rangeVerification,
+    trigger: 'change',
+  }
+});
+
 const popoverVisible = reactive({
   EntireRate: false,
   SingleRate: false,
+  alarmValue: false,
 });
 
 let newCustomParam = {};
@@ -208,6 +226,29 @@ const input = (key: string, value: string) => {
   // 判断值是否与以前相同
   setSaveBtnState();
 };
+
+const autoInput = (key: string, value: string) => {
+  fanHeatForm.alarmValue = value;
+  getAutoBtnState();
+};
+
+function getAutoBtnState() {
+  validateResult.alarmValue = rangeVerification(
+    fanAutoRule.alarmValue,
+    fanHeatForm.alarmValue,
+    () => {}
+  );
+  const isChanged =
+    intelSpeedAdjustInfo.data.modelPredictiveControlEnabled !== modelPredictiveControlEnabled.value;
+  const canSaveState = (isChanged && fanHeatForm.currentMode === intelSpeedAdjustInfo.data.fanSmartCoolingMode) || !customIsEqual || Number(intelSpeedAdjustInfo.data.fanSpeedDeviationThresholdPercent) !== Number(fanHeatForm.alarmValue);
+  if (hasError || !validateResult.alarmValue) {
+    saveBtnState.value = true;
+  } else if (canSaveState) {
+    saveBtnState.value = false;
+  } else {
+    saveBtnState.value = true;
+  }
+}
 
 const changeCurrentMode = (mode: string) => {
   newCustomParam = {};
@@ -272,7 +313,9 @@ const confirmSave = () => {
   if (postParam === null || postParam === undefined || postParam === '') {
     return;
   }
-  if (fanHeatForm.fanMode !== intelSpeedAdjustInfo.data.fanMode) {
+  if (fanHeatForm.fanMode === intelSpeedAdjustInfo.data.fanMode) {
+    Reflect.deleteProperty(postParam, 'FanCtrlMode');
+  } else {
     postParam['FanCtrlMode'] = fanHeatForm.fanMode;
   }
   if (fanHeatForm.fanMode === 'Manual') {
@@ -305,9 +348,12 @@ const confirmSave = () => {
       });
       return;
     }
-  } else {
+    } else {
     if (postParam['ManualLevel']) {
       Reflect.deleteProperty(postParam, 'ManualLevel');
+    }
+    if (Number(intelSpeedAdjustInfo.data.fanSpeedDeviationThresholdPercent) !== Number(fanHeatForm.alarmValue)) {
+      postParam['FanSpeedDeviationThresholdPercent'] = Number(fanHeatForm.alarmValue);
     }
   }
   intelligentUpdate(postParam).then(
@@ -352,14 +398,7 @@ const selectEnergy = () => {
         ModelPredictiveControlEnabled: modelPredictiveControlEnabled.value,
       };
     }
-    
-    if (!hasError) {
-      const isChanged =
-        intelSpeedAdjustInfo.data.modelPredictiveControlEnabled !== modelPredictiveControlEnabled.value;
-      saveBtnState.value = !isChanged && fanHeatForm.currentMode === intelSpeedAdjustInfo.data.fanSmartCoolingMode;
-    } else {
-      saveBtnState.value = true;
-    }
+    getAutoBtnState();
   });
 };
 
@@ -370,15 +409,13 @@ const mointorBtn = (mode: string, param: any) => {
   }
   const currentCustomparam = getParam(mode, newCustomParam);
   if (currentCustomparam === null || currentCustomparam === undefined) {
-    saveBtnState.value = true;
+    customIsEqual = true;
+    postParam = {};
   } else {
     postParam = currentCustomparam;
-    if (hasError) {
-      saveBtnState.value = true;
-    } else {
-      saveBtnState.value = false;
-    }
+    customIsEqual = false;
   }
+  getAutoBtnState();
 };
 
 // 获取设置的数据
@@ -414,7 +451,9 @@ const getParam = (selectId: string, customParam: any) => {
 };
 
 const getFanMode = (data: any) => {
+  customIsEqual = true;
   modelPredictiveControlEnabled.value = data.modelPredictiveControlEnabled;
+  fanHeatForm.alarmValue = data.fanSpeedDeviationThresholdPercent;
   if (data.coolingMedium === 'AirCooled') {
     // 风冷模式
     speedMode.value[MODE_INDEX.LIQUID_COOLING].isShow = false;
@@ -506,6 +545,44 @@ onUnmounted(() => {
             </el-form-item>
             <el-form-item size="default" v-if="fanHeatForm.fanMode === 'Auto'">
               <div class="auto-content">
+                <div id="alarmValueContent" class="item flex box-bottom">
+                  <el-form-item
+                    :rules="fanAutoRule.alarmValue"
+                    :label="$t('POWER_SPEED_THRESHOLD')"
+                    prop="alarmValue"
+                  >
+                  <div class="alarm-value-content">
+                    <el-popover
+                      v-model:visible="popoverVisible.alarmValue"
+                      popper-class="no-wrap-popover"
+                      placement="right"
+                      trigger="focus"
+                      trigger-keys
+                    >
+                      <span id="alarmValueTip">
+                        {{ $t('POWER_SPEED_THRESHOLD_TIP', [10, 100]) }}
+                      </span>
+                      <template #reference>
+                        <el-input
+                          v-model="fanHeatForm.alarmValue"
+                          v-addId.input="'alarmValue'"
+                          v-clearable
+                          clearable
+                          type="text"
+                          @focus="focus('alarmValue')"
+                          @blur="blur('alarmValue')"
+                          @input="autoInput('alarmValue', $event)"
+                        >
+                          <template #suffix>
+                            <ErrorIcon />
+                            <ClearableIcon />
+                          </template>
+                        </el-input>
+                      </template>
+                    </el-popover>
+                  </div>
+                  </el-form-item>
+                </div>
                 <div v-if="mpcShow" class="item flex" style="margin-bottom: 16px">
                   <div class="mpc-title">{{ $t('POWER_MPC') }}</div>
                   <div class="mpc-content">
@@ -652,6 +729,14 @@ onUnmounted(() => {
   }
 }
 .auto-content {
+  #alarmValueContent {
+    :deep(.el-form-item__error) {
+      white-space: nowrap;
+    }
+  }
+  .box-bottom {
+    margin-bottom: 16px;
+  }
   .custom-mode {
     background: var(--o-bg-color-light);
     border-radius: 2px;
