@@ -11,9 +11,14 @@ import { traduction } from '@/utils/language';
 import { initOriginalData } from '@/utils/utils';
 import { VlanDetails } from '@/model/base-interface';
 let isIRM210 = false;
-
+let hostName = ''; // 主机名
+let portMembers: any = {}; // 网口集合
+let multiEthernetInterfaceSupported = false; // 是否是多网口
 // 初始化接口返回数据
 export function initNetworkData(data: any) {
+  hostName = data.HostName;
+  portMembers = data.NetworkPort?.Members;
+  multiEthernetInterfaceSupported = data.MultiEthernetInterfaceSupported;
   const lldpData: any = {
     lldpSupport: data.LLDP ? true : false,
   };
@@ -22,38 +27,39 @@ export function initNetworkData(data: any) {
     Object.assign(lldpData, lldpDataDetails(data));
   }
   let tempD: any = [];
-  if (data.MultiEthernetInterfaceSupported) {
+  if (multiEthernetInterfaceSupported) {
     data.EthernetInterfaceGroups = data.EthernetInterfaceGroups.filter(
       (item: any) => item.NetworkProtocols.IPv4Config.PermanentMACAddress !== undefined && item.NetworkProtocols.IPv4Config.PermanentMACAddress !== '',
     );
+    let tempA = data.EthernetInterfaceGroups.map((ele: any) => {
+      return portDetails(ele);
+    });
     let tempB = data.EthernetInterfaceGroups.map((ele: any) => {
       return networkProtocolDetails(ele);
     });
     let tempC = data.EthernetInterfaceGroups.map((ele: any) => {
-      return ele.DedicatedVLAN ? networkDedicatedVLANDetails(ele) : networkNcsiVlanDetails(ele);
+      return networkPortSelection(portMembers, ele);
     });
     tempD = data.EthernetInterfaceGroups.map((itemA: any, idx: any) => ({
-      multiSupported: data.MultiEthernetInterfaceSupported,
-      title: itemA.NetworkPort.ManagementNetworkPorts[0],
+      multiSupported: multiEthernetInterfaceSupported,
       MACAddress: itemA.NetworkProtocols.IPv4Config.PermanentMACAddress,
+      ManagementNetworkPorts: tempC[idx],
+      networkPort: tempA[idx],
       networkProtocol: tempB[idx],
-      networkVlan: tempC[idx],
     }));
   } else {
     let tempA = data?.NetworkPort?.ManagementNetworkPort;
     let tempB = networkProtocolDetails(data);
-    let tempC = tempA?.Type === 'Dedicated' ? networkDedicatedVLANDetails(data) : networkNcsiVlanDetails(data);
+    let tempC = portDetails(data);
     tempD = [
       {
-        multiSupported: data.MultiEthernetInterfaceSupported,
-        title: tempA,
+        multiSupported: multiEthernetInterfaceSupported,
+        networkPort: tempC,
         networkProtocol: tempB,
-        networkVlan: tempC,
       },
     ];
   }
   return {
-    networkPort: portDetails(data),
     networkProtocol: networkProtocolDetails(data),
     networkDns: networkDnsDetails(data),
     networkLldp: lldpData,
@@ -101,7 +107,30 @@ function getIpNameAddressValue(tmpArray: any, data: any) {
     localLink,
   };
 }
-
+export function networkPortSelection(members: any, networkeData: any): any {
+  const a = members;
+  const b = networkeData?.NetworkPort?.ManagementNetworkPorts || [];
+  let c: any = [];
+  a.Dedicated.forEach((port: any) => {
+    c.push({
+      Type: 'Dedicated',
+      PortNumber: port.PortNumber,
+      PortName: port.PortName,
+      checked: b.some((item: any) => item.Type === 'Dedicated'),
+    });
+  });
+  ['LOM', 'ExternalPCIe', 'OCP', 'FlexIO', 'OCP2', 'Aggregation'].forEach((key: any) => {
+    if (a[key].length) {
+      c.push({
+        Type: key,
+        PortNumber: a[key][0].PortNumber,
+        PortName: key,
+        checked: b.some((item: any) => item.Type === key),
+      });
+    }
+  });
+  return c;
+}
 export function networkProtocolDetails(networkeData: any) {
   const data: any = {};
   // 网络协议
@@ -148,26 +177,10 @@ export function lldpDataDetails(networkeData: any) {
 function initDedicated0(managerPort: any, data: any) {
   let countDedicated = 0;
   const tempDedicated: any = [];
-  const tempFixedCheckDedicated: any = [];
   const tempCheckDedicated: any = [];
   const protDedicated = managerPort.Dedicated;
   protDedicated?.forEach((item: any) => {
     const status = item.LinkStatus || 'Disconnected';
-    if (data.MultiEthernetInterfaceSupported) {
-      let tempA = data.ManagementNetworkPorts;
-      const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
-      const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
-      const oFixedCheckbox = {
-        title: item.PortName,
-        PortName: item.PortName,
-        checked: isDedicated,
-        Type: 'Dedicated',
-        id: item.PortNumber,
-        status,
-        disable: status === 'Disabled',
-      };
-      tempFixedCheckDedicated.push(oFixedCheckbox);
-    }
     const oRadio = {
       key: item.PortName,
       PortName: item.PortName,
@@ -195,7 +208,6 @@ function initDedicated0(managerPort: any, data: any) {
     countDedicated,
     tempDedicated,
     tempCheckDedicated,
-    tempFixedCheckDedicated,
   });
 }
 
@@ -203,29 +215,9 @@ function initDedicated0(managerPort: any, data: any) {
 function initDedicated4(managerPort: any, data: any) {
   let countDedicated = 0;
   const tempDedicated: any = [];
-  const tempFixedCheckDedicated: any = [];
   const tempCheckDedicated: any = [];
   const protDedicated = managerPort.Dedicated;
   const status = protDedicated.LinkStatus || 'Disconnected';
-  if (data.MultiEthernetInterfaceSupported) {
-    let tempA = data.ManagementNetworkPorts;
-    tempA.forEach((item: any) => {
-      if (item.Type === 'Dedicated') {
-        const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
-        const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
-        const oFixedCheckbox = {
-          title: item.PortName,
-          PortName: item.PortName,
-          checked: isDedicated,
-          Type: 'Dedicated',
-          id: item.PortNumber,
-          status,
-          disable: status === 'Disabled',
-        };
-        tempFixedCheckDedicated.push(oFixedCheckbox);
-      }
-    });
-  }
   const oRadio = {
     key: protDedicated.PortName,
     PortName: protDedicated.PortName,
@@ -252,32 +244,15 @@ function initDedicated4(managerPort: any, data: any) {
     countDedicated,
     tempDedicated,
     tempCheckDedicated,
-    tempFixedCheckDedicated,
   });
 }
 
 // 专用网口
 function initDedicated1(managerPort: any, data: any) {
   const tempDedicated: any = [];
-  const tempFixedCheckDedicated: any = [];
   const tempCheckDedicated: any = [];
   managerPort.Dedicated.forEach((item: any) => {
     const status = initOriginalData(item.LinkStatus, 'Disconnected');
-    if (data.MultiEthernetInterfaceSupported) {
-      let tempA = data.ManagementNetworkPorts;
-      const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
-      const isDedicated = dedicatedPorts.some((port: any) => item.PortNumber === port.PortNumber);
-      const oFixedCheckbox = {
-        title: item.PortName,
-        PortName: item.PortName,
-        Type: 'Dedicated',
-        checked: isDedicated,
-        id: item.PortNumber,
-        status,
-        disable: status === 'Disabled',
-      };
-      tempFixedCheckDedicated.push(oFixedCheckbox);
-    }
     const oRadio = {
       key: `Port${item.PortNumber}`,
       PortName: item.PortName,
@@ -310,7 +285,6 @@ function initDedicated1(managerPort: any, data: any) {
   Object.assign(data, {
     tempDedicated,
     tempCheckDedicated,
-    tempFixedCheckDedicated,
   });
 }
 
@@ -318,29 +292,9 @@ function initDedicated1(managerPort: any, data: any) {
 function initDedicated2(managerPort: any, data: any) {
   let countDedicated = 0;
   const tempDedicated: any = [];
-  const tempFixedCheckDedicated: any = [];
   const tempCheckDedicated: any = [];
   const item = managerPort.Dedicated;
   const status = initOriginalData(item.LinkStatus, 'Disconnected');
-  if (data.MultiEthernetInterfaceSupported) {
-    let tempA = data.ManagementNetworkPorts;
-    tempA.forEach((ele: any) => {
-      if (ele.Type === 'Dedicated') {
-        const dedicatedPorts = tempA.filter((port: any) => port.Type === 'Dedicated');
-        const isDedicated = dedicatedPorts.some((port: any) => ele.PortNumber === port.PortNumber);
-        const oFixedCheckbox = {
-          title: ele.PortName,
-          PortName: ele.PortName,
-          checked: isDedicated,
-          Type: 'Dedicated',
-          id: ele.PortNumber,
-          status,
-          disable: status === 'Disabled',
-        };
-        tempFixedCheckDedicated.push(oFixedCheckbox);
-      }
-    });
-  }
   const oRadio = {
     key: 'eth2',
     PortName: 'eth2',
@@ -368,7 +322,6 @@ function initDedicated2(managerPort: any, data: any) {
     countDedicated,
     tempDedicated,
     tempCheckDedicated,
-    tempFixedCheckDedicated,
   });
 }
 
@@ -679,17 +632,16 @@ function initOcp2(managerPort: any, data: any) {
 export function portDetails(networkeData: any) {
   const data: any = {};
   // 主机名
-  data.hostName = networkeData.HostName;
-  data.MultiEthernetInterfaceSupported = networkeData.MultiEthernetInterfaceSupported;
-  data.ManagementNetworkPorts = networkeData?.NetworkPort?.ManagementNetworkPorts;
+  data.hostName = hostName;
   // 网口模式是否显示
-  if (networkeData.NetworkPort?.Members) {
+  if (portMembers) {
     data.productType = true;
   } else {
     data.productType = false;
     return data;
   }
-  const managerPort = networkeData.NetworkPort.Members;
+  // 单网口取最外层的Members, 多网口取各自的Members
+  const managerPort = multiEthernetInterfaceSupported ? networkeData?.NetworkPort?.Members : portMembers;
 
   /**
    * 专用网口
@@ -723,11 +675,7 @@ export function portDetails(networkeData: any) {
   // OCP2扩展网口
   initOcp2(managerPort, data);
   data.schemaRadio = networkeData.NetworkPort.Mode;
-  data.MultiEthernetInterfaceSupported = networkeData.MultiEthernetInterfaceSupported;
-  data.allManagerPort = networkeData.NetworkPort.Members;
-  data.networkPortType = networkeData.MultiEthernetInterfaceSupported
-    ? networkeData?.NetworkPort?.ManagementNetworkPorts
-    : networkeData?.NetworkPort?.ManagementNetworkPort;
+  data.networkPortType = networkeData?.NetworkPort?.ManagementNetworkPort || {};
   return data;
 }
 

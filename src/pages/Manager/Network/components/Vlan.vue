@@ -30,25 +30,10 @@ const props = defineProps({
     default: false,
     required: false,
   },
-  isNCSI: {	
-    type: Boolean,	
-    default: true,	
-    required: false,	
-  },
-  address: {
-    type: String,
-    default: '',
-    required: false,
-  },
-  multiSupported: {
+  isNCSI: {
     type: Boolean,
-    default: false,
-    required: true,
-  },
-  netType: {
-    type: String,
-    default: '',
-    required: true,
+    default: true,
+    required: false,
   },
 });
 
@@ -148,44 +133,24 @@ function setSaveBtnState() {
 
 // 保存
 function vlanButton() {
-  if (props.multiSupported) {
-    if (props.data.type === 'Dedicated') {
-      queryParams = { DedicatedVLAN: {}, PermanentMACAddress: '' };
-      if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
-        queryParams.DedicatedVLAN['Enabled'] = netVlanForm.vlanEnable;
-      }
-      if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
-        queryParams.DedicatedVLAN['VLANId'] = Number(netVlanForm.vlanId);
-      }
-    } else {
-      queryParams = { NcsiVLAN: {}, PermanentMACAddress: '' };
-      if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
-        queryParams.NcsiVLAN['Enabled'] = netVlanForm.vlanEnable;
-      }
-      if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
-        queryParams.NcsiVLAN['VLANId'] = Number(netVlanForm.vlanId);
-      }
+  if (props.isNCSI) {
+    queryParams = { NcsiVLAN: {} };
+    if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
+      queryParams.NcsiVLAN['Enabled'] = netVlanForm.vlanEnable;
     }
-    queryParams.PermanentMACAddress = props.address;
+    if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
+      queryParams.NcsiVLAN['VLANId'] = Number(netVlanForm.vlanId);
+    }
   } else {
-    if (props.isNCSI) {	
-      queryParams = { NcsiVLAN: {} };	
-      if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {	
-        queryParams.NcsiVLAN['Enabled'] = netVlanForm.vlanEnable;	
-      }	
-      if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {	
-        queryParams.NcsiVLAN['VLANId'] = Number(netVlanForm.vlanId);	
-      }	
-    } else {	
-      queryParams = { DedicatedVLAN: {} };	
-      if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {	
-        queryParams.DedicatedVLAN['Enabled'] = netVlanForm.vlanEnable;	
-      }	
-      if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {	
-        queryParams.DedicatedVLAN['VLANId'] = Number(netVlanForm.vlanId);	
-      }	
+    queryParams = { DedicatedVLAN: {} };
+    if (netVlanForm.vlanEnable !== preVlanData.vlanEnable) {
+      queryParams.DedicatedVLAN['Enabled'] = netVlanForm.vlanEnable;
+    }
+    if (netVlanForm.vlanEnable && netVlanForm.vlanId !== preVlanData.vlanId) {
+      queryParams.DedicatedVLAN['VLANId'] = Number(netVlanForm.vlanId);
     }
   }
+
   $http
     .patch(reqPath.manager.networkSettings, queryParams)
     .then((res: any) => {
@@ -198,6 +163,7 @@ function vlanButton() {
       showFailedMessage(getErrorTranslate(errorCode) || traduction('COMMON_FAILED'));
     });
 }
+
 // 获取标题————getVlanTitle
 function getVlanTitle(res: any) {
   if (props.isNCSI) {
@@ -217,6 +183,7 @@ function getVlanTitle(res: any) {
     vlanTitle.value = 'Dedicated VLAN';
   }
 }
+
 // 数据初始化
 function vlanInit(vlanData: any) {
   validateResult = {};
@@ -232,7 +199,9 @@ function vlanInit(vlanData: any) {
   preVlanData = deepClone(vlanData);
   // 初始化展示数据
   Object.assign(netVlanForm, deepClone(vlanData));
+
   getVlanTitle(productType.value);
+
   // 设置保存按钮和vlanId的状态
   saveBtnState.value = true;
   min.value = vlanData.minVlanId;
@@ -364,10 +333,10 @@ vlanInit(props.data);
   }
 
   .part-title {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
     color: var(--o-text-color-primary);
-    line-height: 22px;
+    line-height: 24px;
     margin-bottom: 16px;
   }
   :deep(.el-input) {

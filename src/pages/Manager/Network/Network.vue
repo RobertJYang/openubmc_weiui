@@ -13,6 +13,7 @@ import Vlan from './components/Vlan.vue';
 import Lldp from './components/Lldp.vue';
 import Hostname from './components/Hostname.vue';
 import IpInput from '@/components/IpInput/IpInput.vue';
+import NetworkPortSelect from './components/NetworkPortSelect.vue';
 import NetworkPortMode from './components/NetworkPortMode.vue';
 import NetworkProtocols from './components/NetworkProtocols.vue';
 import GlobalStoreService from '@/services/gloabal-store-service';
@@ -27,23 +28,14 @@ const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
 
-const networkPort: any = reactive({});
 const networkProtocol: any = reactive({});
 const networkDns: any = reactive({});
 const networkVlan: any = reactive({});
 const dedicatedVlan: any = reactive({});
 const networkLldp: any = reactive({});
 const multiSupported = ref(false);
-let networkData: any = reactive([]);
-const networkPortMap: any = {
-  Dedicated: traduction('IBMC_DEDICATED_NETWORK'),
-  Aggregation: traduction('IBMC_DEDICATED_NETWORK01'),
-  LOM: traduction('IBMC_DEDICATED_NETWORK02'),
-  FlexIO: traduction('IBMC_DEDICATED_NETWORK03'),
-  ExternalPCIe: traduction('IBMC_DEDICATED_NETWORK04'),
-  OCP: traduction('IBMC_DEDICATED_NETWORK05'),
-  OCP2: traduction('IBMC_DEDICATED_NETWORK06'),
-};
+let networkData: any = ref([]);
+let activeTab = 'tab1';
 
 // 设置网口模式、网络协议、DNS、VLAN、LLDP的label的宽度相同，取其中的最大值
 function initLabelWidth() {
@@ -72,15 +64,15 @@ function initLabelWidth() {
 
 // 初始化展示数据
 function initShowData(data: any) {
+  networkData.value = [];
   const showData = initNetworkData(data);
-  Object.assign(networkPort, showData.networkPort);
   Object.assign(networkProtocol, showData.networkProtocol);
   Object.assign(networkDns, showData.networkDns);
   Object.assign(networkVlan, showData.networkVlan);
   Object.assign(dedicatedVlan, showData.dedicatedVlan);
   Object.assign(networkLldp, showData.networkLldp);
-  networkData = networkData.concat(showData.networkData);
-  multiSupported.value = networkData[0].multiSupported;
+  networkData.value = networkData.value.concat(showData.networkData);
+  multiSupported.value = networkData.value[0].multiSupported;
 }
 
 // 获取数据
@@ -103,10 +95,13 @@ function getData() {
 
 // 修改主机名成功
 function setHostName(value: string) {
-  networkPort.hostName = value;
+  networkData.value[0].networkPort.hostName = value;
 }
 // 获取数据
 getData();
+function handleClick(tab: any) {
+  getData();
+}
 </script>
 
 <template>
@@ -115,36 +110,71 @@ getData();
     <div class="content-details">
       <!-- 主机名 -->
       <Hostname
-        :data="networkPort"
+        :data="networkData[0]?.networkPort"
         :permission="permission"
         :lock="isSystemLock"
         @set-host-name="setHostName"
       />
+      <div v-if="multiSupported" class="net-configs">
+        <p class="part-title">{{ $t('IBMC_NETWORK_INTERFACE') }}</p>
+        <el-tabs v-model="activeTab" @tab-click="handleClick">
+          <el-tab-pane
+            v-for="(tab, index) in networkData"
+            :key="index"
+            :label="`${$t('IBMC_NETWORK_GROUP')}${index + 1}`"
+            :name="`tab${index + 1}`"
+          >
+            <div class="net-tip">
+              <el-alert :title="$t('IBMC_NETWORK_TIP')" class="ml-4" type="info" show-icon />
+            </div>
+            <!-- 网口选择 -->
+            <NetworkPortSelect
+              :permission="permission"
+              :lock="isSystemLock"
+              :data="tab.ManagementNetworkPorts"
+              :address="tab?.MACAddress"
+              :multi-supported="multiSupported"
+              @get-data="getData"
+            />
 
-      <!-- 网口模式 -->
-      <NetworkPortMode
-        v-if="networkPort.productType"
-        :permission="permission"
-        :lock="isSystemLock"
-        :data="networkPort"
-        :multi-supported="multiSupported"
-        @init-show-data="initShowData"
-      />
+            <!-- 网口模式 -->
+            <NetworkPortMode
+              v-if="tab?.networkPort?.productType"
+              :permission="permission"
+              :lock="isSystemLock"
+              :data="tab?.networkPort"
+              :address="tab?.MACAddress"
+              :multi-supported="multiSupported"
+              @init-show-data="initShowData"
+            />
 
-      <!-- 网络协议 -->
-      <div v-for="(item, index) in networkData" :key="index" class="net-configs">
-        <div class="net-config">
-          <span class="net-title">{{ networkPortMap[item?.title?.Type] }}</span>
-          <el-tag class="ml-8" effect="dark" type="info" :round="true">
-            {{ item?.title?.PortName }}
-          </el-tag>
-        </div>
-        <NetworkProtocols
-          :data="item?.networkProtocol"
+            <!-- 网络协议 -->
+            <NetworkProtocols
+              :data="tab.networkProtocol"
+              :permission="permission"
+              :lock="isSystemLock"
+              :address="tab?.MACAddress"
+              :multi-supported="multiSupported"
+              @init-show-data="initShowData"
+            />
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+      <div v-else>
+        <!-- 网口模式 -->
+        <NetworkPortMode
+          v-if="networkData[0]?.networkPort.productType"
           :permission="permission"
           :lock="isSystemLock"
-          :address="item?.MACAddress"
-          :multi-supported="multiSupported"
+          :data="networkData[0]?.networkPort"
+          @init-show-data="initShowData"
+        />
+
+        <!-- 网络协议 -->
+        <NetworkProtocols
+          :data="networkProtocol"
+          :permission="permission"
+          :lock="isSystemLock"
           @init-show-data="initShowData"
         />
       </div>
@@ -223,6 +253,15 @@ getData();
     margin-top: 8px;
     padding: 24px;
     background-color: var(--o-bg-color-base);
+    .part-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--o-text-color-primary);
+      margin-bottom: 14px;
+    }
+    .net-tip {
+      margin-top: 16px;
+    }
     .ml-8 {
       margin-left: 8px;
     }
