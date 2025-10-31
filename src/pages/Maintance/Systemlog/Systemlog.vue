@@ -426,6 +426,35 @@ function closeNPUModal(reason: boolean) {
   }
 }
 
+// 开始下载
+function beginDownLoad(item: any) {
+  let tempFileName = '';
+  if (item.currentDownType === 'sdiBlackBox') {
+    tempFileName = item.fileNameSDIBlackBox;
+  } else {
+    tempFileName = item.fileName;
+  }
+  downloadData(tempFileName)
+    .then((res: any) => {
+      const fileName = res.headers['content-disposition'].split('=')[1];
+      downloadFileWithResponse(res.data, fileName);
+      if (item.currentDownType === 'sdiBlackBox') {
+        item.downSDIBlackBox = false;
+      } else {
+        item.down = false;
+      }
+      showElMessage('success', traduction('DOWNLOAD_SUCCESS'));
+    })
+    .catch(() => {
+      if (item.currentDownType === 'sdiBlackBox') {
+        item.downSDIBlackBox = false;
+      } else {
+        item.down = false;
+      }
+      showElMessage('error', traduction('DOWNLOAD_FAILED'));
+    });
+}
+
 function getParams(item: any) {
   const pattern_multi = /^NPU\d+-\d+$/;
   const pattern_single = /^NPU\d+$/;
