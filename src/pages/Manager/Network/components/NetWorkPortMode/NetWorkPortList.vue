@@ -35,8 +35,6 @@ const props = defineProps({
         value: '',
         // 固定设置的可选列表
         option: [],
-        // 固定设置-专用网口的可选列表
-        fixedCheckList: [],
         // 自动选择的可选列表
         checkList: [],
       };
@@ -74,18 +72,6 @@ const props = defineProps({
     },
     required: false,
   },
-  disabledPort: {
-    type: Array,
-    default: () => {
-      return [];
-    },
-    required: true,
-  },
-  multiSupported: {
-    type: Boolean,
-    default: false,
-    required: true,
-  },
 });
 
 const emits = defineEmits(['setSaveBtnState', 'networkInternetChange']);
@@ -108,29 +94,18 @@ function setSaveBtnState() {
 function networkInternetChange(item: any, value: string) {
   emits('networkInternetChange', { checkRadioItem: item, value });
 }
-const isDisabled: any = ref([]);
-watch(
-  () => props.disabledPort,
-  (val: any) => {
-    isDisabled.value = props.disabledPort;
-  },
-  {
-    deep: true,
-  },
-);
 </script>
 
 <template>
   <!-- 固定设置 -->
   <div v-show="mode === 'Fixed'" class="td value">
-    <!-- 单网口 -->
-    <div v-if="!multiSupported" class="checks">
+    <div class="checks">
       <el-radio
         v-for="(item, index) in data.option"
         :key="index"
         v-model="showFixedValue"
         v-addId.radio="fixedItemId + item.id"
-        :disabled="item.disabled || !permission || lock || isDisabled.includes(item.Type)"
+        :disabled="item.disabled || !permission || lock"
         :label="item.id"
         size="large"
         @change="networkInternetChange(item, $event)"
@@ -145,52 +120,6 @@ watch(
         <span v-else-if="item.status === 'Connected'" class="circle bg1"></span>
         <span v-else-if="item.status === 'Disconnected'" class="circle bg2"></span>
       </el-radio>
-    </div>
-    <!-- 多网口 -->
-    <div v-else>
-      <div v-if="data.Type === 'Dedicated'" class="checks">
-        <el-checkbox
-          v-for="(item, index) in data.fixedCheckList"
-          :key="index"
-          v-model="item.checked"
-          v-addId.checkbox="fixedItemId + item.id"
-          :disabled="item.disabled || !permission || lock || isDisabled.includes(item.Type)"
-          size="large"
-          @change="networkInternetChange(item, $event)"
-        >
-          <span class="item-title">{{ item.PortName }}</span>
-          <el-icon
-            v-if="item.status === 'Connected' && baseNetPort.map(b => b.Type).includes(item.Type) && baseNetPort.map(b => b.PortNumber).includes(item.id)"
-            class="success-icon"
-          >
-            <IconSuccess />
-          </el-icon>
-          <span v-else-if="item.status === 'Connected'" class="circle bg1"></span>
-          <span v-else-if="item.status === 'Disconnected'" class="circle bg2"></span>
-        </el-checkbox>
-      </div>
-      <div v-else class="checks">
-        <el-radio
-          v-for="(item, index) in data.option"
-          :key="index"
-          v-model="showFixedValue"
-          v-addId.radio="fixedItemId + item.id"
-          :disabled="item.disabled || !permission || lock || isDisabled.includes(item.Type)"
-          :label="item.id"
-          size="large"
-          @change="networkInternetChange(item, $event)"
-        >
-          <span class="item-title">{{ item.PortName }}</span>
-          <el-icon
-            v-if="item.status === 'Connected' && baseNetPort.map(b => b.Type).includes(item.Type) && baseNetPort.map(b => b.PortNumber).includes(item.id)"
-            class="success-icon"
-          >
-            <IconSuccess />
-          </el-icon>
-          <span v-else-if="item.status === 'Connected'" class="circle bg1"></span>
-          <span v-else-if="item.status === 'Disconnected'" class="circle bg2"></span>
-        </el-radio>
-      </div>
     </div>
   </div>
 
@@ -208,8 +137,7 @@ watch(
       >
         <span class="item-title">{{ item.PortName }}</span>
         <el-icon
-          v-if="(!multiSupported && item.status === 'Connected' && baseNetPort.Type === item.Type && baseNetPort.PortNumber === item.id) ||
-                (multiSupported && item.status === 'Connected' && baseNetPort.map(b => b.Type).includes(item.Type) && baseNetPort.map(b => b.PortNumber).includes(item.id))"
+          v-if="item.status === 'Connected' && baseNetPort.Type === item.Type && baseNetPort.PortNumber === item.id"
           class="success-icon"
         >
           <IconSuccess />

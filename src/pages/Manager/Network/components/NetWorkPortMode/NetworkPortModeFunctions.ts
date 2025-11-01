@@ -83,6 +83,9 @@ function getPortNumber(type: string, networkConfigObj: any) {
 }
 
 function getPortData(data: any) {
+  if (!data) {
+    return [];
+  }
   const list: any = [];
   for (const key of data) {
     list.push({
@@ -113,27 +116,22 @@ function getAutomaticData(networkConfigObj: any) {
 }
 
 // 加工请求数据
-export function protocolEnabledEN(mode: any, networkPortType: any, networkConfigObj: any, multiSupported: any) {
+export function protocolEnabledEN(mode: any, networkPortType: any, networkConfigObj: any) {
   const queryParams = {
     NetworkPort: {
       ManagementNetworkPort: {},
-      ManagementNetworkPorts: [],
       Members: {},
     },
   };
   if (mode.value === 'Fixed') {
-    if (multiSupported) {
-      queryParams.NetworkPort.ManagementNetworkPorts = networkPortType;
-    } else {
-      // 固定模式 则只能选择一种模式，那种模式被选中，则传哪个模式的参数
-      const type = networkPortType.Type;
-      const portNumber = getPortNumber(type, networkConfigObj);
+    // 固定模式 则只能选择一种模式，那种模式被选中，则传哪个模式的参数
+    const type = networkPortType.Type;
+    const portNumber = getPortNumber(type, networkConfigObj);
 
-      queryParams.NetworkPort.ManagementNetworkPort = {
-        Type: type,
-        PortNumber: portNumber,
-      };
-    }
+    queryParams.NetworkPort.ManagementNetworkPort = {
+      Type: type,
+      PortNumber: portNumber,
+    };
     (queryParams.NetworkPort as any).Mode = mode.value;
   } else if (mode.value === 'Automatic') {
     const {
@@ -153,7 +151,6 @@ export function protocolEnabledEN(mode: any, networkPortType: any, networkConfig
     (queryParams.NetworkPort.Members as any).OCP = ocpPort;
     (queryParams.NetworkPort.Members as any).OCP2 = ocpPort2;
     (queryParams.NetworkPort as any).Mode = mode.value;
-    delete queryParams.NetworkPort.ManagementNetworkPorts;
   }
   deleteNull(queryParams.NetworkPort);
   return queryParams;

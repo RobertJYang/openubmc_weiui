@@ -762,15 +762,17 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .box {
-  padding: 16px;
+  margin-top: 8px;
+  padding: 24px;
   border: 1px solid #dfe5ef;
+  background-color: var(--o-bg-color-base);
   border-radius: 4px;
 
   .part-title {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: bold;
     color: var(--o-text-color-primary);
-    line-height: 22px;
+    line-height: 24px;
     margin-bottom: 16px;
   }
 
