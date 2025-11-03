@@ -68,19 +68,29 @@ const uploadConfig = reactive({
     disabled: !hasBasicConfig || isSystemLock,
     accept: '.keys',
     type: 'button',
-    onAddItem: (file: UploadFile, list: UploadFile[], msg?: any, upload?: any): boolean => {
-      let type = file.name.substring(file.name.lastIndexOf('.') + 1);
-      if (type === 'keys' && (file.size as any) <= 2048 * 1024) {
-        return true;
+    onAddItem: (file: UploadFile, list: UploadFile[], msg?: any, upload?: any): void => {
+      const lastDotIndex = file.name.lastIndexOf('.');
+      const baseName = lastDotIndex !== -1 ? file.name.substring(0, lastDotIndex) : file.name;
+      const type = lastDotIndex !== -1 ? file.name.substring(lastDotIndex + 1) : '';
+      if (type === 'keys' && baseName.length > 0 && (file.size as any) <= 2048 * 1024) {
+        return;
       }
 
-      if (type !== 'keys') {
+      if (type !== 'keys' || baseName.length === 0) {
         showFailedMessage(traduction('NTP_UPLOAD_TYPE'));
       } else {
         showFailedMessage(traduction('COMMON_UPLOAD_FILE_MORN_1M_ERROR3'));
       }
       keyRef.value.clear();
-      return false;
+    },
+    onBeforeUpload: (file: UploadFile): boolean => {
+      const lastDotIndex = file.name.lastIndexOf('.');
+      const baseName = lastDotIndex !== -1 ? file.name.substring(0, lastDotIndex) : file.name;
+      const type = lastDotIndex !== -1 ? file.name.substring(lastDotIndex + 1) : '';
+      if (type === 'keys' && baseName.length > 0 && (file.size as any) <= 2048 * 1024) {
+        return false;
+      }
+      return true;
     },
     onError: (error: any, file: UploadFile, list: UploadFile[]): void => {
       const errorCode = JSON.parse(error.message).error[0].code;
