@@ -116,7 +116,7 @@ export function networkPortSelection(members: any, networkeData: any): any {
       Type: 'Dedicated',
       PortNumber: port.PortNumber,
       PortName: port.PortName,
-      checked: b.some((item: any) => item.Type === 'Dedicated'),
+      checked: b.some((item: any) => item.Type === 'Dedicated' && item.PortNumber === port.PortNumber),
     });
   });
   ['LOM', 'ExternalPCIe', 'OCP', 'FlexIO', 'OCP2', 'Aggregation'].forEach((key: any) => {

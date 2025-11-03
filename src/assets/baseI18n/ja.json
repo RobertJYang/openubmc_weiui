@@ -806,7 +806,7 @@
   "POWER_UNIT": "電力(W)",
   "POWER_ENERGY_BEFORE": "電源オン前",
   "POWER_SELECT_MODE": "速度調整モードの選択",
-  "POWER_SPEED_THRESHOLD": "ファンスピード差アラーム閾値",
+  "POWER_SPEED_THRESHOLD": "ファン速度差アラームしきい値",
   "POWER_SPEED_THRESHOLD_TIP": "値の範囲：{0}～{1}。{1}はアラームが無効であることを示します。",
   "POWER_FAN_SELECT_MODE": "ファン",
   "POWER_MPC": "MPCベースのファン速度調整",
