@@ -117,7 +117,7 @@ function handleClick(tab: any) {
       />
       <div v-if="multiSupported" class="net-configs">
         <p class="part-title">{{ $t('IBMC_NETWORK_INTERFACE') }}</p>
-        <el-tabs v-model="activeTab" @tab-click="handleClick">
+        <el-tabs v-model="activeTab" class="tabs" @tab-click="handleClick">
           <el-tab-pane
             v-for="(tab, index) in networkData"
             :key="index"
@@ -258,6 +258,11 @@ function handleClick(tab: any) {
       font-weight: bold;
       color: var(--o-text-color-primary);
       margin-bottom: 14px;
+    }
+    .tabs {
+      :deep(.el-tabs__content) {
+        overflow: visible; // 修改overflow属性, 展示ip地址
+      }
     }
     .net-tip {
       margin-top: 16px;
