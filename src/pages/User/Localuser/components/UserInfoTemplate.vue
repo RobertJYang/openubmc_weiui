@@ -368,15 +368,6 @@ function initEditData() {
     userLoginPwd: '',
   });
 }
-function getCheckList(list: string[]): string[] {
-  const showList = [] as any[];
-  for (let index = 0; index < list.length; index++) {
-    if (interfaceList.findIndex((item) => { return item === list[index] }) !== -1) {
-      showList.push(list[index]);
-    }
-  }
-  return showList;
-}
 
 // 添加时的数据初始化
 function addInit() {
@@ -400,16 +391,15 @@ function addInit() {
       }
       // 新增时，接口全部选中
       editData.interfaceChecks.splice(0);
-      if (res?.allowedLoginInterfaces?.LocalAccount && res?.allowedLoginInterfaces?.LocalAccount?.length > 0) {
-        editData.interfaceChecks.push(...getCheckList(res.allowedLoginInterfaces.LocalAccount));
-        showCheckList = getCheckList(res.allowedLoginInterfaces.LocalAccount);
-      } else {
-        editData.interfaceChecks.push(...interfaceList);
-        showCheckList = deepClone(interfaceList);
-      }
-
-      for (let i = 0; i < interfaceList.length; i++) {
-        showInterfaceChecks[i] = true;
+      if (res?.allowedLoginInterfaces?.LocalAccount) {
+        interfaceList.forEach((item: string, index: number) => {
+          if (res.allowedLoginInterfaces.LocalAccount.indexOf(item) > -1) {
+            editData.interfaceChecks.push(item);
+            showInterfaceChecks[index] = true;
+          } else {
+            showInterfaceChecks[index] = false;
+          }
+        });
       }
 
       // 设置校验规则
@@ -713,13 +703,7 @@ function editInit(checkItem: IUsersInfo) {
 
       // 根据用户的接口配置，确定哪些被选中
       editData.interfaceChecks.splice(0);
-      showCheckList.splice(0);
-      if (res?.allowedLoginInterfaces?.LocalAccount && res?.allowedLoginInterfaces?.LocalAccount?.length > 0) {
-        showCheckList = getCheckList(res.allowedLoginInterfaces.LocalAccount);
-      } else {
-        showCheckList = deepClone(interfaceList);
-      }
-      showCheckList.forEach((item: string, index: number) => {
+      interfaceList.forEach((item: string, index: number) => {
         if (res.userInfo.interfaceList.indexOf(item) > -1) {
           editData.interfaceChecks.push(item);
           showInterfaceChecks[index] = true;
@@ -1290,7 +1274,7 @@ onMounted(() => {
               <!-- 登录接口 -->
               <el-form-item :label="$t('COMMON_LOGIN_INTERFACE')" class="login-interface-item">
                 <span
-                  v-for="(item, index) in showCheckList"
+                  v-for="(item, index) in interfaceList"
                   :key="index"
                   class="el-checkbox-item-box"
                 >
@@ -1313,7 +1297,7 @@ onMounted(() => {
                 </span>
 
                 <div
-                  v-if="isEdit && editData.interfaceChecks.indexOf('SNMP') > -1 && showCheckList.indexOf('SNMP') > -1"
+                  v-if="isEdit && editData.interfaceChecks.indexOf('SNMP') > -1"
                   class="snmpv3-container"
                 >
                   <div class="part-title">
