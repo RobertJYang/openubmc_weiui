@@ -328,6 +328,9 @@ vlanInit(props.data);
   :deep(.el-form-item__label) {
     text-align: left;
   }
+  :deep(.el-form-item__content) {
+    margin-left: 18px !important;
+  }
   .buttonClass {
     margin-bottom: 0;
   }
