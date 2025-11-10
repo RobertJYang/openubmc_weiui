@@ -1528,6 +1528,7 @@ function searchKvmActiveStatus(): void {
 
     .console-select {
       margin: 8px 8px 12px 8px;
+      width: calc(100% - 129px);
       &.ml-45 {
         margin-left: 45px;
       }
