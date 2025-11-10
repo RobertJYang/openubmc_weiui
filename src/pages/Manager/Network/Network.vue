@@ -257,7 +257,7 @@ function handleClick(tab: any) {
       font-size: 16px;
       font-weight: bold;
       color: var(--o-text-color-primary);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .tabs {
       :deep(.el-tabs__content) {

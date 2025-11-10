@@ -568,7 +568,7 @@ function validate(key: string, value: boolean) {
     .key {
       color: var(--o-text-color-secondary);
       font-size: 12px;
-      width: 135px;
+      width: 160px;
     }
 
     .check-mode {
@@ -577,6 +577,7 @@ function validate(key: string, value: boolean) {
 
     .content {
       flex: 1;
+      margin-left: 16px;
 
       .radio-box {
         .el-radio.el-radio--large {
@@ -586,7 +587,7 @@ function validate(key: string, value: boolean) {
 
       .bg-box {
         width: 100%;
-        margin: 8px 0 24px;
+        margin: 16px 0 24px;
         padding: 24px;
         border-radius: 4px;
         background-color: var(--o-bg-color-light);

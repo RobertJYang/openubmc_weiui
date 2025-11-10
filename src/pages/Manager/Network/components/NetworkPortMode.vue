@@ -659,7 +659,7 @@ function sureSetting() {
 <style lang="scss" scoped>
 .box {
   margin-top: 8px;
-  padding: 24px;
+  padding: 16px;
   border: 1px solid #dfe5ef;
   background-color: var(--o-bg-color-base);
   border-radius: 4px;
@@ -731,7 +731,7 @@ function sureSetting() {
       }
 
       .bg-box {
-        margin: 8px 0 24px;
+        margin: 16px 0 24px;
         padding: 24px 24px 16px;
         border-radius: 4px;
         background-color: var(--o-bg-color-light);
@@ -750,7 +750,7 @@ function sureSetting() {
 
             .td {
               display: table-cell;
-              padding: 8px 0;
+              padding: 12px 0;
 
               .checks {
                 display: flex;

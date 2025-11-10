@@ -763,7 +763,7 @@ onUnmounted(() => {
 <style lang="scss" scoped>
 .box {
   margin-top: 8px;
-  padding: 24px;
+  padding: 16px;
   border: 1px solid #dfe5ef;
   background-color: var(--o-bg-color-base);
   border-radius: 4px;
@@ -796,11 +796,12 @@ onUnmounted(() => {
       .radio-box {
         .el-radio.el-radio--large {
           height: auto;
+          min-width: 70px;
         }
       }
 
       .bg-box {
-        margin: 8px 0 24px;
+        margin: 16px 0 24px;
         display: flex;
 
         .ipv {

@@ -152,7 +152,7 @@ function sureSetting() {
 <style lang="scss" scoped>
 .box {
   margin-top: 16px;
-  padding: 24px;
+  padding: 16px;
   border: 1px solid #dfe5ef;
   border-radius: 4px;
   .part-title {
@@ -183,6 +183,9 @@ function sureSetting() {
       .check-box {
         margin-top: -10px;
         margin-bottom: 16px;
+        .el-checkbox {
+          min-width: 70px;
+        }
       }
     }
   }
