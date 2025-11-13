@@ -667,7 +667,7 @@
   "HOME_KVM_HOST_ACTIVE": "Image Activated",
   "HOME_KVM_HOST": "Host num",
   "HOME_KVM_ACTIVE_IMG": "Activate image",
-  "HOME_KVM_IDLE_HOST": "Host num not activated",
+  "HOME_KVM_IDLE_HOST": "Host Not Activated",
   "HOME_HTML5_KVM_ONLY": "HTML5 Integrated Remote Console (Private)",
   "HOME_HTML5_KVM_SHARE": "HTML5 Integrated Remote Console (Shared)",
   "HOME_JAVA_KVM_ONLY": "Java Integrated Remote Console (Private)",

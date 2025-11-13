@@ -543,13 +543,23 @@ export class ToolBar {
     this._client.scope.biosMethodOriginal.value = option === 15 ? 'permanent' : 'single';
   }
 
+  _confirmImgWindow(hostId: number): void {
+    const self = this;
+    let confirmContent = 'WEB_COMFRIM_CONTEXT';
+    self._client.scope.dialogClickOK = (): void => {
+      if (self._client._communication) {
+        self._client._communication._Send(packed.packGetActiveHosts(hostId));
+      }
+    };
+    self._client.scope.dialogClickCancel = (): void => {};
+    self._client.showMessage(confirmContent, 'kvmImg', 'COMMON_CONFIRM');
+  }
+
   // 激活图像/主机ID更新
   setHostInfo(status: string, hostId: number) {
     const self = this;
     let imgPanel = document.getElementById('active_imgs_panel') as HTMLElement;
-    const imgHostName = document.getElementById('img_host_name') as HTMLElement;
     const hostName = document.getElementById('host_name') as HTMLElement;
-    imgHostName.innerText = `${traduction('HOME_KVM_IDLE_HOST').replace('num', String(hostId))}`;
     hostName.innerText = `${traduction('HOME_KVM_HOST').replace('num', String(hostId))}`;
     if (status === 'active') {
       imgPanel.style.display = 'none';
@@ -558,9 +568,7 @@ export class ToolBar {
       // 绑定激活图像事件
       const imgHostBtn = document.getElementById('img_host_btn') as HTMLElement;
       imgHostBtn.onclick = () => {
-        if (self._client._communication) {
-          self._client._communication._Send(packed.packGetActiveHosts(hostId));
-        }
+        self._confirmImgWindow(hostId);
       };
     }
   }

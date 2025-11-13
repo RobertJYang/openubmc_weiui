@@ -306,6 +306,7 @@ onMounted(() => {
       IPA: kvmHtml5InfoJson.KvmIP,
       local: kvmHtml5InfoJson.Language,
       port: kvmHtml5InfoJson.KvmPort,
+      host: scope.systemIds.systemIds !== undefined ? Number(scope.systemIds.systemIds) : 1,
       privilege: kvmHtml5InfoJson.Privilege,
       title: kvmHtml5InfoJson.Title,
       token: kvmHtml5InfoJson.Token,
@@ -361,6 +362,7 @@ onMounted(() => {
           IPA: res.data.kvmHtml5Info?.KvmIP,
           local: res.data.KvmHtml5Info?.Language,
           port: res.data.kvmHtml5Info?.KvmPort,
+          host: scope.systemIds.systemIds !== undefined ? Number(scope.systemIds.systemIds) : 1,
           privilege: res.data.kvmHtml5Info?.Privilege,
           title: res.data.kvmHtml5Info?.Title,
           token: res.data.kvmHtml5Info?.Token,
@@ -488,11 +490,8 @@ function showInfo(type: any, index: number) {
 function dialogClose(reason: boolean) {
   scope.canSave = false;
   dialogRef.value.hide();
-  if (
-    dialogConfig.id === 'mouseMode' ||
-    dialogConfig.id === 'keyboard' ||
-    dialogConfig.id === 'kvmPower'
-  ) {
+  let flag = dialogConfig.id === 'mouseMode' || dialogConfig.id === 'keyboard' || dialogConfig.id === 'kvmImg' || dialogConfig.id === 'kvmPower';
+  if (flag) {
     if (reason) {
       scope.dialogClickOK();
     } else {
@@ -698,6 +697,8 @@ watch(capsLockState, initCapsLock);
                       <div>
                         <el-select
                           v-model="scope.biosMediaSelected.value"
+                          class="left-align"
+                          :teleported="false"
                           :placeholder="$t('HOME_BIOS_MEDIA_PLACEHOLDER')"
                           style="width: 240px"
                           @change="scope.biosMediaChange"
@@ -1145,7 +1146,7 @@ watch(capsLockState, initCapsLock);
           <div v-if="scope.systemIds !== undefined" id="active_imgs_panel" class="active-imgs">
             <div class="active-img">
               <img src="/src/assets/common/image/load-fail.png" />
-              <div id="img_host_name" class="active-img-host"></div>
+              <div id="img_host_name" class="active-img-host">{{ $t('HOME_KVM_IDLE_HOST') }}</div>
               <el-button id="img_host_btn" type="primary">
                 {{ $t('HOME_KVM_ACTIVE_IMG') }}
               </el-button>
@@ -1428,6 +1429,11 @@ watch(capsLockState, initCapsLock);
       border-bottom-left-radius: 3px;
       border-bottom-right-radius: 3px;
     }
+    .left-align .el-select-dropdown__item {
+      text-align: left !important;
+      justify-content: flex-start !important;
+      padding-left: 20px !important;
+    }
     .bios-menu {
       padding: 12px 16px;
       .bios-media {
@@ -1622,7 +1628,9 @@ watch(capsLockState, initCapsLock);
       }
       .active-img {
         .active-img-host {
-          color: #ccc;
+          color: #8d98aa;
+          font-size: 12px;
+          line-height: 16px;
           margin: 16px 0;
         }
       }
