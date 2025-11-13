@@ -1036,7 +1036,7 @@
   "HOME_KVM_HOST_ACTIVE": "图像已激活",
   "HOME_KVM_HOST": "主机num",
   "HOME_KVM_ACTIVE_IMG": "激活图像",
-  "HOME_KVM_IDLE_HOST": "主机Hostnum未激活",
+  "HOME_KVM_IDLE_HOST": "当前主机暂未激活",
   "HOME_HTML5_KVM_ONLY": "HTML5集成远程控制台 (独占)",
   "HOME_HTML5_KVM_SHARE": "HTML5集成远程控制台 (共享)",
   "HOME_JAVA_KVM_ONLY": "Java集成远程控制台 (独占)",

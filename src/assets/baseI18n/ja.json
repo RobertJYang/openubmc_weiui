@@ -704,7 +704,7 @@
   "HOME_KVM_HOST_ACTIVE": "画像がアクティベート済み",
   "HOME_KVM_HOST": "ホストnum",
   "HOME_KVM_ACTIVE_IMG": "画像をアクティベート",
-  "HOME_KVM_IDLE_HOST": "ホストnumが未アクティベート",
+  "HOME_KVM_IDLE_HOST": "ホストがアクティベートされていません",
   "HOME_HTML5_KVM_ONLY": "HTML5統合リモートコンソール（専用）",
   "HOME_HTML5_KVM_SHARE": "HTML5統合リモートコンソール（共有）",
   "HOME_JAVA_KVM_ONLY": "Java統合リモートコンソール（専用）",
