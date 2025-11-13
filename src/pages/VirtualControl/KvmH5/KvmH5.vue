@@ -338,6 +338,26 @@ onMounted(() => {
     const lang = locHtml5Json.lang;
     const kvmmode = locHtml5Json.kvmmode;
     const openway = locHtml5Json.openway;
+    const token = locHtml5Json.kvmtoken;
+
+    if (token) {
+      scope.kvmParams = {
+        IPA: locHtml5Json.KvmIP,
+        local: locHtml5Json.Language,
+        port: locHtml5Json.KvmPort,
+        privilege: locHtml5Json.Privilege,
+        title: locHtml5Json.Title,
+        token: locHtml5Json.kvmtoken,
+        sessionId: locHtml5Json.SessionId,
+      };
+      openKvm(scope, showMessage);
+      setTimeout(() => {
+        localStorage.removeItem('kvmHtml5Info');
+        sessionStorage.removeItem('kvmHtml5Info');
+      }, 3000);
+      return;
+    }
+
     let url = '';
     if (redirect) {
       // 带了redirect参数的是SSO跳转
