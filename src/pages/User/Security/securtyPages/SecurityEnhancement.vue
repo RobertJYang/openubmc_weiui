@@ -1122,6 +1122,7 @@ function setSystemLockDownEnabled(value: boolean) {
         >
           <el-select
             v-model="emergencyUser.value"
+            :empty-values="[null, undefined]"
             v-addId.select="emergencyUser.id"
             :teleported="false"
             :disabled="systemLockDownEnabled || emergencyUser.disabled"
