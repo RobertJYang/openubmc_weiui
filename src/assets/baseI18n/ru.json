@@ -737,6 +737,8 @@
   "SERVICE_LOCK_MODE": "Режим автоматической блокировки системы",
   "SERVICE_SHORTCUT_KEY": "Настройка горячих клавиш",
   "SERVICE_SHORTCUT_KEY_TIP": "Поддерживает пользовательскую комбинацию от 1 до 4 клавиш быстрого доступа.",
+  "SERVICE_VNC_TIP_ACTIVE": "Хост {num} используется для текущего VNC-подключения.",
+  "SERVICE_VNC_TIP_CHANGE": "Переключить активный хост",
   "SERVICE_VNC_ABLE_LABEL": "VNC",
   "SERVICE_VNC_PASSWORD": "Пароль VNC",
   "SERVICE_VNC_SURE_PASSWORD": "Подтвердить пароль VNC",

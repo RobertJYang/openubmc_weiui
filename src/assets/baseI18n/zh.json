@@ -741,6 +741,8 @@
   "SERVICE_LOCK_MODE": "系统自动锁定方式",
   "SERVICE_SHORTCUT_KEY": "自定义快捷键",
   "SERVICE_SHORTCUT_KEY_TIP": "支持自定义组合1~4个快捷键",
+  "SERVICE_VNC_TIP_ACTIVE": "当前VNC已激活主机{num}, ",
+  "SERVICE_VNC_TIP_CHANGE": "切换激活主机",
   "SERVICE_VNC_ABLE_LABEL": "VNC使能",
   "SERVICE_VNC_PASSWORD": "VNC密码",
   "SERVICE_VNC_SURE_PASSWORD": "确认VNC密码",

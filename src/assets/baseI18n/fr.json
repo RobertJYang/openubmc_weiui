@@ -337,6 +337,8 @@
   "SERVICE_LOCK_MODE": "Mode de verrouillage",
   "SERVICE_SHORTCUT_KEY": "Touche de raccourci",
   "SERVICE_SHORTCUT_KEY_TIP": "Prend en charge une combinaison personnalisée de 1 à 4 raccourcis clavier.",
+  "SERVICE_VNC_TIP_ACTIVE": "L'hôte {num} est activé par le VNC actuel.",
+  "SERVICE_VNC_TIP_CHANGE": "Changer d'hôte actif",
   "SERVICE_VNC_ABLE_LABEL": "VNC",
   "SERVICE_VNC_PASSWORD": "Mot de passe VNC",
   "SERVICE_VNC_SURE_PASSWORD": "Confirmer le mot de passe VNC",

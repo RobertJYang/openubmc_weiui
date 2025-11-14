@@ -337,6 +337,8 @@
   "SERVICE_LOCK_MODE": "ロックモード",
   "SERVICE_SHORTCUT_KEY": "ショットカットキー",
   "SERVICE_SHORTCUT_KEY_TIP": "1~4つのショートカットキーのカスタム組み合わせをサポートしています。",
+  "SERVICE_VNC_TIP_ACTIVE": "ホスト{num}は現在の VNC によってアクティベートされています。",
+  "SERVICE_VNC_TIP_CHANGE": "アクティブホストを切り替える",
   "SERVICE_VNC_ABLE_LABEL": "VNC",
   "SERVICE_VNC_PASSWORD": "VNCパスワード",
   "SERVICE_VNC_SURE_PASSWORD": "VNCパスワードの確認",
