@@ -394,6 +394,8 @@
   "SERVICE_LOCK_MODE": "Lock Mode",
   "SERVICE_SHORTCUT_KEY": "Shortcut Key",
   "SERVICE_SHORTCUT_KEY_TIP": "Supports custom combination of 1 to 4 shortcut keys.",
+  "SERVICE_VNC_TIP_ACTIVE": "Host {num} is activated by the current VNC.",
+  "SERVICE_VNC_TIP_CHANGE": "Switch Active Host",
   "SERVICE_VNC_ABLE_LABEL": "VNC",
   "SERVICE_VNC_PASSWORD": "VNC Password",
   "SERVICE_VNC_SURE_PASSWORD": "Confirm VNC Password",

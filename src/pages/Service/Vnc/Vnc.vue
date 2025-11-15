@@ -20,13 +20,22 @@ import PullDownTriangle from '@/components/PullDownTriangle/PullDownTriangle.vue
 import SecondPassword from '@/components/SecondPassword/SecondPassword.vue';
 import ComplexPopoverContentOfList from '@/components/ComplexPopoverContent/ComplexPopoverContentOfList.vue';
 import { getStoreData } from '@/utils/composition';
+import Dialog from '@/components/Dialog/Dialog.vue';
+import { getGenericInfo } from '@/services/header/header.service';
 
 const globalStoreService = new GlobalStoreService();
 const successMsg = traduction('COMMON_SUCCESS');
 const errorMsg = traduction('COMMON_FAILED');
 const store = useStore();
 const router = useRouter();
-
+const systemIds: any = ref([]);
+const activatedSystemId = ref(1);
+const dialogRef = ref();
+const dialogConfig = {
+  title: traduction('COMMON_INFORMATION'),
+  content: traduction('WEB_COMFRIM_CONTEXT'),
+  okButton: { label: traduction('COMMON_CONFIRM') }
+};
 // 用户配置权限
 const isConfigureUser = checkPrivil(UserPrivil.userConfig);
 // 安全配置权限
@@ -147,6 +156,37 @@ let rules = reactive({
   },
 });
 
+function changeHost() {
+  dialogRef.value.show();
+}
+// Dialog框关闭事件
+function closeModal(reason: boolean) {
+  if (reason) {
+    dialogRef.value.hide();
+    let params: any = {};
+    if (activatedSystemId.value === 1) {
+      params.ActivatedSystemId = 2;
+    } else {
+      params.ActivatedSystemId = 1;
+    }
+    editVncData(params)
+      .then((data: any) => {
+        initShowData(data);
+        showElMessage('success', successMsg);
+      })
+      .catch((error: any) => {
+        const code = error?.data?.error[0]?.code;
+        if (code) {
+          const errorMessage = code + '.errorMessage';
+          showElMessage('error', traduction(errorMessage));
+          return;
+        }
+        showElMessage('error', errorMsg);
+      });
+  } else {
+    dialogRef.value.hide();
+  }
+}
 // 点击恢复默认值
 function setDefaultValue() {
   editData.Port = '5900';
@@ -381,7 +421,7 @@ function initShowData(data: any) {
   if (sessionTimeoutMinutes || sessionTimeoutMinutes === 0) {
     data.SessionTimeoutMinutes = sessionTimeoutMinutes.toString();
   }
-
+  activatedSystemId.value = data.ActivatedSystemId;
   oldDatas = JSON.parse(JSON.stringify(data));
   Object.assign(editData, { ...data });
   getDataRes.vncData = true;
@@ -404,10 +444,25 @@ function getData() {
 // 获取数据
 nextTick(()=>{
   getData();
+  getGenericInfo().then((res: any) => {
+    systemIds.value = res.SystemIds;
+  });
 });
 </script>
 
 <template>
+  <div v-if="systemIds.length === 2">
+    <el-alert class="vnc-tip" type="info" show-icon>
+      <template #title>
+        <span class="vnc-tip-active">
+          {{ $t('SERVICE_VNC_TIP_ACTIVE', { num: activatedSystemId }) }}
+        </span>
+        <span class="vnc-tip-change" @click="changeHost">
+          {{ $t('SERVICE_VNC_TIP_CHANGE') }}
+        </span>
+      </template>
+    </el-alert>
+  </div>
   <div id="vncView" class="vnc-box">
     <!-- 内容区域 -->
     <div class="vnc-content">
@@ -681,6 +736,7 @@ nextTick(()=>{
 
         <!-- 点击保存的弹窗 输入登陆密码 -->
         <SecondPassword ref="passwordDialog" @close="interPassworSave" />
+        <Dialog ref="dialogRef" :config="dialogConfig" @close="closeModal" />
       </div>
     </div>
   </div>
@@ -694,11 +750,25 @@ nextTick(()=>{
   line-height: 24px;
   font-weight: bolder;
 }
+.vnc-tip {
+  font-size: 12px;
+  color: #000000;
+  font-weight: 400;
+  line-height: 16px;
+  .vnc-tip-change {
+    color: var(--o-color-primary) !important;
+    cursor: pointer;
+    &:hover {
+      color: var(--o-color-primary-secondary);
+    }
+  }
+}
 
 .vnc-box {
   padding-right: 24px;
   color: var(--o-text-color-secondary);
   position: relative;
+  margin-top: 8px;
 
   :deep(#lock) {
     margin-right: 0;
