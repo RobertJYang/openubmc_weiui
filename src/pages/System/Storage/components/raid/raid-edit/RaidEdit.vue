@@ -28,17 +28,18 @@
         </el-select>
       </el-tooltip>
     </el-form-item>
-    <el-form-item :label="$t('STORE_BOOT_DISK1')" v-if="isPMCCard">
+    <el-form-item :label="$t('STORE_BOOT_DISK1')" v-if="isPMCCard || isARIESrCard">
       <el-select
         id="bootPriority1"
         v-model="bootDevice1"
+        :empty-values="[null, undefined]"
         :placeholder="bootDevice1"
         class="tiSelect"
         :style="{ 'min-width': getSelectWidth() }"
         @change="checkChange"
       >
         <el-option
-          v-for="item in bootDevice1Options"
+          v-for="item in isPMCCard ? bootDevice1Options : bootDiskList"
           :key="item.id"
           :label="item.label"
           :value="item.label"
@@ -620,6 +621,11 @@ onMounted(() => {
   setLabelWidth();
   if (isARIESrCard.value) {
     const bootDevices = raid?.getBootDevice ? raid?.getBootDevice.split('/') : [''];
+    bootDevices.forEach((b: any, index: number) => {
+      if (b) {
+        bootDevices[index] = b.replace('Volume', 'Logical Drive ');
+      }
+    });
     const driveArr = raidNode.value.getRaid.getDriveArr;
     raidNode.value?.children?.forEach(item => {
       // 屏蔽非online固件状态的物理盘
@@ -649,12 +655,26 @@ onMounted(() => {
         label: 'None'
       });
     }
+    let device1 = null;
+    let device2 = null;
+    device1 = bootDiskList.value.filter(item => {
+      return item.label === bootDevices[0] || item.id === bootDevices[0];
+    })[0];
+    device2 = bootDiskList.value.filter(item => {
+      return item.label === bootDevices[1] || item.id === bootDevices[1];
+    })[0];
     RaidEditModel.initRaidEdit(
       raid?.getJBODState?.id as boolean,
       raid.getCoyBack?.id as boolean,
       raid.getSmartErrors?.id as boolean,
-      raid?.getMode
+      raid?.getMode,
+      null,
+      null,
+      device1,
+      device2
     );
+    raidEditModel = RaidEditModel.getInstance();
+    bootDevice1.value = raidEditModel.getSelectData.bootDevice1?.label;
   } else if (cardType.value === RaidType.BRCM) {
     RaidEditModel.initRaidEdit(
       raid?.getJBODState?.id as boolean,
