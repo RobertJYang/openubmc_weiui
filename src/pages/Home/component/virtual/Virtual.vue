@@ -38,7 +38,9 @@ const hasRemoteControl = checkPrivil(UserPrivil.remoteControl);
 let kvmCheckTimer = null as any;
 enum VirtualBtnId {
   h5Only = 'h5Only',
+  h5Only2 = 'h5Only2',
   h5Share = 'h5Share',
+  h5Share2 = 'h5Share2',
   javaOnly = 'javaOnly',
   javaShare = 'javaShare',
   more = 'more'
@@ -64,13 +66,13 @@ const virtualOptions = reactive({
   ],
   html5Two: [
     {
-      id: VirtualBtnId.h5Only,
+      id: VirtualBtnId.h5Only2,
       label: 'HOME_HTML5_KVM_ONLY',
       disabled: false,
       show: true,
     },
     {
-      id: VirtualBtnId.h5Share,
+      id: VirtualBtnId.h5Share2,
       label: 'HOME_HTML5_KVM_SHARE',
       disabled: false,
       show: true,
@@ -401,7 +403,7 @@ function searchKvmActiveStatus(): void {
           <div v-if="activatedSystemId === 2" class="active-tag host2">
             {{ $t('HOME_KVM_HOST_ACTIVE') }}
           </div>
-          <div id="html5Console" class="html virtual-item">
+          <div id="html5Console2" class="html virtual-item">
             <div class="console-img html5-img" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? '' : 'margin'"></div>
             <el-divider class="console-divider" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? 'mv-20' : 'mr-24'" direction="vertical"></el-divider>
             <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
@@ -552,7 +554,7 @@ function searchKvmActiveStatus(): void {
           <div v-if="activatedSystemId === 2" class="active-tag host2">
             {{ $t('HOME_KVM_HOST_ACTIVE') }}
           </div>
-          <div id="html5Console" class="html virtual-item">
+          <div id="html5Console2" class="html virtual-item">
             <div class="console-img home-style-icon-HTML standard-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
             <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
@@ -705,7 +707,7 @@ function searchKvmActiveStatus(): void {
             <div v-if="activatedSystemId === 2" class="active-tag host2">
               {{ $t('HOME_KVM_HOST_ACTIVE') }}
             </div>
-            <div id="html5Console" class="html virtual-item">
+            <div id="html5Console2" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
               <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
@@ -856,7 +858,7 @@ function searchKvmActiveStatus(): void {
             <div v-if="activatedSystemId === 2" class="active-tag host2">
               {{ $t('HOME_KVM_HOST_ACTIVE') }}
             </div>
-            <div id="html5Console" class="html virtual-item">
+            <div id="html5Console2" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
               <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
@@ -1008,7 +1010,7 @@ function searchKvmActiveStatus(): void {
           <div v-if="activatedSystemId === 2" class="active-tag host2">
             {{ $t('HOME_KVM_HOST_ACTIVE') }}
           </div>
-          <div id="html5Console" class="html virtual-item">
+          <div id="html5Console2" class="html virtual-item">
             <div class="console-img home-style-icon-HTML simple-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
             <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
@@ -1159,7 +1161,7 @@ function searchKvmActiveStatus(): void {
           <div v-if="activatedSystemId === 2" class="active-tag host2">
             {{ $t('HOME_KVM_HOST_ACTIVE') }}
           </div>
-          <div id="html5Console" class="html virtual-item">
+          <div id="html5Console2" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
             <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
@@ -1290,7 +1292,7 @@ function searchKvmActiveStatus(): void {
           <div v-if="activatedSystemId === 2" class="active-tag host2">
             {{ $t('HOME_KVM_HOST_ACTIVE') }}
           </div>
-          <div id="html5Console" class="html virtual-item">
+          <div id="html5Console2" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
             <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
@@ -1494,6 +1496,7 @@ function searchKvmActiveStatus(): void {
       image-rendering: crisp-edges;
       -ms-interpolation-mode: nearest-neighbor;
       background-size: cover !important;
+      flex-shrink: 0;
       &.margin {
         margin: 28px 16px 28px 24px;
       }

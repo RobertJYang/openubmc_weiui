@@ -1166,9 +1166,9 @@ watch(capsLockState, initCapsLock);
           <div v-if="scope.systemIds !== undefined" id="active_imgs_panel" class="active-imgs">
             <div class="active-img">
               <img src="/src/assets/common/image/load-fail.png" />
-              <div id="img_host_name" class="active-img-host">{{ $t('HOME_KVM_IDLE_HOST') }}</div>
+              <div class="active-img-host">{{ $t('HOME_KVM_IDLE_HOST') }}</div>
               <el-button id="img_host_btn" type="primary">
-                {{ $t('HOME_KVM_ACTIVE_IMG') }}
+                <span class="img-host-btn-text">{{ $t('HOME_KVM_ACTIVE_IMG') }}</span>
               </el-button>
             </div>
           </div>
