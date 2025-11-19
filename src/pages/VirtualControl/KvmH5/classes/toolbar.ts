@@ -561,12 +561,21 @@ export class ToolBar {
     let imgPanel = document.getElementById('active_imgs_panel') as HTMLElement;
     const hostName = document.getElementById('host_name') as HTMLElement;
     hostName.innerText = `${traduction('HOME_KVM_HOST').replace('num', String(hostId))}`;
+    const innerDiv = imgPanel.querySelector('.active-img') as HTMLElement;
+    const imgHostDiv = imgPanel.querySelector('.active-img-host') as HTMLElement;
+    const imgHostBtn = document.getElementById('img_host_btn') as HTMLElement;
+    const innerHostText = imgHostBtn.querySelector('.img-host-btn-text') as HTMLElement;
     if (status === 'active') {
       imgPanel.style.display = 'none';
+      innerDiv.id = 'active_img_div';
+      imgHostDiv.id = 'active_img_host_name';
+      innerHostText.id = 'active_img_host_btn_text';
     } else {
       imgPanel.style.display = 'flex';
+      innerDiv.id = 'idle_img_div';
+      imgHostDiv.id = 'idle_img_host_name';
+      innerHostText.id = 'idle_img_host_btn_text';
       // 绑定激活图像事件
-      const imgHostBtn = document.getElementById('img_host_btn') as HTMLElement;
       imgHostBtn.onclick = () => {
         self._confirmImgWindow(hostId);
       };
