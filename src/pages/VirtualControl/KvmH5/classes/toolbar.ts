@@ -508,7 +508,7 @@ export class ToolBar {
       const data = packed.packStartRecord();
       this._client._communication._Send(data);
     } else if (this._record === 1 && this._recorder !== null) {
-      this._recorder.stopRecord();
+      this._recorder.stopRecord(this._client._communication._host);
       this._recorder = null;
       this._record = 0;
       this._client.scope.isRecording = false;

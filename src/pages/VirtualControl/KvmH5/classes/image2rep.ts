@@ -32,7 +32,7 @@ export class Image2rep {
     this._seqIndex = this._seqIndexData();
   }
 
-  _SaveRecord() {
+  _SaveRecord(systemId?: number) {
     if (this._seqIndex != null && this._fileBody != null) {
       this._fileBody = new Blob([this._seqIndex, this._fileBody]);
       this._fileTotalBody = new Blob([this._fileTotalBody, this._fileBody]);
@@ -45,7 +45,7 @@ export class Image2rep {
     link.innerHTML = 'downloadVideo';
     const date = new Date();
     link.download =
-      `record-${date.getFullYear()}-${(date.getMonth() + 1)}-${date.getDate()}-${date.getHours()}:${date.getMinutes()}:${date.getSeconds()}.rep`;
+      `system${systemId}-record-${date.getFullYear()}-${(date.getMonth() + 1)}-${date.getDate()}-${date.getHours()}:${date.getMinutes()}:${date.getSeconds()}.rep`;
     const myURL = window.URL || window.webkitURL;
     link.href = myURL.createObjectURL(file);
     link.style.visibility = 'hidden';
@@ -59,9 +59,9 @@ export class Image2rep {
     this._recordState = 1;
   }
 
-  stopRecord() {
+  stopRecord(systemId: number) {
     this._recordState = 0;
-    this._SaveRecord();
+    this._SaveRecord(systemId);
   }
 
   writeFrame(width: number, height: number, dqt: number, isIFrame: number, sourceData: any) {
