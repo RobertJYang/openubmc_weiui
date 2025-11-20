@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, toRefs } from 'vue';
-import { imgSort, screenArray } from '../util/video.util';
+import { imgSort } from '../util/video.util';
 import { IconHelpCircle, IconAlertCircle } from '@computing/opendesign-icons';
 import { setOnOffVal } from '@/services/video-service';
 import useStore from '@/stores';
@@ -23,11 +23,21 @@ const props = defineProps({
       return {};
     },
   },
+  systemIds: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  tabScreenShot: {
+    type: Array as any,
+    required: true,
+    default: () => [],
+  },
 });
 const { enabled, data } = toRefs(props);
 let originEnabled = enabled.value;
 const screenEnabled = ref(enabled.value);
-const screenGroup = ref(screenArray);
+const activeName = ref('host1');
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
@@ -40,21 +50,23 @@ const dialogRef = ref();
 
 initData(data.value);
 function initData(iData: any) {
-  if (iData && JSON.stringify(iData) !== '{}') {
-    const count = 3;
-    const arrNew = [];
-    for (let i = 0; i < count; i++) {
-      arrNew.push(iData[`Time${i}`]);
-    }
-    const videoImgSort = imgSort(Array.from(arrNew));
-    for (let i = 0; i < videoImgSort.length; i++) {
-      if (videoImgSort[i].value !== '' && videoImgSort[i].value !== null) {
-        screenGroup.value[i].img = `/tmp/web/img${videoImgSort[i].key}.jpeg`;
-        screenGroup.value[i].date = videoImgSort[i].value;
-        screenGroup.value[i].status = true;
+  props.tabScreenShot.forEach((ele: any) => {
+    if (ele.data && JSON.stringify(ele.data) !== '{}') {
+      const count = 3;
+      const arrNew = [];
+      for (let i = 0; i < count; i++) {
+        arrNew.push(ele.data[`Time${i}`]);
+      }
+      const videoImgSort = imgSort(Array.from(arrNew));
+      for (let i = 0; i < videoImgSort.length; i++) {
+        if (videoImgSort[i].value !== '' && videoImgSort[i].value !== null) {
+          ele.screenGroup[i].img = `/tmp/web/img${videoImgSort[i].key}.jpeg`;
+          ele.screenGroup[i].date = videoImgSort[i].value;
+          ele.screenGroup[i].status = true;
+        }
       }
     }
-  }
+  });
 }
 
 function changeSwitch() {
@@ -119,8 +131,44 @@ function dialogClose(reason: boolean) {
           @change="changeSwitch"
         ></el-switch>
       </div>
-      <div>
-        <div v-for="(item, index) in screenGroup" :key="item.id" class="capture-info">
+      <el-tabs v-if="systemIds.length === 2" v-model="activeName" class="video-tabs">
+        <el-tab-pane
+          v-for="(tab, idx) in tabScreenShot"
+          :key="tab.name"
+          :label="$t(tab.label)"
+          :name="tab.name"
+        >
+          <div>
+            <div v-for="(item, index) in tab.screenGroup" :key="item.id" class="capture-info">
+              <div :id="`captureInfoImgId-${index}-${idx}`" class="capture-info-img">
+                <el-image
+                  v-if="item.status"
+                  :id="`img-${index}-${idx}`"
+                  class="small-img"
+                  :src="item.img"
+                  :preview-src-list="[item.img]"
+                  :hide-on-click-modal="true"
+                  fit="cover"
+                >
+                  <template #error>
+                    <div class="image-slot">
+                      <div class="center">
+                        <el-icon :size="16"><IconAlertCircle /></el-icon>
+                        <p>{{ traduction('LOAD_FAILED') }}</p>
+                      </div>
+                    </div>
+                  </template>
+                </el-image>
+              </div>
+              <span :id="`captureDate-${index}-${idx}`" class="capture-info-date">
+                {{ item.status ? item.date : '--' }}
+              </span>
+            </div>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
+      <div v-else>
+        <div v-for="(item, index) in tabScreenShot[0].screenGroup" :key="item.id" class="capture-info">
           <div :id="'captureInfoImgId' + index" class="capture-info-img">
             <el-image
               v-if="item.status"
@@ -181,6 +229,9 @@ function dialogClose(reason: boolean) {
     &:hover {
       color: var(--o-color-primary-secondary);
     }
+  }
+  .video-tabs {
+    margin-top: 24px;
   }
   .capture-info {
     background: var(--o-bg-color-light);

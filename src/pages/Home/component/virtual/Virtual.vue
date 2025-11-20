@@ -121,7 +121,9 @@ function virtualClick(id: string, host?: number) {
         if (host === 1 || host === 2) {
           openKVM('Exclusive', host);
         }
-      } else if (!isPrivateDisabledTwo()) {
+      }
+    } else if (id === VirtualBtnId.h5Only2) {
+      if (!isPrivateDisabledTwo()) {
         if (host === 1 || host === 2) {
           openKVM('Exclusive', host);
         }
@@ -140,7 +142,9 @@ function virtualClick(id: string, host?: number) {
         if (host === 1 || host === 2) {
           openKVM('Shared', host);
         }
-      } else if (!isSharedDisabledTwo()) {
+      }
+    } else if (id === VirtualBtnId.h5Share2) {
+      if (!isSharedDisabledTwo()) {
         if (host === 1 || host === 2) {
           openKVM('Shared', host);
         }
@@ -259,68 +263,48 @@ function searchKvmActiveStatus(): void {
     activatedSystemId.value = kvmData.ActivatedSystemId;
     const vncData = resArr[1] as any;
     const visibleJavaKvm = kvmData.VisibleJavaKvm;
-    const activeStatus = kvmData?.ActivatedSessionsType || vncData?.ActivatedSessionsType || [];
-    let allDisabled = false;
-    if (kvmData.GraphicalConsole.length === 1) {
-      allDisabled =
-        kvmData?.MaximumNumberOfSessions === kvmData?.NumberOfActiveSessions ||
-        !kvmData.GraphicalConsole[0].Enabled ||
-        (vncData && vncData?.MaximumNumberOfSessions === vncData?.NumberOfActiveSessions);
-    } else {
-      allDisabled =
-        kvmData?.MaximumNumberOfSessions === kvmData?.NumberOfActiveSessions ||
-        !kvmData.GraphicalConsole[0].Enabled ||
-        !kvmData.GraphicalConsole[1]?.Enabled ||
-        (vncData && vncData?.MaximumNumberOfSessions === vncData?.NumberOfActiveSessions);
-    }
-    if (allDisabled || activeStatus.indexOf('Private') > -1) {
+    const activeStatus1 = kvmData?.GraphicalConsole[0]?.ActivatedSessionsType || vncData?.ActivatedSessionsType || [];
+    const allDisabled1 = kvmData?.GraphicalConsole[0]?.MaximumNumberOfSessions === kvmData?.GraphicalConsole[0]?.NumberOfActiveSessions ||
+      !kvmData?.GraphicalConsole[0]?.Enabled ||
+      (vncData && vncData?.VNCSettings[0]?.MaximumNumberOfSessions === vncData?.VNCSettings[0]?.NumberOfActiveSessions);
+    const activeStatus2 = kvmData?.GraphicalConsole[1]?.ActivatedSessionsType || vncData?.ActivatedSessionsType || [];
+    const allDisabled2 = 
+      kvmData?.GraphicalConsole[1]?.MaximumNumberOfSessions === kvmData?.GraphicalConsole[1]?.NumberOfActiveSessions ||
+      !kvmData?.GraphicalConsole[1]?.Enabled ||
+      (vncData && vncData?.VNCSettings[1]?.MaximumNumberOfSessions === vncData?.VNCSettings[1]?.NumberOfActiveSessions);
+    // 主机1置灰逻辑
+    if (allDisabled1 || activeStatus1.indexOf('Private') > -1) {
       // 置灰所有
-      // kvm不使能
-      if (allDisabled) {
-        if (kvmData.GraphicalConsole.length === 1) {
-          if (!kvmData.GraphicalConsole[0].Enabled) {
-            virtualOptions.html5[0].disabled = true;
-            virtualOptions.html5[1].disabled = true;
-          }
-        } else {
-          if (!kvmData.GraphicalConsole[0].Enabled) {
-            virtualOptions.html5[0].disabled = true;
-            virtualOptions.html5[1].disabled = true;
-          }
-          if (!kvmData.GraphicalConsole[1]?.Enabled) {
-            virtualOptions.html5Two[0].disabled = true;
-            virtualOptions.html5Two[1].disabled = true;
-          }
-        }
-      } else {
-        // 独占
-        if (kvmData.GraphicalConsole.length === 1) {
-          virtualOptions.html5[0].disabled = true;
-          virtualOptions.html5[1].disabled = true;
-        } else {
-          virtualOptions.html5[0].disabled = true;
-          virtualOptions.html5[1].disabled = true;
-          virtualOptions.html5Two[0].disabled = true;
-          virtualOptions.html5Two[1].disabled = true;
-        }
-      }
+      virtualOptions.html5[0].disabled = true;
+      virtualOptions.html5[1].disabled = true;
       virtualOptions.java[0].disabled = true;
       virtualOptions.java[1].disabled = true;
-    } else if (activeStatus.indexOf('Shared') > -1) {
+    } else if (activeStatus1.indexOf('Shared') > -1) {
       // 置灰两个独占
       virtualOptions.html5[0].disabled = true;
       virtualOptions.html5[1].disabled = false;
-      virtualOptions.html5Two[0].disabled = true;
-      virtualOptions.html5Two[1].disabled = false;
       virtualOptions.java[0].disabled = true;
       virtualOptions.java[1].disabled = false;
     } else {
       virtualOptions.html5[0].disabled = false;
       virtualOptions.html5[1].disabled = false;
-      virtualOptions.html5Two[0].disabled = false;
-      virtualOptions.html5Two[1].disabled = false;
       virtualOptions.java[0].disabled = false;
       virtualOptions.java[1].disabled = false;
+    }
+    // 主机2置灰逻辑
+    if (kvmData.GraphicalConsole.length === 2) {
+      if (allDisabled2 || activeStatus2.indexOf('Private') > -1) {
+        // 置灰所有
+        virtualOptions.html5Two[0].disabled = true;
+        virtualOptions.html5Two[1].disabled = true;
+      } else if (activeStatus2.indexOf('Shared') > -1) {
+        // 置灰两个独占
+        virtualOptions.html5Two[0].disabled = true;
+        virtualOptions.html5Two[1].disabled = false;
+      } else {
+        virtualOptions.html5Two[0].disabled = false;
+        virtualOptions.html5Two[1].disabled = false;
+      }
     }
     virtualOptions.java[0].show = visibleJavaKvm;
     virtualOptions.java[1].show = visibleJavaKvm;
@@ -365,7 +349,13 @@ function searchKvmActiveStatus(): void {
           <div id="html5Console" class="html virtual-item">
             <div class="console-img html5-img" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? '' : 'margin'"></div>
             <el-divider class="console-divider" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? 'mv-20' : 'mr-24'" direction="vertical"></el-divider>
-            <p v-if="SystemIds.length === 2" class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            <el-tooltip
+              v-if="SystemIds.length === 2"
+              :content="$t('HOME_HOST_0')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-tooltip
                 v-if="SystemIds.length !== 2 || (SystemIds.length !== 2 && virtualOptions.java[0].show)"
@@ -406,7 +396,12 @@ function searchKvmActiveStatus(): void {
           <div id="html5Console2" class="html virtual-item">
             <div class="console-img html5-img" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? '' : 'margin'"></div>
             <el-divider class="console-divider" :class="SystemIds.length === 2 && virtualOptions.java[0].show ? 'mv-20' : 'mr-24'" direction="vertical"></el-divider>
-            <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            <el-tooltip
+              :content="$t('HOME_HOST_1')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-select
                 v-addId.select="'html5Select'"
@@ -516,7 +511,13 @@ function searchKvmActiveStatus(): void {
           <div id="html5ConsoleStandardSm" class="html virtual-item">
             <div class="console-img home-style-icon-HTML standard-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
-            <p v-if="SystemIds.length === 2" class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            <el-tooltip
+              v-if="SystemIds.length === 2"
+              :content="$t('HOME_HOST_0')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-tooltip
                 v-if="SystemIds.length !== 2 || (SystemIds.length !== 2 && virtualOptions.java[0].show)"
@@ -557,7 +558,12 @@ function searchKvmActiveStatus(): void {
           <div id="html5Console2" class="html virtual-item">
             <div class="console-img home-style-icon-HTML standard-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
-            <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            <el-tooltip
+              :content="$t('HOME_HOST_1')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-select
                 v-addId.select="'html5Select'"
@@ -669,7 +675,13 @@ function searchKvmActiveStatus(): void {
             <div id="html5Console" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
-              <p v-if="SystemIds.length === 2" class="console-host">{{ $t('HOME_HOST_0') }}</p>
+              <el-tooltip
+                v-if="SystemIds.length === 2"
+                :content="$t('HOME_HOST_0')"
+                placement="top"
+                trigger-keys>
+                <p class="console-host">{{ $t('HOME_HOST_0') }}</p>
+              </el-tooltip>
               <div class="console-select">
                 <el-tooltip
                   v-if="SystemIds.length !== 2 || (SystemIds.length !== 2 && virtualOptions.java[0].show)"
@@ -710,7 +722,12 @@ function searchKvmActiveStatus(): void {
             <div id="html5Console2" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
-              <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+              <el-tooltip
+                :content="$t('HOME_HOST_1')"
+                placement="top"
+                trigger-keys>
+                <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+              </el-tooltip>
               <div class="console-select">
                 <el-select
                   v-addId.select="'html5Select'"
@@ -820,7 +837,13 @@ function searchKvmActiveStatus(): void {
             <div id="html5Console" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
-              <p v-if="SystemIds.length === 2" class="console-host">{{ $t('HOME_HOST_0') }}</p>
+              <el-tooltip
+                v-if="SystemIds.length === 2"
+                :content="$t('HOME_HOST_0')"
+                placement="top"
+                trigger-keys>
+                <p class="console-host">{{ $t('HOME_HOST_0') }}</p>
+              </el-tooltip>
               <div class="console-select">
                 <el-tooltip
                   v-if="SystemIds.length !== 2 || (SystemIds.length !== 2 && virtualOptions.java[0].show)"
@@ -861,7 +884,12 @@ function searchKvmActiveStatus(): void {
             <div id="html5Console2" class="html virtual-item">
               <div class="console-img home-style-icon-HTML ibma-icon-style"></div>
               <el-divider class="console-divider" direction="vertical"></el-divider>
-              <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+              <el-tooltip
+                :content="$t('HOME_HOST_1')"
+                placement="top"
+                trigger-keys>
+                <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+              </el-tooltip>
               <div class="console-select">
                 <el-select
                   v-addId.select="'html5Select'"
@@ -972,7 +1000,13 @@ function searchKvmActiveStatus(): void {
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML simple-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
-            <p v-if="SystemIds.length === 2" class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            <el-tooltip
+              v-if="SystemIds.length === 2"
+              :content="$t('HOME_HOST_0')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-tooltip
                 v-if="SystemIds.length !== 2 || (SystemIds.length !== 2 && virtualOptions.java[0].show)"
@@ -1013,7 +1047,12 @@ function searchKvmActiveStatus(): void {
           <div id="html5Console2" class="html virtual-item">
             <div class="console-img home-style-icon-HTML simple-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
-            <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            <el-tooltip
+              :content="$t('HOME_HOST_1')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-select
                 v-addId.select="'html5Select'"
@@ -1123,7 +1162,13 @@ function searchKvmActiveStatus(): void {
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
-            <p v-if="SystemIds.length === 2" class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            <el-tooltip
+              v-if="SystemIds.length === 2"
+              :content="$t('HOME_HOST_0')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-tooltip
                 v-if="SystemIds.length !== 2 || (SystemIds.length !== 2 && virtualOptions.java[0].show)"
@@ -1164,7 +1209,12 @@ function searchKvmActiveStatus(): void {
           <div id="html5Console2" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
-            <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            <el-tooltip
+              :content="$t('HOME_HOST_1')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-select
                 v-addId.select="'html5Select'"
@@ -1254,7 +1304,13 @@ function searchKvmActiveStatus(): void {
           <div id="html5Console" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
-            <p v-if="SystemIds.length === 2" class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            <el-tooltip
+              v-if="SystemIds.length === 2"
+              :content="$t('HOME_HOST_0')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_0') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-tooltip
                 v-if="SystemIds.length !== 2 || (SystemIds.length !== 2 && virtualOptions.java[0].show)"
@@ -1295,7 +1351,12 @@ function searchKvmActiveStatus(): void {
           <div id="html5Console2" class="html virtual-item">
             <div class="console-img home-style-icon-HTML beautiful-icon-style"></div>
             <el-divider class="console-divider" direction="vertical"></el-divider>
-            <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            <el-tooltip
+              :content="$t('HOME_HOST_1')"
+              placement="top"
+              trigger-keys>
+              <p class="console-host">{{ $t('HOME_HOST_1') }}</p>
+            </el-tooltip>
             <div class="console-select">
               <el-select
                 v-addId.select="'html5Select'"

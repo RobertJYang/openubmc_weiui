@@ -28,14 +28,16 @@ export class Communication {
   public _indexpos = [] as Array<any>;
   public _heartBeatTask = null as any;
   public _securityWarning = 1;
+  public _host;
 
   // 构建websocket对象
-  constructor(client: any, ip: string, port: number, videoType: number, key: string) {
+  constructor(client: any, ip: string, port: number, videoType: number, key: string, host: number) {
     this._client = client;
     this._ip = ip;
     this._port = port;
     this._videoType = videoType;
     this._key = key;
+    this._host = host;
     this._CreatConnection();
   }
   
@@ -230,7 +232,7 @@ export class Communication {
         break;
       // 收到连接成功命令，发送连接到录像的命令
       case 0x04:
-        self._Send(packed.packStartPlay(this._videoType));
+        self._Send(packed.packStartPlay(this._videoType, 1, this._host));
         break;
       default:
     }

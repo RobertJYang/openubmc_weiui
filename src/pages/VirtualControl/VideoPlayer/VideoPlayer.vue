@@ -80,12 +80,21 @@ onMounted(() => {
       break;
   }
   if (localStorage.getItem('videoInfo')) {
+    const hash = window.location.hash;
+    const questionMarkIndex = hash.indexOf('?');
+    let systemIds = '';
+    if (questionMarkIndex !== -1) {
+      const queryString = hash.substring(questionMarkIndex + 1);
+      const param = new URLSearchParams(queryString);
+      systemIds = Object.fromEntries(param);
+    }
     const videoInfo = JSON.parse(localStorage.getItem('videoInfo') as string);
     scope.videoParams = {
       ip: videoInfo.VideoIP,
       port: videoInfo.VideoPort,
       videoType: videoInfo.Type,
       videoKey: videoInfo.Token,
+      host: systemIds.systemIds !== undefined ? Number(systemIds.systemIds) : 1,
     };
     const title = videoInfo.Title.split(',');
     scope['name'] = title[0];

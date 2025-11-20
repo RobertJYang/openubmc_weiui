@@ -98,7 +98,8 @@ let oldDatas: IVncData = {};
 // 编辑中的数据-显示数据
 let editData: IVncData = reactive({
   Enabled: false,
-  DisableKeyboardDuringBiosStartup: false,
+  DisableKeyboardDuringBiosStartup1: false,
+  DisableKeyboardDuringBiosStartup2: false,
   Port: '',
   SessionTimeoutMinutes: '',
   KeyboardLayout: '',
@@ -108,12 +109,19 @@ let editData: IVncData = reactive({
   LoginRuleInfo: [],
   LoginRule: [],
   SSLEncryptionEnabled: false,
-  MaximumNumberOfSessions: '',
-  NumberOfActiveSessions: 0,
+  MaximumNumberOfSessions1: '',
+  MaximumNumberOfSessions2: '',
+  NumberOfActiveSessions1: 0,
+  NumberOfActiveSessions2: 0,
   ActivatedSessionsType: '',
   PasswordComplexityCheckEnabled: false,
 });
 
+// 用于后端数据赋值，不会首次触发setSaveBtnState
+let DisableKeyData = ref({
+  DisableKeyboardDuringBiosStartup1: false,
+  DisableKeyboardDuringBiosStartup2: false,
+});
 // 表单校验结果
 let validateResult = {};
 
@@ -277,13 +285,39 @@ function setSaveBtnState() {
 
 // 获取请求参数
 function getParams() {
-  const params: any = {};
+  const params: any = {
+    VNCSettings: [
+      {
+        SystemId: 1,
+        DisableKeyboardDuringBiosStartup: null,
+      },
+      {
+        SystemId: 2,
+        DisableKeyboardDuringBiosStartup: null,
+      },
+    ],
+  };
   if (editData.Enabled !== oldDatas.Enabled) {
     params.Enabled = editData.Enabled;
   }
 
-  if (editData.DisableKeyboardDuringBiosStartup !== oldDatas.DisableKeyboardDuringBiosStartup) {
-    params.DisableKeyboardDuringBiosStartup = editData.DisableKeyboardDuringBiosStartup;
+  let flag1 = false;
+  let flag2 = false;
+  if (editData.DisableKeyboardDuringBiosStartup1 !== oldDatas?.VNCSettings?.[0]?.DisableKeyboardDuringBiosStartup) {
+    params.VNCSettings[0].DisableKeyboardDuringBiosStartup = editData.DisableKeyboardDuringBiosStartup1;
+    flag1 = true;
+  }
+  if (editData.DisableKeyboardDuringBiosStartup2 !== oldDatas?.VNCSettings?.[1]?.DisableKeyboardDuringBiosStartup) {
+    params.VNCSettings[1].DisableKeyboardDuringBiosStartup = editData.DisableKeyboardDuringBiosStartup2;
+    flag2 = true;
+  }
+  if (!flag1 && !flag2) {
+    delete params.VNCSettings;
+  } else if (flag1 && !flag2) {
+    params.VNCSettings.pop();
+  } else if (!flag1 && flag2) {
+    params.VNCSettings.shift();
+  } else {
   }
 
   if (editData.Port !== oldDatas.Port) {
@@ -383,10 +417,17 @@ function interPassworSave(res: { reason: boolean; password: string }) {
 }
 
 // 点击活跃用户数量
-function toOnlineUser() {
-  const num = editData.NumberOfActiveSessions;
-  if (num && num > 0 && isConfigureUser) {
-    router.push('/navigate/user/online-users');
+function toOnlineUser(type: string) {
+  if (type === 'host1') {
+    const num1 = editData.NumberOfActiveSessions1;
+    if (num1 && num1 > 0 && isConfigureUser) {
+      router.push('/navigate/user/online-users');
+    }
+  } else {
+    const num2 = editData.NumberOfActiveSessions2;
+    if (num2 && num2 > 0 && isConfigureUser) {
+      router.push('/navigate/user/online-users');
+    }
   }
 }
 
@@ -399,11 +440,29 @@ function initShowData(data: any) {
   data.sureVNCPassword = '';
   // 设置密码检查规则
   rules.VNCPassword = initRules(data.PasswordComplexityCheckEnabled);
-  const activeNum = data.NumberOfActiveSessions;
-  if (activeNum || activeNum === 0) {
-    data.NumberOfActiveSessions = Number(activeNum);
+  if (data?.VNCSettings?.[0]?.DisableKeyboardDuringBiosStartup === null) {
+    data.VNCSettings[0].DisableKeyboardDuringBiosStartup = false;
+  }
+  if (data?.VNCSettings?.[1]?.DisableKeyboardDuringBiosStartup === null) {
+    data.VNCSettings[1].DisableKeyboardDuringBiosStartup = false;
+  }
+  DisableKeyData.value.DisableKeyboardDuringBiosStartup1 = data?.VNCSettings?.[0]?.DisableKeyboardDuringBiosStartup;
+  DisableKeyData.value.DisableKeyboardDuringBiosStartup2 = data?.VNCSettings?.[1]?.DisableKeyboardDuringBiosStartup;
+  editData.DisableKeyboardDuringBiosStartup1 = DisableKeyData.value.DisableKeyboardDuringBiosStartup1;
+  editData.DisableKeyboardDuringBiosStartup2 = DisableKeyData.value.DisableKeyboardDuringBiosStartup2;
+  data.MaximumNumberOfSessions1 = data?.VNCSettings?.[0]?.MaximumNumberOfSessions;
+  data.MaximumNumberOfSessions2 = data?.VNCSettings?.[1]?.MaximumNumberOfSessions;
+  const activeNum1 = data?.VNCSettings?.[0]?.NumberOfActiveSessions;
+  if (activeNum1 || activeNum1 === 0) {
+    data.NumberOfActiveSessions1 = Number(activeNum1);
   } else {
-    data.NumberOfActiveSessions = 0;
+    data.NumberOfActiveSessions1 = 0;
+  }
+  const activeNum2 = data?.VNCSettings?.[1]?.NumberOfActiveSessions;
+  if (activeNum2 || activeNum2 === 0) {
+    data.NumberOfActiveSessions2 = Number(activeNum2);
+  } else {
+    data.NumberOfActiveSessions2 = 0;
   }
 
   if (data.PasswordValidityDays === null) {
@@ -477,6 +536,74 @@ nextTick(()=>{
           :validate-on-rule-change="false"
           @validate="validate"
         >
+          <div v-if="systemIds.length === 2">
+            <p class="host-subtitle">{{ $t('HOST_SETTINGS') }}</p>
+            <div class="inline-section">
+              <div class="setup-content host1">
+                <p class="host-name">{{ $t('HOME_HOST_0') }}</p>
+                <el-form-item
+                  :label="$t('SERVICE_VNC_DISABLE_LABEL')"
+                  class="item have-right-text-item special-item"
+                >
+                  <el-switch
+                    id="vncHotEnable"
+                    v-model="editData.DisableKeyboardDuringBiosStartup1"
+                    :disabled="disabledState.others"
+                    @change="setSaveBtnState"
+                  />
+                </el-form-item>
+                <el-form-item :label="$t('SERVICE_VNC_MAX_SESSION')" class="item special-item">
+                  <div id="vncSession" class="value">
+                    {{ editData.MaximumNumberOfSessions1 }}
+                  </div>
+                </el-form-item>
+                <el-form-item :label="$t('SERVICE_ACTIVE_SESSIONS')" class="item special-item">
+                  <div
+                    id="vncActive"
+                    :class="[
+                      'value',
+                      editData.NumberOfActiveSessions1 ? 'active-conversation' : '',
+                    ]"
+                    @click="toOnlineUser('host1')"
+                  >
+                    {{ editData.NumberOfActiveSessions1 }}
+                  </div>
+                </el-form-item>
+              </div>
+              <div class="setup-content">
+                <p class="host-name">{{ $t('HOME_HOST_1') }}</p>
+                <el-form-item
+                  :label="$t('SERVICE_VNC_DISABLE_LABEL')"
+                  class="item have-right-text-item special-item"
+                >
+                  <el-switch
+                    id="vncHotEnable"
+                    v-model="editData.DisableKeyboardDuringBiosStartup2"
+                    :disabled="disabledState.others"
+                    @change="setSaveBtnState"
+                  />
+                </el-form-item>
+                <el-form-item :label="$t('SERVICE_VNC_MAX_SESSION')" class="item special-item">
+                  <div id="vncSession" class="value">
+                    {{ editData.MaximumNumberOfSessions2 }}
+                  </div>
+                </el-form-item>
+                <el-form-item :label="$t('SERVICE_ACTIVE_SESSIONS')" class="item special-item">
+                  <div
+                    id="vncActive"
+                    :class="[
+                      'value',
+                      editData.NumberOfActiveSessions2 ? 'active-conversation' : '',
+                    ]"
+                    @click="toOnlineUser('host2')"
+                  >
+                    {{ editData.NumberOfActiveSessions2 }}
+                  </div>
+                </el-form-item>
+              </div>
+            </div>
+          </div>
+          <p v-if="systemIds.length === 2" class="host-subtitle">{{ $t('VNC_SETTINGS') }}</p>
           <!-- VNC使能 -->
           <el-form-item
             :label="$t('SERVICE_VNC_ABLE_LABEL')"
@@ -495,12 +622,13 @@ nextTick(()=>{
 
           <!-- VNC热能使能 -->
           <el-form-item
+            v-if="systemIds.length !== 2"
             :label="$t('SERVICE_VNC_DISABLE_LABEL')"
             class="item have-right-text-item special-item"
           >
             <el-switch
               id="vncHotEnable"
-              v-model="editData.DisableKeyboardDuringBiosStartup"
+              v-model="editData.DisableKeyboardDuringBiosStartup1"
               :disabled="disabledState.others"
               @change="setSaveBtnState"
             />
@@ -711,18 +839,18 @@ nextTick(()=>{
           </el-form-item>
 
           <!--  最大会话 -->
-          <el-form-item :label="$t('SERVICE_VNC_MAX_SESSION')" class="item special-item">
-            <div id="vncSession" class="value">{{ editData.MaximumNumberOfSessions }}</div>
+          <el-form-item v-if="systemIds.length !== 2" :label="$t('SERVICE_VNC_MAX_SESSION')" class="item special-item">
+            <div id="vncSession" class="value">{{ editData.MaximumNumberOfSessions1 }}</div>
           </el-form-item>
 
           <!--  活跃会话 -->
-          <el-form-item :label="$t('SERVICE_ACTIVE_SESSIONS')" class="item special-item">
+          <el-form-item v-if="systemIds.length !== 2" :label="$t('SERVICE_ACTIVE_SESSIONS')" class="item special-item">
             <div
               id="vncActive"
-              :class="['value', editData.NumberOfActiveSessions ? 'active-conversation' : '']"
-              @click="toOnlineUser"
+              :class="['value', editData.NumberOfActiveSessions1 ? 'active-conversation' : '']"
+              @click="toOnlineUser('host1')"
             >
-              {{ editData.NumberOfActiveSessions }}
+              {{ editData.NumberOfActiveSessions1 }}
             </div>
           </el-form-item>
 
@@ -782,6 +910,36 @@ nextTick(()=>{
     .content-details {
       display: flex;
       flex-direction: column;
+      .host-subtitle {
+        font-size: 16px;
+        color: #000000;
+        font-weight: 500;
+        line-height: 24px;
+        margin-bottom: 16px;
+      }
+      .inline-section {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        margin: 16px 0 24px 0;
+        .setup-content {
+          flex: 1;
+          width: 50%;
+          padding: 16px;
+          border-radius: 4px;
+          background: #f4f6fa;
+          &.host1 {
+            margin-right: 16px;
+          }
+          .host-name {
+            font-size: 14px;
+            color: #000000;
+            font-weight: 500;
+            line-height: 22px;
+            margin-bottom: 16px;
+          }
+        }
+      }
 
       .item {
         margin-bottom: 24px;
