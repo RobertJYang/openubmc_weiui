@@ -246,7 +246,7 @@ export function transformRole(value: string): string {
     case 'Custom Role 8':
     case 'CustomRole8':
       result = traduction('COMMON_ROLE_CUSTOMROLE8');
-    break;
+      break;
     case 'Custom Role 9':
     case 'CustomRole9':
       result = traduction('COMMON_ROLE_CUSTOMROLE9');
@@ -835,4 +835,9 @@ export function deepEqual(obj1: string | object, obj2: string | object ): boolea
   }
 
   return true;
+}
+
+export function getDataType(obj: any): string {
+  const match = Object.prototype.toString.call(obj).match(/^\[object (?<type>.*)\]$/);
+  return match?.groups?.type ?? 'Unknown';
 }
