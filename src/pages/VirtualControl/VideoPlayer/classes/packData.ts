@@ -45,12 +45,12 @@ export const packed = {
     return packed.packageData(VideoOpCode.DISCONNECT);
   },
   // 开始播放
-  packStartPlay(videoType: number, playMode: number = 1) {
+  packStartPlay(videoType: number, playMode: number = 1, blade: number = 0x00) {
     // playMode为1代表只播放,现只支持此一种模式
     const data = new Uint8Array(2);
     data[0] = videoType & 0xff;
     data[1] = playMode & 0xff;
-    return packed.packageData(VideoOpCode.PLAY_START, [...data]);
+    return packed.packageData(VideoOpCode.PLAY_START, [...data], blade);
   },
   // 暂停
   packPausePlay() {

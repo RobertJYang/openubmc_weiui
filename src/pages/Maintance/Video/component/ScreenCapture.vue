@@ -21,13 +21,25 @@ const props = defineProps({
       return {};
     },
   },
+  systemIds: {
+    type: String,
+    required: true,
+    default: '',
+  },
+  tabScreenShot: {
+    type: Array as any,
+    required: true,
+    default: () => [],
+  },
 });
-const { data } = toRefs(props);
+const { data, tabScreenShot } = toRefs(props);
 const screenShotTime = ref('');
 const picDisable = ref(false);
-const src = ref('');
 const dialogRef = ref();
-const imageUrl = '/tmp/web/manualscreen.jpeg';
+const imageUrl1 = '/tmp/web/manualscreen.jpeg';
+const imageUrl2 = '/tmp/web/system2_manualscreen.jpeg';
+const activeName = ref('host1');
+const tabScreenShotData: any = ref(tabScreenShot.value);
 let timeout = null as any;
 const dialogConfig = reactive({
   id: 'capScreen',
@@ -38,8 +50,12 @@ const dialogConfig = reactive({
 });
 initData();
 function initData() {
-  if (data.value['Time3'] !== '' && data.value['Time3'] !== null) {
-    getImg(imageUrl);
+  if (tabScreenShotData.value[0].data['Time3'] !== '' && tabScreenShotData.value[0].data['Time3'] !== null) {
+    getImg(imageUrl1);
+  } else {
+  }
+  if (tabScreenShotData.value[1].data['Time3'] !== '' && tabScreenShotData.value[1].data['Time3'] !== null) {
+    getImg(imageUrl2);
   } else {
   }
 }
@@ -51,9 +67,11 @@ function getImg(url: string) {
   xmlhttp.responseType = 'blob';
   xmlhttp.onload = () => {
     if (xmlhttp.status === 200) {
-      src.value = imageUrl;
+      tabScreenShotData.value[0].src = imageUrl1;
+      tabScreenShotData.value[1].src = imageUrl2;
       picDisable.value = false;
-      screenShotTime.value = data.value['Time3'];
+      tabScreenShotData.value[0].screenShotTime = tabScreenShot.value[0].data['Time3'];
+      tabScreenShotData.value[1].screenShotTime = tabScreenShot.value[1].data['Time3'];
     }
   };
   xmlhttp.send();
@@ -92,15 +110,24 @@ function taskFn(url: string) {
       const taskData = res.data;
       if (taskData !== undefined) {
         if (taskData.state === 'Completed') {
-          src.value = imageUrl + '?a=' + Date.now();
-          screenShotTime.value = taskData.ScreenshotCreateTime;
+          if (activeName.value === 'host1') {
+            tabScreenShotData.value[0].src = imageUrl1 + '?a=' + Date.now();
+            tabScreenShotData.value[0].screenShotTime = taskData.ScreenshotCreateTime;
+          } else {
+            tabScreenShotData.value[1].src = imageUrl2 + '?a=' + Date.now();
+            tabScreenShotData.value[1].screenShotTime = taskData.ScreenshotCreateTime;
+          }
           store.state.event.setEventState({
             type: 'alertMessage',
             value: { type: 'success', message: traduction('COMMON_SUCCESS') },
           });
           picDisable.value = false;
           videoScreenCapture().then(rsp => {
-            screenShotTime.value = rsp.ScreenshotCreateTime?.Time3 || '';
+            if (activeName.value === 'host1') {
+              tabScreenShotData.value[0].screenShotTime = rsp.ScreenshotCreateTime?.Time3 || '';
+            } else {
+              tabScreenShotData.value[1].screenShotTime = rsp.ScreenshotCreateTime?.Time3 || '';
+            }
           });
         } else {
           timeout = setTimeout(() => {
@@ -128,13 +155,20 @@ function deleteFN() {
 }
 
 function deleteCapt() {
-  deletescreenshot({}).then(
+  const param = {
+    SystemId: activeName.value === 'host1' ? 1 : 2,
+  };
+  deletescreenshot(param).then(
     res => {
       store.state.event.setEventState({
         type: 'alertMessage',
         value: { type: 'success', message: traduction('COMMON_SUCCESS') },
       });
-      src.value = '';
+      if (activeName.value === 'host1') {
+        tabScreenShotData.value[0].src = '';
+      } else {
+        tabScreenShotData.value[1].src = '';
+      }
     },
     error => {
       const code = error?.data?.error[0]?.code;
@@ -169,18 +203,52 @@ onUnmounted(() => {
         <el-icon class="camera"><img src="/src/assets/assets-bmc/default/camera.svg" /></el-icon>
         {{ $t('VIDEO_RECORDING_HAND_CUT') }}
       </el-button>
-
-      <div v-if="src !== ''" id="deleteCapId" class="del-button" @click="deleteFN()">
-        <el-icon id="picDelete" :size="16"><IconDelete></IconDelete></el-icon>
+      <div v-if="tabScreenShotData[0].src !== '' && systemIds.length !== 2" id="deleteCapId" class="del-button" @click="deleteFN()">
+        <el-icon id="picDelete" class="del-icon" :size="16"><IconDelete></IconDelete></el-icon>
       </div>
     </div>
-    <div class="captrue-img-area">
+    <el-tabs v-if="systemIds.length === 2" v-model="activeName" class="host-tabs">
+      <el-tab-pane
+        v-for="(tab, idx) in tabScreenShotData"
+        :key="tab.name"
+        :label="$t(tab.label)"
+        :name="tab.name"
+      >
+        <div class="captrue-img-area">
+          <div v-if="tab.src !== ''" :id="`deleteCapId-${idx}`" class="del-button" @click="deleteFN()">
+            <el-icon :id="`picDelete-${idx}`" class="del-icon" :size="16"><IconDelete></IconDelete></el-icon>
+          </div>
+          <el-image
+            v-if="tab.src !== ''"
+            :id="`captId-${idx}`"
+            class="small-img"
+            :src="tab.src"
+            :preview-src-list="[tab.src]"
+            hide-on-click-modal="true"
+            fit="cover"
+          >
+            <template #error>
+              <div class="image-slot">
+                <div class="center">
+                  <el-icon :size="24"><IconAlertCircle /></el-icon>
+                  <p>{{ traduction('LOAD_FAILED') }}</p>
+                </div>
+              </div>
+            </template>
+          </el-image>
+          <img v-else :id="`captId-${idx}`" class="no-pic" src="/src/assets/assets-bmc/default/screenshots.png" />
+
+          <span v-if="tab.src !== ''" :id="`capTime-${idx}`" class="time">{{ tab.screenShotTime }}</span>
+        </div>
+      </el-tab-pane>
+    </el-tabs>
+    <div v-else class="captrue-img-area">
       <el-image
-        v-if="src !== ''"
+        v-if="tabScreenShotData[0].src !== ''"
         id="captId"
         class="small-img"
-        :src="src"
-        :preview-src-list="[src]"
+        :src="tabScreenShotData[0].src"
+        :preview-src-list="[tabScreenShotData[0].src]"
         hide-on-click-modal="true"
         fit="cover"
       >
@@ -195,7 +263,7 @@ onUnmounted(() => {
       </el-image>
       <img v-else id="captId" class="no-pic" src="/src/assets/assets-bmc/default/screenshots.png" />
 
-      <span v-if="src !== ''" id="capTime" class="time">{{ screenShotTime }}</span>
+      <span v-if="tabScreenShotData[0].src !== ''" id="capTime" class="time">{{ tabScreenShotData[0].screenShotTime }}</span>
     </div>
     <Dialog ref="dialogRef" :config="dialogConfig" @close="dialogClose"></Dialog>
   </div>
@@ -218,6 +286,10 @@ onUnmounted(() => {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-top: 16px;
+  }
+  .host-tabs {
+    margin-top: 16px;
   }
 
   .captrue-img-area {
@@ -244,6 +316,9 @@ onUnmounted(() => {
   }
 
   .del-button {
+    position: absolute;
+    top: 24px;
+    right: 24px;
     width: 32px;
     height: 32px;
     border: 1px solid var(--o-border-color-lighter);
@@ -253,12 +328,12 @@ onUnmounted(() => {
     &:hover {
       border-color: var(--o-color-primary-secondary);
       cursor: pointer;
-      #picDelete {
+      .del-icon {
         color: var(--o-color-primary-secondary);
       }
     }
 
-    #picDelete {
+    .del-icon {
       margin-top: 8px;
       color: var(--o-text-color-tertiary);
     }

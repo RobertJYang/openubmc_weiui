@@ -35,7 +35,7 @@ class Client {
     this._showMessage = showMessage;
   }
 
-  public run(ip: string, port: number, videoType: number, key: string) {
+  public run(ip: string, port: number, videoType: number, key: string, host: number) {
     if (videoType > 0) {
       this._isRemote = 1;
     } else {
@@ -49,7 +49,7 @@ class Client {
     this._display = new Display(this);
     // 如果是在线播放才加载communication模块
     if (this._isRemote === 1) {
-      this._communication = new Communication(this, ip, port, videoType, key);
+      this._communication = new Communication(this, ip, port, videoType, key, host);
     }
     this._keyboard = new KeyBoard(this);
     this._toolbar = new ToolBar(this);
@@ -65,5 +65,6 @@ export function run(scope: any, showMessage: any) {
     scope.videoParams.port,
     scope.videoParams.videoType,
     scope.videoParams.videoKey,
+    scope.videoParams.host,
   );
 }

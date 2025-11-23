@@ -99,6 +99,27 @@ export const screenArray = [
   },
 ] as IScreenItem[];
 
+export const screenArray2 = [
+  {
+    status: false,
+    id: 'system2_img0',
+    date: '',
+    img: '',
+  },
+  {
+    status: false,
+    id: 'system2_img1',
+    date: '',
+    img: '',
+  },
+  {
+    status: false,
+    id: 'system2_img2',
+    date: '',
+    img: '',
+  },
+] as IScreenItem[];
+
 function getOption(playId: string) {
   const options = [
     {
@@ -112,16 +133,16 @@ function getOption(playId: string) {
 }
 
 // 下载文件步骤二 查询创建文件目录进度  Completed 为完成
-export function taskService(url: string, item: any) {
+export function taskService(url: string, item: any, activeName: string) {
   queryTask(url)
     .then((res: any) => {
       const taskData = res.data;
       if (taskData.prepare_progress === 100 && taskData.state === 'Completed') {
         // 下载
-        restDownloadFile(item);
+        restDownloadFile(item, activeName);
       } else if (taskData.prepare_progress <= 100) {
         setTimeout(() => {
-          taskService(url, item);
+          taskService(url, item, activeName);
         }, 3000);
       }
     })
@@ -130,13 +151,13 @@ export function taskService(url: string, item: any) {
     });
 }
 
-export function restDownloadFile(item: any) {
+export function restDownloadFile(item: any, activeName: string) {
   if (item.downloadId === 'cpuErrorId') {
-    item.fileName = 'video_caterror.rep';
+    item.fileName = activeName === 'host1' ? 'video_caterror.rep' : 'system2_video_caterror.rep';
   } else if (item.downloadId === 'downOffId') {
-    item.fileName = 'video_poweroff.rep';
+    item.fileName = activeName === 'host1' ? 'video_poweroff.rep' : 'system2_video_poweroff.rep';
   } else {
-    item.fileName = 'video_osreset.rep';
+    item.fileName = activeName === 'host1' ? 'video_osreset.rep' : 'system2_video_osreset.rep';
   }
   downloadData(item.fileName)
     .then((res: any) => {

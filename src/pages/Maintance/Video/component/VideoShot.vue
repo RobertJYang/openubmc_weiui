@@ -30,13 +30,30 @@ const props = defineProps({
     required: true,
     default: () => [],
   },
+  activatedSystemId: {
+    type: Number,
+    required: true,
+    default: 1,
+  },
+  tabPlayerGroup: {
+    type: Array as any,
+    required: true,
+    default: () => [],
+  },
+  systemIds: {
+    type: String,
+    required: true,
+    default: '',
+  },
 });
-const { enabled, group } = toRefs(props);
+const { enabled, group, activatedSystemId } = toRefs(props);
 let originEnabled = enabled.value;
 const shotEnabled = ref(enabled.value);
 const playerGroup = ref(group.value);
 let openInfo = reactive({}) as IVideoShotGroup;
 const dialogRef = ref();
+const activeSystemId = ref(activatedSystemId.value);
+const activeName = ref('host1');
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
@@ -45,6 +62,11 @@ const dialogConfig = reactive({
   content: traduction('VIDEO_DEL_VIDEO_USER'),
   title: traduction('ALARM_OK'),
 });
+function changeHost() {
+  dialogConfig.id = 'changeImg';
+  dialogConfig.content = traduction('COMMON_ASK_OK');
+  dialogRef.value.show();
+}
 function changeSwitch() {
   dialogConfig.id = 'videoEnableId';
   dialogConfig.content = traduction('COMMON_ASK_OK');
@@ -117,6 +139,7 @@ function downloadVideo(item: any) {
   const queryParams = {
     // 支持导出到本地或远端
     VideoType: '',
+    SystemId: activeName.value === 'host1' ? 1 : 2,
   };
 
   switch (item.downloadId) {
@@ -140,7 +163,7 @@ function downloadVideo(item: any) {
 function downloadFN(params: any, item: any) {
   downloadVideoFile(params).then(
     (res: any) => {
-      taskService(res.data.url, item);
+      taskService(res.data.url, item, activeName.value);
     },
     error => {
       const errorCode = error.data.error[0].code;
@@ -162,6 +185,38 @@ function dialogClose(reason: boolean) {
   if (reason) {
     if (dialogConfig.id === 'videoEnableId') {
       sendChangeSwitch();
+    } else if (dialogConfig.id === 'changeImg') {
+      let params: any = {};
+      if (activeSystemId.value === 1) {
+        params.ActivatedSystemId = 2;
+      } else {
+        params.ActivatedSystemId = 1;
+      }
+      setOnOffVal(params).then(
+        (res: any) => {
+          store.state.event.setEventState({
+            type: 'alertMessage',
+            value: { type: 'success', message: traduction('COMMON_SUCCESS') },
+          });
+          if (res.data && res.data !== '') {
+            activeSystemId.value = res.data.ActivatedSystemId;
+          }
+        },
+        error => {
+          const errorCode = error?.data?.error?.[0]?.code;
+          if (errorCode) {
+            store.state.commit('setEventState', {
+              type: 'alertMessage',
+              value: {
+                type: 'error',
+                message: traduction(errorCode + '.errorMessage') || traduction('COMMON_FAILED'),
+              },
+            });
+          } else {
+            showFailedMessage();
+          }
+        },
+      );
     } else {
       stopVideo({}).then(resStop => {
         playVideo(openInfo);
@@ -211,7 +266,8 @@ function openVideoClient(data: IPlayInfo, playId: string) {
   localStorage.setItem('isValidVideoUser', 'true');
   localStorage.setItem('videoId', playId);
   localStorage.setItem('videoInfo', JSON.stringify(data));
-  const toURL = `#/videoPlayer/${playId}`;
+  const host = activeName.value === 'host1' ? 1 : 2;
+  const toURL = props.systemIds.length === 2 && playId !== 'localId' ? `#/videoPlayer/${playId}?systemIds=${host}` : `#/videoPlayer/${playId}`;
   const win = window.open(toURL, '_blank');
   if (win) {
     win.opener = null;
@@ -221,6 +277,16 @@ function openVideoClient(data: IPlayInfo, playId: string) {
 </script>
 
 <template>
+  <el-alert v-if="systemIds.length === 2" class="video-tip" type="info" show-icon>
+    <template #title>
+      <span class="video-tip-active">
+        {{ $t('VIDEO_TIP_ACTIVE', { num: activeSystemId }) }}
+      </span>
+      <span class="video-tip-change" @click="changeHost">
+        {{ $t('SERVICE_VNC_TIP_CHANGE') }}
+      </span>
+    </template>
+  </el-alert>
   <div id="videoShotViewId" class="content-content">
     <span id="screenVideo" v-t="'REMOTE_KINESCOPE'" class="content-title"></span>
     <div class="enable-switch">
@@ -234,15 +300,85 @@ function openVideoClient(data: IPlayInfo, playId: string) {
     </div>
     <div class="local-div">
       <span class="local-player">{{ traduction('VIDEO_RECORDING_LOCAL') }}</span>
-      <el-button id="playMenulocalId0" class="local-item" @click="playVideo(playerGroup[0])">
+      <el-button id="playMenulocalId0" class="local-item" @click="playVideo(tabPlayerGroup[0].playerGroup[0])">
         {{ traduction('HTML5_VIDEO_PLAYER') }}
       </el-button>
       <span class="local-detail">{{ traduction('VIDEO_DOWNLOAD_PLAYER') }}</span>
     </div>
-    <div class="table-box">
-      <div v-for="item in playerGroup" :key="item.playId" class="bg-box"></div>
+    <el-tabs v-if="systemIds.length === 2" v-model="activeName" class="host-tabs">
+      <el-tab-pane
+        v-for="(tab, idx) in tabPlayerGroup"
+        :key="tab.name"
+        :label="$t(tab.label)"
+        :name="tab.name"
+      >
+        <div class="table-box">
+          <div v-for="item in tab.playerGroup" :key="item.playId" class="bg-box"></div>
+          <table class="video-table">
+            <tr v-for="item in tab.playerGroup" :key="item.playId" class="item">
+              <td>
+                <div v-if="item.playId !== 'localId'" class="td-item no-bg-item">
+                  <div
+                    class="capture-video-div video-background"
+                    :class="{ 'has-video': item.value !== '0' }"
+                  >
+                    <div :id="`${item.playId}-${idx}`" class="circle"></div>
+                  </div>
+                  <div class="file-title title-btn-time">
+                    <div class="title-tiem-text">
+                      <div class="p-first">
+                        <span :id="`label-${item.playId}-${idx}`" class="video-title-text">
+                          {{ item.label }}
+                        </span>
+                        <span v-if="item.value !== '0'" :id="`file-${item.playId}-${idx}`" class="file-size">
+                          {{ item.value }}
+                        </span>
+                      </div>
+                      <div :id="`detail-${item.downloadId}-${idx}`" class="video-sub-title">
+                        {{ item.value === '0' ? '--' : item.detail }}
+                      </div>
+                    </div>
+                    <div class="btn-box">
+                      <div :id="`${item.playId}-${idx}`" class="video-dow video-button" @click="playVideo(item)">
+                        <el-icon :size="16">
+                          <IconPlay />
+                        </el-icon>
+                        <span class="btn-text">{{ traduction('VIDEO_OPEN') }}</span>
+                      </div>
+                      <div
+                        v-if="item.value !== '0'"
+                        :id="`${item.downloadId}-${idx}`"
+                        :class="item.down ? 'video-dow video-button-disable' : 'video-dow video-button'"
+                        @click="downloadVideo(item || { downloadId: '' })"
+                      >
+                        <el-icon :size="16">
+                          <IconDownload />
+                        </el-icon>
+                        <span class="btn-text">{{ traduction('VIDEO_DOWNLOAD') }}</span>
+                      </div>
+                      <div
+                        :id="item.refreshId"
+                        class="video-refresh video-button"
+                        @click="refreshVideo(item.playId || '')"
+                      >
+                        <el-icon :size="16">
+                          <IconRefresh />
+                        </el-icon>
+                        <span class="btn-text">{{ traduction('VIDEO_REFRESH') }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </el-tab-pane>
+    </el-tabs>
+    <div v-else class="table-box">
+      <div v-for="item in tabPlayerGroup[0].playerGroup" :key="item.playId" class="bg-box"></div>
       <table class="video-table">
-        <tr v-for="item in playerGroup" :key="item.playId" class="item">
+        <tr v-for="item in tabPlayerGroup[0].playerGroup" :key="item.playId" class="item">
           <td>
             <div v-if="item.playId !== 'localId'" class="td-item no-bg-item">
               <div
@@ -305,6 +441,20 @@ function openVideoClient(data: IPlayInfo, playId: string) {
 </template>
 
 <style lang="scss" scoped>
+.video-tip {
+  font-size: 12px;
+  color: #000000;
+  font-weight: 400;
+  line-height: 16px;
+  margin-bottom: 8px;
+  .video-tip-change {
+    color: var(--o-color-primary) !important;
+    cursor: pointer;
+    &:hover {
+      color: var(--o-color-primary-secondary);
+    }
+  }
+}
 #videoShotViewId {
   padding: 24px;
   background: var(--o-bg-color-base);
@@ -327,6 +477,7 @@ function openVideoClient(data: IPlayInfo, playId: string) {
   }
 
   .local-div {
+    margin-top: 16px;
     .local-player {
       font-size: 12px;
       color: var(--o-text-color-secondary);
@@ -350,6 +501,9 @@ function openVideoClient(data: IPlayInfo, playId: string) {
     }
   }
 
+  .host-tabs {
+    margin-top: 16px;
+  }
   .table-box {
     position: relative;
     padding-top: 24px;

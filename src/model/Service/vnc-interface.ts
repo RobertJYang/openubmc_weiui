@@ -19,7 +19,8 @@ export interface ILoginRule {
 // VNC数据
 export interface IVncData {
   Enabled?: boolean;
-  DisableKeyboardDuringBiosStartup?: boolean;
+  DisableKeyboardDuringBiosStartup1?: boolean;
+  DisableKeyboardDuringBiosStartup2?: boolean;
   Port?: number | string;
   SessionTimeoutMinutes?: number | string;
   KeyboardLayout?: string;
@@ -29,8 +30,10 @@ export interface IVncData {
   LoginRuleInfo?: ILoginRule[];
   LoginRule?: string[];
   SSLEncryptionEnabled?: boolean;
-  MaximumNumberOfSessions?: number | string;
-  NumberOfActiveSessions?: number | string;
+  MaximumNumberOfSessions1?: number | string;
+  MaximumNumberOfSessions2?: number | string;
+  NumberOfActiveSessions1?: number | string;
+  NumberOfActiveSessions2?: number | string;
   ActivatedSessionsType?: string | null;
   PasswordComplexityCheckEnabled?: boolean | null;
   // 其他的
