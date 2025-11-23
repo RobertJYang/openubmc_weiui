@@ -7,25 +7,31 @@
 //  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
-export interface IKVMData {
-  activatedSessionsType: number | null;
-  systemId1:number;
-  systemId2:number;
-  enabled1: boolean;
-  enabled2: boolean;
-  hotEnabled: boolean;
+
+export interface KVMData {
+  autoCloseLocalDisplay: boolean;
   encryptionConfigurable: boolean;
   encryptionEnabled: boolean;
+  graphicalConsole: GraphicalConsoleItem[];
   localKvmEnabled: boolean;
-  autoCloseLocalDisplay: boolean;
+  sessionTimeoutMinutes: number | null;
+  visibleJavaKvm: boolean;
+}
+
+export interface GraphicalConsoleItem {
+  systemId: number | string;
+  port: number | null;
+  enabled: boolean | null;
+  activatedSessionsType: string | null;
+  persistentUSBConnectionEnabled: boolean | null;
+  autoOSLockEnabled: boolean | null;
+  autoOSLockType: string | null;
+  autoOSLockKey: string[];
+  disableKeyboardDuringBiosStartup: boolean | null;
   maximumNumberOfSessions: number | null;
   numberOfActiveSessions: number | null;
-  persistentUSBConnectionEnabled: boolean;
-  port1: string | null;
-  port2: string | null;
-  sessionTimeoutMinutes: string | null;
-  visibleJavaKvm: boolean;
-  autoOSLockEnabled: boolean;
-  autoOSLockKey: string[];
-  autoOSLockType: string | null;
+}
+
+export interface PopoverState {
+  [key: string]: boolean;
 }
