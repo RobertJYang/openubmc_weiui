@@ -326,7 +326,7 @@ onMounted(() => {
       :disabled="isSystemLock || !(isOemSecurityMgmtUser || isOemKvmUser || isBaseConfig)"
     >
       <div v-if="kvmData.graphicalConsole.length === 2">
-        <p class="host-subtitle">{{ $t('SERVICE_KVM_HOST_SETTING') }}</p>
+        <p class="host-subtitle">{{ $t('HOST_SETTINGS') }}</p>
         <div class="inline-section">
           <div
             v-for="(item, index) in kvmData.graphicalConsole"
