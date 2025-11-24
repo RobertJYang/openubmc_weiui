@@ -1,7 +1,7 @@
 {
   "name": "webui",
   "type": "configuration",
-  "version": "1.90.85",
+  "version": "1.90.86",
   "author": "Huawei",
   "license": "Mulan PSL v2",
   "dependencies": {
@@ -16,6 +16,10 @@
     "energy_enabled": {
       "option": [true, false],
       "default": true
+    },
+    "vtpcm_enabled": {
+      "option": [true, false],
+      "default": false
     }
   },
   "required": []

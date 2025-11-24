@@ -32,6 +32,16 @@ def build_energy_enabled_configure():
         fo.write(configure)
 
 
+def build_vtpcm_enabled_configure():
+    configure = ""
+    with open('src/model/configure.ts', 'r') as fi:
+        configure = fi.read()
+    configure = configure.replace("export const VTPCM_PAGE_ENABLED = false;", 
+                                    "export const VTPCM_PAGE_ENABLED = true;")
+    with open('src/model/configure.ts', 'w') as fo:
+        fo.write(configure)
+
+
 class WebUIConan(ConanBase):
     name = "webui"
     license = "BSD licence"
@@ -44,10 +54,13 @@ class WebUIConan(ConanBase):
     def build(self):
         ldap_enabled = self.options.ldap_enabled
         energy_enabled = self.options.energy_enabled
+        vtpcm_enabled = self.options.vtpcm_enabled
         if ldap_enabled == False:
             build_ldap_enabled_configure()
         if energy_enabled == False:
             build_energy_enabled_configure()
+        if vtpcm_enabled:
+            build_vtpcm_enabled_configure()
         self.run(f"npm install")
         self.run(f"npm run build")
 

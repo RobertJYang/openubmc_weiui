@@ -10,3 +10,4 @@
 
 export const LDAP_PAGE_ENABLED = true;
 export const ENERGY_PAGE_ENABLED = true;
+export const VTPCM_PAGE_ENABLED = false;
