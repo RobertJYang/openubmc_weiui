@@ -296,10 +296,14 @@ function initNetRAIDCard(bodyData: any): any {
     if (bodyData.LogicDevices.length === 1) {
       extendData.cpldVersion = isOtherEmptyProperty(bodyData.LogicDevices[0].Version) || ' ';
     } else if (bodyData?.LogicDevices.length > 1) {
-      bodyData?.LogicDevices.forEach((item: any) => {
+      bodyData?.LogicDevices.sort((a: any, b: any) => a.Name.localeCompare(b.Name)).forEach((item: any) => {
         const content = `${item.Name}Version`;
+        let defaultTitle = traduction('COMMIN_CPLD_VERSION_CUSTOM', [item.Name.replace(/[^\d]/g, '')]);
+        if (item.Name.includes('FPGA')) {
+          defaultTitle = defaultTitle.replace('CPLD', 'FPGA');
+        }
         titleArr.push({
-          label: traduction('COMMIN_CPLD_VERSION_CUSTOM', [item.Name.replace(/[^\d]/g, '')]),
+          label: defaultTitle,
           content,
           hide: true,
         });
