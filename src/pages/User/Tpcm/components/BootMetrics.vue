@@ -52,8 +52,8 @@ const updateBox = reactive({
 
 const basicRules = reactive({
   baselinePreValue: [
-    { validator: baseValid, message: traduction('COMMON_FORMAT_ERROR'), trigger: 'blur' }
-  ]
+    { validator: baseValid, message: traduction('COMMON_FORMAT_ERROR'), trigger: 'blur' },
+  ],
 });
 
 function baseValid(rule: any, value: any, callback: any) {
@@ -182,9 +182,9 @@ function getFirmwareParameter(item: string) {
   <el-alert
     v-if="
       tsbEnableStatus !== 0 &&
-      srcData.data &&
-      srcData.data.length &&
-      tpcmConfigData.initMeasureState
+        srcData.data &&
+        srcData.data.length &&
+        tpcmConfigData.initMeasureState
     "
     :title="$t('TPCM_BASELINE_TIP')"
     type="info"
@@ -229,7 +229,7 @@ function getFirmwareParameter(item: string) {
       <el-table-column min-width="15%" :label="$t('TPCM_BASE_VALUE')">
         <template #default="scope">
           <span v-addTooltip.td class="overFlow">
-            {{  scope.row.StandardDigest === '' ? '- -' : scope.row.StandardDigest }}
+            {{ scope.row.StandardDigest === '' ? '- -' : scope.row.StandardDigest }}
           </span>
         </template>
       </el-table-column>
@@ -249,9 +249,8 @@ function getFirmwareParameter(item: string) {
         <template #default="scope">
           <span
             v-if="
-              scope.row.MeasuredObject !== 'TPCM_FW' &&
-              scope.row.MeasuredObject !== 'UBoot' &&
-              scope.row.MeasuredObject !== 'Rootfs'
+              ['TPCM_FW', 'UBoot', 'Rootfs', 'Coprocessor']
+                .every(item => !scope.row.MeasuredObject.includes(item))
             "
             :id="'update' + scope.row.id"
             class="update"

@@ -10,6 +10,7 @@
 
 import $http from '@/utils/http-service';
 import { reauthHandler } from '@/utils/sensitive';
+import { CurrDataEntry, parseVmRawData, UpdateVmDigestParams, VmData } from './tpcm.datatype';
 
 export function getTPCMBasicInfo(): any {
   return $http.get('/UI/Rest/AccessMgnt/TPCMBasicInfo');
@@ -60,4 +61,36 @@ function normalize(rawData: any[]): any {
     });
     return retData;
   });
+}
+
+export function getVM(): Promise<VmData> {
+  return $http.get('/UI/Rest/TrustedComputing/VirtualMachines').then(res => {
+    return {
+      count: res.data.Count,
+      virtualMachines: res.data.VirtualMachines.map((vm: any) => parseVmRawData(vm)),
+    };
+  });
+}
+
+export async function updateSwitches(currData: CurrDataEntry, reauthKey?: string): Promise<void> {
+  const meChanged = currData.measureEnabled !== currData.editData.measureEnabled;
+  const mcChanged = currData.measureControlAllowed !== currData.editData.measureControlAllowed;
+  const params = {
+    HostingSystemId: currData.hostingSystemId,
+    ...(meChanged ? { MeasureEnabled: currData.editData.measureEnabled } : {}),
+    ...(mcChanged ? { MeasureControlAllowed: currData.editData.measureControlAllowed } : {}),
+    ReauthKey: reauthKey,
+  };
+  await reauthHandler(params).post(`/UI/Rest/TrustedComputing/VirtualMachines/${currData.id}`, params);
+}
+
+export async function setStandardDigest(params: UpdateVmDigestParams): Promise<void> {
+  const newParams = {
+    HostingSystemId: params.hostingSystemId,
+    VMIds: params.vmIds,
+    MeasuredObject: params.measuredObject,
+    StandardDigest: params.standardDigest,
+    ReauthKey: params.reauthKey,
+  };
+  await reauthHandler(newParams).post('/UI/Rest/TrustedComputing/TPCM/SetStandardDigest', newParams);
 }

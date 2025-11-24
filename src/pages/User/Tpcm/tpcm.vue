@@ -1,4 +1,6 @@
 <script setup lang="ts">
+
+import { VTPCM_PAGE_ENABLED } from '@/model/configure';
 import useStore from '@/stores';
 import { reactive, ref, computed, onMounted } from 'vue';
 import { showElMessage, getMessageId } from '@/utils/utils';
@@ -8,14 +10,16 @@ import serviceClosedTpcm from '@/assets/common/image/tpcm/service-closed-tpcm.sv
 import pass from '@/assets/common/image/tpcm/pass-tpcm.svg';
 import fail from '@/assets/common/image/tpcm/not-pass-tpcm.svg';
 
-import { getHardwareIdentity, getSecureBoot, getTPCMBasicInfo, getTPCMDetailedInfo, getTpcmService, setTpcmService } from './tpcm.service';
+import { getHardwareIdentity, getSecureBoot, getTPCMBasicInfo, getTPCMDetailedInfo,
+  getTpcmService, getVM, setTpcmService } from './tpcm.service';
 import { UserPrivil, SecondAuthorityFail } from '@/model/base-enum';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { DOMAIN_NAME, IP_REGEX_V4, IPV6 } from '@/utils/regular';
-import { IdentityEntry, SecureBootEntry, TpcmTabName } from './tpcm.datatype';
+import { IdentityEntry, SecureBootEntry, TpcmTabName, VmDataEntry } from './tpcm.datatype';
 import BootMetrics from './components/BootMetrics.vue';
 import SecureBoot from './components/SecureBoot.vue';
 import HardwareIdent from './components/HardwareIdent.vue';
+import VmMetrics from './components/VmMetrics.vue';
 
 const noPwd = getStoreData('loct', 'nopwd');
 const store = useStore();
@@ -66,7 +70,7 @@ const tpcmBasicInfo = reactive([
     label: 'TPCM_EXPIRED_TIME',
     id: 'ExpiredTime',
     content:'',
-  }
+  },
 ]);
 // 基本信息右侧图片
 const trustContent = reactive({
@@ -82,18 +86,18 @@ const tpcmConfigData = reactive({
   initMeasureState: false,
   initControlState: false,
   initAlertMeasureState: false,
-  initAlertControlState: false
+  initAlertControlState: false,
 });
 const isStart = ref(false);
 const isTrusted = ref<boolean | null>(null);
 const tpcmParams = reactive<any>({});
 const srcData = reactive({
-  data: [],
+  data: [] as any[],
   state: {
     searched: false,
     sorted: false,
-    paginated: false
-  }
+    paginated: false,
+  },
 });
 
 const secureSrc = reactive({
@@ -101,8 +105,8 @@ const secureSrc = reactive({
   state: {
     searched: false,
     sorted: false,
-    paginated: false
-  }
+    paginated: false,
+  },
 });
 
 const hardwareSrc = reactive({
@@ -110,16 +114,27 @@ const hardwareSrc = reactive({
   state: {
     searched: false,
     sorted: false,
-    paginated: false
-  }
+    paginated: false,
+  },
+});
+
+const vmSrc = reactive({
+  data: [] as VmDataEntry[],
+  state: {
+    searched: false,
+    sorted: false,
+    paginated: false,
+  },
 });
 
 const detailTrusted = ref<boolean | null>(null);
 const secureTrusted = ref<boolean | null>(null);
 const hardwareTrusted = ref<boolean | null>(null);
+const vTpcmTrusted = ref<boolean | null>(null);
 const detailTrustedResultText = ref('TPCM_TRUST_LEVEL_LOW');
 const secureTrustedResultText = ref('TPCM_TRUST_LEVEL_LOW');
 const hardwareTrustedResultText = ref('TPCM_TRUST_LEVEL_LOW');
+const vTpcmTrustedResultText = ref('TPCM_TRUST_LEVEL_LOW');
 
 const dialogVisible = ref(false);
 const configVisible = ref(false);
@@ -135,12 +150,12 @@ let param = reactive<any>({});
 const configForm = reactive({
   controlState: true,
   measureState: true,
-  ipAddressControl: ''
+  ipAddressControl: '',
 });
 const configRules = reactive({
   ipAddressControl: [
-    { validator: validateIp46AndDomin, message: traduction('COMMON_FORMAT_ERROR'), trigger: 'blur' }
-  ]
+    { validator: validateIp46AndDomin, message: traduction('COMMON_FORMAT_ERROR'), trigger: 'blur' },
+  ],
 });
 const configSave = ref(false);
 function validateIp46AndDomin(rule: any, value: any, callback: any) {
@@ -218,15 +233,23 @@ function getTPCMDetailedInfoData() {
   loading(true);
   Promise.all([
     getTPCMDetailedInfo().catch(() => Promise.resolve([])),
+    VTPCM_PAGE_ENABLED ?
+      getVM().then((res) => res.virtualMachines).catch(() => Promise.resolve([])) : Promise.resolve([]),
     secureBootSupported ? getSecureBoot().catch(() => Promise.resolve([])) : Promise.resolve([]),
     getHardwareIdentity().catch(() => Promise.resolve([])),
   ])
-    .then(([detail, secure, hardware]: any) => {
+    .then(([detail, vm, secure, hardware]: any) => {
       loading(false);
-      srcData.data = detail;
+      const coprocessor = 'Coprocessor';
+      const sortedDetail = [
+        ...detail.filter((item: any) => (item.MeasuredObject as string).includes(coprocessor)),
+        ...detail.filter((item: any) => !(item.MeasuredObject as string).includes(coprocessor)),
+      ];
+      srcData.data = sortedDetail;
+      vmSrc.data = vm;
       secureSrc.data = secure;
       hardwareSrc.data = hardware;
-      getTrustedStatus(detail, secure, hardware);
+      getTrustedStatus(detail, vm, secure, hardware);
     })
     .catch((error: any) => {
       loading(false);
@@ -266,10 +289,14 @@ function getTrustContent(enableStatus: number): void {
 }
 
 // 获取可信状态
-function getTrustedStatus(detail: any, secure: SecureBootEntry[], hardware: IdentityEntry[]) {
+function getTrustedStatus(detail: any, vm: VmDataEntry[], secure: SecureBootEntry[], hardware: IdentityEntry[]) {
   if (detail.length > 0 && tpcmConfigData.initMeasureState) {
     detailTrusted.value = !Boolean(detail.find((item: any) => !item.IsMatch));
     detailTrustedResultText.value = detailTrusted.value ? 'TPCM_TRUST_LEVEL_HIGH' : 'TPCM_TRUST_LEVEL_LOW';
+  }
+  if (vm.length > 0) {
+    vTpcmTrusted.value = vm.every(item => item.isMatch);
+    vTpcmTrustedResultText.value = vTpcmTrusted.value ? 'TPCM_TRUST_LEVEL_HIGH' : 'TPCM_TRUST_LEVEL_LOW';
   }
   if (secure.length > 0) {
     secureTrusted.value = secure.every(item => item.verificationResult === 0);
@@ -432,6 +459,12 @@ onMounted(() => {
                 </el-tooltip>
                 <el-tag :type="detailTrusted ? 'success' : 'danger'">{{ $t(detailTrustedResultText) }}</el-tag>
               </span>
+              <span v-if="VTPCM_PAGE_ENABLED" class="trust-text">
+                <el-tooltip :content="$t('TPCM_VM_TRUST_STATE')">
+                  <div class="trust-title">{{ $t('TPCM_VM_TRUST_STATE') }}</div>
+                </el-tooltip>
+                <el-tag :type="vTpcmTrusted ? 'success' : 'danger'">{{ $t(vTpcmTrustedResultText) }}</el-tag>
+              </span>
               <span v-if="secureBootSupported" class="trust-text">
                 <el-tooltip :content="$t('TPCM_SECURE_STATE')">
                   <div class="trust-title">{{ $t('TPCM_SECURE_STATE') }}</div>
@@ -461,15 +494,20 @@ onMounted(() => {
             :tpcm-config-data="tpcmConfigData"
           ></BootMetrics>
         </el-tab-pane>
+        <el-tab-pane v-if="VTPCM_PAGE_ENABLED" :label="$t('TPCM_VDETAILS')" :name="TpcmTabName.VM_BOOT_METRICS">
+          <VmMetrics :src-data="vmSrc" @refresh="getTPCMDetailedInfoData"></VmMetrics>
+        </el-tab-pane>
         <el-tab-pane 
           v-if="secureBootSupported"
-          :label="$t('TPCM_SECURE_BOOT')" :name="TpcmTabName.SECURE_BOOT">
+          :label="$t('TPCM_SECURE_BOOT')" :name="TpcmTabName.SECURE_BOOT"
+        >
           <SecureBoot
             :src-data="secureSrc"
           ></SecureBoot>
         </el-tab-pane>
         <el-tab-pane
-          :label="$t('TPCM_HARDWARE_IDENT')" :name="TpcmTabName.HARDWARE_ID">
+          :label="$t('TPCM_HARDWARE_IDENT')" :name="TpcmTabName.HARDWARE_ID"
+        >
           <HardwareIdent
             :src-data="hardwareSrc"
           ></HardwareIdent>
@@ -488,23 +526,47 @@ onMounted(() => {
         <div>
           <el-form label-width="auto" :rules="configRules" :model="configForm">
             <el-form-item :label="$t('TPCM_TRUST_MEASURE_SWITCH')" class="small-item">
-              <el-switch v-model="configForm.measureState" @change="getBtnState" id="measureEnable"></el-switch>
-              <div id="measureStateShowFalse" class="tip-text" v-if="!configForm.measureState && tpcmConfigData.initAlertMeasureState">{{ $t('TPCM_TRUST_TPCM_MEASURE_TIP') }}</div>
-              <div id="measureStateShowTrue" class="tip-text" v-if="configForm.measureState && !tpcmConfigData.initAlertMeasureState">{{ $t('TPCM_MEASURED_WILLOPEN_TEXT') }}</div>
+              <el-switch id="measureEnable" v-model="configForm.measureState" @change="getBtnState"></el-switch>
+              <div
+                v-if="!configForm.measureState && tpcmConfigData.initAlertMeasureState"
+                id="measureStateShowFalse"
+                class="tip-text"
+              >
+                {{ $t('TPCM_TRUST_TPCM_MEASURE_TIP') }}
+              </div>
+              <div
+                v-if="configForm.measureState && !tpcmConfigData.initAlertMeasureState"
+                id="measureStateShowTrue"
+                class="tip-text"
+              >
+                {{ $t('TPCM_MEASURED_WILLOPEN_TEXT') }}
+              </div>
             </el-form-item>
             <el-form-item
-              :label="$t('TPCM_TRUST_CONTROL_SWITCH')"
               v-show="configForm.measureState"
+              :label="$t('TPCM_TRUST_CONTROL_SWITCH')"
               class="small-item"
             >
               <el-switch
                 id="controlEnable"
                 v-model="configForm.controlState"
-                @change="getBtnState"
                 :disabled="!configForm.measureState"
+                @change="getBtnState"
               ></el-switch>
-              <div id="controlStateShowFalse" class="tip-text" v-if="!configForm.controlState && configForm.measureState && tpcmConfigData.initAlertControlState">{{ $t('TPCM_TRUST_TPCM_CONTROL_TIP') }}</div>
-              <div id="controlStateShowTrue" class="tip-text" v-if="configForm.controlState && configForm.measureState && !tpcmConfigData.initAlertControlState">{{ $t('TPCM_CONTROL_WILLOPEN_TEXT') }}</div>
+              <div
+                v-if="!configForm.controlState && configForm.measureState && tpcmConfigData.initAlertControlState"
+                id="controlStateShowFalse"
+                class="tip-text"
+              >
+                {{ $t('TPCM_TRUST_TPCM_CONTROL_TIP') }}
+              </div>
+              <div
+                v-if="configForm.controlState && configForm.measureState && !tpcmConfigData.initAlertControlState"
+                id="controlStateShowTrue"
+                class="tip-text" 
+              >
+                {{ $t('TPCM_CONTROL_WILLOPEN_TEXT') }}
+              </div>
             </el-form-item>
             <el-form-item :label="$t('TPCM_IP_ADDRESS')" prop="ipAddressControl">
               <el-input
