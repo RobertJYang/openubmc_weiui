@@ -217,13 +217,14 @@ async function update(res: { reason: boolean; password: string }) {
                       {{ $t(sbr.row.isMatch ? 'COMMON_YES' : 'COMMON_NO') }}
                     </el-tag>
                     <el-button
-                      v-if="col.prop === 'operation'"
+                      v-else-if="col.prop === 'operation'"
                       type="text"
                       class="update-btn"
                       @click="handleUpdate(sbr.row)"
                     >
                       {{ $t('TPCM_UPDATE') }}
                     </el-button>
+                    <template v-else>{{ sbr.row[col.prop] }}</template>
                   </span>
                 </template>
               </el-table-column>
@@ -243,11 +244,15 @@ async function update(res: { reason: boolean; password: string }) {
                 {{ $t(dt.row[col.prop] ? 'COMMON_YES' : 'COMMON_NO') }}
               </el-tag>
             </template>
-            <el-tag v-if="col.prop === 'isMatch'" :type="dt.row.isMatch ? 'success' : 'danger'" disable-transitions>
+            <el-tag
+              v-else-if="col.prop === 'isMatch'"
+              :type="dt.row.isMatch ? 'success' : 'danger'"
+              disable-transitions
+            >
               {{ $t(dt.row.isMatch ? 'COMMON_YES' : 'COMMON_NO') }}
             </el-tag>
             <div
-              v-if="col.prop === 'operation'"
+              v-else-if="col.prop === 'operation'"
               class="btn-panel"
             >
               <el-button
@@ -279,6 +284,7 @@ async function update(res: { reason: boolean; password: string }) {
                 {{ $t('COMMON_EDIT') }}
               </el-button>
             </div>
+            <template v-else>{{ dt.row[col.prop] }}</template>
           </span>
         </template>
       </el-table-column>
