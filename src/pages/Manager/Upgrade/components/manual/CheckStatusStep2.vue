@@ -66,14 +66,20 @@ const radioList = reactive([
   {
     id: '0',
     value: 'ResetBMC',
-    label: traduction('IBMC_REST_IBMC', { softwareName: store.state.loct.sn })
+    label: traduction('IBMC_REST_IBMC', { softwareName: store.state.loct.sn }),
   },
   {
     id: '1',
     value: 'PowerOff',
     label: traduction('UPDATE_POWER_OFF'),
-    disabled: !hasPowerControlPrivil
-  }
+    disabled: !hasPowerControlPrivil,
+  },
+  {
+    id: '2',
+    value: 'PowerOn',
+    label: traduction('UPDATE_POWER_ON'),
+    disabled: !hasPowerControlPrivil,
+  },
 ]);
 
 const productLabel = store.state.loct.sn;
@@ -448,6 +454,9 @@ function back() {
               </span>
               <span v-else-if="scope.row[item.content] === 'PowerOff'">
                 {{ $t('UPDATE_POWER_OFF') }}
+              </span>
+              <span v-else-if="scope.row[item.content] === 'PowerOn'">
+                {{ $t('UPDATE_POWER_ON') }}
               </span>
               <span v-else-if="scope.row[item.content] === 'ACCycle'">
                 {{ $t('IBMC_AC_CYCLE', { softwareName: store.state.loct.sn }) }}
