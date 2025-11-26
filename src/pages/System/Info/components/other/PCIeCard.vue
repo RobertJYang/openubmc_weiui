@@ -120,7 +120,7 @@ function parseData(board: any): IPCIeCard {
     associatedResource: emptyFallback(board?.PCIeFunctionDate?.AssociatedResource),
     partNumber: emptyFallback(board.PartNumber),
     componentUniqueID: emptyFallback(board.ComponentUniqueID),
-    rootBdf: emptyFallback(board.RootBDF),
+    rootBdf: emptyFallback(board.RootBDF ?? board?.PCIeFunctionDate?.RootPortBDF),
     deviceBdf: emptyFallback(board.DeviceBDF),
     extendAttr,
   };
@@ -366,6 +366,64 @@ const dpuExtendTitleArr = [
   {
     label: 'HBA_PORT_STATUS',
     content: 'portStatus',
+    hide: true,
+  },
+];
+
+const dpuExtraExtendTitleArr = [
+  {
+    label: 'OTHER_DPU_TYPE',
+    content: 'dpuType',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_CORES',
+    content: 'core',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_STANDARD_REGISTER_VERSION',
+    content: 'standardRegVersion',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_BOM_ID',
+    content: 'bomId',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_CPLD_VERSION',
+    content: 'cpldVersion',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_MEMORY_SIZE',
+    content: 'memorySizeGiB',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_HDD_SIZE',
+    content: 'hddSizeGiB',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_BMC_VERSION',
+    content: 'bmcVersion',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_UEFI_VERSION',
+    content: 'uefiVersion',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_IMU',
+    content: 'imuVersion',
+    hide: true,
+  },
+  {
+    label: 'OTHER_DPU_ARCH',
+    content: 'arch',
     hide: true,
   },
 ];
@@ -767,7 +825,7 @@ function initSDICard(bodyData: any): ISDICard {
     UEFILogLevel = UEFILogLevel === 1 ? traduction('OTHER_PRINT_SIMPLE') : traduction('OTHER_PRINT_ALL');
   }
   let isDpuCard = bodyData.FunctionType === 'DPU Card';
-    const ossUpported = isDpuCard ? false : bodyData?.ExtendInfo?.OSSupported;
+  const ossUpported = isDpuCard ? false : bodyData?.ExtendInfo?.OSSupported;
   const sDICard: ISDICard = {
     productName,
     boardId,
@@ -783,12 +841,24 @@ function initSDICard(bodyData: any): ISDICard {
     vrdFirmwareVersion,
     ossUpported,
   };
+  const dpuType = isDpuCard ? bodyData?.ExtendInfo?.DPUType : '';
   if (Object.prototype.hasOwnProperty.call(bodyData?.ExtendInfo, 'PowerState')) {
     sDICard.powerState = isOtherEmptyProperty(bodyData?.ExtendInfo?.PowerState);
   }
-  const titleArr = deepClone(sDICardExtendTitleArr);
+  let titleArr = deepClone(sDICardExtendTitleArr);
+  if (dpuType === '4.0') {
+    const allExtendInfo = Object.fromEntries(Object.entries(
+      bodyData?.ExtendInfo ?? {}
+    ).map(([k, v]) => [k.toLowerCase(), v]));
+    dpuExtraExtendTitleArr.forEach((element: any) => {
+      const propName = element.content as keyof ISDICard;
+      (sDICard[propName] as any) = isOtherEmptyProperty(allExtendInfo[propName.toLocaleLowerCase()]);
+    });
+    titleArr = [...titleArr, ...deepClone(dpuExtraExtendTitleArr)];
+  }
   titleArr.forEach((element: any) => {
-    element.hide = sDICard[element.content] === '--' && element.content !== 'vlanId';
+    element.hide = sDICard[element.content as keyof ISDICard] === '--' &&
+      (element.content !== 'vlanId' || dpuType === '4.0');
   });
   sDICard.extendTitleArr = titleArr;
   const extendCardNumInfo = getExtendCardNum(bodyData.ExtendInfo);
@@ -796,13 +866,13 @@ function initSDICard(bodyData: any): ISDICard {
   titleArr[3] = {
     label: extendCardNumInfo.m2Device1Presence[0],
     content: 'm2Device1Presence',
-    hide: false,
+    hide: dpuType === '4.0',
   };
   sDICard.extendCardNum = extendCardNumInfo.extendCardNum;
-  titleArr.push({ label: 'OTHER_CARD_INPOSITION', content: 'extendCardNum', hide: false });
+  titleArr.push({ label: 'OTHER_CARD_INPOSITION', content: 'extendCardNum', hide: dpuType === '4.0' });
   if (extendCardNumInfo.sODimm !== undefined) {
     sDICard.sODimm = extendCardNumInfo.sODimm;
-    titleArr.push({ label: 'OTHER_SODINPOSITION', content: 'sODimm', hide: false });
+    titleArr.push({ label: 'OTHER_SODINPOSITION', content: 'sODimm', hide: dpuType === '4.0' });
   }
   if (extendCard && extendCard instanceof Array && extendCard.length > 0) {
     sDICard.extendCards = [];
