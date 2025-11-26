@@ -658,6 +658,7 @@
   "FAN_MODEL_TITLE3": "ハイパフォーマンスモード",
   "FAN_MODEL_TITLE4": "カスタムモード",
   "FAN_MODEL_NONE": "非インテリジェント冷却モード",
+  "FAN_MODEL_DEEPSLEEP": "休止状態。推奨される休止状態電源ユニット数：{0}",
   "FAN_ROTATIONAL_SPEED": "ファンの回転速度(%)",
   "PUMP_INFO": "LAACポンプ情報",
   "PUMP_NAME": "LAACポンプ",
@@ -2961,5 +2962,9 @@
   "BIOS_EXPORT_SUCCESS": "BIOSファームウェアエクスポート完了",
   "BIOS_EXPORTING": "BIOSファームウェアエクスポート中",
   "BIOS_EXPORT_FAILED": "BIOSファームウェアエクスポート失敗",
-  "FIRMWARE_UPGADING_FAILED": "ファームウェア{0}のアップグレード中です。電源投入は許可されていません。"
+  "FIRMWARE_UPGADING_FAILED": "ファームウェア{0}のアップグレード中です。電源投入は許可されていません。",
+  "ADVANCED_SETTINGS": "高级设置",
+  "WEAR_RATE_THRESHOLD_SETTINGS": "ハードドライブの残存寿命",
+  "WEAR_RATE_TIP": "この機能を有効にすると、ハードドライブの残存寿命がアラーム閾値に達するとアラームが報告されます。",
+  "WEAR_RATE_LABEL": "アラーム閾値（%）"
 }
