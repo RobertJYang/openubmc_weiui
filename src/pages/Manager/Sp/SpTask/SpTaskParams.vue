@@ -2,6 +2,7 @@
 import { traduction, getErrorTranslate } from '@/utils/language';
 import { ElMessage as elMessage } from 'element-plus';
 import { ref, reactive, computed, nextTick, h } from 'vue';
+import { IconAlarm } from '@computing/opendesign-icons';
 import useStore from '@/stores';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
@@ -329,7 +330,6 @@ function startTask() {
   nextTick(() => {
     tipRef.value.show();
   });
-  createJobFun();
 }
 function resetZeroAreaTime(timeStrap: number, type = 'date') {
   let date = sessionStorage.getItem('DateTime') || '';
