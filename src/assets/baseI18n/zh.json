@@ -1342,6 +1342,7 @@
   "FAN_MODEL_TITLE3": "高性能模式",
   "FAN_MODEL_TITLE4": "自定义模式",
   "FAN_MODEL_NONE": "非智能调速模式",
+  "FAN_MODEL_DEEPSLEEP": "深度休眠，建议深度休眠电源数量{0}",
   "FAN_LIQUID_COOLING": "液冷模式",
   "FAN_MODEL_CONTENT1": "评估系统当前负载及散热情况，将风扇转速控制在一个平衡点，使系统功耗到最低。",
   "FAN_MODEL_CONTENT2": "在满足散热需求的前提下，使风扇转速降至最低，降低噪声。",
@@ -2970,5 +2971,9 @@
   "BIOS_EXPORT_SUCCESS": "BIOS固件导出完成",
   "BIOS_EXPORTING": "BIOS固件导出中",
   "BIOS_EXPORT_FAILED": "BIOS固件导出失败",
-  "FIRMWARE_UPGADING_FAILED": "固件{0}正在升级，不允许上电。"
+  "FIRMWARE_UPGADING_FAILED": "固件{0}正在升级，不允许上电。",
+  "ADVANCED_SETTINGS": "高级设置",
+  "WEAR_RATE_THRESHOLD_SETTINGS": "硬盘剩余磨损率告警设置",
+  "WEAR_RATE_TIP": "此功能开启后当硬盘剩余磨损率到达告警阈值后，上报相应级别的告警",
+  "WEAR_RATE_LABEL": "告警阈值（%）"
 }

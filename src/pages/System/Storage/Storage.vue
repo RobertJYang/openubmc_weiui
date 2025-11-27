@@ -116,6 +116,7 @@
         </div>
       </div>
     </div>
+    <AdvancedSettings />
   </div>
   <Dialog ref="dialog" :config="diaginfo" @close="dialogCloseFun"></Dialog>
 </template>
@@ -145,6 +146,7 @@ import { VolumeCreateService } from './components/volume-create/volume-creat.ser
 import { deepClone, showElMessage } from '@/utils/utils';
 import { UserPrivil } from '@/model/base-enum';
 import $http from '@/utils/http-service';
+import AdvancedSettings from './components/advanced-settings/AdvancedSettings.vue';
 
 const store = useStore();
 let systemLocked = computed(() => {
@@ -715,6 +717,7 @@ onUnmounted(() => {
   font-weight: bolder;
 }
 .storage-content {
+  position: relative;
   height: 100%;
   padding-bottom: 24px;
   flex-direction: row !important;
@@ -907,5 +910,14 @@ onUnmounted(() => {
   height: 16px;
   top: 0;
   left: -20px;
+}
+:deep(.ssdThreshold .el-dialog__body) {
+  height: 136px !important;
+  padding: 24px 24px 16px 24px;
+  flex-grow: 0 !important;
+  overflow: hidden !important;
+}
+:deep(.ssdThreshold .el-button) {
+  height: 24px !important;
 }
 </style>

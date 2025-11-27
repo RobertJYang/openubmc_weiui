@@ -658,6 +658,7 @@
   "FAN_MODEL_TITLE3": "Mode hautes performances",
   "FAN_MODEL_TITLE4": "Mode personnalisé",
   "FAN_MODEL_NONE": "Refroidissement non intelligent",
+  "FAN_MODEL_DEEPSLEEP": "Veille prolongée. Unités d'alimentation en veille recommandées : {0}",
   "FAN_ROTATIONAL_SPEED": "Vitesse du ventilateur (%)",
   "PUMP_INFO": "Informations sur la pompe LAAC",
   "PUMP_NAME": "Pompe LAAC",
@@ -2961,5 +2962,9 @@
   "BIOS_EXPORT_SUCCESS": "Exportation du firmware BIOS réussie",
   "BIOS_EXPORTING": "Exportation du firmware BIOS en cours",
   "BIOS_EXPORT_FAILED": "Échec de l'exportation du firmware BIOS",
-  "FIRMWARE_UPGADING_FAILED": "La mise à niveau du micrologiciel {0} est en cours, la mise sous tension n'est pas autorisée."
+  "FIRMWARE_UPGADING_FAILED": "La mise à niveau du micrologiciel {0} est en cours, la mise sous tension n'est pas autorisée.",
+  "ADVANCED_SETTINGS": "Paramètres avancés",
+  "WEAR_RATE_THRESHOLD_SETTINGS": "Niveau d'usure restant du disque dur",
+  "WEAR_RATE_TIP": "Une fois cette fonction activée, une alarme est émise lorsque le niveau d'usure restant du disque dur atteient le seuil d'alarme.",
+  "WEAR_RATE_LABEL": "Seuil d'alarme (%)"
 }

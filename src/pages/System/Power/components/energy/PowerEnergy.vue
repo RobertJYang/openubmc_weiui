@@ -11,6 +11,7 @@ import {
   renderPredictedPower,
   renderPower,
   renderGaugeChart,
+  getPowerControl,
 } from '../../services/power.services';
 import { IconRemind, IconX } from '@computing/opendesign-icons';
 import { loading, getStoreData } from '@/utils/composition';
@@ -32,7 +33,8 @@ enum Policies {
   CUSTOM = 'Custom',
   MPC = 'MPC',
   LOADBALANCING = 'LoadBalancing',
-  ACTIVESTANDBY = 'Active/Standby'
+  ACTIVESTANDBY = 'Active/Standby',
+  DEEPSLEEP = 'DeepSleep',
 }
 const store = useStore();
 const $router = useRouter();
@@ -44,6 +46,7 @@ const locale = store.state.loct.locale;
 const status = ref<boolean | null>(null);
 const total = ref<number | null>(null);
 const haveChartData = ref(false);
+const isRack = ref(false);
 const measurement = ref<{
   // 历史平均功率
   HistoryPowerAverageWatts: number;
@@ -75,8 +78,8 @@ const EXCELLENT = 80;
 const GOOD = 60;
 // 整机节能统计
 const chassisHealthPercent = ref(0);
-// 节能功能状态
-const funStatus = ref([
+
+const defaultStatus = [
   {
     id: 'fan',
     title: traduction('HOME_FAN'),
@@ -113,7 +116,10 @@ const funStatus = ref([
       },
     ],
   },
-]);
+];
+
+// 节能功能状态
+const funStatus = ref<any[]>([]);
 const loadingData = ref(true);
 const loadingData2 = ref(true);
 const option = ref({});
@@ -128,6 +134,7 @@ const policiesTextMapping = new Map<Policies, string>([
   [Policies.LOADBALANCING, 'POWER_LOAD_BALANCING'],
   [Policies.ACTIVESTANDBY, 'POWER_MAIN_STANDBY'],
 ]);
+
 const themeMode = computed(() => {
   return store.state.loct.systemTheme;
 });
@@ -151,23 +158,34 @@ function initStatus(res: Array<any>): void {
   if (chassis) {
     chassisHealthPercent.value = chassis?.HealthPercent;
   }
+
+  const fanObj = defaultStatus.filter(item => item.id === 'fan')[0];
+  const powerObj = defaultStatus.filter(item => item.id === 'switch')[0];
+
+  isRack.value = res[3]?.data?.ChassisType === 'Rack';
+  if (isRack.value) {
+    funStatus.value = [powerObj];
+  } else {
+    funStatus.value = [...defaultStatus];
+  }
+
   // 设置风扇节能状态显示
   if (fan) {
-    funStatus.value[0].section[2].value = fan?.RecommendedPolicies?.length === 0 ? false : isEqual(
+    fanObj.section[2].value = fan?.RecommendedPolicies?.length === 0 ? false : isEqual(
       fan?.CurrentPolicies || [],
       fan?.RecommendedPolicies || [],
     );
-    funStatus.value[0].section[0].value = fan?.HealthPercent;
-    funStatus.value[0].section[1].value = fan?.RecommendedPolicies;
+    fanObj.section[0].value = fan?.HealthPercent;
+    fanObj.section[1].value = fan?.RecommendedPolicies;
   }
   // 设置电源节能状态显示
   if (power) {
-    funStatus.value[1].section[2].value = power?.RecommendedPolicies?.length === 0 ? false : isEqual(
+    powerObj.section[2].value = power?.RecommendedPolicies?.length === 0 ? false : isEqual(
       power?.CurrentPolicies || [],
       power?.RecommendedPolicies || [],
     );
-    funStatus.value[1].section[0].value = power?.HealthPercent;
-    funStatus.value[1].section[1].value = power?.RecommendedPolicies;
+    powerObj.section[0].value = power?.HealthPercent;
+    powerObj.section[1].value = power?.RecommendedPolicies;
   }
   // 判断是否开启节能状态（风扇或电源节能状态有一个开启即可）
   status.value = funStatus.value.map(item => item.section[0].value).some(v => v);
@@ -230,7 +248,7 @@ function initGaugeChart(res: { data: Array<{ value: number }> }) {
 }
 function init(): void {
   loading(true);
-  Promise.all([getThermals(), getPowerEnergy(), getPower()])
+  Promise.all([getThermals(), getPowerEnergy(), getPower(), getPowerControl()])
     .then(res => {
       loading(false);
       initStatus(res);
@@ -258,6 +276,17 @@ function redirect(id: string, page?: string): void {
     $router.push('/navigate/system/power/info');
   }
 }
+
+function getStrategyText(value: string): string {
+  if (policiesTextMapping.has(value as any)) {
+    return policiesTextMapping.get(value as Policies) as string;
+  } else if (value.includes(Policies.DEEPSLEEP)) {
+    return traduction('FAN_MODEL_DEEPSLEEP', [value.match(/\d+/g)?.[0]]);
+  } else {
+    return '';
+  }
+}
+
 const powerSupplySupported = computed(() => getStoreData('loct', 'powerSupplySupported'));
 const fansSupported = computed(() => getStoreData('loct', 'fanspt'));
 onMounted(() => {
@@ -341,12 +370,12 @@ onMounted(() => {
     </div>
     <div id="fun-status">
       <h2>{{ $t('POWER_ENERGY_STATUS') }}</h2>
-      <div v-for="(item, index) in funStatus" :key="item.id" class="fun-status-content">
+      <div v-for="item in funStatus" :key="item.id" class="fun-status-content">
         <h3>{{ item.title }}</h3>
         <div class="section">
           <div class="icon">
             <img
-              v-if="index === 0"
+              v-if="item.id === 'fan'"
               class="img"
               src="@/assets/common/image/fan.svg"
               :title="item.title"
@@ -369,12 +398,12 @@ onMounted(() => {
                 <el-tag size="small" :type="word.value ? 'success' : 'info'">
                   {{ word.value ? $t('POWER_ENERGY_STATUS_ON') : $t('POWER_ENERGY_STATUS_OFF') }}
                 </el-tag>
-                <el-tooltip v-if="index === 0 && fansSupported" placement="top">
+                <el-tooltip v-if="item.id === 'fan' && fansSupported" placement="top">
                   <template #content>
                     {{ $t('POWER_ENERGY_STATUS_REDIRECT') }}
                   </template>
                   <span
-                    v-if="index === 0 && fansSupported"
+                    v-if="item.id === 'fan' && fansSupported"
                     :id="`${item.id}-link`"
                     class="redirectHref"
                     @click="redirect(item.id, 'FAN_SET_TAB')"
@@ -382,12 +411,12 @@ onMounted(() => {
                     {{ $t('POWER_ENERGY_STATUS_REDIRECT') }}
                   </span>
                 </el-tooltip>
-                <el-tooltip v-if="index === 1 && powerSupplySupported" placement="top">
+                <el-tooltip v-if="item.id === 'switch' && powerSupplySupported && !isRack" placement="top">
                   <template #content>
                     {{ $t('POWER_ENERGY_STATUS_REDIRECT') }}
                   </template>
                   <span
-                    v-if="index === 1 && powerSupplySupported"
+                    v-if="item.id === 'switch' && powerSupplySupported"
                     :id="`${item.id}-link`"
                     class="redirectHref"
                     @click="redirect(item.id)"
@@ -425,7 +454,7 @@ onMounted(() => {
                 <span v-if="word.value && !word.value?.length" class="empty-value">--</span>
                 <template v-else>
                   <span v-for="(v, i) in word.value" :key="i" class="advice">
-                    <span>{{ $t(policiesTextMapping.get(v)) }}</span>
+                    <span>{{ $t(getStrategyText(v)) }}</span>
                     <el-divider
                       v-if="i !== (word.value as any).length - 1"
                       class="console-divider"
@@ -650,6 +679,8 @@ onMounted(() => {
 #fun-status {
   @extend .common;
   flex: 1;
+  display: flex;
+  flex-direction: column;
   h3 {
     font-size: 16px;
     margin-bottom: 4px;
@@ -659,6 +690,9 @@ onMounted(() => {
     padding: 24px;
     margin-bottom: 12px;
     border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     &:last-child {
       margin-bottom: 0;
     }

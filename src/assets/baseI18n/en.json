@@ -1088,6 +1088,7 @@
   "FAN_MODEL_TITLE3": "High performance mode",
   "FAN_MODEL_TITLE4": "Custom mode",
   "FAN_MODEL_NONE": "Non-intelligent adjustment mode",
+  "FAN_MODEL_DEEPSLEEP": "Hibernation. Recommended hibernated power units: {0}",
   "FAN_ROTATIONAL_SPEED": "Fan Speed (%)",
   "MONITOR_BANDWIDTH_USAGE": "Network Port Bandwidth Usage",
   "MONITOR_CPU_INFO": "Displayed is compute utilization per second of all cores as calculated by CPU internal modules. This data is from the Intel Management Engine. To display the CPU usage collected by the OS, install {smsName} 2.0 and run it on the OS.",
@@ -2962,5 +2963,9 @@
   "BIOS_EXPORT_SUCCESS": "BIOS Firmware Export Successful",
   "BIOS_EXPORTING": "BIOS Firmware Exporting",
   "BIOS_EXPORT_FAILED": "BIOS Firmware Export Failed",
-  "FIRMWARE_UPGADING_FAILED": "Firmware {0} upgrading, power-on is not allowed."
+  "FIRMWARE_UPGADING_FAILED": "Firmware {0} upgrading, power-on is not allowed.",
+  "ADVANCED_SETTINGS": "Advanced Settings",
+  "WEAR_RATE_THRESHOLD_SETTINGS": "Hard Drive Remaining Wear Level",
+  "WEAR_RATE_TIP": "After this function is enabled, an alarm is reported when the hard drive remaining wear level reaches the alarm threshold.",
+  "WEAR_RATE_LABEL": "Alarm Threshold (%)"
 }
