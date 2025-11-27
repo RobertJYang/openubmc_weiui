@@ -2068,6 +2068,7 @@
   "REMOTE_MOUSE_MANAGER": "Contrôle de la souris",
   "REMOTE_PRI_NO_KVM": "L'utilisation de la fonction KVM n'est pas autorisée.",
   "REMOTE_PRI_NO_POWER": "Vous n'êtes pas autorisé à contrôler l'alimentation.",
+  "KVM_RECORED_FAILED": "L'enregistrement vidéo n'est pas pris en charge car l'image de l'hôte n'est pas activée.",
   "REMOTE_PRI_NO_SETTING": "Vous n'êtes pas autorisé à définir le périphérique de démarrage du système.",
   "REMOTE_PRI_NO_VMM": "Vous n'êtes pas autorisé à utiliser le lecteur CD/DVD-ROM ou le lecteur de disquette.",
   "REMOTE_FILE_ERROR_TIP": "Le fichier a été modifié. Téléchargez à nouveau le fichier.",

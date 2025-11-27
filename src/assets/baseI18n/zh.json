@@ -2079,6 +2079,7 @@
   "REMOTE_MOUSE_MANAGER": "鼠标控制",
   "REMOTE_PRI_NO_KVM": "没有权限使用KVM功能。",
   "REMOTE_PRI_NO_POWER": "没有权限使用电源功能。",
+  "KVM_RECORED_FAILED": "图像未激活的主机不支持录像功能",
   "REMOTE_PRI_NO_SETTING": "没有权限设置系统启动项。",
   "REMOTE_PRI_NO_VMM": "没有权限使用光驱或者软驱功能。",
   "REMOTE_FILE_ERROR_TIP": "检测到文件发生变更，请重新上传。",

@@ -2068,6 +2068,7 @@
   "REMOTE_MOUSE_MANAGER": "マウス管理",
   "REMOTE_PRI_NO_KVM": "KVM機能を使用する権限がありません。",
   "REMOTE_PRI_NO_POWER": "電源機能を使用する権限がありません。",
+  "KVM_RECORED_FAILED": "ホスト画面がアクティベートされていないため、ビデオ録画はサポートされていません。",
   "REMOTE_PRI_NO_SETTING": "ブートデバイスを設定する権限がありません。",
   "REMOTE_PRI_NO_VMM": "CD/DVD-ROMドライブまたはFDDを使用する権限がありません。",
   "REMOTE_FILE_ERROR_TIP": "ファイルの変更が検出されました。再度アップロードしてください。",

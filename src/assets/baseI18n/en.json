@@ -2073,6 +2073,7 @@
   "REMOTE_MOUSE_MANAGER": "Mouse Control",
   "REMOTE_PRI_NO_KVM": "You are not authorized to use the KVM function.",
   "REMOTE_PRI_NO_POWER": "You are not authorized to perform power control.",
+  "KVM_RECORED_FAILED": "Video recording is not supported because the host image is not activated.",
   "REMOTE_PRI_NO_SETTING": "You are not authorized to set the system boot device.",
   "REMOTE_PRI_NO_VMM": "You are not authorized to use the CD/DVD-ROM drive or floppy drive.",
   "REMOTE_FILE_ERROR_TIP": "The file is changed. Upload it again.",

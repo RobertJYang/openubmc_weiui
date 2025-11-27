@@ -153,6 +153,17 @@ export class ToolBar {
     };
 
     (document.getElementById('btn_record') as HTMLElement).onclick = () => {
+      // 未激活主机不能录像
+      const imgPanel = document.getElementById('active_imgs_panel') as HTMLElement;
+      const computedStyle = window.getComputedStyle(imgPanel);
+      const displayValue = computedStyle.display;
+      if (displayValue === 'flex') {
+        let confirmContent = 'KVM_RECORED_FAILED';
+        self._client.scope.dialogClickOK = (): void => {};
+        self._client.scope.dialogClickCancel = (): void => {};
+        self._client.showMessage(confirmContent, 'kvmRecord', 'COMMON_INFORMATION', 'warning', true);
+        return;
+      }
       self._RecordEvent();
     };
 
