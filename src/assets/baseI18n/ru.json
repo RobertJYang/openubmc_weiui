@@ -1021,6 +1021,7 @@
   "HOME_NODE_JUMP": "Перенаправление узлов",
   "HOME_PROJECTNO": "Серийный номер",
   "INFO_SYSTEM_NUMBER": "Серийный номер системы",
+  "HOME_HOST": "Хост",
   "HOME_HOST_NAME_DETAIL": "Имя хоста",
   "HOME_IBMC_VERSION": "Версия встроенного ПО {softwareName}",
   "HOME_BIOS_VERSION": "Версия встроенного ПО BIOS",

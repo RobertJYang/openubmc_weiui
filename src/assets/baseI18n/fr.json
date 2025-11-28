@@ -685,6 +685,7 @@
   "HOME_NODE_JUMP": "Redirection de nœud",
   "HOME_PROJECTNO": "Numéro de série du produit",
   "INFO_SYSTEM_NUMBER": "Numéro de série du système",
+  "HOME_HOST": "Hôte",
   "HOME_HOST_NAME_DETAIL": "Nom d'hôte",
   "HOME_IBMC_VERSION": "Version du micrologiciel de l'{softwareName}",
   "HOME_BIOS_VERSION": "Version du micrologiciel du BIOS",

@@ -84,6 +84,7 @@ const DEFAULT_USER_INFO = {
     },
   },
   customerType: '',
+  SystemIds: null, // 空值表示数据未请求，请求返回的数据格式为单主机: [1], 双主机: [1,2]
 };
 
 function createStore() {
@@ -105,8 +106,8 @@ const useLoctStore = defineStore('loct', {
     },
     resetLoctState(): void {
       const excludeKeys = ['locale', 'navStyle'];
-      Object.keys(DEFAULT_USER_INFO).forEach(key => {
-        if (!excludeKeys.includes(key)) {
+      (Object.keys(DEFAULT_USER_INFO) as Array<keyof typeof DEFAULT_USER_INFO>).forEach(key => {
+        if (!excludeKeys.includes(key as string)) {
           this[key] = DEFAULT_USER_INFO[key];
         }
       });

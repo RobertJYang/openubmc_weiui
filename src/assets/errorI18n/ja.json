@@ -794,5 +794,9 @@
   "ResetOperationFailedVRD": {
     "type": "error",
     "errorMessage": "VRDはアップグレードしているので、少々お待ちください。"
+  },
+  "BiosFirmwareExportingErr": {
+    "type": "error",
+    "errorMessage": "ファイル転送またはBIOSファームウェアのエクスポートタスクが現在進行中です。"
   }
 }

@@ -782,5 +782,9 @@
   "ResetOperationFailedVRD": {
     "type": "error",
     "errorMessage": "正在升级VRD，请稍后再试。"
+  },
+  "BiosFirmwareExportingErr": {
+    "type": "error",
+    "errorMessage": "当前正在进行文件传输/BIOS固件导出"
   }
 }

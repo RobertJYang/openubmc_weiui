@@ -782,5 +782,9 @@
   "ResetOperationFailedVRD": {
     "type": "error",
     "errorMessage": "Upgrading the VRD …"
+  },
+  "BiosFirmwareExportingErr": {
+    "type": "error",
+    "errorMessage": "A file transfer or BIOS firmware export task is currently in progress."
   }
 }

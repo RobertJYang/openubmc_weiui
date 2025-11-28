@@ -79,7 +79,7 @@ export function getGenericInfo(): Promise<IGeneric> {
 }
 
 // 电源上下电
-export function setPowerState(param: { type: string }): Promise<any> {
+export function setPowerState(param: { type: string; systemId?: string }): Promise<any> {
   let obj = {
     OperateType: param?.type || '',
   } as any;
@@ -89,12 +89,21 @@ export function setPowerState(param: { type: string }): Promise<any> {
   } else {
     obj.FruID = 0;
   }
+  
+  // 如果提供了systemId参数，将其添加到请求体中
+  if (param.systemId) {
+    obj.SystemId = param.systemId;
+  }
+  
   let mul = {
     OperateType: param.type,
   };
-  let params = !multihost.value ? obj : mul;
+  // 如果是单双主机场景，走 getPowerControl 接口，否则走 getMultiPowerControl 接口
+  let params = (!multihost.value || param.systemId) ? obj : mul;
   return new Promise((resolve, reject) => {
-    $http.post(!multihost.value ? reqPath.ibmc.getPowerControl : reqPath.ibmc.getMultiPowerControl, params).then(
+    $http.post(
+      (!multihost.value || param.systemId) ? reqPath.ibmc.getPowerControl : reqPath.ibmc.getMultiPowerControl, params,
+    ).then(
       res => {
         resolve(param.type);
       },

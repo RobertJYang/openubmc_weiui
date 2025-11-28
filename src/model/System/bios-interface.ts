@@ -21,3 +21,9 @@ export interface IOption {
   label: string;
   value: string;
 }
+
+export interface MultiHostTabItem {
+  id: string;
+  label: string;
+  name: number;
+}

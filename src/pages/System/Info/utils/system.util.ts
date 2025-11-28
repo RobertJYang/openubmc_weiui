@@ -19,6 +19,7 @@ import {
 import { DEFAULT_DATA } from '@/model/base-enum';
 import { VALID_PRODUCT_POSITION, VALID_PRODUCT_TAG } from '@/utils/regular';
 import { updateProductInfo } from '../service/system.service';
+import { getDataType } from '@/utils/utils';
 
 export function parseValue(value: any) {
   if (value === null || value === undefined) {
@@ -186,16 +187,8 @@ export function getProductData(product: any, store: any): ISystemInfo {
   const name = getName(product);
   const itemArray = [
     { label: 'INFO_PRODUCT_NAME', id: productId.productInfoName, data: name },
-    {
-      label: 'INFO_MANUFACTURER',
-      id: productId.productManufacturer,
-      data: product.ProductManufacturer,
-    },
-    {
-      label: 'INFO_PRODUCT_SERIAL_NUMBER',
-      id: productId.productSerialNum,
-      data: product.ProductSN,
-    },
+    { label: 'INFO_MANUFACTURER', id: productId.productManufacturer, data: product.ProductManufacturer },
+    { label: 'INFO_PRODUCT_SERIAL_NUMBER', id: productId.productSerialNum, data: product.ProductSN },
     {
       label: 'INFO_SYSTEM_NUMBER',
       id: productId.systemSN,
@@ -203,28 +196,30 @@ export function getProductData(product: any, store: any): ISystemInfo {
       hide: product.ProductSN === product.SystemSN,
     },
     { label: 'INFO_PRODUCT_NUMBER', id: productId.bomNumber, data: product.PartNumber },
-    { label: 'INFO_MAIN_BOARD_BIOS_VERSION', id: productId.biosVersion, data: product.BIOSVersion },
-    { label: 'HOME_BIOS_DATE', id: productId.biosReleaseDate, data: product.BIOSReleaseDate },
-    {
-      label: 'INFO_MAIN_BOARD_IBMC_VERSION',
-      id: productId.ibmcVersion,
-      data: product.BMCVersion,
-    },
-    {
-      label: 'INFO_MAIN_BOARD_MAIN_BOOT',
-      id: productId.mainBoot,
-      data: product.ActiveUbootVersion,
-    },
-    {
-      label: 'INFO_MAIN_BOARD_BACKUP_BOOT',
-      id: productId.backupBoot,
-      data: product.BackupUbootVersion,
-    },
-    {
-      label: 'INFO_MAIN_BOARD_FIRMWARE',
-      id: productId.coprocessorFirmware,
-      data: product.CoprocessorFirmwareVersion,
-    },
+    // 处理多主机下 bios 信息展示
+    ...(getDataType(product.Bios) === 'Array' && product.Bios.length > 0
+      ? product.Bios.flatMap((item: any) => (
+        [
+          {
+            id: `${productId.biosVersion}-${item.SystemId}`,
+            label: `${traduction('HOME_HOST')}${item.SystemId} ${traduction('HOME_BIOS_VERSION')}`,
+            data: item.Version || '--',
+          },
+          {
+            id: `${productId.biosReleaseDate}-${item.SystemId}`,
+            label: `${traduction('HOME_HOST')}${item.SystemId} ${traduction('HOME_BIOS_DATE')}`,
+            data: item.ReleaseDate || '--',
+          },
+        ]
+      ))
+      : [
+        { label: 'INFO_MAIN_BOARD_BIOS_VERSION', id: productId.biosVersion, data: product.BIOSVersion },
+        { label: 'HOME_BIOS_DATE', id: productId.biosReleaseDate, data: product.BIOSReleaseDate },
+      ]),
+    { label: 'INFO_MAIN_BOARD_IBMC_VERSION', id: productId.ibmcVersion, data: product.BMCVersion },
+    { label: 'INFO_MAIN_BOARD_MAIN_BOOT', id: productId.mainBoot, data: product.ActiveUbootVersion },
+    { label: 'INFO_MAIN_BOARD_BACKUP_BOOT', id: productId.backupBoot, data: product.BackupUbootVersion },
+    { label: 'INFO_MAIN_BOARD_FIRMWARE', id: productId.coprocessorFirmware, data: product.CoprocessorFirmwareVersion },
   ];
   return {
     title: 'SYSINFO_PRODUCTINFO',

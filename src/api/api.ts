@@ -33,6 +33,7 @@ export const UI_REST_SYSTEM_BOARDS = '/UI/Rest/System/Boards';
 export const UI_REST_SYSTEM_THERMAL = '/UI/Rest/System/Thermal';
 export const UI_REST_CLEAR_INLET_HISTORY = '/UI/Rest/System/Thermal/ClearInletHistory';
 export const UI_REST_BIOS = '/UI/Rest/System/BootOptions';
+export const getSystemBootOptionsUrl = (systemId: string):string => `/UI/Rest/Systems/${systemId}/BootOptions`;
 export const UI_REST_ENERGY_SAVING = '/UI/Rest/System/EnergySaving';
 export const UI_REST_CPU = '/UI/Rest/System/CPUAdjust';
 export const UI_REST_LCN_DOWNLOAD = '/UI/Rest/Maintenance/SystemDiagnostic/DownloadLCNLog';

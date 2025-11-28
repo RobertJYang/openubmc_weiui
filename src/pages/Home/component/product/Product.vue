@@ -5,6 +5,7 @@ import { reactive, toRefs, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { Resolution, useHome, WebStyleType } from '../../hooks/useHome';
+import { getDataType } from '@/utils/utils';
 
 const { getResolution, getWebStyle } = useHome();
 const multihost = computed(() => getStoreData('loct', 'multihost'));
@@ -28,7 +29,7 @@ let productImg: '';
 let hostName = deviceData?.ProductName;
 let otherName = deviceData?.ProductAlias ? ` (${deviceData?.ProductAlias})` : null;
 const productLabel = getStoreData('loct', 'sn');
-const productinfoArr = [
+const deviceInfoItems = [
   {
     id: 'productSN',
     label: traduction('HOME_PROJECTNO'),
@@ -51,18 +52,6 @@ const productinfoArr = [
     value: deviceData.BMCVersion || '--',
   },
   {
-    id: 'bios',
-    label: traduction('HOME_BIOS_VERSION'),
-    value: deviceData.BIOSVersion || '--',
-    hide: multihost.value,
-  },
-  {
-    id: 'biosDate',
-    label: traduction('HOME_BIOS_DATE'),
-    value: deviceData.BIOSReleaseDate || '--',
-    hide: multihost.value,
-  },
-  {
     id: 'tee',
     label: traduction('HOME_TEEOS_FIRMWARE_VERSION'),
     value: deviceData.TEEOSVersion || '--',
@@ -78,7 +67,43 @@ const productinfoArr = [
     label: traduction('HOME_GUID_TAG'),
     value: deviceData.GUID,
   },
-];
+].filter((item: any) => item.hide !== true);
+
+// 如果主机信息是奇数个,补充一个占位项
+const hostInfoWithPadding = deviceInfoItems.length % 2 !== 0
+  ? [...deviceInfoItems, { id: 'placeholder', label: '', value: '' }]
+  : deviceInfoItems;
+
+// 处理多主机下 bios 信息展示
+const biosInfoItems = getDataType(deviceData.Bios) === 'Array' && deviceData.Bios.length > 0
+  ? deviceData.Bios.flatMap((item: any) => [
+    {
+      id: `bios-${item.SystemId}`,
+      label: `${traduction('HOME_HOST')} ${item.SystemId} ${traduction('HOME_BIOS_VERSION')}`,
+      value: item.Version || '--',
+    },
+    {
+      id: `biosDate-${item.SystemId}`,
+      label: `${traduction('HOME_HOST')} ${item.SystemId} ${traduction('HOME_BIOS_DATE')}`,
+      value: item.ReleaseDate || '--',
+    },
+  ])
+  : [
+    {
+      id: 'bios',
+      label: traduction('HOME_BIOS_VERSION'),
+      value: deviceData.BIOSVersion || '--',
+      hide: multihost.value,
+    },
+    {
+      id: 'biosDate',
+      label: traduction('HOME_BIOS_DATE'),
+      value: deviceData.BIOSReleaseDate || '--',
+      hide: multihost.value,
+    },
+  ].filter((item: any) => item.hide !== true);
+
+const productinfoArr = [...hostInfoWithPadding, ...biosInfoItems];
 let serverDetail = reactive({
   serverType: null,
   serverType1: null,
@@ -197,10 +222,12 @@ function navigatorToMore() {
 .data-list-table {
   font-size: 14px;
   margin-top: 16px;
+
   :deep(.td) {
     padding-bottom: 24px !important;
   }
 }
+
 .dash-product {
   width: 50%;
   float: left;
@@ -225,6 +252,7 @@ function navigatorToMore() {
 
 .stand-style {
   position: relative;
+
   .more-link {
     position: absolute;
     top: -20px;
@@ -234,6 +262,7 @@ function navigatorToMore() {
 
 .beautiful-style {
   position: relative;
+
   .more-link {
     position: absolute;
     top: 5px;

@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue';
+import { ref, reactive, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { exportBiosConfig, getTask } from '@/services/system/bios-service';
 import { generalDownLoadFile, downloadFileWithResponse } from '@/utils/common-service';
 import { traduction } from '@/utils/language';
 import { ElNotification as elNotification } from 'element-plus';
 import UploadingIcon from '@/components/UploadingIcon/UploadingIcon.vue';
 import { notificationIcons } from '@/model/base-constant';
+
+const route = useRoute();
 
 const exportState = ref(false);
 
@@ -15,6 +18,9 @@ const exportProgress = reactive({
   errorMsg: '',
 });
 
+// 当前主机的导出任务URL
+const currentExportTaskKey = ref('');
+
 function setExportButtonState(state: boolean) {
   exportState.value = state;
 }
@@ -23,25 +29,44 @@ function exportConfig() {
   setExportButtonState(true);
   exportProgress.show = true;
   exportProgress.value = 0;
-  exportBiosConfig().then((res: any) => {
+  // 获取systemId参数，如果存在则传递给exportBiosConfig
+  const systemId = route.query.systemId as string;
+  // 生成当前主机的导出任务key
+  const taskKey = systemId ? `bios_export_${systemId}` : 'bios_export_single';
+  currentExportTaskKey.value = taskKey;
+
+  exportBiosConfig(systemId).then((res: any) => {
     const url = res.data.url;
-    sessionStorage.setItem('biosExportUrl', url);
+    // 使用主机相关的key存储，避免多主机环境下冲突
+    sessionStorage.setItem(taskKey, url);
     preProgress(url);
     openNotification({
       title: traduction('COMMON_EXPORTING'),
       message: traduction('BIOS_EXPORTING'),
       icon: UploadingIcon as any,
     });
+  }).catch(() => {
+    if (currentExportTaskKey.value === taskKey) {
+      setExportButtonState(false);
+      exportProgress.show = false;
+      exportProgress.value = 0;
+    }
   });
 }
 
 // 查询导出进度
 function preProgress(url: string) {
+  if (url !== sessionStorage.getItem(currentExportTaskKey.value)) {
+    return;
+  }
   getTask(url).then((response: any) => {
     const res = response.data;
     if (res.prepare_progress === 100 && res.state === 'Completed') {
       exportProgress.value = 100;
-      sessionStorage.removeItem('biosExportUrl');
+      // 清理当前主机的导出任务
+      if (currentExportTaskKey.value) {
+        sessionStorage.removeItem(currentExportTaskKey.value);
+      }
       downloadConfig('/tmp/bios.tar.gz');
     } else if (res.state === 'Running' || res.state === 'Starting') {
       exportProgress.value = res.prepare_progress;
@@ -98,11 +123,39 @@ function openNotification(param: any) {
 
 // 页面初始化时检查是否有未完成导出任务
 onMounted(() => {
-  const url = sessionStorage.getItem('biosExportUrl');
+  checkAndResumeExportTask();
+});
+
+// 检查并恢复当前主机的导出任务
+function checkAndResumeExportTask() {
+  setExportButtonState(false);
+  exportProgress.show = false;
+  exportProgress.value = 0;
+  exportProgress.errorMsg = '';
+
+  const systemId = route.query.systemId as string;
+  const exportTaskKey = systemId ? `bios_export_${systemId}` : 'bios_export_single';
+  currentExportTaskKey.value = exportTaskKey;
+
+  const url = sessionStorage.getItem(exportTaskKey);
   if (url) {
+    setExportButtonState(true);
+    exportProgress.show = true;
     preProgress(url);
   }
-});
+}
+
+// 监听路由参数变化，当systemId改变时重新获取数据
+watch(
+  () => route.query.systemId,
+  (newSystemId, oldSystemId) => {
+    if (newSystemId !== oldSystemId) {
+      // systemId变化时，切换主机的导出任务状态
+      // 不需要停止导出，只是获取新主机的导出状态
+      checkAndResumeExportTask();
+    }
+  },
+);
 </script>
 
 <template>
