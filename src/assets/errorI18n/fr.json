@@ -794,5 +794,9 @@
   "ResetOperationFailedVRD": {
     "type": "error",
     "errorMessage": "Mise à niveau du VRD…"
+  },
+  "BiosFirmwareExportingErr": {
+    "type": "error",
+    "errorMessage": "Un transfert de fichier ou une tâche d'exportation de micrologiciel du BIOS est en cours."
   }
 }

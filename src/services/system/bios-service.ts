@@ -7,13 +7,19 @@
 //  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
-import { UI_REST_BIOS, UI_REST_CPU, UI_REST_ENERGY_SAVING } from '@/api/api';
+import { UI_REST_BIOS, getSystemBootOptionsUrl, UI_REST_CPU, UI_REST_ENERGY_SAVING } from '@/api/api';
 import $http from '@/utils/http-service';
 import { reqPath } from '@/api/reqPath';
 
-export function getBiosConfig() {
+export function getBiosConfig(systemId?: string) {
   return new Promise((resolve, reject) => {
-    $http.get(UI_REST_BIOS).then(
+    // 如果提供了systemId参数，将其添加到请求URL中
+    let url = UI_REST_BIOS;
+    if (systemId) {
+      url = getSystemBootOptionsUrl(systemId);
+    }
+    
+    $http.get(url).then(
       res => {
         resolve(res.data);
       },
@@ -24,9 +30,13 @@ export function getBiosConfig() {
   });
 }
 
-export function saveBiosBoot(params: any) {
+export function saveBiosBoot(params: any, systemId?: string) {
   return new Promise((resolve, reject) => {
-    $http.patch(UI_REST_BIOS, params).then(
+    let url = UI_REST_BIOS;
+    if (systemId) {
+      url = getSystemBootOptionsUrl(systemId);
+    }
+    $http.patch(url, params).then(
       res => {
         resolve(res.data);
       },
@@ -63,9 +73,15 @@ export function saveCPUState(params: any) {
   });
 }
 
-export function getBiosSetting(): Promise<any> {
+export function getBiosSetting(systemId?: string): Promise<any> {
   return new Promise((resolve, reject) => {
-    $http.get('/UI/Rest/System/Bios/Settings').then(
+    // 如果提供了systemId参数，将其添加到请求URL中
+    let url = '/UI/Rest/System/Bios/Settings';
+    if (systemId) {
+      url = `/UI/Rest/Systems/${systemId}/Bios/Settings`;
+    }
+    
+    $http.get(url).then(
       res => {
         resolve(res.data.Attributes);
       },
@@ -76,9 +92,17 @@ export function getBiosSetting(): Promise<any> {
   });
 }
 
-export function discardAllPending(): Promise<any> {
+export function discardAllPending(systemId?: string): Promise<any> {
   return new Promise((resolve, reject) => {
-    $http.post('/UI/Rest/System/Bios/RevokeSettings', {}).then(
+    // 构建请求体，systemId为可选参数
+    const requestBody: any = {};
+    // 如果提供了systemId参数，将其添加到请求URL中
+    let url = '/UI/Rest/System/Bios/RevokeSettings';
+    if (systemId) {
+      url = `/UI/Rest/Systems/${systemId}/Bios/RevokeSettings`;
+    }
+    
+    $http.post(url, requestBody).then(
       res => {
         resolve(res.data);
       },
@@ -89,9 +113,18 @@ export function discardAllPending(): Promise<any> {
   });
 }
 
-export function importBiosWebConfig(params: any): Promise<any> {
+export function importBiosWebConfig(params: any, systemId?: string): Promise<any> {
   return new Promise((resolve, reject) => {
-    $http.patch('/UI/Rest/System/Bios/Settings', params).then(
+    // 如果提供了systemId参数，将其添加到请求体中
+    const requestBody = { ...params };
+
+    // 如果提供了systemId参数，将其添加到请求URL中
+    let url = '/UI/Rest/System/Bios/Settings';
+    if (systemId) {
+      url = `/UI/Rest/Systems/${systemId}/Bios/Settings`;
+    }
+    
+    $http.patch(url, requestBody).then(
       res => {
         resolve(res.data);
       },
@@ -106,8 +139,14 @@ export function resetFirmware(params: any): Promise<any> {
   return $http.post(reqPath.ibmc.resetFirmware, params);
 }
 
-export function exportBiosConfig(): Promise<any> {
-  return $http.post('/UI/Rest/System/Bios/ExportFirmware', {});
+export function exportBiosConfig(systemId?: string): Promise<any> {
+  // 构建请求体，systemId为可选参数
+  const requestBody: any = {};
+  if (systemId) {
+    requestBody.SystemId = Number(systemId);
+  }
+  
+  return $http.post('/UI/Rest/System/Bios/ExportFirmware', requestBody);
 }
 
 export function getTask(url: string): Promise<any> {

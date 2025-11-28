@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import { computed, onMounted, reactive, Ref, ref, toRaw } from 'vue';
+import { computed, onMounted, reactive, Ref, ref, toRaw, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { getBiosConfig, saveBiosBoot } from '@/services/system/bios-service';
 import { getStoreData, loading, setStoreData } from '@/utils/composition';
 import { traduction } from '@/utils/language';
@@ -7,6 +8,8 @@ import BootOrder from '@/components/BootOrder/BootOrder.vue';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
 import PullDownTriangle from '@/components/PullDownTriangle/PullDownTriangle.vue';
+
+const route = useRoute();
 
 const hasBaseConfigPrivil = checkPrivil(UserPrivil.baseConfig);
 const isLocked = computed(() => {
@@ -100,7 +103,8 @@ function saveBios() {
   }
   loading(true);
   disabled.value = true;
-  saveBiosBoot(prams)
+  const systemId = route.query.systemId as string;
+  saveBiosBoot(prams, systemId)
     .then(
       () => {
         setStoreData('event', 'alertMessage', {
@@ -120,7 +124,9 @@ function saveBios() {
 
 function init() {
   loading(true);
-  getBiosConfig()
+  // 获取systemId参数，如果存在则传递给getBiosConfig
+  const systemId = route.query.systemId as string;
+  getBiosConfig(systemId)
     .then((res: any) => {
       fieldChange = {};
       biosConfig.ipmiSupport.value = res.BootModeConfigOverIpmiEnabled === 'On';
@@ -141,6 +147,16 @@ function init() {
 onMounted(() => {
   init();
 });
+
+// 监听路由参数变化，当systemId改变时重新获取数据
+watch(
+  () => route.query.systemId,
+  (newSystemId, oldSystemId) => {
+    if (newSystemId !== oldSystemId) {
+      init();
+    }
+  },
+);
 </script>
 
 <template>

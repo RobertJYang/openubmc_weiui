@@ -10,26 +10,28 @@
 import { armGuard } from '@/apps/app-bmc/guard/arm.guard';
 import { cpuGuard } from '@/apps/app-bmc/guard/cpu.guard';
 import { storageGuard } from '@/apps/app-bmc/guard/storage.guard';
+import { systemIdsGuard } from '@/apps/app-bmc/guard/system-ids.guard';
 import { RouteRecordRaw } from 'vue-router';
 const biosRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/bios-settings/bios',
     component: () => import('@/pages/System/BiosConfig/Bios/Bios.vue'),
-    beforeEnter: storageGuard,
+    beforeEnter: [storageGuard, systemIdsGuard],
   },
   {
     path: '/navigate/system/bios-settings/cpu',
     component: () => import('@/pages/System/BiosConfig/CPU/CPU.vue'),
-    beforeEnter: [armGuard, cpuGuard],
+    beforeEnter: [armGuard, cpuGuard], // 多主机bios暂不涉及CPU调节
   },
   {
     path: '/navigate/system/bios-settings/setting',
     component: () => import('@/pages/System/BiosConfig/Setting/setting.vue'),
-    beforeEnter: storageGuard,
+    beforeEnter: [storageGuard, systemIdsGuard],
   },
   {
     path: '/navigate/system/bios-settings/export',
     component: () => import('@/pages/System/BiosConfig/Export/BiosExport.vue'),
+    beforeEnter: [systemIdsGuard],
   },
   {
     path: '',

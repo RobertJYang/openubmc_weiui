@@ -1,9 +1,10 @@
 <script lang="ts" setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import {
   getBiosSetting,
   discardAllPending,
-  importBiosWebConfig
+  importBiosWebConfig,
 } from '@/services/system/bios-service';
 import { setPowerState } from '@/services/header/header.service';
 import { getStoreData, loading, showFailedMessage } from '@/utils/composition';
@@ -32,8 +33,8 @@ const helpRef = ref();
 const applyRef = ref();
 const clearRef = ref();
 const isReset = ref(false);
-let editData = reactive([]);
-let tableData = reactive([]);
+let editData = reactive<any[]>([]);
+let tableData = reactive<any[]>([]);
 const canSave = ref(false);
 const changeConfig = reactive({
   title: traduction('COMMON_INFORMATION'),
@@ -46,26 +47,28 @@ const applyConfig = reactive({
   title: traduction('BIOS_APPLY_RESET'),
   content: traduction('BIOS_APPLY_RESET_TIP'),
   okButton: { id: 'applyConfig_ok_btn', label: traduction('COMMON_OK'), hide: false },
-  cancelButton: { id: 'applyConfig_cancel_btn', label: traduction('COMMON_CANCEL'), hide: false }
+  cancelButton: { id: 'applyConfig_cancel_btn', label: traduction('COMMON_CANCEL'), hide: false },
 });
 
 const clearConfig = reactive({
   title: traduction('BIOS_DISCARD_PENDING_ITEM'),
   content: traduction('BIOS_DISCARD_PENDING_ITEM_TIP'),
   okButton: { id: 'clearConfig_ok_btn', label: traduction('COMMON_OK'), hide: false },
-  cancelButton: { id: 'clearConfig_cancel_btn', label: traduction('COMMON_CANCEL'), hide: false }
+  cancelButton: { id: 'clearConfig_cancel_btn', label: traduction('COMMON_CANCEL'), hide: false },
 });
 
 const helpConfig = reactive({
   type: '',
+  content: '',
   title: traduction('BIOS_PENDING_TIPS_TITLE'),
   okButton: { id: 'helpConfig_ok_btn', label: traduction('HEADER_UID_OFF'), hide: false },
   cancelButton: { id: 'helpConfig_cancel_btn', label: traduction('HEADER_UID_OFF'), hide: true },
-  width: '1000'
+  width: '1000',
 });
 
-let helpTips = reactive([]);
+let helpTips = reactive([] as Array<{ isTitle?: boolean; title: string; content: string }>);
 const $router = useRouter();
+const route = useRoute();
 const toRoute = ref('');
 const routeChange = ref(false);
 const paramsArray = reactive([]);
@@ -88,13 +91,13 @@ const tipColumns: ITableColumns[] = [
   {
     title: 'BIOS_CONFIGURATION_ITEM',
     width: '50%',
-    content: 'title'
+    content: 'title',
   },
   {
     title: 'BIOS_CONFIGURATION_TIPS',
     width: '50%',
-    content: 'content'
-  }
+    content: 'content',
+  },
 ];
 
 const settingTitle = reactive([]) as Array<ISettingTitle>;
@@ -103,7 +106,9 @@ const canDiscard = ref(false);
 
 function init() {
   loading(true);
-  getBiosSetting()
+  // 获取systemId参数，如果存在则传递给getBiosSetting
+  const systemId = route.query.systemId as string;
+  getBiosSetting(systemId)
     .then((res: any) => {
       tableData.splice(0);
       editData.splice(0);
@@ -138,12 +143,12 @@ function showHelpTips(item: any) {
   helpTips.push({
     isTitle: true,
     title: item.id || '',
-    content: ''
+    content: '',
   });
   for (let index = 0; index < item?.tableData?.Attributes.length; index++) {
     helpTips.push({
       title: item.tableData.Attributes[index]?.AttributeName || '',
-      content: item.tableData.Attributes[index]?.HelpText || ''
+      content: item.tableData.Attributes[index]?.HelpText || '',
     });
   }
   if (item?.tableData?.SubMenu.length > 0) {
@@ -161,13 +166,13 @@ function getTips(arr: Array<any>) {
     helpTips.push({
       isTitle: true,
       title: arr[index].Name || '',
-      content: ''
+      content: '',
     });
 
     for (let i = 0; i < arr[index]?.Attributes?.length; i++) {
       helpTips.push({
         title: arr[index].Attributes[i]?.AttributeName || '',
-        content: arr[index].Attributes[i]?.HelpText || ''
+        content: arr[index].Attributes[i]?.HelpText || '',
       });
     }
     if (arr[index]?.SubMenu && arr[index]?.SubMenu.length > 0) {
@@ -179,7 +184,9 @@ function getTips(arr: Array<any>) {
 function clearModal(reason: boolean) {
   if (reason) {
     loading(true);
-    discardAllPending()
+    // 获取systemId参数，如果存在则传递给discardAllPending
+    const systemId = route.query.systemId as string;
+    discardAllPending(systemId)
       .then(() => {
         showElMessage('success', traduction('COMMON_SUCCESS'));
         loading(false);
@@ -199,19 +206,20 @@ function clearModal(reason: boolean) {
 }
 
 function closeApplyModal(reason: boolean) {
-  const params = {
-    Attributes: {}
-  };
+  const params = { Attributes: {} };
   for (let item of paramsArray) {
     params.Attributes[item.AttributeName] = item.CurrentValue;
   }
+  // 获取systemId参数，如果存在则传递给相关函数
+  const systemId = route.query.systemId as string;
+  
   if (reason) {
     loading(true);
     if (isReset.value) {
-      importBiosWebConfig(params)
+      importBiosWebConfig(params, systemId)
         .then(() => {
           showElMessage('success', traduction('COMMON_SUCCESS'));
-          setPowerState({ type: 'ForceRestart' }).then(() => {
+          setPowerState({ type: 'ForceRestart', systemId }).then(() => {
             init();
             loading(false);
           });
@@ -226,7 +234,7 @@ function closeApplyModal(reason: boolean) {
           loading(false);
         });
     } else {
-      importBiosWebConfig(params)
+      importBiosWebConfig(params, systemId)
         .then(() => {
           showElMessage('success', traduction('BIOS_APPLY_SUCCESS'));
           loading(false);
@@ -350,6 +358,16 @@ function checkCanDiscard(newArray) {
 onMounted(() => {
   init();
 });
+
+// 监听路由参数变化，当systemId改变时重新获取数据
+watch(
+  () => route.query.systemId,
+  (newSystemId, oldSystemId) => {
+    if (newSystemId !== oldSystemId) {
+      init();
+    }
+  },
+);
 </script>
 <template>
   <div class="right-container">
@@ -391,11 +409,11 @@ onMounted(() => {
     </div>
     <div id="biosContent">
       <biosCollapse
-        id="biosCollapseContent"
         v-if="tableData"
+        id="biosCollapseContent"
         :data="editData"
         :root-data="tableData"
-        :isRoot="true"
+        :is-root="true"
         @show-help-tips="showHelpTips"
         @validate="validate"
       />

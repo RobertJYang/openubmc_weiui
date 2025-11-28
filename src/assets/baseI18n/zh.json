@@ -1029,6 +1029,7 @@
   "HOME_NODE_JUMP": "节点跳转",
   "HOME_PROJECTNO": "产品序列号",
   "INFO_SYSTEM_NUMBER": "系统序列号",
+  "HOME_HOST": "主机",
   "HOME_HOST_NAME_DETAIL": "主机名",
   "HOME_IBMC_VERSION": "{softwareName}固件版本",
   "HOME_BIOS_VERSION": "BIOS固件版本",

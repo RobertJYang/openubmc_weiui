@@ -685,6 +685,7 @@
   "HOME_NODE_JUMP": "ノードリダイレクト",
   "HOME_PROJECTNO": "製品シリアル番号",
   "INFO_SYSTEM_NUMBER": "システムシリアル番号",
+  "HOME_HOST": "ホスト",
   "HOME_HOST_NAME_DETAIL": "ホスト名",
   "HOME_IBMC_VERSION": "{softwareName}ファームウェアバージョン",
   "HOME_BIOS_VERSION": "BIOSファームウェアバージョン",

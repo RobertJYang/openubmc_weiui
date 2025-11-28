@@ -782,5 +782,9 @@
   "ResetOperationFailedVRD": {
     "type": "error",
     "errorMessage": "Идет обновление VRD ..."
+  },
+  "BiosFirmwareExportingErr": {
+    "type": "error",
+    "errorMessage": "Сейчас выполняется задача передачи файла или задача экспорта встроенного ПО BIOS."
   }
 }

@@ -647,6 +647,7 @@
   "HOME_NODE_JUMP": "Node Redirect",
   "HOME_PROJECTNO": "Product Serial Number",
   "INFO_SYSTEM_NUMBER": "System Serial Number",
+  "HOME_HOST": "Host",
   "HOME_HOST_NAME_DETAIL": "Host Name",
   "HOME_IBMC_VERSION": "{softwareName} Firmware Version",
   "HOME_BIOS_VERSION": "BIOS Firmware Version",
