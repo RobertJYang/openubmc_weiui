@@ -32,15 +32,22 @@ const saveTarget = ref<CurrDataEntry | null>(null);
 const refreshTarget = ref<VmComponent | null>(null);
 const refreshInput = ref();
 const syncAll = ref(false);
+const currentPage = ref(1);
+const pageSizeCount = ref(10);
+const totalSize = computed(() => props.srcData.data.length);
 
-let currData = computed(() => props.srcData.data.map(item => ({
-  ...item,
-  editData: {
-    isEditing: false,
-    measureEnabled: item.measureEnabled,
-    measureControlAllowed: item.measureControlAllowed,
-  },
-})));
+let currData = computed(() => {
+  const start = (currentPage.value - 1) * pageSizeCount.value;
+  const end = start + pageSizeCount.value;
+  return props.srcData.data.map(item => ({
+    ...item,
+    editData: {
+      isEditing: false,
+      measureEnabled: item.measureEnabled,
+      measureControlAllowed: item.measureControlAllowed,
+    },
+  })).slice(start, end);
+});
 
 const alertTitle = traduction('TPCM_BASELINE_TIP');
 const columns: ColumnProps[] = [
@@ -292,6 +299,15 @@ async function update(res: { reason: boolean; password: string }) {
         <TableNoData />
       </template>
     </el-table>
+    <el-pagination
+      v-model:current-page="currentPage"
+      v-addId.pagination="'vmPage'"
+      :page-sizes="[10, 15, 30, 50]"
+      :page-size="pageSizeCount"
+      layout="total, sizes, prev, pager, next, jumper"
+      :total="totalSize"
+      @size-change="(e: number) => pageSizeCount = e"
+    ></el-pagination>
     <el-dialog
       v-model="updateModalVisible"
       :title="$t('TPCM_UPDATE')"
@@ -361,6 +377,10 @@ async function update(res: { reason: boolean; password: string }) {
 
 .alertDiv {
   margin-bottom: 16px;
+}
+
+#vmPage {
+  margin-top: 16px;
 }
 
 :deep(.el-tag) {
