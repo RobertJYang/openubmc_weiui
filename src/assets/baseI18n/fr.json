@@ -2968,5 +2968,9 @@
   "ADVANCED_SETTINGS": "Paramètres avancés",
   "WEAR_RATE_THRESHOLD_SETTINGS": "Niveau d'usure restant du disque dur",
   "WEAR_RATE_TIP": "Une fois cette fonction activée, une alarme est émise lorsque le niveau d'usure restant du disque dur atteient le seuil d'alarme.",
-  "WEAR_RATE_LABEL": "Seuil d'alarme (%)"
+  "WEAR_RATE_LABEL": "Seuil d'alarme (%)",
+  "NET_OPTICAL_RESOURCE": "Ressources du module optique",
+  "NET_OPTICAL_ID": "ID du module optique",
+  "NET_OPTICAL_RELATED": "Voie de module optique associé",
+  "NET_PORT_DETAIL": "Informations détaillées sur la carte réseau"
 }

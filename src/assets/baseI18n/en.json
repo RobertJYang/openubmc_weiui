@@ -2969,5 +2969,9 @@
   "ADVANCED_SETTINGS": "Advanced Settings",
   "WEAR_RATE_THRESHOLD_SETTINGS": "Hard Drive Remaining Wear Level",
   "WEAR_RATE_TIP": "After this function is enabled, an alarm is reported when the hard drive remaining wear level reaches the alarm threshold.",
-  "WEAR_RATE_LABEL": "Alarm Threshold (%)"
+  "WEAR_RATE_LABEL": "Alarm Threshold (%)",
+  "NET_OPTICAL_RESOURCE": "Optical Module Resources",
+  "NET_OPTICAL_ID": "Optical Module ID",
+  "NET_OPTICAL_RELATED": "Associated Optical Module Lane",
+  "NET_PORT_DETAIL": "NIC Details"
 }

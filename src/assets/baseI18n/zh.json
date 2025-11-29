@@ -2977,5 +2977,9 @@
   "ADVANCED_SETTINGS": "高级设置",
   "WEAR_RATE_THRESHOLD_SETTINGS": "硬盘剩余磨损率告警设置",
   "WEAR_RATE_TIP": "此功能开启后当硬盘剩余磨损率到达告警阈值后，上报相应级别的告警",
-  "WEAR_RATE_LABEL": "告警阈值（%）"
+  "WEAR_RATE_LABEL": "告警阈值（%）",
+  "NET_OPTICAL_RESOURCE": "光模块资源",
+  "NET_OPTICAL_ID": "光模块ID",
+  "NET_OPTICAL_RELATED": "关联光模块通道",
+  "NET_PORT_DETAIL": "网卡详情"
 }
