@@ -40,7 +40,7 @@ const props = defineProps({
 });
 
 const emits = defineEmits(['expandChange', 'currentChange']);
-
+const multiType = ['associatedResource', 'deviceBdf', 'rootBdf'];
 const currentPage = ref(1);
 const pageSize = ref(10);
 const total = ref(props.data.length);
@@ -151,6 +151,11 @@ function getCellClass(cellInfo: any) {
             v-t="process.row.processorState"
             :class="process.row.processorState === 'CPU_COMMON_ENABLE' ? 'enabled' : 'disabled'"
           />
+          <div v-else-if="id === 'ocpTable' && multiType.includes(col.content) && process.row[col?.content] && process.row[col?.content] !== '--'">
+            <div v-for="(item, index) in process.row[col.content]" :key="index">
+              {{ item }}
+            </div>
+          </div>
           <span v-else :class="col?.content">{{ process.row[col?.content] }}</span>
         </template>
       </el-table-column>

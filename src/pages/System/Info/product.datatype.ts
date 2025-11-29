@@ -370,8 +370,8 @@ export interface IPCIeCard {
   associatedResource: string;
   extendAttr?: any;
   componentUniqueID?: string;
-  rootBdf: string;
-  deviceBdf: string;
+  rootBdf: string[];
+  deviceBdf: string[];
   slotId: string;
 }
 
