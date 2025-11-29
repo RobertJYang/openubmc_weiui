@@ -416,3 +416,9 @@ export function getDigitalWarrantyData(digitalWarranty: any, store: any): ISyste
     ],
   };
 }
+
+export function checkAndClearArray(obj: any, key: string): void {
+  if (obj?.[key]?.length === 0) {
+    obj[key] = null;
+  }
+};

@@ -23,7 +23,7 @@ import {
   IStorageCard,
 } from '../../product.datatype';
 import { getBoard, sendNmi, setLevel, resetPower, setPower } from '../../service/system.service';
-import { isOtherEmptyProperty } from '../../utils/system.util';
+import { isOtherEmptyProperty, checkAndClearArray } from '../../utils/system.util';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
 import { traduction } from '@/utils/language';
@@ -69,6 +69,7 @@ const parseDataMap = new Map<string, Function>([
   ['Storage Card', initStorageCard],
   ['Accelerate Card', initAccelerateCard],
 ]);
+const multiType = ['associatedResource', 'deviceBdf', 'rootBdf'];
 
 if (boardData.currentNumber && boardData.currentNumber > 0) {
   loading(true);
@@ -107,6 +108,11 @@ function parseData(board: any): IPCIeCard {
   } else {
     extendAttr = initNetRAIDCard(board);
   }
+  
+  checkAndClearArray(board, 'RootBDFs');
+  checkAndClearArray(board, 'DevBDFs');
+  checkAndClearArray(board?.PCIeFunctionDate || {}, 'AssociatedResources');
+   
   return {
     id: board?.Id ? board.Id.substring(8) : '',
     slotId: emptyFallback(board.Description),
@@ -117,11 +123,11 @@ function parseData(board: any): IPCIeCard {
     deviceId: emptyFallback(board?.PCIeFunctionDate?.DeviceId),
     subsystemVendorId: emptyFallback(board?.PCIeFunctionDate?.SubsystemVendorId),
     subsystemId: emptyFallback(board?.PCIeFunctionDate?.SubsystemId),
-    associatedResource: emptyFallback(board?.PCIeFunctionDate?.AssociatedResource),
+    associatedResource: emptyFallback(board?.PCIeFunctionDate?.AssociatedResources),
     partNumber: emptyFallback(board.PartNumber),
     componentUniqueID: emptyFallback(board.ComponentUniqueID),
-    rootBdf: emptyFallback(board.RootBDF ?? board?.PCIeFunctionDate?.RootPortBDF),
-    deviceBdf: emptyFallback(board.DeviceBDF),
+    rootBdf: emptyFallback(board.RootBDFs),
+    deviceBdf: emptyFallback(board.DevBDFs),
     extendAttr,
   };
 }
@@ -153,6 +159,18 @@ const columns = [
     content: 'id',
   },
   {
+    title: 'OTHER_PART_NUMBER',
+    width: '10%',
+    show: true,
+    content: 'partNumber',
+  },
+  {
+    title: 'UID',
+    width: '12%',
+    show: true,
+    content: 'componentUniqueID',
+  },
+  {
     title: 'OTHER_MANUFACTURER_ID',
     width: '10%',
     show: true,
@@ -163,12 +181,6 @@ const columns = [
     width: '10%',
     show: true,
     content: 'deviceId',
-  },
-  {
-    title: 'OTHER_PART_NUMBER',
-    width: '10%',
-    show: true,
-    content: 'partNumber',
   },
   {
     title: 'OTHER_SON_VENDOR_ID',
@@ -187,12 +199,6 @@ const columns = [
     width: '10%',
     show: true,
     content: 'associatedResource',
-  },
-  {
-    title: 'UID',
-    width: '12%',
-    show: true,
-    content: 'componentUniqueID',
   },
   {
     title: 'BUS_INFO_BDF',
@@ -1499,7 +1505,12 @@ const expandOpen = (row: any, expand: any) => {
         :min-width="col?.width"
       >
         <template #default="attr">
-          <span :class="col?.content">{{ attr.row[col?.content] }}</span>
+          <div v-if="multiType.includes(col.content) && attr.row[col?.content] && attr.row[col?.content] !== '--'">
+            <div v-for="(item, index) in attr.row[col.content]" :key="index">
+              {{ item }}
+            </div>
+          </div>
+          <span v-else :class="col?.content">{{ attr.row[col?.content] }}</span>
         </template>
       </el-table-column>
       <template #empty>

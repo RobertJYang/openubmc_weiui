@@ -4,7 +4,7 @@ import { ref, toRefs } from 'vue';
 import type { PropType } from 'vue';
 import { IOtherTab, IOCPCard, IExtendTitle } from '../../product.datatype';
 import { getBoard } from '../../service/system.service';
-import { isOtherEmptyProperty } from '../../utils/system.util';
+import { isOtherEmptyProperty, checkAndClearArray } from '../../utils/system.util';
 
 const props = defineProps({
   data: {
@@ -60,6 +60,9 @@ function parseData(board: any): IOCPCard {
       ],
     },
   ];
+  checkAndClearArray(board, 'RootBDFs');
+  checkAndClearArray(board, 'DevBDFs');
+  checkAndClearArray(board?.OCPFunctionDate || {}, 'AssociatedResources');
   return {
     id: board.Id.substring(7),
     description: isOtherEmptyProperty(board.Description) || ' ',
@@ -69,10 +72,10 @@ function parseData(board: any): IOCPCard {
     deviceId: isOtherEmptyProperty(board.OCPFunctionDate.DeviceId) || ' ',
     subsystemVendorId: isOtherEmptyProperty(board.OCPFunctionDate.SubsystemVendorId) || ' ',
     subsystemId: isOtherEmptyProperty(board.OCPFunctionDate.SubsystemId) || ' ',
-    associatedResource: isOtherEmptyProperty(board.OCPFunctionDate.AssociatedResource) || ' ',
+    associatedResource: isOtherEmptyProperty(board.OCPFunctionDate.AssociatedResources) || ' ',
     productName: isOtherEmptyProperty(board.ProductName) || ' ',
-    rootBdf: isOtherEmptyProperty(board.RootBDF) || ' ',
-    deviceBdf: isOtherEmptyProperty(board.DeviceBDF) || ' ',
+    rootBdf: isOtherEmptyProperty(board.RootBDFs) || ' ',
+    deviceBdf: isOtherEmptyProperty(board.DevBDFs) || ' ',
     extendTitleArr,
   };
 }

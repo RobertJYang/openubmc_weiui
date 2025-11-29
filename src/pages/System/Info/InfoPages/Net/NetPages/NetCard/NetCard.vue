@@ -101,11 +101,11 @@ const nicFields: IFields[] = [
     lable: traduction('COMMON_ALARM_PCB_VERSION'),
   },
   {
-    key: 'AssociatedResource',
+    key: 'AssociatedResources',
     lable: traduction('COMMON_RESOURCE_OWNER'),
   },
   {
-    key: 'BusInfo',
+    key: 'RootBDFs',
     lable: traduction('BUS_INFO_BDF'),
   },
   {
@@ -182,6 +182,20 @@ function initData() {
 
   if (data.Presence === 0 || data.Presence) {
     data.Presence = data.Presence === 0 ? traduction('COMMON_NO') : traduction('COMMON_YES');
+  }
+  if (data?.RootBDFs) {
+    if (data.RootBDFs?.length === 0) {
+      data.RootBDFs = null;
+    } else {
+      data.RootBDFs = data.RootBDFs.join(', ');
+    }
+  }
+  if (data?.AssociatedResources) {
+    if (data.AssociatedResources?.length === 0) {
+      data.AssociatedResources = null;
+    } else {
+      data.AssociatedResources = data.AssociatedResources.join(', ');
+    }
   }
   // 网卡设备
   initShowData(data, nicFields, nicDeviceData);
