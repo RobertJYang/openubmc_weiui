@@ -22,9 +22,14 @@ const props = defineProps({
     },
   },
   systemIds: {
-    type: String,
+    type: Array as any,
     required: true,
-    default: '',
+    default: () => [],
+  },
+  activatedSystemId: {
+    type: Number,
+    required: true,
+    default: 1,
   },
   tabScreenShot: {
     type: Array as any,
@@ -32,7 +37,8 @@ const props = defineProps({
     default: () => [],
   },
 });
-const { data, tabScreenShot } = toRefs(props);
+const { data, tabScreenShot, activatedSystemId } = toRefs(props);
+const activeSystemId = ref(activatedSystemId.value);
 const screenShotTime = ref('');
 const picDisable = ref(false);
 const dialogRef = ref();
@@ -51,26 +57,37 @@ const dialogConfig = reactive({
 initData();
 function initData() {
   if (tabScreenShotData.value[0].data['Time3'] !== '' && tabScreenShotData.value[0].data['Time3'] !== null) {
-    getImg(imageUrl1);
+    getImg1(imageUrl1);
   } else {
   }
   if (tabScreenShotData.value[1].data['Time3'] !== '' && tabScreenShotData.value[1].data['Time3'] !== null) {
-    getImg(imageUrl2);
+    getImg2(imageUrl2);
   } else {
   }
 }
 
 // 虚拟控制台手动截屏
-function getImg(url: string) {
+function getImg1(url: string) {
   let xmlhttp: XMLHttpRequest = new XMLHttpRequest();
   xmlhttp.open('GET', url);
   xmlhttp.responseType = 'blob';
   xmlhttp.onload = () => {
     if (xmlhttp.status === 200) {
       tabScreenShotData.value[0].src = imageUrl1;
-      tabScreenShotData.value[1].src = imageUrl2;
       picDisable.value = false;
       tabScreenShotData.value[0].screenShotTime = tabScreenShot.value[0].data['Time3'];
+    }
+  };
+  xmlhttp.send();
+}
+function getImg2(url: string) {
+  let xmlhttp: XMLHttpRequest = new XMLHttpRequest();
+  xmlhttp.open('GET', url);
+  xmlhttp.responseType = 'blob';
+  xmlhttp.onload = () => {
+    if (xmlhttp.status === 200) {
+      tabScreenShotData.value[1].src = imageUrl2;
+      picDisable.value = false;
       tabScreenShotData.value[1].screenShotTime = tabScreenShot.value[1].data['Time3'];
     }
   };
@@ -94,7 +111,7 @@ function dialogClose(reason: boolean) {
     }
   }
 }
-
+// 手动屏幕截屏针对的是当前激活的主机
 function captrueScreenFn() {
   capturescreenshot({}).then((res: any) => {
     if (res.data !== undefined && res.data !== null) {
@@ -110,7 +127,7 @@ function taskFn(url: string) {
       const taskData = res.data;
       if (taskData !== undefined) {
         if (taskData.state === 'Completed') {
-          if (activeName.value === 'host1') {
+          if (activeSystemId.value === 1) {
             tabScreenShotData.value[0].src = imageUrl1 + '?a=' + Date.now();
             tabScreenShotData.value[0].screenShotTime = taskData.ScreenshotCreateTime;
           } else {
@@ -123,7 +140,7 @@ function taskFn(url: string) {
           });
           picDisable.value = false;
           videoScreenCapture().then(rsp => {
-            if (activeName.value === 'host1') {
+            if (activeSystemId.value === 1) {
               tabScreenShotData.value[0].screenShotTime = rsp.ScreenshotCreateTime?.Time3 || '';
             } else {
               tabScreenShotData.value[1].screenShotTime = rsp.ScreenshotCreateTime?.Time3 || '';
@@ -215,7 +232,7 @@ onUnmounted(() => {
         :name="tab.name"
       >
         <div class="captrue-img-area">
-          <div v-if="tab.src !== ''" :id="`deleteCapId-${idx}`" class="del-button" @click="deleteFN()">
+          <div v-if="tab.src !== ''" :id="`deleteCapId-${idx}`" class="del-button" :class="{ 'host2': systemIds.length === 2 }" @click="deleteFN()">
             <el-icon :id="`picDelete-${idx}`" class="del-icon" :size="16"><IconDelete></IconDelete></el-icon>
           </div>
           <el-image
@@ -316,9 +333,11 @@ onUnmounted(() => {
   }
 
   .del-button {
-    position: absolute;
-    top: 24px;
-    right: 24px;
+    &.host2 {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+    }
     width: 32px;
     height: 32px;
     border: 1px solid var(--o-border-color-lighter);

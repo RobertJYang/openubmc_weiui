@@ -122,6 +122,7 @@ function init() {
         v-if="isShow"
         :data="screenshotCreateTime.value"
         :system-ids="systemIds"
+        :activated-system-id="activatedSystemId"
         :tab-screen-shot="tabScreenShot"
         class="screen-capture"
       ></ScreenCapture>
