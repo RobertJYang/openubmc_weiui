@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { PropType, reactive } from 'vue';
-import { IBasicAttribute, IColumns } from '@/model/System/net-interface';
+import { IBasicAttribute, IColumns, INetDataPortProperties } from '@/model/System/net-interface';
 
 import OpenRowData from './OpenRowData.vue';
 import DataList from '@/components/DataList/DataList.vue';
 import { traduction } from '@/utils/language';
 
-defineProps({
+const props = defineProps({
   openRowType: {
     type: String,
     default: 'complex',
@@ -25,6 +25,21 @@ defineProps({
       return [];
     },
     required: true,
+  },
+  selectedAttrs: {
+    type: Array as PropType<Array<keyof INetDataPortProperties>>,
+    required: false,
+    default: null,
+  },
+  isMask: {
+    type: Boolean,
+    required: false,
+    default: true,
+  },
+  rowKey: {
+    type: String,
+    required: false,
+    default: 'PhysicalPortNumber',
   },
 });
 
@@ -56,7 +71,7 @@ function expandChange(row: any, expandedRows: any[]) {
       class="table-first-floor"
       border
       :data="tableData"
-      row-key="PhysicalPortNumber"
+      :row-key="props.rowKey"
       @expand-change="expandChange"
     >
       <el-table-column type="expand">
@@ -65,6 +80,8 @@ function expandChange(row: any, expandedRows: any[]) {
             v-if="openRowType === 'complex'"
             :data="scope.row.extendData"
             :link-status="scope.row.LinkStatus"
+            :selected-attrs="props.selectedAttrs"
+            :is-mask="props.isMask"
           />
 
           <div v-if="openRowType === 'normal'" class="normal-box">
@@ -110,9 +127,15 @@ function expandChange(row: any, expandedRows: any[]) {
           >
             {{ $t(scope.row[item.key]) }}
           </span>
-           <span 
+          <span 
             v-else-if="item.key==='Name'" 
             :id="'name' + scope.$index"
+          >
+            {{ $t(scope.row[item.key]) }}
+          </span>
+          <span
+            v-else-if="item.key === 'OpticalID'"
+            :id="'oid' + scope.$index"
           >
             {{ $t(scope.row[item.key]) }}
           </span>

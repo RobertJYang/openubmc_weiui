@@ -17,8 +17,8 @@ import { PropType, reactive, Ref, ref, watch } from 'vue';
 
 import DataList from '@/components/DataList/DataList.vue';
 import CanOpenRowTable from '@/pages/System/Info/InfoPages/Net/NetPages/components/CanOpenRowTable.vue';
-import { initExpendTableData } from '../components/initExpendData';
-import { getNetDataPort } from '@/pages/System/Info/InfoPages/Net/net.server';
+import { initExpendTableData, initOpticalData } from '../components/initExpendData';
+import { getNetDataPort, getTx } from '@/pages/System/Info/InfoPages/Net/net.server';
 
 const props = defineProps({
   showData: {
@@ -42,6 +42,8 @@ watch(
 
 const nicDeviceData: ILabelValue[] = reactive([]);
 const tableData: Ref<any[]> = ref([]);
+const splitPortInfo = ref(false);
+const txTableData = ref<any[]>([]);
 let openRow = reactive([] as any[]);
 
 const columns: IColumns[] = [
@@ -60,6 +62,13 @@ const columns: IColumns[] = [
   {
     title: traduction('NET_MEDIUM_TYPE'),
     key: 'MediaType',
+  },
+];
+
+const opticalColumns: IColumns[] = [
+  {
+    title: traduction('NET_OPTICAL_ID'),
+    key: 'OpticalID',
   },
 ];
 
@@ -174,6 +183,22 @@ function initNetworkAttribute(item: IBasicAttribute): void {
   }
 }
 
+function initTx(data: any): void {
+  splitPortInfo.value = data.CardName?.includes('Ethernet Adapter Board');
+  if (splitPortInfo.value && data.TransceiverUrls) {
+    data.TransceiverUrls.forEach((url: string) => {
+      if (!url) {
+        return;
+      }
+      txTableData.value.push({
+        ['OpticalID']: url.slice(url.lastIndexOf('/') + 1),
+        url,
+        extendData: { showExpendData: {} },
+      });
+    });
+  }
+}
+
 // 初始化数据
 function initData() {
   nicDeviceData.splice(0);
@@ -199,21 +224,22 @@ function initData() {
   }
   // 网卡设备
   initShowData(data, nicFields, nicDeviceData);
+  initTx(data);
 
   // 端口属性
   if (data.PortProperties && data.PortProperties.length > 0) {
     data.PortProperties.forEach((item: IBasicAttribute) => {
-        item.PhysicalPortNumber = haveDataJudgments(item.PhysicalPortNumber, 'Port');
-        // 网口类型：物理网口或者虚拟网口
-        item.InterfaceType = initInterfaceType(item.InterfaceType);
-        // 介质类型：电口或者光口
-        item.MediaType = initMediaType(item.MediaType);
-        const checkItem = openRow.find((i: any) => i.PhysicalPortNumber === item.PhysicalPortNumber);
-        if (checkItem) {
-          tableData.value.push({ ...checkItem, ...item, adapterId: data.adapterId});
-        } else {
-          tableData.value.push({ ...item, adapterId: data.adapterId , extendData: { showExpendData: {} } });
-        }
+      item.PhysicalPortNumber = haveDataJudgments(item.PhysicalPortNumber, 'Port');
+      // 网口类型：物理网口或者虚拟网口
+      item.InterfaceType = initInterfaceType(item.InterfaceType);
+      // 介质类型：电口或者光口
+      item.MediaType = initMediaType(item.MediaType);
+      const checkItem = openRow.find((i: any) => i.PhysicalPortNumber === item.PhysicalPortNumber);
+      if (checkItem) {
+        tableData.value.push({ ...checkItem, ...item, adapterId: data.adapterId});
+      } else {
+        tableData.value.push({ ...item, adapterId: data.adapterId , extendData: { showExpendData: {} } });
+      }
     });
   }
   resetPort(data.adapterId);
@@ -229,8 +255,20 @@ function expandChange(obj: any) {
         ?.splice(4)
         ?.join(''),
       obj.row,
-      obj
+      obj,
     );
+  }
+}
+
+function txExpandChange(obj: any) {
+  openRow = JSON.parse(JSON.stringify(obj.expandedRows));
+  const checkItem = openRow.find((item: any) => item.OpticalID === obj.row.OpticalID);
+  if (checkItem) {
+    getTx(obj.row.url)
+      .then((res) => {
+        obj.row.extendData.OpticalModule = res;
+        initOpticalData(obj.row.extendData);
+      });
   }
 }
 
@@ -238,7 +276,7 @@ function getPortData(id: string, port: number, row: any, obj?: any) {
   getNetDataPort(id, port)
     .then((res: any) => {
       const checkIndex = tableData.value.findIndex(
-        (item: any) => item.PhysicalPortNumber === row.PhysicalPortNumber
+        (item: any) => item.PhysicalPortNumber === row.PhysicalPortNumber,
       );
       if (checkIndex > -1) {
         tableData.value[checkIndex].extendData = JSON.parse(JSON.stringify(res));
@@ -248,7 +286,7 @@ function getPortData(id: string, port: number, row: any, obj?: any) {
         if (tableData.value[checkIndex] && tableData.value[checkIndex]?.extendData) {
           initExpendTableData(
             tableData.value[checkIndex].extendData,
-            tableData.value[checkIndex].LinkStatus || ''
+            tableData.value[checkIndex].LinkStatus || '',
           );
         }
       }
@@ -267,13 +305,13 @@ function resetPort(adapterId: string) {
       element.PhysicalPortNumber.split('')
         .splice(4)
         .join(''),
-      element
+      element,
     );
   });
 }
 
 defineExpose({
-  resetPort
+  resetPort,
 });
 
 initData();
@@ -316,12 +354,41 @@ initData();
 
     <div class="port-attributes">
       <div class="title">
-        {{ $t('OTHER_PORT_ATTR') }}
+        {{ $t(splitPortInfo ? 'NET_PORT_DETAIL' : 'OTHER_PORT_ATTR') }}
       </div>
 
-      <div class="table-box">
-        <CanOpenRowTable id="netCardPort" :columns="columns" :table-data="tableData"  @expand-change="expandChange"/>
+      <div v-if="!splitPortInfo" class="table-box">
+        <CanOpenRowTable
+          id="netCardPort"
+          :columns="columns"
+          :table-data="tableData"
+          @expand-change="expandChange"
+        />
       </div>
+      <el-tabs v-else class="info-tabs">
+        <el-tab-pane :label="$t('OTHER_PORT_ATTR')">
+          <div class="table-box">
+            <CanOpenRowTable
+              id="netCardPort"
+              :columns="columns"
+              :table-data="tableData"
+              :selected-attrs="['OpticalModule']"
+              @expand-change="expandChange"
+            />
+          </div>
+        </el-tab-pane>
+        <el-tab-pane v-if="txTableData.length" :label="$t('NET_OPTICAL_RESOURCE')">
+          <div class="table-box">
+            <CanOpenRowTable
+              id="opticalResource"
+              row-key="OpticalID"
+              :columns="opticalColumns"
+              :table-data="txTableData"
+              @expand-change="txExpandChange"
+            />
+          </div>
+        </el-tab-pane>
+      </el-tabs>
     </div>
   </div>
 </template>
@@ -355,4 +422,13 @@ initData();
 .n-i-c-device{
   min-height: 184px;
 }
+
+.info-tabs {
+  margin-top: 16px;
+}
+
+.table-box {
+  padding-top: 24px;
+}
+
 </style>

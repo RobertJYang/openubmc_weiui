@@ -32,11 +32,13 @@ const rules = reactive({
         if (value === '' || value === null) {
           return callback(new Error(traduction('VALID_REQUIRED_ERR')));
         }
-        const nunmValue = parseInt(value, 10);
-        if (isNaN(nunmValue) || !Number.isInteger(nunmValue)) {
-          return callback(new Error(traduction('VALIDTOR_INTGER_RANGE', [1, 50])));
-        }
-        if (value < 1 || value > 50) {
+        const numValue = Number(value);
+        const invalid =
+          isNaN(numValue) ||
+          !Number.isInteger(numValue) ||
+          numValue < 1 ||
+          numValue > 50;
+        if (invalid) {
           return callback(new Error(traduction('VALIDTOR_INTGER_RANGE', [1, 50])));
         }
         return callback();
@@ -79,6 +81,12 @@ function closeSecondPwd(res: { reason: boolean; password: string }) {
   }
 }
 
+function handleKeyDown(event: KeyboardEvent): void {
+  if (['-', '.'].some(item => event.key === item)) {
+    event.preventDefault();
+  }
+}
+
 onMounted(async () => {
   thresholdForm.threshold = `${await getThreshold()}`;
 });
@@ -109,6 +117,7 @@ onMounted(async () => {
               <el-input
                 v-model="thresholdForm.threshold"
                 type="number"
+                @keydown="handleKeyDown"
                 @input="validateForm"
                 @focus="popoverVisible = true"
                 @blur="popoverVisible = false"

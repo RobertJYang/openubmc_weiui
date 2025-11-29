@@ -19,6 +19,16 @@ const props = defineProps({
     default: 'Down',
     required: false,
   },
+  selectedAttrs: {
+    type: Array as PropType<Array<keyof INetDataPortProperties>>,
+    required: false,
+    default: null,
+  },
+  isMask: {
+    type: Boolean,
+    required: false,
+    default: true,
+  },
 });
 
 const netData: ILabelValue[] = reactive([]);
@@ -40,8 +50,8 @@ watch(
     init();
   },
   {
-    deep: true
-  }
+    deep: true,
+  },
 );
 
 function init() {
@@ -73,6 +83,14 @@ function init() {
   opticalModuleDataThreshold.push(...(showExpendData.opticalModuleDataThreshold || []));
 }
 
+function attrIsShow(attrName: keyof INetDataPortProperties): boolean {
+  if (!props.selectedAttrs) {
+    return true;
+  }
+  const attrIsSelected = props.selectedAttrs.includes(attrName);
+  return props.isMask ? !attrIsSelected : attrIsSelected;
+}
+
 onMounted(() => {
   init();
 });
@@ -81,7 +99,10 @@ onMounted(() => {
 <template>
   <div class="open-row-content">
     <!-- 网络属性 -->
-    <div v-if="data.NetworkAttribute && netData.length" class="part">
+    <div
+      v-if="data.NetworkAttribute && netData.length &&
+        attrIsShow('INetworkAttribute')" class="part"
+    >
       <div class="title">
         {{ $t('NET_WORK_ATTR') }}
       </div>
@@ -99,7 +120,7 @@ onMounted(() => {
     </div>
 
     <!-- 连接视图 -->
-    <div v-if="data.LinkView && linkViewData.length" class="part">
+    <div v-if="data.LinkView && linkViewData.length && attrIsShow('LinkView')" class="part">
       <div class="title">
         {{ $t('NET_CONNECTION_VIEW') }}
       </div>
@@ -107,7 +128,7 @@ onMounted(() => {
     </div>
 
     <!-- DCB -->
-    <div v-if="data.DCB && dcbData.length" class="part">
+    <div v-if="data.DCB && dcbData.length && attrIsShow('DCB')" class="part">
       <div class="title">
         {{ $t('NET_DCB_INFO') }}
       </div>
@@ -116,7 +137,8 @@ onMounted(() => {
 
     <!-- 统计信息：以太网 -->
     <div
-      v-if="data.Statistics && (statisticsDataTransmitted.length || statisticsDataReceived.length)"
+      v-if="data.Statistics && (statisticsDataTransmitted.length || statisticsDataReceived.length) &&
+        attrIsShow('Statistics')"
       class="part"
     >
       <div class="title">
@@ -138,7 +160,10 @@ onMounted(() => {
     </div>
 
     <!-- 光模块 -->
-    <div v-if="data.OpticalModule && opticalModuleDataInfo.length" class="part">
+    <div
+      v-if="data.OpticalModule && opticalModuleDataInfo.length &&
+        attrIsShow('OpticalModule')" class="part"
+    >
       <div class="title">
         {{ $t('NET_OPTICAL') }}
       </div>
@@ -154,6 +179,29 @@ onMounted(() => {
           {{ $t('THRESHOLD_INFO') }}
         </div>
         <DataList id="opticalModuleDataThreshold" :data-list="opticalModuleDataThreshold" />
+      </div>
+    </div>
+
+    <!--关联光模块通道-->
+    <div
+      v-if="data.LaneMappings && data.LaneMappings.length && attrIsShow('LaneMappings')" class="part"
+    >
+      <div class="title">
+        {{ $t('NET_OPTICAL_RELATED') }}
+      </div>
+      <div v-for="(laneMap, index) in data.LaneMappings" :key="laneMap.LaneId" class="lane">
+        <span :id="`lane-lhs-${laneMap.LaneId}`">{{ `Lane ${laneMap.LaneId}` }}</span>
+        <div class="laneRhs">
+          <span
+            :id="`label-${index}-${laneMap.RelatedTransceiverLane.TransceiverSilkText}`"
+            class="silkText"
+          >
+            {{ laneMap.RelatedTransceiverLane.TransceiverSilkText }}
+          </span>
+          <span :id="`lane-rhs-${laneMap.RelatedTransceiverLane.TransceiverLaneId}`">
+            {{ `Lane ${laneMap.RelatedTransceiverLane.TransceiverLaneId}` }}
+          </span>
+        </div>
       </div>
     </div>
   </div>
@@ -207,6 +255,23 @@ onMounted(() => {
 
   .part:nth-child(1) {
     margin-top: 0;
+  }
+
+  .lane {
+    display: flex;
+    color: #4E5865;
+    gap: 24px;
+    font-size: 12px;
+    line-height: 16px;
+    .laneRhs {
+      display: flex;
+      gap: 8px;
+      .silkText {
+        background: #DFE5EF;
+        border-radius: 100px;
+        padding: 0 4px;
+      }
+    }
   }
 }
 </style>

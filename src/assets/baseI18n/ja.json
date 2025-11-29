@@ -2968,5 +2968,9 @@
   "ADVANCED_SETTINGS": "高级设置",
   "WEAR_RATE_THRESHOLD_SETTINGS": "ハードドライブの残存寿命",
   "WEAR_RATE_TIP": "この機能を有効にすると、ハードドライブの残存寿命がアラーム閾値に達するとアラームが報告されます。",
-  "WEAR_RATE_LABEL": "アラーム閾値（%）"
+  "WEAR_RATE_LABEL": "アラーム閾値（%）",
+  "NET_OPTICAL_RESOURCE": "光モジュールリソース",
+  "NET_OPTICAL_ID": "光モジュールID",
+  "NET_OPTICAL_RELATED": "関連する光モジュールレーン",
+  "NET_PORT_DETAIL": "NIC詳細"
 }

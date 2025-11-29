@@ -81,6 +81,14 @@ export interface INetworkAttribute {
   [propName: string]: any;
 }
 
+export interface ILaneMappings {
+  LaneId: number;
+  RelatedTransceiverLane: {
+    TransceiverLaneId: number;
+    TransceiverSilkText: string;
+  };
+}
+
 // 单张卡的展示数据 - 表格数据 和 下拉数据
 export interface INetDataPortProperties {
   BasicAttribute?: IBasicAttribute;
@@ -89,6 +97,7 @@ export interface INetDataPortProperties {
   DCB?: IDcb;
   OpticalModule?: IOpticalModule;
   Statistics?: IStatistics;
+  LaneMappings?: ILaneMappings[];
   [propName: string]: any;
 }
 

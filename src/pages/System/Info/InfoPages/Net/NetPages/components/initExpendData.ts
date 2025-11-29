@@ -313,7 +313,7 @@ function setSupportedSpeedsMbps(data: INetDataPortProperties): void {
 }
 
 // 光模块
-function initOpticalData(data: INetDataPortProperties): void {
+export function initOpticalData(data: INetDataPortProperties): void {
   if (!data.OpticalModule) {
     return;
   }

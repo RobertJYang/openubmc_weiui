@@ -86,3 +86,16 @@ export function networkAdapter(id: string, param: { HotPlugAttention?: boolean }
       });
   });
 }
+
+export function getTx(url: string): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .get(url)
+      .then((res: any) => {
+        resolve(res.data);
+      })
+      .catch((err: any) => {
+        reject(err);
+      });
+  });
+}
