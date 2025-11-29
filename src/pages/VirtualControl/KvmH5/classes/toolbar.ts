@@ -566,6 +566,15 @@ export class ToolBar {
     self._client.showMessage(confirmContent, 'kvmImg', 'COMMON_CONFIRM');
   }
 
+  stopHostRecord(): void {
+    this._recorder?.stopRecord(this._client._communication._host);
+    this._recorder = null;
+    this._record = 0;
+    this._client.scope.isRecording = false;
+    const data = packed.packEndRecord();
+    this._client._communication._Send(data);
+  }
+
   // 激活图像/主机ID更新
   setHostInfo(status: string, hostId: number) {
     const self = this;
@@ -586,6 +595,8 @@ export class ToolBar {
       innerDiv.id = 'idle_img_div';
       imgHostDiv.id = 'idle_img_host_name';
       innerHostText.id = 'idle_img_host_btn_text';
+      // 主机1激活图像后, 主机2停止录像
+      self.stopHostRecord();
       // 绑定激活图像事件
       imgHostBtn.onclick = () => {
         self._confirmImgWindow(hostId);
