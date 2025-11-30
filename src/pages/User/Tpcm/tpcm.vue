@@ -234,11 +234,11 @@ function getTPCMDetailedInfoData() {
   Promise.all([
     getTPCMDetailedInfo().catch(() => Promise.resolve([])),
     VTPCM_PAGE_ENABLED ?
-      getVM().then((res) => res.virtualMachines).catch(() => Promise.resolve([])) : Promise.resolve([]),
+      getVM().then((res) => res.virtualMachines || []).catch(() => Promise.resolve([])) : Promise.resolve([]),
     secureBootSupported ? getSecureBoot().catch(() => Promise.resolve([])) : Promise.resolve([]),
     getHardwareIdentity().catch(() => Promise.resolve([])),
   ])
-    .then(([detail, vm, secure, hardware]: any) => {
+    .then(([detail, vms, secure, hardware]: any) => {
       loading(false);
       const coprocessor = 'Coprocessor';
       const sortedDetail = [
@@ -246,10 +246,11 @@ function getTPCMDetailedInfoData() {
         ...detail.filter((item: any) => !(item.MeasuredObject as string).includes(coprocessor)),
       ];
       srcData.data = sortedDetail;
-      vmSrc.data = vm;
+      vms.forEach(vm => vm.isMatch = vm.components?.length ? vm.components.every(item => item.isMatch) : null);
+      vmSrc.data = vms;
       secureSrc.data = secure;
       hardwareSrc.data = hardware;
-      getTrustedStatus(detail, vm, secure, hardware);
+      getTrustedStatus(detail, vms, secure, hardware);
     })
     .catch((error: any) => {
       loading(false);
@@ -295,7 +296,7 @@ function getTrustedStatus(detail: any, vm: VmDataEntry[], secure: SecureBootEntr
     detailTrustedResultText.value = detailTrusted.value ? 'TPCM_TRUST_LEVEL_HIGH' : 'TPCM_TRUST_LEVEL_LOW';
   }
   if (vm.length > 0) {
-    vTpcmTrusted.value = vm.every(item => item.isMatch);
+    vTpcmTrusted.value = vm.every(item => item.isMatch != false);
     vTpcmTrustedResultText.value = vTpcmTrusted.value ? 'TPCM_TRUST_LEVEL_HIGH' : 'TPCM_TRUST_LEVEL_LOW';
   }
   if (secure.length > 0) {

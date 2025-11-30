@@ -211,7 +211,7 @@ async function update(res: { reason: boolean; password: string }) {
     <el-table v-addId.table="'vmTableComponent'" :data="currData" row-key="id">
       <el-table-column type="expand">
         <template #default="ed">
-          <div class="subTable">
+          <div class="subTable" v-if="ed.row.measureEnabled">
             <el-table :data="ed.row.components">
               <el-table-column v-for="col in subColumns" :key="col.label" v-bind="col">
                 <template #default="sbr">
@@ -231,11 +231,15 @@ async function update(res: { reason: boolean; password: string }) {
                     >
                       {{ $t('TPCM_UPDATE') }}
                     </el-button>
-                    <template v-else>{{ sbr.row[col.prop] }}</template>
+                    <template v-else>{{ sbr.row[col.prop] || '- -' }}</template>
                   </span>
                 </template>
               </el-table-column>
             </el-table>
+          </div>
+          <div class="noVmMeasurements" v-else>
+            <img src="@/assets/common/image/no-data.svg" />
+            <div>{{ $t('TPCM_TRUST_MESURE_OFF_TEXT') }}</div>
           </div>
         </template>
       </el-table-column>
@@ -251,13 +255,16 @@ async function update(res: { reason: boolean; password: string }) {
                 {{ $t(dt.row[col.prop] ? 'COMMON_YES' : 'COMMON_NO') }}
               </el-tag>
             </template>
-            <el-tag
-              v-else-if="col.prop === 'isMatch'"
-              :type="dt.row.isMatch ? 'success' : 'danger'"
-              disable-transitions
-            >
-              {{ $t(dt.row.isMatch ? 'COMMON_YES' : 'COMMON_NO') }}
-            </el-tag>
+            <template v-else-if="col.prop === 'isMatch'">
+              <template v-if="dt.row.isMatch == null || !dt.row.measureEnabled">{{ '- -' }}</template>
+              <el-tag
+                v-else
+                :type="dt.row.isMatch ? 'success' : 'danger'"
+                disable-transitions
+              >
+                {{ $t(dt.row.isMatch ? 'COMMON_YES' : 'COMMON_NO') }}
+              </el-tag>
+            </template>
             <div
               v-else-if="col.prop === 'operation'"
               class="btn-panel"
@@ -363,6 +370,10 @@ async function update(res: { reason: boolean; password: string }) {
 
 .subTable {
   padding: 0 24px;
+}
+
+.noVmMeasurements {
+  text-align: center;
 }
 
 .update-btn {
