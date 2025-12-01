@@ -185,6 +185,7 @@ function initNetworkAttribute(item: IBasicAttribute): void {
 
 function initTx(data: any): void {
   splitPortInfo.value = data.CardName?.includes('Ethernet Adapter Board');
+  txTableData.value.splice(0);
   if (splitPortInfo.value && data.TransceiverUrls) {
     data.TransceiverUrls.forEach((url: string) => {
       if (!url) {
