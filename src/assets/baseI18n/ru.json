@@ -2976,5 +2976,5 @@
   "NET_OPTICAL_RESOURCE": "Ресурсы оптического модуля",
   "NET_OPTICAL_ID": "ID оптического модуля",
   "NET_OPTICAL_RELATED": "Привязка каналов оптического модуля",
-  "NET_PORT_DETAIL": "Подробная информация о NIC"
+  "NET_PORT_DETAIL": "Сведения сетевой карты"
 }

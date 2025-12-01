@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { traduction, getErrorTranslate } from '@/utils/language';
-import { ref, reactive, computed, onMounted, onUnmounted, onBeforeUnmount } from 'vue';
+import { ref, reactive, computed, onMounted, onUnmounted, onBeforeUnmount, nextTick } from 'vue';
 import useStore from '@/stores';
 import Dialog from '@/components/Dialog/Dialog.vue';
 import FileUpload from '@/components/FileUpload/FileUpload.vue';
@@ -249,7 +249,21 @@ async function beginImportUpgradeFile(name: any) {
       type: 'success',
       offset: 10,
     });
-    await queryParallelTask();
+    if (!taskInterval) {
+      await queryParallelTask();
+    } else {
+      nextTick(() => {
+        elNotification({
+          title: traduction('IBMC_AUTOMATIC_PROCEED'),
+          message: traduction('IBMC_FIMWARE_UPDATE_TIP'),
+          icon: UploadingIcon as any,
+          position: 'bottom-right',
+          duration: 0,
+          offset: 10,
+        });
+        bmcUpdating = true;
+      });
+    }
   } catch (err) {
     onUpgrade.value = false;
     elNotification.closeAll();
@@ -495,6 +509,7 @@ async function queryParallelTask() {
   } else if (tableData.every(item => item.state === 'Completed')) {
     taskParallelCompleted();
   } else {
+    clearQueryProgress();
     elNotification.closeAll();
     modeDisabled.value = false;
     retainedDisabled.value = false;
