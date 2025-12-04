@@ -105,7 +105,7 @@ onMounted(async () => {
   <el-dialog
     v-model="thresholdDialogVisible"
     class="ssdThreshold"
-    :title="$t('WEAR_RATE_THRESHOLD_SETTING')"
+    :title="$t('WEAR_RATE_THRESHOLD_SETTINGS')"
     width="432px"
   >
     <el-alert type="info" :closable="false" show-icon>{{ $t('WEAR_RATE_TIP') }}</el-alert>
