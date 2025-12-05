@@ -617,6 +617,7 @@ export class ToolBar {
       this._single = 0;
     } else {
       mouseSubmenuLi[0].classList.remove('select');
+      mouseSubmenuLi[1].classList.add('select');
     }
   }
 
