@@ -98,6 +98,7 @@ export interface IPowerLimit {
   powerLimitStatus: number | null;
   powerCappingSupported: boolean;
   powerLimitMode: string;
+  powerLimitExceptionAllowableValues: string[];
 }
 
 export interface IVirtualKeyInfo {

@@ -231,6 +231,8 @@ function init(type?: any) {
       powerCappingInfo.totalConsumedPowerkWh = (metrics.TotalConsumedPowerkWh || metrics.TotalConsumedPowerkWh === 0) ? metrics.TotalConsumedPowerkWh.toFixed(1) : metrics.TotalConsumedPowerkWh;
       powerCappingInfo.powerLimit.powerCappingSupported =
         res.data.PowerLimit === null ? false : res.data.PowerLimit?.PowerCappingSupported;
+      powerCappingInfo.powerLimit.powerLimitExceptionAllowableValues =
+        res.data.PowerLimit?.PowerLimitExceptionAllowableValues ?? [];
     })
     .then(() => {
       loading(false);
