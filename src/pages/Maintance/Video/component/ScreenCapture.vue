@@ -39,7 +39,6 @@ const props = defineProps({
 });
 const { data, tabScreenShot, activatedSystemId } = toRefs(props);
 const activeSystemId = ref(activatedSystemId.value);
-const screenShotTime = ref('');
 const picDisable = ref(false);
 const dialogRef = ref();
 const imageUrl1 = '/tmp/web/manualscreen.jpeg';
@@ -141,9 +140,9 @@ function taskFn(url: string) {
           picDisable.value = false;
           videoScreenCapture().then(rsp => {
             if (activeSystemId.value === 1) {
-              tabScreenShotData.value[0].screenShotTime = rsp.ScreenshotCreateTime?.Time3 || '';
+              tabScreenShotData.value[0].screenShotTime = rsp.Screenshots?.[0]?.CreateTime?.Manual || '';
             } else {
-              tabScreenShotData.value[1].screenShotTime = rsp.ScreenshotCreateTime?.Time3 || '';
+              tabScreenShotData.value[1].screenShotTime = rsp.Screenshots?.[1]?.CreateTime?.Manual || '';
             }
           });
         } else {

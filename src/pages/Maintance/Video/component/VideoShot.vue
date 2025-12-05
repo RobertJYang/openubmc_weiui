@@ -46,13 +46,14 @@ const props = defineProps({
     default: '',
   },
 });
-const { enabled, group, activatedSystemId } = toRefs(props);
+const { enabled, group, activatedSystemId, tabPlayerGroup } = toRefs(props);
 let originEnabled = enabled.value;
 const shotEnabled = ref(enabled.value);
 const playerGroup = ref(group.value);
 let openInfo = reactive({}) as IVideoShotGroup;
 const dialogRef = ref();
 const activeSystemId = ref(activatedSystemId.value);
+const tabPlayerGroupData = ref(tabPlayerGroup.value);
 const activeName = ref('host1');
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
@@ -87,13 +88,25 @@ function sendChangeSwitch() {
         if (res.data && res.data !== '') {
           shotEnabled.value = res.data.VideoRecordingEnabled;
           originEnabled = res.data.VideoRecordingEnabled;
-          res.data.VideoRecordInfo.forEach((record: any, index: number) => {
-            playerGroup.value[index + 1].value =
-              record !== null ? getFileSize(record.VideoSizeByte) : '0';
-            if (playerGroup.value[index + 1].value !== '0') {
-              playerGroup.value[index + 1].detail = record.CreateTime;
-            }
-          });
+          const group1 = res.data.VideoRecords.slice(0, 3);
+          const group2 = res.data.VideoRecords.slice(3, 6);
+          if (activeName.value === 'host1') {
+            group1.forEach((record: any, index: number) => {
+              tabPlayerGroupData.value[0].playerGroup[index + 1].value =
+                record !== null ? getFileSize(record.VideoSizeByte) : '0';
+              if (tabPlayerGroupData.value[0].playerGroup[index + 1].value !== '0') {
+                tabPlayerGroupData.value[0].playerGroup[index + 1].detail = record.CreateTime;
+              }
+            });
+          } else {
+            group2.forEach((record: any, index: number) => {
+              tabPlayerGroupData.value[1].playerGroup[index + 1].value =
+                record !== null ? getFileSize(record.VideoSizeByte) : '0';
+              if (tabPlayerGroupData.value[1].playerGroup[index + 1].value !== '0') {
+                tabPlayerGroupData.value[1].playerGroup[index + 1].detail = record.CreateTime;
+              }
+            });
+          }
         }
       },
       error => {
@@ -229,15 +242,29 @@ function dialogClose(reason: boolean) {
 
 function refreshVideo(playId: string) {
   videoScreenCapture().then(res => {
-    playerGroup.value.forEach((item: IVideoShotGroup, index: number) => {
-      const record = res.VideoRecordInfo[index - 1];
-      if (item.playId === playId) {
-        item.value = record !== null ? getFileSize(record.VideoSizeByte) : '0';
-        if (item.value !== '0') {
-          item.detail = record.CreateTime;
+    const group1 = res.VideoRecords.slice(0, 3);
+    const group2 = res.VideoRecords.slice(3, 6);
+    if (activeName.value === 'host1') {
+      tabPlayerGroupData.value[0].playerGroup.forEach((item: IVideoShotGroup, index: number) => {
+        const record = group1[index - 1];
+        if (item.playId === playId) {
+          item.value = record !== null ? getFileSize(record.VideoSizeByte) : '0';
+          if (item.value !== '0') {
+            item.detail = record.CreateTime;
+          }
         }
-      }
-    });
+      });
+    } else {
+      tabPlayerGroupData.value[1].playerGroup.forEach((item: IVideoShotGroup, index: number) => {
+        const record = group2[index - 1];
+        if (item.playId === playId) {
+          item.value = record !== null ? getFileSize(record.VideoSizeByte) : '0';
+          if (item.value !== '0') {
+            item.detail = record.CreateTime;
+          }
+        }
+      });
+    }
   });
 }
 function playVideo(info: IVideoShotGroup): void {
@@ -300,14 +327,14 @@ function openVideoClient(data: IPlayInfo, playId: string) {
     </div>
     <div class="local-div">
       <span class="local-player">{{ traduction('VIDEO_RECORDING_LOCAL') }}</span>
-      <el-button id="playMenulocalId0" class="local-item" @click="playVideo(tabPlayerGroup[0].playerGroup[0])">
+      <el-button id="playMenulocalId0" class="local-item" @click="playVideo(tabPlayerGroupData[0].playerGroup[0])">
         {{ traduction('HTML5_VIDEO_PLAYER') }}
       </el-button>
       <span class="local-detail">{{ traduction('VIDEO_DOWNLOAD_PLAYER') }}</span>
     </div>
     <el-tabs v-if="systemIds.length === 2" v-model="activeName" class="host-tabs">
       <el-tab-pane
-        v-for="(tab, idx) in tabPlayerGroup"
+        v-for="(tab, idx) in tabPlayerGroupData"
         :key="tab.name"
         :label="$t(tab.label)"
         :name="tab.name"
@@ -376,9 +403,9 @@ function openVideoClient(data: IPlayInfo, playId: string) {
       </el-tab-pane>
     </el-tabs>
     <div v-else class="table-box">
-      <div v-for="item in tabPlayerGroup[0].playerGroup" :key="item.playId" class="bg-box"></div>
+      <div v-for="item in tabPlayerGroupData[0].playerGroup" :key="item.playId" class="bg-box"></div>
       <table class="video-table">
-        <tr v-for="item in tabPlayerGroup[0].playerGroup" :key="item.playId" class="item">
+        <tr v-for="item in tabPlayerGroupData[0].playerGroup" :key="item.playId" class="item">
           <td>
             <div v-if="item.playId !== 'localId'" class="td-item no-bg-item">
               <div
