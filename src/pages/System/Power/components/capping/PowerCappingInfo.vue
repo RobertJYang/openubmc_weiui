@@ -94,6 +94,7 @@ const powerCappingInfo = reactive({
     limitException: '',
     powerLimitExceptionSupported: false,
     powerLimitMode: '',
+    powerLimitExceptionAllowableValues: [] as any[],
   },
 });
 const dialogRef = ref();
@@ -163,6 +164,8 @@ const capfailureList = reactive([
     text: traduction('POWER_AUTO_RESTART'),
   },
 ]);
+
+const failureToShow = ref<any[]>([]);
 const capfailureText = computed(() => {
   let item = capfailureList.find(v => v.value === powerCappingInfo.powerLimit.limitException);
   return item?.text || '';
@@ -216,6 +219,9 @@ function init(newVal: any) {
   statisticsCollected.value = newVal?.statisticsCollected;
   Object.assign(powerCappingInfo, deepClone(newVal));
   capfailureShow.value = powerCappingInfo.powerLimit.powerLimitExceptionSupported ? true : false;
+  failureToShow.value = capfailureList.filter(item =>
+    powerCappingInfo.powerLimit.powerLimitExceptionAllowableValues.includes(item.value),
+  );
   dialogTitleTip1.value = capfailureShow.value ? traduction('BIOS_CPU_TIP1') : '';
   dialogTitleTip2.value = capfailureShow.value ? traduction('BIOS_CPU_TIP2') : '';
   dialogTitleTip.value = `${dialogTitleTip1.value}\n${dialogTitleTip2.value}\n${dialogTitleTip3}`;
@@ -500,7 +506,7 @@ function pcieChange(value:any, type: string) {
                     :suffix-icon="IconCaretDown"
                     @change="setSaveBtnState"
                   >
-                    <template v-for="item in capfailureList" :key="item.value">
+                    <template v-for="item in failureToShow" :key="item.value">
                       <el-option
                         :id="'capfailure' + item.value"
                         :label="item.label"
