@@ -111,7 +111,7 @@ function parseData(board: any): IPCIeCard {
   
   checkAndClearArray(board, 'RootBDFs');
   checkAndClearArray(board, 'DevBDFs');
-  checkAndClearArray(board?.PCIeFunctionDate || {}, 'AssociatedResources');
+  checkAndClearArray(board?.PCIeFunction || {}, 'AssociatedResources');
    
   return {
     id: board?.Id ? board.Id.substring(8) : '',
@@ -119,11 +119,11 @@ function parseData(board: any): IPCIeCard {
     description: emptyFallback(board.Description),
     position: emptyFallback(board.Position),
     manufacturer: emptyFallback(board.Manufacturer),
-    vendorId: emptyFallback(board?.PCIeFunctionDate?.VendorId),
-    deviceId: emptyFallback(board?.PCIeFunctionDate?.DeviceId),
-    subsystemVendorId: emptyFallback(board?.PCIeFunctionDate?.SubsystemVendorId),
-    subsystemId: emptyFallback(board?.PCIeFunctionDate?.SubsystemId),
-    associatedResource: emptyFallback(board?.PCIeFunctionDate?.AssociatedResources),
+    vendorId: emptyFallback(board?.PCIeFunction?.VendorId),
+    deviceId: emptyFallback(board?.PCIeFunction?.DeviceId),
+    subsystemVendorId: emptyFallback(board?.PCIeFunction?.SubsystemVendorId),
+    subsystemId: emptyFallback(board?.PCIeFunction?.SubsystemId),
+    associatedResource: emptyFallback(board?.PCIeFunction?.AssociatedResources),
     partNumber: emptyFallback(board.PartNumber),
     componentUniqueID: emptyFallback(board.ComponentUniqueID),
     rootBdf: emptyFallback(board.RootBDFs),
@@ -300,16 +300,16 @@ function initNetRAIDCard(bodyData: any): INetCard {
   const pcbVersion = isOtherEmptyProperty(bodyData?.ExtendInfo?.PCBVersion) || ' ';
   const cpldVersion = isOtherEmptyProperty(bodyData?.ExtendInfo?.CPLDVersion) || ' ';
   const firmwareVersion = isOtherEmptyProperty(bodyData.FirmwareVersion) || ' ';
-  const linkWidth = isOtherEmptyProperty(bodyData?.PCIeFunctionDate?.LinkWidth) || ' ';
+  const linkWidth = isOtherEmptyProperty(bodyData?.PCIeFunction?.LinkWidth) || ' ';
   const linkWidthAbility =
-    isOtherEmptyProperty(bodyData?.PCIeFunctionDate?.LinkWidthAbility) || ' ';
-  const linkSpeed = isOtherEmptyProperty(bodyData?.PCIeFunctionDate?.LinkSpeed) || ' ';
+    isOtherEmptyProperty(bodyData?.PCIeFunction?.LinkWidthAbility) || ' ';
+  const linkSpeed = isOtherEmptyProperty(bodyData?.PCIeFunction?.LinkSpeed) || ' ';
   const linkSpeedAbility =
-    isOtherEmptyProperty(bodyData?.PCIeFunctionDate?.LinkSpeedAbility) || ' ';
+    isOtherEmptyProperty(bodyData?.PCIeFunction?.LinkSpeedAbility) || ' ';
   const subsystemVendorId =
-    isOtherEmptyProperty(bodyData?.PCIeFunctionDate?.SubsystemVendorId) || ' ';
-  const subsystemId = isOtherEmptyProperty(bodyData?.PCIeFunctionDate?.SubsystemId) || ' ';
-  const maxpcietype = isOtherEmptyProperty(bodyData?.PCIeFunctionDate?.MaxPCIeType) || ' ';
+    isOtherEmptyProperty(bodyData?.PCIeFunction?.SubsystemVendorId) || ' ';
+  const subsystemId = isOtherEmptyProperty(bodyData?.PCIeFunction?.SubsystemId) || ' ';
+  const maxpcietype = isOtherEmptyProperty(bodyData?.PCIeFunction?.MaxPCIeType) || ' ';
   const titleArr = deepClone(netRAIDCardExtendArr);
   const extendData = {
     productName,
@@ -459,7 +459,7 @@ function initDPUCard(bodyData: any): IDpuCard {
     extendData.vrdInfo = isOtherEmptyProperty(extendInfo?.VrdInfo) || null;
   }
 
-  const pcieFunctionDate = bodyData.PCIeFunctionDate;
+  const pcieFunctionDate = bodyData.PCIeFunction;
   if (pcieFunctionDate) {
     extendData.linkWidthAbility = isOtherEmptyProperty(pcieFunctionDate?.LinkWidthAbility) || ' ';
     extendData.subsystemVendorId = isOtherEmptyProperty(pcieFunctionDate?.SubsystemVendorId) || ' ';
