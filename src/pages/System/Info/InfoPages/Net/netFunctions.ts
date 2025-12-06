@@ -158,3 +158,27 @@ export function _dealUsefulString(info: any): any {
   }
   return results;
 }
+
+export function processArrayField(data: any, key: string): void {
+  if (!data || typeof data !== 'object') {
+    return;
+  }
+
+  const array = data[key];
+  if (array === undefined || array === null) {
+    return;
+  }
+
+  if (Array.isArray(array)) {
+    if (array.length === 0) {
+      data[key] = null;
+    } else {
+      for (let i = 0; i < array.length; i++) {
+        if (array[i] === null || array[i] === '') { 
+          array[i] = '--';
+        }
+      }
+      data[key] = array.join(', ');
+    }
+  }
+}

@@ -11,6 +11,7 @@ import {
   initInterfaceType,
   initMediaType,
   initShowData,
+  processArrayField,
 } from '@/pages/System/Info/InfoPages/Net/netFunctions';
 import { traduction } from '@/utils/language';
 import { PropType, reactive, Ref, ref, watch } from 'vue';
@@ -210,18 +211,10 @@ function initData() {
     data.Presence = data.Presence === 0 ? traduction('COMMON_NO') : traduction('COMMON_YES');
   }
   if (data?.RootBDFs) {
-    if (data.RootBDFs?.length === 0) {
-      data.RootBDFs = null;
-    } else {
-      data.RootBDFs = data.RootBDFs.join(', ');
-    }
+    processArrayField(data, 'RootBDFs');
   }
   if (data?.AssociatedResources) {
-    if (data.AssociatedResources?.length === 0) {
-      data.AssociatedResources = null;
-    } else {
-      data.AssociatedResources = data.AssociatedResources.join(', ');
-    }
+    processArrayField(data, 'AssociatedResources');
   }
   // 网卡设备
   initShowData(data, nicFields, nicDeviceData);

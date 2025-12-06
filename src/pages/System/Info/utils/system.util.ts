@@ -418,7 +418,21 @@ export function getDigitalWarrantyData(digitalWarranty: any, store: any): ISyste
 }
 
 export function checkAndClearArray(obj: any, key: string): void {
-  if (obj?.[key]?.length === 0) {
-    obj[key] = null;
+  if (!obj || typeof obj !== 'object') {
+    return;
+  }
+  const array = obj[key];
+  if (array === undefined || array === null) {
+    return;
+  }
+
+  if (Array.isArray(array)) {
+    if (array.length === 0) {
+      obj[key] = null;
+    } else {
+      for (let i = 0; i < array.length; i++) {
+        array[i] = isOtherEmptyProperty(array[i]);
+      }
+    }
   }
 };
