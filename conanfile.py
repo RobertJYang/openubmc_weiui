@@ -42,6 +42,20 @@ def build_vtpcm_enabled_configure():
         fo.write(configure)
 
 
+def build_three_dui_enabled_configure():
+    home_src = ""
+    home_path = 'src/apps/app-bmc/Navigate/Home/Home.vue'
+    with open(home_path, 'r') as fi:
+        home_src = fi.read()
+
+    home_src = home_src.replace(
+        "@/pages/Home/Home.vue",
+        "@/pages/Home/HomeReconstructed.vue",
+    )
+    with open(home_path, 'w') as fo:
+        fo.write(home_src)
+
+
 class WebUIConan(ConanBase):
     name = "webui"
     license = "BSD licence"
@@ -55,12 +69,15 @@ class WebUIConan(ConanBase):
         ldap_enabled = self.options.ldap_enabled
         energy_enabled = self.options.energy_enabled
         vtpcm_enabled = self.options.vtpcm_enabled
+        three_dui_enabled = self.options.three_dui_enabled
         if ldap_enabled == False:
             build_ldap_enabled_configure()
         if energy_enabled == False:
             build_energy_enabled_configure()
         if vtpcm_enabled:
             build_vtpcm_enabled_configure()
+        if three_dui_enabled:
+            build_three_dui_enabled_configure()
         self.run(f"npm install")
         self.run(f"npm run build")
 
@@ -70,9 +87,16 @@ class WebUIConan(ConanBase):
         if os.path.isfile("public/permissions.ini"):
             copy(self, "permissions.ini", src=os.path.join(self.source_folder, "public"), 
                 dst=self.package_folder, keep_path=True)
+        # 排除文件 
+        three_dui_enabled = self.options.three_dui_enabled
+        excludes = None if three_dui_enabled else (
+            "**/server_model.*",
+            "**/server_model/**",
+        )
         # 切换dist为工作目录
         copy(self, "*", src=os.path.join(self.source_folder, "dist"), 
-            dst=os.path.join(self.package_folder, "opt/bmc/web/htdocs/"))
+            dst=os.path.join(self.package_folder, "opt/bmc/web/htdocs/"),
+            excludes=excludes,)
     
     def layout(self):
         pass

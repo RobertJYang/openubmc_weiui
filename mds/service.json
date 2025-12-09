@@ -20,6 +20,10 @@
     "vtpcm_enabled": {
       "option": [true, false],
       "default": false
+    },
+    "three_dui_enabled": {
+      "option": [true, false],
+      "default": false
     }
   },
   "required": []
