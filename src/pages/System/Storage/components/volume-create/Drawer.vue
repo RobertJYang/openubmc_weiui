@@ -952,7 +952,17 @@ function paramChanged() {
 
 // 初始化raid级别、子组成员盘物理盘和容量参数
 function initDisk(): void {
-  form.physicalDiskList = volumeMembers.getCheckArr;
+  form.physicalDiskList = volumeMembers.getCheckArr.sort (
+    (a,b) => {
+      if (a.getID < b.getID) {
+        return -1;
+      } else if (a.getID > b.getID) {
+        return 1;
+      } else {
+        return 0;
+      }
+    }
+  );
   form.physicalCheckList = volumeMembers.getCheckArr
     .filter(item => {
       return item.checked;
