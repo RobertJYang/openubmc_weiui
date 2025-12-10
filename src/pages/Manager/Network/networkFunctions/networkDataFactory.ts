@@ -60,6 +60,7 @@ export function initNetworkData(data: any) {
     ];
   }
   return {
+    networkPort: portDetails(data),
     networkProtocol: networkProtocolDetails(data),
     networkDns: networkDnsDetails(data),
     networkLldp: lldpData,
