@@ -126,7 +126,7 @@ function taskFn(url: string) {
       const taskData = res.data;
       if (taskData !== undefined) {
         if (taskData.state === 'Completed') {
-          if (activeSystemId.value === 1) {
+          if (activeSystemId.value !== 2) {
             tabScreenShotData.value[0].src = imageUrl1 + '?a=' + Date.now();
             tabScreenShotData.value[0].screenShotTime = taskData.ScreenshotCreateTime;
           } else {
@@ -139,7 +139,7 @@ function taskFn(url: string) {
           });
           picDisable.value = false;
           videoScreenCapture().then(rsp => {
-            if (activeSystemId.value === 1) {
+            if (activeSystemId.value !== 2) {
               tabScreenShotData.value[0].screenShotTime = rsp.Screenshots?.[0]?.CreateTime?.Manual || '';
             } else {
               tabScreenShotData.value[1].screenShotTime = rsp.Screenshots?.[1]?.CreateTime?.Manual || '';
