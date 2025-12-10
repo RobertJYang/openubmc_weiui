@@ -358,6 +358,7 @@ function initTimer() {
 function cancelTimer() {
   if (timer) {
     clearInterval(timer);
+    timer = null;
   }
 }
 
