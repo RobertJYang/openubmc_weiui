@@ -49,6 +49,7 @@ enum VirtualBtnId {
 const dialogVisible = ref(false);
 const jvmVisible = ref(false);
 const SystemIds: any = ref([]);
+const tempSystemIds: any = ref();
 const virtualOptions = reactive({
   html5: [
     {
@@ -170,7 +171,8 @@ function virtualClick(id: string, host?: number) {
 
 function openKVM(right: string, host?: number) {
   localStorage.setItem('H5ClientModel', right);
-  const toURL = SystemIds.value.length !== 1 ? `#/kvm_h5?systemIds=${host}` : '#/kvm_h5';
+  // SystemIds为null的情况，后端sdk是老包，webui是新包
+  const toURL = tempSystemIds.value === null || tempSystemIds.value.length === 1 ? '#/kvm_h5' : `#/kvm_h5?systemIds=${host}`;
   const resourceId = getStoreData('loct', 'rn');
   if (!resourceId) {
     return;
@@ -222,6 +224,7 @@ onMounted(() => {
   getGenericInfo().then((res: any) => {
     if (res) {
       SystemIds.value = res.SystemIds;
+      tempSystemIds.value = res.tempSystemIds;
     }
   });
 });

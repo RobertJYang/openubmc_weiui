@@ -73,6 +73,7 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.langSupported = data.LanguageSetSupported;
       result.syslog = data.Syslog;
       result.SystemIds = data.SystemIds || [];
+      result.tempSystemIds = data.SystemIds;
       resolve(result);
     });
   });

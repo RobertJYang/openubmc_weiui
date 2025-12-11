@@ -272,8 +272,10 @@ onMounted(() => {
     }
     const queryParams = {
       Mode: localStorage.getItem('H5ClientModel'),
-      SystemId: scope.systemIds.systemIds !== undefined ? Number(scope.systemIds.systemIds) : 1,
     };
+    if ( scope.systemIds.systemIds !== undefined) {
+      queryParams.SystemId = Number(scope.systemIds.systemIds);
+    }
     $http.post('/UI/Rest/Services/KvmLogin', queryParams).then(
       response => {
         const res = response?.data;
