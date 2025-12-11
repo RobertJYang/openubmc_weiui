@@ -199,25 +199,25 @@ function getFirmwareParameter(item: string) {
       border
       resizable
     >
-      <el-table-column min-width="15%" :label="$t('TPCM_MEASURED_TARGET')">
+      <el-table-column min-width="75" :label="$t('TPCM_MEASURED_TARGET')">
         <template #default="scope">
           <span class="id">
             {{ scope.row.MeasuredObject === '' ? '- -' : scope.row.MeasuredObject }}
           </span>
         </template>
       </el-table-column>
-      <el-table-column min-width="15%" show-overflow-tooltip :label="$t('TPCM_VERSION')">
+      <el-table-column min-width="75" show-overflow-tooltip :label="$t('TPCM_VERSION')">
         <template #default="scope">
           <span class="id">{{ scope.row.Version === '' ? '- -' : scope.row.Version }}</span>
         </template>
       </el-table-column>
-      <el-table-column min-width="15%" :label="$t('TPCM_PLATFORM_STATUS_REGISTER')">
+      <el-table-column min-width="75" :label="$t('TPCM_PLATFORM_STATUS_REGISTER')">
         <template #default="scope">
           <span>{{ scope.row.PCR === '' ? '- -' : scope.row.PCR }}</span>
         </template>
       </el-table-column>
       <el-table-column
-        min-width="25%"
+        min-width="75"
         :label="$t('TPCM_ACTUAL_MEASUREMENT_VALUE')"
       >
         <template #default="scope">
@@ -226,14 +226,14 @@ function getFirmwareParameter(item: string) {
           </span>
         </template>
       </el-table-column>
-      <el-table-column min-width="15%" :label="$t('TPCM_BASE_VALUE')">
+      <el-table-column min-width="75" :label="$t('TPCM_BASE_VALUE')">
         <template #default="scope">
           <span v-addTooltip.td class="overFlow">
             {{ scope.row.StandardDigest === '' ? '- -' : scope.row.StandardDigest }}
           </span>
         </template>
       </el-table-column>
-      <el-table-column min-width="10%" :label="$t('TPCM_CONSISTENCY')">
+      <el-table-column min-width="50" :label="$t('TPCM_CONSISTENCY')">
         <template #default="scope">
           <el-tag :type="scope.row.IsMatch ? 'success' : 'danger'">
             <span
@@ -245,7 +245,7 @@ function getFirmwareParameter(item: string) {
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column min-width="15%" :label="$t('TPCM_BASE_VALUE_UPDATE')">
+      <el-table-column min-width="75" :label="$t('TPCM_BASE_VALUE_UPDATE')">
         <template #default="scope">
           <span
             v-if="

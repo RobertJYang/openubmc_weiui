@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
     </el-table-column>
     <el-table-column min-width="65%" :label="$t('COMMON_DEVICE_TYPE')">
       <template #default="scope">
-        {{ $t(`TPCM_PART_${scope.row.name}`) }}
+        {{ $t(`TPCM_PART_${scope.row.name.toUpperCase()}`) }}
       </template>
     </el-table-column>
     <el-table-column min-width="35%" :label="$t('TPCM_CONSISTENCY')">
