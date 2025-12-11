@@ -567,12 +567,14 @@ export class ToolBar {
   }
 
   stopHostRecord(): void {
-    this._recorder?.stopRecord(this._client._communication._host);
-    this._recorder = null;
-    this._record = 0;
-    this._client.scope.isRecording = false;
-    const data = packed.packEndRecord();
-    this._client._communication._Send(data);
+    if (this._record === 1 && this._recorder !== null) {
+      this._recorder?.stopRecord(this._client._communication._host);
+      this._recorder = null;
+      this._record = 0;
+      this._client.scope.isRecording = false;
+      const data = packed.packEndRecord();
+      this._client._communication._Send(data);
+    }
   }
 
   // 激活图像/主机ID更新

@@ -162,7 +162,7 @@ function initStatus(res: Array<any>): void {
   const fanObj = defaultStatus.filter(item => item.id === 'fan')[0];
   const powerObj = defaultStatus.filter(item => item.id === 'switch')[0];
 
-  isRack.value = res[3]?.data?.ChassisType === 'Rack';
+  isRack.value = res[3]?.data?.ChassisType === 'Rack_Mgmt';
   if (isRack.value) {
     funStatus.value = [powerObj];
   } else {
