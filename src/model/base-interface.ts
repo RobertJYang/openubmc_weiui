@@ -85,6 +85,7 @@ export interface IGeneric {
     }>;
   };
   SystemIds: Array<number>;
+  tempSystemIds: null | Array<number>;
 }
 
 export interface IUserInfo {
