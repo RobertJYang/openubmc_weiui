@@ -34,7 +34,7 @@ import type { LocationQuery, RouteLocationNormalized } from 'vue-router';
  */
 export async function getValidSystemIds(): Promise<number[]> {
   // 优先使用store中的数据
-  const storeSystemIds = getStoreData('loct', 'SystemIds');
+  const storeSystemIds = getStoreData('loct', 'systemIds');
   if (Array.isArray(storeSystemIds) && storeSystemIds.length > 0) {
     return storeSystemIds;
   }
@@ -47,7 +47,7 @@ export async function getValidSystemIds(): Promise<number[]> {
 
     // 将获取到的数据存储到store中，避免重复请求
     if (apiSystemIds.length > 0) {
-      setStoreData('loct', 'SystemIds', apiSystemIds);
+      setStoreData('loct', 'systemIds', apiSystemIds);
     }
 
     return apiSystemIds;
