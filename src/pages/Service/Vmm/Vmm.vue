@@ -12,8 +12,162 @@
         label-position="left"
         @validate="validate"
       >
-        <!-- 主机1 vmm使能/vmm使能 -->
-        <el-form-item :label=" virtualMediaConfig === 2 ? $t('SERVICE_VMM_LABEL_HOST1') : $t('SERVICE_VMM_LABEL')" class="key-value-item">
+        <div v-if="systemIds.length === 2">
+          <div class="inline-section">
+            <div class="setup-content host1">
+              <p class="host-name">{{ $t('HOME_HOST_0') }}</p>
+              <el-form-item :label="$t('SERVICE_VMM_LABEL')" class="key-value-item host1">
+                <el-switch
+                  id="vmmEnable1"
+                  v-model="form.vmmEnabbleState1"
+                  :disabled="vmmEnableAuthority1"
+                  @change="vmmEnabledChange"
+                ></el-switch>
+              </el-form-item>
+              <el-form-item class="vmm-port" :label="$t('SERVICE_PORT')" prop="vmmPortValue1">
+                <div class="vmm-port-row">
+                  <el-popover
+                    v-model:visible="popoverVisible1"
+                    popper-class="no-wrap-popover"
+                    placement="top"
+                    :teleported="false"
+                    trigger="focus"
+                    trigger-keys
+                  >
+                    <span id="vmmPortInputTip1">
+                      {{ traduction('VALID_VALUE_RANGE_TIP', [1, 65535]) }}
+                    </span>
+                    <template #reference>
+                      <el-input
+                        v-model="form.vmmPortValue1"
+                        v-addId.input="'vmmPortId'"
+                        v-clearable
+                        :disabled="vmmPortIdAuthority1"
+                        clearable
+                        @focus="focus('vmmPortValue1')"
+                        @blur="blur('vmmPortValue1')"
+                        @input="vmmChangePort('vmmPortValue1', $event)"
+                        @clear="clear('vmmPortValue1')"
+                      >
+                        <template #suffix>
+                          <ErrorIcon />
+                          <ClearableIcon />
+                        </template>
+                      </el-input>
+                    </template>
+                  </el-popover>
+                  <a
+                    v-if="hasSecurityConfigPrivil && !systemLocked"
+                    id="vmmResetPort1"
+                    class="resetting"
+                    @click.prevent="restFN('host1')"
+                  >
+                    {{ traduction('SERVICE_DEFAULT_VALUE') }}
+                  </a>
+                </div>
+              </el-form-item>
+              <el-form-item
+                :label="traduction('SERVICE_VNC_MAX_SESSION')"
+                size="default"
+                class="key-value-item"
+              >
+                <span id="vmmSession1">{{ form.vmmMaxSession1 }}</span>
+              </el-form-item>
+              <el-form-item
+                :label="traduction('SERVICE_ACTIVE_SESSIONS')"
+                size="default"
+                class="key-value-item"
+              >
+                <span id="vmmActive1">{{ form.vmmActiveSession1 }}</span>
+                <a
+                  v-if="form.vmmActiveSession1 === 1 && hasVmmPrivil"
+                  id="activeId1"
+                  class="labelVmm"
+                  @click="logoutFN('host1')"
+                >
+                  {{ traduction('SERVICE_VMM_LOGOUT_LABEL') }}
+                </a>
+              </el-form-item>
+            </div>
+            <div class="setup-content">
+              <p class="host-name">{{ $t('HOME_HOST_1') }}</p>
+              <el-form-item :label=" $t('SERVICE_VMM_LABEL')" class="key-value-item host2">
+                <el-switch
+                  id="vmmEnable2"
+                  v-model="form.vmmEnabbleState2"
+                  :disabled="vmmEnableAuthority2"
+                  @change="vmmEnabledChange"
+                ></el-switch>
+              </el-form-item>
+              <el-form-item class="vmm-port" :label="$t('SERVICE_PORT')" prop="vmmPortValue2">
+                <div class="vmm-port-row">
+                  <el-popover
+                    v-model:visible="popoverVisible2"
+                    popper-class="no-wrap-popover"
+                    placement="top"
+                    :teleported="false"
+                    trigger="focus"
+                    trigger-keys
+                  >
+                    <span id="vmmPortInputTip2">
+                      {{ traduction('VALID_VALUE_RANGE_TIP', [1, 65535]) }}
+                    </span>
+                    <template #reference>
+                      <el-input
+                        v-model="form.vmmPortValue2"
+                        v-addId.input="'vmmPortId'"
+                        v-clearable
+                        :disabled="vmmPortIdAuthority2"
+                        clearable
+                        @focus="focus('vmmPortValue2')"
+                        @blur="blur('vmmPortValue2')"
+                        @input="vmmChangePort('vmmPortValue2', $event)"
+                        @clear="clear('vmmPortValue2')"
+                      >
+                        <template #suffix>
+                          <ErrorIcon />
+                          <ClearableIcon />
+                        </template>
+                      </el-input>
+                    </template>
+                  </el-popover>
+                  <a
+                    v-if="hasSecurityConfigPrivil && !systemLocked"
+                    id="vmmResetPort2"
+                    class="resetting"
+                    @click.prevent="restFN('host2')"
+                  >
+                    {{ traduction('SERVICE_DEFAULT_VALUE') }}
+                  </a>
+                </div>
+              </el-form-item>
+              <el-form-item
+                :label="traduction('SERVICE_VNC_MAX_SESSION')"
+                size="default"
+                class="key-value-item"
+              >
+                <span id="vmmSession2">{{ form.vmmMaxSession2 }}</span>
+              </el-form-item>
+              <el-form-item
+                :label="traduction('SERVICE_ACTIVE_SESSIONS')"
+                size="default"
+                class="key-value-item"
+              >
+                <span id="vmmActive2">{{ form.vmmActiveSession2 }}</span>
+                <a
+                  v-if="form.vmmActiveSession2 === 1 && hasVmmPrivil"
+                  id="activeId2"
+                  class="labelVmm"
+                  @click="logoutFN('host2')"
+                >
+                  {{ traduction('SERVICE_VMM_LOGOUT_LABEL') }}
+                </a>
+              </el-form-item>
+            </div>
+          </div>
+        </div>
+        <!-- vmm使能 -->
+        <el-form-item v-if="systemIds.length !== 2" :label="$t('SERVICE_VMM_LABEL')" class="key-value-item">
           <el-switch
             id="vmmEnable"
             v-model="form.vmmEnabbleState1"
@@ -21,86 +175,31 @@
             @change="vmmEnabledChange"
           ></el-switch>
         </el-form-item>
-        <!-- 主机1 端口 -->
-        <el-form-item class="vmm-port" :label="virtualMediaConfig === 2 ? $t('SERVICE_PORT_HOST1') : $t('SERVICE_PORT')" prop="vmmPortValue1">
-          <el-popover
-            v-model:visible="popoverVisible1"
-            popper-class="no-wrap-popover"
-            placement="top"
-            :teleported="false"
-            trigger="focus"
-            trigger-keys
-          >
-            <span id="vmmPortInputTip">
-              {{ traduction('VALID_VALUE_RANGE_TIP', [1, 65535]) }}
-            </span>
-            <template #reference>
-              <el-input
-                v-model="form.vmmPortValue1"
-                v-addId.input="'vmmPortId'"
-                v-clearable
-                :disabled="vmmPortIdAuthority1"
-                clearable
-                @focus="focus('vmmPortValue1')"
-                @blur="blur('vmmPortValue1')"
-                @input="vmmChangePort('vmmPortValue1', $event)"
-                @clear="clear('vmmPortValue1')"
-              >
-                <template #suffix>
-                  <ErrorIcon />
-                  <ClearableIcon />
-                </template>
-              </el-input>
-            </template>
-          </el-popover>
-          <a
-            v-if="hasSecurityConfigPrivil && !systemLocked"
-            id="vmmResetPort"
-            class="resetting"
-            @click.prevent="restFN('host1')"
-          >
-            {{ traduction('SERVICE_DEFAULT_VALUE') }}
-          </a>
-        </el-form-item>
-        <!-- 主机2 vmm使能 -->
-        <el-form-item
-          v-if="virtualMediaConfig === 2"
-          :label="traduction('SERVICE_VMM_LABEL_HOST2')"
-          class="key-value-item host2"
-        >
-          <el-switch
-            id="vmmEnable2"
-            v-model="form.vmmEnabbleState2"
-            :disabled="vmmEnableAuthority2"
-            @change="vmmEnabledChange"
-          ></el-switch>
-        </el-form-item>
-        <!-- 主机2 端口 -->
-        <el-form-item
-          v-if="virtualMediaConfig === 2" class="vmm-port" :label="traduction('SERVICE_PORT_HOST2')" prop="vmmPortValue2">
+        <!-- 端口 -->
+        <el-form-item v-if="systemIds.length !== 2" class="vmm-port" :label="$t('SERVICE_PORT')" prop="vmmPortValue1">
           <div class="vmm-port-row">
             <el-popover
-              v-model:visible="popoverVisible2"
+              v-model:visible="popoverVisible1"
               popper-class="no-wrap-popover"
               placement="top"
               :teleported="false"
               trigger="focus"
               trigger-keys
             >
-              <span id="vmmPortInputTip2">
+              <span id="vmmPortInputTip">
                 {{ traduction('VALID_VALUE_RANGE_TIP', [1, 65535]) }}
               </span>
               <template #reference>
                 <el-input
-                  v-model="form.vmmPortValue2"
+                  v-model="form.vmmPortValue1"
                   v-addId.input="'vmmPortId'"
                   v-clearable
-                  :disabled="vmmPortIdAuthority2"
+                  :disabled="vmmPortIdAuthority1"
                   clearable
-                  @focus="focus('vmmPortValue2')"
-                  @blur="blur('vmmPortValue2')"
-                  @input="vmmChangePort('vmmPortValue2', $event)"
-                  @clear="clear('vmmPortValue2')"
+                  @focus="focus('vmmPortValue1')"
+                  @blur="blur('vmmPortValue1')"
+                  @input="vmmChangePort('vmmPortValue1', $event)"
+                  @clear="clear('vmmPortValue1')"
                 >
                   <template #suffix>
                     <ErrorIcon />
@@ -111,9 +210,9 @@
             </el-popover>
             <a
               v-if="hasSecurityConfigPrivil && !systemLocked"
-              id="vmmResetPort2"
+              id="vmmResetPort"
               class="resetting"
-              @click.prevent="restFN('host2')"
+              @click.prevent="restFN('host1')"
             >
               {{ traduction('SERVICE_DEFAULT_VALUE') }}
             </a>
@@ -121,24 +220,26 @@
         </el-form-item>
         <!-- 最大会话 -->
         <el-form-item
+          v-if="systemIds.length !== 2"
           :label="traduction('SERVICE_VNC_MAX_SESSION')"
           size="default"
           class="key-value-item"
         >
-          <span id="vmmSession">{{ form.vmmMaxSession }}</span>
+          <span id="vmmSession">{{ form.vmmMaxSession1 }}</span>
         </el-form-item>
         <!-- 活跃会话 -->
         <el-form-item
+          v-if="systemIds.length !== 2"
           :label="traduction('SERVICE_ACTIVE_SESSIONS')"
           size="default"
           class="key-value-item"
         >
-          <span id="vmmActive">{{ form.vmmActiveSession }}</span>
+          <span id="vmmActive">{{ form.vmmActiveSession1 }}</span>
           <a
-            v-if="form.vmmActiveSession === 1 && hasVmmPrivil"
+            v-if="form.vmmActiveSession1 === 1 && hasVmmPrivil"
             id="activeId"
             class="labelVmm"
-            @click="logoutFN()"
+            @click="logoutFN('host1')"
           >
             {{ traduction('SERVICE_VMM_LOGOUT_LABEL') }}
           </a>
@@ -172,7 +273,7 @@ import { UserPrivil } from '@/model/base-enum';
 
 import ErrorIcon from '@/components/ErrorIcon/ErrorIcon.vue';
 import ClearableIcon from '@/components/ClearableIcon/ClearableIcon.vue';
-
+import { getStoreData } from '@/utils/composition';
 let virtualMediaConfig = ref(0);
 const popoverVisible1 = ref(false);
 const popoverVisible2 = ref(false);
@@ -191,7 +292,7 @@ const vmmEnableAuthority2 = ref(false);
 const vmmPortIdAuthority1 = ref(false);
 const vmmPortIdAuthority2 = ref(false);
 const vmmEncryStateAuthority = ref(false);
-
+const systemIds = computed(() => getStoreData('loct', 'systemIds'));
 const form = reactive({
   vmmEnabbleState1: false,
   vmmEnabbleState2: false,
@@ -199,8 +300,10 @@ const form = reactive({
   vmmPortValue2: 0,
   systemId1: 0,
   systemId2: 0,
-  vmmMaxSession: 1,
-  vmmActiveSession: 0,
+  vmmMaxSession1: 1,
+  vmmMaxSession2: 1,
+  vmmActiveSession1: 0,
+  vmmActiveSession2: 0,
 });
 const rules = reactive({
   vmmPortValue1: {
@@ -323,8 +426,8 @@ function restFN(host: string) {
   }
 }
 
-function logoutFN() {
-  getVmmActiveSession()
+function logoutFN(type: string) {
+  getVmmActiveSession(type)
     .then(res => {
       if (res.data !== undefined && res.data !== null) {
         taskFn(res.data.url);
@@ -394,6 +497,8 @@ function initData(vmmData1: vmmData) {
     form.vmmEnabbleState1 = vmmData1.VirtualMediaConfig[0].Enabled;
     form.vmmPortValue1 = vmmData1.VirtualMediaConfig[0].Port;
     form.systemId1 = vmmData1.VirtualMediaConfig[0].SystemId;
+    form.vmmMaxSession1 = vmmData1.VirtualMediaConfig[0].MaximumNumberOfSessions;
+    form.vmmActiveSession1 = vmmData1.VirtualMediaConfig[0].NumberOfActiveSessions;
   } else {
     form.vmmEnabbleState1 = vmmData1.VirtualMediaConfig[0].Enabled;
     form.vmmEnabbleState2 = vmmData1.VirtualMediaConfig[1].Enabled;
@@ -401,9 +506,11 @@ function initData(vmmData1: vmmData) {
     form.vmmPortValue2 = vmmData1.VirtualMediaConfig[1].Port;
     form.systemId1 = vmmData1.VirtualMediaConfig[0].SystemId;
     form.systemId2 = vmmData1.VirtualMediaConfig[1].SystemId;
+    form.vmmMaxSession1 = vmmData1.VirtualMediaConfig[0].MaximumNumberOfSessions;
+    form.vmmMaxSession2 = vmmData1.VirtualMediaConfig[1].MaximumNumberOfSessions;
+    form.vmmActiveSession1 = vmmData1.VirtualMediaConfig[0].NumberOfActiveSessions;
+    form.vmmActiveSession2 = vmmData1.VirtualMediaConfig[1].NumberOfActiveSessions;
   }
-  form.vmmMaxSession = vmmData1.MaximumNumberOfSessions;
-  form.vmmActiveSession = vmmData1.NumberOfActiveSessions;
   tempData = { ...vmmData1 };
   buttonDisabled.value = true;
   vmnAuthority();
@@ -474,18 +581,41 @@ onUnmounted(() => {
     .vmm-port .el-input {
       width: 320px;
     }
-    #vmmResetPort, #vmmResetPort2 {
+    #vmmResetPort, #vmmResetPort1, #vmmResetPort2 {
       margin-left: 8px;
       cursor: pointer;
       color: var(--o-color-primary);
     }
-    #activeId {
+    #activeId, #activeId1, #activeId2 {
       margin-left: 16px;
     }
     #encryptionAlert {
       margin-left: 8px;
       color: var(--o-color-major);
       vertical-align: middle;
+    }
+    .inline-section {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      margin: 16px 0 24px 0;
+      .setup-content {
+        flex: 1;
+        width: 50%;
+        padding: 16px;
+        border-radius: 4px;
+        background: #f4f6fa;
+        &.host1 {
+          margin-right: 16px;
+        }
+        .host-name {
+          font-size: 14px;
+          color: #000000;
+          font-weight: 500;
+          line-height: 22px;
+          margin-bottom: 16px;
+        }
+      }
     }
 
     :deep(.el-form-item .el-form-item__label::before) {
@@ -512,7 +642,7 @@ onUnmounted(() => {
 #lock {
   margin-right: 0;
 }
-#activeId {
+#activeId, #activeId1, #activeId2 {
   color: var(--o-color-primary);
   cursor: pointer;
   &:hover {

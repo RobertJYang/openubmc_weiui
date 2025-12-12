@@ -25,10 +25,11 @@ export function setVmmService(params: any) {
 }
 
 // 断开活跃会话
-export function getVmmActiveSession() {
-  const queryParams = {
+export function getVmmActiveSession(type: string) {
+  const queryParams: any = {
     VmmControlType: 'Disconnect',
   };
+  queryParams.SystemId = type === 'host1' ? 1 : 2;
   return $http.post('/UI/Rest/Services/VMM/Control', queryParams);
 }
 

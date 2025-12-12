@@ -273,6 +273,7 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'dynamicEnergySavingSupported', res.dynamicEnergySavingSupported || false);
   setStoreData('loct', 'langSupported', res.langSupported || {});
   setStoreData('loct', 'syslog', res.syslog);
+  setStoreData('loct', 'systemIds', res.SystemIds || []);
   saveStoreToLocal();
 }
 
