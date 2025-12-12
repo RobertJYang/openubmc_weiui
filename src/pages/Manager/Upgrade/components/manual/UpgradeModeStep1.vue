@@ -763,7 +763,7 @@ onUnmounted(() => {
             <template #default="scope">
               <span
                 v-if="item.content === 'progress'"
-                :id="item.content + scope.row.id"
+                :id="item.content + scope.row.index"
                 :class="['progress-bar-cell', item.content]"
               >
                 <el-progress
@@ -781,7 +781,7 @@ onUnmounted(() => {
               </span>
               <div
                 v-else-if="item.content === 'state'"
-                :id="item.content + scope.row.id"
+                :id="item.content + scope.row.index"
                 :class="item.content"
               >
                 <el-tag v-if="scope.row[item.content] === 'Completed'" type="success">
@@ -793,7 +793,7 @@ onUnmounted(() => {
                 <el-tag v-else-if="scope.row[item.content] === ''" type="info">{{ $t('UPDATE_BE_UPGRADED') }}</el-tag>
                 <el-tag v-else type="primary">{{ $t('IBMC_AUTOMATIC_PROCEED') }}</el-tag>
               </div>
-              <div v-else :id="item.content + scope.row.id" :class="item.content">
+              <div v-else :id="item.content + scope.row.index" :class="item.content">
                 {{ scope.row[item.content] }}
               </div>
             </template>
