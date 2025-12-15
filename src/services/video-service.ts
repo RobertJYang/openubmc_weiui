@@ -24,10 +24,11 @@ export function videoScreenCapture(): Promise<any> {
   });
 }
 
-export function videoLogin(type: string) {
-  const params = {
+export function videoLogin(type: string, activeName: string) {
+  const params: any = {
     VideoType: type,
   };
+  params.SystemId = activeName === 'host1' ? 1 : 2;
   return $http.post(reqPath.maintance.video.videoPlayLogin, params, { ignoredErrorTip: true });
 }
 
