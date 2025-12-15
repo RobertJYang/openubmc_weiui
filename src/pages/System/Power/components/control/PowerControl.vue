@@ -650,7 +650,7 @@ function virtualKeyClick(val: any) {
       dialogConfig.value = 'ForceRestart';
       break;
     case 'powerCycle':
-      dialogConfig.content = traduction('POWER_COMPUTE_CYCLE_TIP');
+      dialogConfig.content = traduction('POWER_SAFE_LABLE_TIP');
       powerControlParam.OperateType = 'PowerCycle';
       dialogConfig.value = 'PowerCycle';
       break;

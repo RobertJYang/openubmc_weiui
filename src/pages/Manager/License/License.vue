@@ -311,6 +311,9 @@ function setTableData(licenseInfo: any, validDateParams: string, data: any) {
   tableData.data = [];
   featureKey.forEach(
     (item: { ValidDate: string; State: any; Name: any; Value: any }, index: number) => {
+      if (item.Name.indexOf('accelerator') > -1 && item.Value === 0) {
+        return;
+      }
       if (item.ValidDate !== '' && validDate === '') {
         validDate = item.ValidDate;
       }
