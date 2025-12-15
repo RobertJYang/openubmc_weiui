@@ -268,7 +268,7 @@ function refreshVideo(playId: string) {
   });
 }
 function playVideo(info: IVideoShotGroup): void {
-  videoLogin(info.videoType).then(
+  videoLogin(info.videoType, activeName.value).then(
     response => {
       openVideoClient(response.data, info.playId);
     },
