@@ -1,5 +1,5 @@
 {
-  "name": "@vue3/ibmc",
+  "name": "webui",
   "version": "0.0.0",
   "scripts": {
     "dev": "vite --host",

@@ -11,7 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock 依赖
 vi.mock('./language', () => ({
-  traduction: vi.fn(key => (key === 'COMMON_SUCCESS' ? '成功' : '失败'))
+  traduction: vi.fn(key => (key === 'COMMON_SUCCESS' ? '成功' : '失败')),
 }));
 
 // 创建 store mock
@@ -20,35 +20,35 @@ const mockStore = {
     loct: {
       setLoctState: vi.fn(),
       resetLoctState: vi.fn(),
-      loctData: 'loctValue'
+      loctData: 'loctValue',
     },
     event: {
       setEventState: vi.fn(),
       resetLoctState: vi.fn(),
-      eventData: 'eventValue'
+      eventData: 'eventValue',
     },
     glob: {
       setGlobState: vi.fn(),
       resetLoctState: vi.fn(),
-      globData: 'globValue'
+      globData: 'globValue',
     },
     theme: {
       setThemeState: vi.fn(),
       resetLoctState: vi.fn(),
       themeData: 'themeValue',
-      initThemeState: vi.fn()
+      initThemeState: vi.fn(),
     },
     menu: {
       setChildMenu: vi.fn(),
       resetLoctState: vi.fn(),
       menuData: 'menuValue',
-      mainMenu: [{ id: 'home', name: '首页' }]
-    }
-  }
+      mainMenu: [{ id: 'home', name: '首页' }],
+    },
+  },
 };
 
 vi.mock('@/stores', () => ({
-  default: vi.fn(() => mockStore)
+  default: vi.fn(() => mockStore),
 }));
 
 describe('Store 工具函数基础测试', () => {
@@ -93,7 +93,7 @@ describe('Store 工具函数基础测试', () => {
 
       expect(mockStore.state.loct.setLoctState).toHaveBeenCalledWith({
         type: 'key',
-        value: 'value'
+        value: 'value',
       });
     });
 
@@ -103,7 +103,7 @@ describe('Store 工具函数基础测试', () => {
 
       expect(mockStore.state.event.setEventState).toHaveBeenCalledWith({
         type: 'testKey',
-        value: 'testValue'
+        value: 'testValue',
       });
     });
 
@@ -113,7 +113,7 @@ describe('Store 工具函数基础测试', () => {
 
       expect(mockStore.state.glob.setGlobState).toHaveBeenCalledWith({
         type: 'testKey',
-        value: 'testValue'
+        value: 'testValue',
       });
     });
 
@@ -123,7 +123,7 @@ describe('Store 工具函数基础测试', () => {
 
       expect(mockStore.state.theme.setThemeState).toHaveBeenCalledWith({
         type: 'testKey',
-        value: 'testValue'
+        value: 'testValue',
       });
     });
   });
@@ -137,8 +137,8 @@ describe('Store 工具函数基础测试', () => {
         type: 'alertMessage',
         value: {
           type: 'success',
-          message: '自定义成功消息'
-        }
+          message: '自定义成功消息',
+        },
       });
     });
 
@@ -150,8 +150,8 @@ describe('Store 工具函数基础测试', () => {
         type: 'alertMessage',
         value: {
           type: 'success',
-          message: '操作成功'
-        }
+          message: '操作成功',
+        },
       });
     });
 
@@ -163,8 +163,8 @@ describe('Store 工具函数基础测试', () => {
         type: 'alertMessage',
         value: {
           type: 'warning',
-          message: '警告消息'
-        }
+          message: '警告消息',
+        },
       });
     });
 
@@ -176,8 +176,8 @@ describe('Store 工具函数基础测试', () => {
         type: 'alertMessage',
         value: {
           type: 'error',
-          message: '自定义失败消息'
-        }
+          message: '自定义失败消息',
+        },
       });
     });
 
@@ -189,8 +189,8 @@ describe('Store 工具函数基础测试', () => {
         type: 'alertMessage',
         value: {
           type: 'error',
-          message: '操作失败'
-        }
+          message: '操作失败',
+        },
       });
     });
   });
@@ -211,7 +211,7 @@ describe('Store 工具函数基础测试', () => {
       expect(mockStore.state.menu.setChildMenu).toHaveBeenCalledWith({
         mainId: 'mainId',
         subIds: ['sub1', 'sub2'],
-        supported: true
+        supported: true,
       });
     });
   });
@@ -233,7 +233,7 @@ describe('Store 工具函数基础测试', () => {
 
       expect(mockStore.state.glob.setGlobState).toHaveBeenCalledWith({
         type: 'isLoading',
-        value: true
+        value: true,
       });
     });
 
@@ -243,7 +243,7 @@ describe('Store 工具函数基础测试', () => {
 
       expect(mockStore.state.glob.setGlobState).toHaveBeenCalledWith({
         type: 'isLoading',
-        value: false
+        value: false,
       });
     });
   });
@@ -263,7 +263,7 @@ describe('Store 工具函数基础测试', () => {
 
     expect(mockStore.state.glob.setGlobState).toHaveBeenCalledWith({
       type: 'isLoading',
-      value: true
+      value: true,
     });
   });
 });

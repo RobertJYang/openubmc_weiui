@@ -609,7 +609,7 @@ export function restituteIpv6(ipv6: string) {
     } else if (checkEndReg.test(tmpIPv6)) {
       tmpIPv6 = `${tmpIPv6}0`;
     } else {
-      
+
     }
     const arr = tmpIPv6.split('::');
     let tempArr: any = [];
@@ -812,7 +812,7 @@ export function getRandomNumber(): any {
   return (crypto.getRandomValues(new Uint8Array(1)) as any) * 0.001;
 }
 // 对比两个对象是否完全一样， 多用于表单新旧值比较
-export function deepEqual(obj1: string | object, obj2: string | object ): boolean {
+export function deepEqual(obj1: string | object, obj2: string | object): boolean {
   if (obj1 === obj2) {
     return true;
   }
@@ -837,7 +837,46 @@ export function deepEqual(obj1: string | object, obj2: string | object ): boolea
   return true;
 }
 
+// 获取数据类型
 export function getDataType(obj: any): string {
   const match = Object.prototype.toString.call(obj).match(/^\[object (?<type>.*)\]$/);
   return match?.groups?.type ?? 'Unknown';
+}
+
+//  安全的序列化函数
+export function safeStringify(value: any):any {
+  // 用于检测循环引用
+  const seen = new WeakSet();
+
+  function sanitize(obj:any):any {
+    if (obj === null) {
+      return null;
+    }
+
+    if (typeof obj !== 'object') {
+      return obj;
+    }
+
+    if (seen.has(obj)) {
+      return '[Circular]';
+    }
+    seen.add(obj);
+  
+    if (Array.isArray(obj)) {
+      return obj.map(sanitize);
+    }
+    const result: any = {};
+    for (const key in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, key)) {
+        result[key] = sanitize(obj[key]);
+      }
+    }
+    return result;
+  }
+
+  try {
+    return JSON.stringify(sanitize(value));
+  } catch (err) {
+    return '[]';
+  }
 }
