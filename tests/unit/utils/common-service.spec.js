@@ -14,26 +14,26 @@ import { REGULAR } from '@/model/test-enum.ts';
 vi.mock('@/utils/composition.ts', () => ({
   getStoreData: vi.fn(),
   setStoreData: vi.fn(),
-  resetLoctData: vi.fn()
+  resetLoctData: vi.fn(),
 }));
 
 vi.mock('@/utils/http-service.ts', () => ({
   default: {
     get: vi.fn(),
-    post: vi.fn()
-  }
+    post: vi.fn(),
+  },
 }));
 
 vi.mock('@/utils/utils.ts', () => ({
-  updateLocalLoginCount: vi.fn()
+  updateLocalLoginCount: vi.fn(),
 }));
 
 vi.mock('@/stores', () => ({
   default: vi.fn(() => ({
     state: {
-      loct: { $state: {} }
-    }
-  }))
+      loct: { $state: {} },
+    },
+  })),
 }));
 
 describe('工具函数基础测试', () => {
@@ -55,13 +55,13 @@ describe('工具函数基础测试', () => {
       }),
       clear: vi.fn(() => {
         localStorageMock.store = {};
-      })
+      }),
     };
 
     // Mock URL
     URLMock = {
       createObjectURL: vi.fn(() => 'blob:test-url'),
-      revokeObjectURL: vi.fn()
+      revokeObjectURL: vi.fn(),
     };
 
     // Mock document
@@ -69,11 +69,11 @@ describe('工具函数基础测试', () => {
       setAttribute: vi.fn(),
       href: '',
       download: '',
-      click: vi.fn()
+      click: vi.fn(),
     }));
 
     const bodyMock = {
-      appendChild: vi.fn()
+      appendChild: vi.fn(),
     };
 
     // 设置全局对象
@@ -81,7 +81,7 @@ describe('工具函数基础测试', () => {
     vi.stubGlobal('URL', URLMock);
     vi.stubGlobal('document', {
       createElement: createElementMock,
-      getElementsByTagName: vi.fn(() => [bodyMock])
+      getElementsByTagName: vi.fn(() => [bodyMock]),
     });
   });
 
@@ -104,15 +104,15 @@ describe('工具函数基础测试', () => {
       const $http = moduleA.default;
       const mockResponse = {
         headers: {
-          'content-disposition': 'attachment; filename=test.txt'
+          'content-disposition': 'attachment; filename=test.txt',
         },
-        data: new Blob(['content'])
+        data: new Blob(['content']),
       };
       $http.get.mockResolvedValue(mockResponse);
 
       await expect(moduleB.restDownloadFile('/api/download')).resolves.toBeUndefined();
       expect($http.get).toHaveBeenCalledWith('/api/download', {
-        responseType: 'blob'
+        responseType: 'blob',
       });
     });
 
@@ -137,7 +137,7 @@ describe('工具函数基础测试', () => {
         UserID: 'user1',
         UserName: 'test',
         IP: '127.0.0.1',
-        LoginTime: '2024-01-01T00:00:00Z'
+        LoginTime: '2024-01-01T00:00:00Z',
       };
       moduleB.saveSessionData(sessionInfo);
 
@@ -153,7 +153,7 @@ describe('工具函数基础测试', () => {
         UserID: 'user123',
         UserName: 'testuser',
         IP: REGULAR.IPV4_ADDRESS_VAILD_1,
-        LoginTime: '2024-01-01T10:00:00.000Z'
+        LoginTime: '2024-01-01T10:00:00.000Z',
       };
       moduleB.saveSessionData(sessionInfo);
 
@@ -177,7 +177,7 @@ describe('工具函数基础测试', () => {
         UserID: 'user123',
         UserName: 'testuser',
         IP: REGULAR.IPV4_ADDRESS_VAILD_1,
-        LoginTime: null
+        LoginTime: null,
       };
 
       moduleB.saveSessionData(sessionInfo);
@@ -196,14 +196,14 @@ describe('工具函数基础测试', () => {
           Name: 'Admin',
           CanRead: true,
           CanWrite: true,
-          CanDelete: false
+          CanDelete: false,
         },
         {
           Name: 'User',
           CanRead: true,
           CanWrite: false,
-          CanDelete: false
-        }
+          CanDelete: false,
+        },
       ];
       moduleB.saveUserPermission(userRole, serverRoleList);
 
@@ -287,8 +287,8 @@ describe('工具函数基础测试', () => {
       {
         Name: 'Admin',
         CanRead: true,
-        CanWrite: true
-      }
+        CanWrite: true,
+      },
     ];
     moduleB.saveUserPermission(userRole, serverRoleList);
 

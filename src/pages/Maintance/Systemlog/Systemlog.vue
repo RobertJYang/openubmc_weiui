@@ -3,7 +3,7 @@ import { reqPath } from '@/api/reqPath';
 import { IconDownload, IconError, IconSuccess, IconRemind } from '@computing/opendesign-icons';
 import { downloadFileWithResponse } from '@/utils/common-service';
 import { traduction, getErrorTranslate } from '@/utils/language';
-import { showElMessage } from '@/utils/utils';
+import { safeStringify, showElMessage } from '@/utils/utils';
 import { computed, onMounted, onUnmounted, ref, reactive, Ref } from 'vue';
 import useStore from '@/stores';
 import {
@@ -405,7 +405,7 @@ function closeNPUModal(reason: boolean) {
           if (sessionStorage.getItem('npuLogProgressItem')) {
             const targetArr = JSON.parse(sessionStorage.getItem('npuLogProgressItem') as string) ?? [];
             targetArr.push(item);
-            sessionStorage.setItem('npuLogProgressItem', JSON.stringify(targetArr));
+            sessionStorage.setItem('npuLogProgressItem', safeStringify(targetArr));
           } else {
             sessionStorage.setItem('npuLogProgressItem', JSON.stringify([item]));
           }

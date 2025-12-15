@@ -44,7 +44,8 @@ import {
   urlReplace,
   frontDownload,
   getRandomNumber,
-  deepEqual
+  deepEqual,
+  safeStringify,
 } from '@/utils/utils.ts';
 import { UTILS } from '@/model/test-enum.ts';
 
@@ -640,10 +641,10 @@ describe('test', () => {
   describe('iPv6Translation', () => {
     it('应该转换IPv6地址', () => {
       expect(iPv6Translation(['2001', 'db8', '', '1'])).toBe(
-        '2001:0db8:0000:0000:0000:0000:0000:0001'
+        '2001:0db8:0000:0000:0000:0000:0000:0001',
       );
       expect(iPv6Translation(['2001', 'db8', '0', '0', '0', '0', '0', '1'])).toBe(
-        '2001:0db8:0000:0000:0000:0000:0000:0001'
+        '2001:0db8:0000:0000:0000:0000:0000:0001',
       );
     });
   });
@@ -750,6 +751,109 @@ describe('test', () => {
       const obj2 = { a: 1 };
 
       expect(deepEqual(obj1, obj2)).toBe(false);
+    });
+  });
+
+  describe('safeStringify', () => {
+  // 测试基本类型
+    test('Basic values', () => {
+      const input = {
+        string: 'hello',
+        number: 123,
+        boolean: true,
+        null: null,
+      };
+      const json = safeStringify(input);
+      const output = JSON.parse(json);
+    
+      expect(output).toEqual(input);
+    });
+
+    // 测试循环引用
+    test('Circular references', () => {
+      const obj: any = { name: 'test' };
+      obj.self = obj;
+    
+      const json = safeStringify(obj);
+      const output = JSON.parse(json);
+    
+      expect(output.name).toBe('test');
+      expect(output.self).toBe('[Circular]');
+    });
+
+    // 测试嵌套对象
+    test('Nested objects', () => {
+      const input = {
+        level1: {
+          string: 'nested',
+          level2: {
+            number: 456,
+          },
+        },
+      };
+      const json = safeStringify(input);
+      const output = JSON.parse(json);
+    
+      expect(output.level1.string).toBe('nested');
+      expect(output.level1.level2.number).toBe(456);
+    });
+
+    // 测试数组
+    test('Arrays', () => {
+      const input = {
+        array: [1, 'two', true, { nested: 'object' }],
+      };
+      const json = safeStringify(input);
+      const output = JSON.parse(json);
+    
+      expect(output.array[0]).toBe(1);
+      expect(output.array[1]).toBe('two');
+      expect(output.array[2]).toBe(true);
+      expect(output.array[3].nested).toBe('object');
+    });
+  
+    // 测试嵌套循环引用
+    test('Nested circular references', () => {
+      const parent: any = { name: 'parent' };
+      const child: any = { name: 'child' };
+      parent.child = child;
+      child.parent = parent;
+    
+      const json = safeStringify(parent);
+      const output = JSON.parse(json);
+    
+      expect(output.name).toBe('parent');
+      expect(output.child.name).toBe('child');
+      expect(output.child.parent).toBe('[Circular]');
+    });
+  
+    // 测试异常处理
+    test('Error handling', () => {
+    // 创建一个在JSON.stringify中会导致错误的对象
+      const badObj = { bad: '1' };
+      Object.defineProperty(badObj, 'bad', {
+        get: () => {
+          throw new Error('Simulated error');
+        },
+      });
+
+      const output = safeStringify(badObj);
+      expect(output).toBe('[]');
+    });
+
+    // 测试深嵌套对象
+    test('Deeply nested objects', () => {
+      let obj: any = {};
+      let current = obj;
+    
+      // 创建深度为100的嵌套对象
+      for (let i = 0; i < 100; i++) {
+        current.next = { level: i + 1 };
+        current = current.next;
+      }
+    
+      const json = safeStringify(obj);
+      expect(json).toContain('"level":100');
     });
   });
 });

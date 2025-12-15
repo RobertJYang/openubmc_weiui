@@ -14,11 +14,11 @@ import { importRsaPublicKey, rsaEncrypt, rsaDecrypt, arrayBufferToHexStr } from 
 const mockSubtle = {
   importKey: vi.fn(),
   encrypt: vi.fn(),
-  decrypt: vi.fn()
+  decrypt: vi.fn(),
 };
 
 const mockCrypto = {
-  subtle: mockSubtle
+  subtle: mockSubtle,
 };
 
 const mockAtob = vi.fn();
@@ -33,7 +33,7 @@ describe('加密工具函数', () => {
     vi.stubGlobal('window', {
       crypto: mockCrypto,
       atob: mockAtob,
-      btoa: mockBtoa
+      btoa: mockBtoa,
     });
 
     vi.stubGlobal(
@@ -47,7 +47,7 @@ describe('加密工具函数', () => {
           }
           return view;
         }
-      }
+      },
     );
   });
 
@@ -96,134 +96,134 @@ describe('加密工具函数', () => {
         expect.any(ArrayBuffer),
         {
           name: 'RSA-OAEP',
-          hash: 'SHA-256'
+          hash: 'SHA-256',
         },
         true,
-        ['encrypt']
+        ['encrypt'],
       );
       expect(result).toBe(mockKey);
     });
 
     it('应该处理带换行符的PEM格式', async () => {
-        const mockKey = { type: 'public' };
-        const pem = `-----BEGIN PUBLIC KEY-----
+      const mockKey = { type: 'public' };
+      const pem = `-----BEGIN PUBLIC KEY-----
     MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1234567890abcdef
     -----END PUBLIC KEY-----
     `;
-        mockAtob.mockReturnValue('base64decoded');
-        mockSubtle.importKey.mockResolvedValue(mockKey);
-        await importRsaPublicKey(pem);
-        expect(mockAtob).toHaveBeenCalled();
-      });
-      it('应该使用默认哈希算法', async () => {
-        const mockKey = { type: 'public' };
-        const pem = `-----BEGIN PUBLIC KEY-----
+      mockAtob.mockReturnValue('base64decoded');
+      mockSubtle.importKey.mockResolvedValue(mockKey);
+      await importRsaPublicKey(pem);
+      expect(mockAtob).toHaveBeenCalled();
+    });
+    it('应该使用默认哈希算法', async () => {
+      const mockKey = { type: 'public' };
+      const pem = `-----BEGIN PUBLIC KEY-----
     MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1234567890abcdef
     -----END PUBLIC KEY-----`;
-        mockAtob.mockReturnValue('base64decoded');
-        mockSubtle.importKey.mockResolvedValue(mockKey);
-        await importRsaPublicKey(pem);
-        expect(mockSubtle.importKey).toHaveBeenCalledWith(
-          'spki',
-          expect.any(ArrayBuffer),
-          {
-            name: 'RSA-OAEP',
-            hash: 'SHA-1' // 默认值
-          },
-          true,
-          ['encrypt']
-        );
-      });
-    });
-  
-    describe('rsaEncrypt', () => {
-      it('应该调用crypto.subtle.encrypt', async () => {
-        const mockPublicKey = { type: 'public' };
-        const mockEncryptedData = new ArrayBuffer(16);
-        const testString = 'secret message';
-        mockSubtle.encrypt.mockResolvedValue(mockEncryptedData);
-        const result = await rsaEncrypt(testString, mockPublicKey);
-        expect(mockSubtle.encrypt).toHaveBeenCalledWith(
-          {
-            name: 'RSA-OAEP'
-          },
-          mockPublicKey,
-          expect.any(ArrayBuffer)
-        );
-        expect(result).toBe(mockEncryptedData);
-      });
-      it('应该处理空字符串', async () => {
-        const mockPublicKey = { type: 'public' };
-        const mockEncryptedData = new ArrayBuffer(0);
-        mockSubtle.encrypt.mockResolvedValue(mockEncryptedData);
-        const result = await rsaEncrypt('', mockPublicKey);
-        expect(result.byteLength).toBe(0);
-      });
-    });
-  
-    describe('rsaDecrypt', () => {
-      it('应该调用crypto.subtle.decrypt', async () => {
-        const mockPrivateKey = { type: 'private' };
-        const mockDecryptedData = new ArrayBuffer(10);
-        const testBuffer = new ArrayBuffer(16);
-        mockSubtle.decrypt.mockResolvedValue(mockDecryptedData);
-        const result = await rsaDecrypt(testBuffer, mockPrivateKey);
-        expect(mockSubtle.decrypt).toHaveBeenCalledWith(
-          {
-            name: 'RSA-OAEP'
-          },
-          mockPrivateKey,
-          testBuffer
-        );
-        expect(result).toBe(mockDecryptedData);
-      });
-    });
-  
-    describe('arrayBufferToHexStr', () => {
-      it('应该将ArrayBuffer转换为十六进制字符串', () => {
-        const buffer = new ArrayBuffer(3);
-        const view = new Uint8Array(buffer);
-        view[0] = 0x12;
-        view[1] = 0xab;
-        view[2] = 0xff;
-        const result = arrayBufferToHexStr(buffer);
-        expect(result).toBe('12abff');
-      });
-      it('应该处理单字节值', () => {
-        const buffer = new ArrayBuffer(1);
-        const view = new Uint8Array(buffer);
-        view[0] = 0x0a;
-        const result = arrayBufferToHexStr(buffer);
-        expect(result).toBe('0a');
-      });
-      it('应该处理空ArrayBuffer', () => {
-        const buffer = new ArrayBuffer(0);
-        const result = arrayBufferToHexStr(buffer);
-        expect(result).toBe('');
-      });
-      it('应该对单数字字节补零', () => {
-        const buffer = new ArrayBuffer(2);
-        const view = new Uint8Array(buffer);
-        view[0] = 0x01;
-        view[1] = 0x10;
-        const result = arrayBufferToHexStr(buffer);
-        expect(result).toBe('0110');
-      });
-      it('应该抛出错误当输入不是ArrayBuffer', () => {
-        expect(() => arrayBufferToHexStr(null)).toThrow('Expected input to be an ArrayBuffer');
-        expect(() => arrayBufferToHexStr({})).toThrow('Expected input to be an ArrayBuffer');
-        expect(() => arrayBufferToHexStr('string')).toThrow('Expected input to be an ArrayBuffer');
-      });
-    });
-  
-    describe('基本功能测试', () => {
-      it('arrayBufferToHexStr 应该工作', () => {
-        const buffer = new ArrayBuffer(2);
-        const view = new Uint8Array(buffer);
-        view[0] = 0xab;
-        view[1] = 0xcd;
-        const result = arrayBufferToHexStr(buffer);
-        expect(result).toBe('abcd');
-      });
+      mockAtob.mockReturnValue('base64decoded');
+      mockSubtle.importKey.mockResolvedValue(mockKey);
+      await importRsaPublicKey(pem);
+      expect(mockSubtle.importKey).toHaveBeenCalledWith(
+        'spki',
+        expect.any(ArrayBuffer),
+        {
+          name: 'RSA-OAEP',
+          hash: 'SHA-1', // 默认值
+        },
+        true,
+        ['encrypt'],
+      );
     });
   });
+  
+  describe('rsaEncrypt', () => {
+    it('应该调用crypto.subtle.encrypt', async () => {
+      const mockPublicKey = { type: 'public' };
+      const mockEncryptedData = new ArrayBuffer(16);
+      const testString = 'secret message';
+      mockSubtle.encrypt.mockResolvedValue(mockEncryptedData);
+      const result = await rsaEncrypt(testString, mockPublicKey);
+      expect(mockSubtle.encrypt).toHaveBeenCalledWith(
+        {
+          name: 'RSA-OAEP',
+        },
+        mockPublicKey,
+        expect.any(ArrayBuffer),
+      );
+      expect(result).toBe(mockEncryptedData);
+    });
+    it('应该处理空字符串', async () => {
+      const mockPublicKey = { type: 'public' };
+      const mockEncryptedData = new ArrayBuffer(0);
+      mockSubtle.encrypt.mockResolvedValue(mockEncryptedData);
+      const result = await rsaEncrypt('', mockPublicKey);
+      expect(result.byteLength).toBe(0);
+    });
+  });
+  
+  describe('rsaDecrypt', () => {
+    it('应该调用crypto.subtle.decrypt', async () => {
+      const mockPrivateKey = { type: 'private' };
+      const mockDecryptedData = new ArrayBuffer(10);
+      const testBuffer = new ArrayBuffer(16);
+      mockSubtle.decrypt.mockResolvedValue(mockDecryptedData);
+      const result = await rsaDecrypt(testBuffer, mockPrivateKey);
+      expect(mockSubtle.decrypt).toHaveBeenCalledWith(
+        {
+          name: 'RSA-OAEP',
+        },
+        mockPrivateKey,
+        testBuffer,
+      );
+      expect(result).toBe(mockDecryptedData);
+    });
+  });
+  
+  describe('arrayBufferToHexStr', () => {
+    it('应该将ArrayBuffer转换为十六进制字符串', () => {
+      const buffer = new ArrayBuffer(3);
+      const view = new Uint8Array(buffer);
+      view[0] = 0x12;
+      view[1] = 0xab;
+      view[2] = 0xff;
+      const result = arrayBufferToHexStr(buffer);
+      expect(result).toBe('12abff');
+    });
+    it('应该处理单字节值', () => {
+      const buffer = new ArrayBuffer(1);
+      const view = new Uint8Array(buffer);
+      view[0] = 0x0a;
+      const result = arrayBufferToHexStr(buffer);
+      expect(result).toBe('0a');
+    });
+    it('应该处理空ArrayBuffer', () => {
+      const buffer = new ArrayBuffer(0);
+      const result = arrayBufferToHexStr(buffer);
+      expect(result).toBe('');
+    });
+    it('应该对单数字字节补零', () => {
+      const buffer = new ArrayBuffer(2);
+      const view = new Uint8Array(buffer);
+      view[0] = 0x01;
+      view[1] = 0x10;
+      const result = arrayBufferToHexStr(buffer);
+      expect(result).toBe('0110');
+    });
+    it('应该抛出错误当输入不是ArrayBuffer', () => {
+      expect(() => arrayBufferToHexStr(null)).toThrow('Expected input to be an ArrayBuffer');
+      expect(() => arrayBufferToHexStr({})).toThrow('Expected input to be an ArrayBuffer');
+      expect(() => arrayBufferToHexStr('string')).toThrow('Expected input to be an ArrayBuffer');
+    });
+  });
+  
+  describe('基本功能测试', () => {
+    it('arrayBufferToHexStr 应该工作', () => {
+      const buffer = new ArrayBuffer(2);
+      const view = new Uint8Array(buffer);
+      view[0] = 0xab;
+      view[1] = 0xcd;
+      const result = arrayBufferToHexStr(buffer);
+      expect(result).toBe('abcd');
+    });
+  });
+});
