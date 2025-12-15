@@ -232,7 +232,7 @@ function init(type?: any) {
       powerCappingInfo.powerLimit.powerCappingSupported =
         res.data.PowerLimit === null ? false : res.data.PowerLimit?.PowerCappingSupported;
       powerCappingInfo.powerLimit.powerLimitExceptionAllowableValues =
-        res.data.PowerLimit?.PowerLimitExceptionAllowableValues ?? [];
+        res.data.PowerLimit?.LimitExceptionAllowableValues ?? [];
     })
     .then(() => {
       loading(false);
