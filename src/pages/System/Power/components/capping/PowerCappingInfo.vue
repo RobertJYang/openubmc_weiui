@@ -98,6 +98,7 @@ const powerCappingInfo = reactive({
   },
 });
 const dialogRef = ref();
+const formRef = ref();
 let configDialog = ref(false);
 
 const labelValue = computed(() => props.value);
@@ -401,6 +402,16 @@ function pcieChange(value:any, type: string) {
   emits('setPCIeValue', {value, type});
 }
 
+watch(
+  () => editData.capState,
+  async val => {
+    if (val) {
+      await nextTick();
+      formRef.value?.validateField('capValue');
+    }
+  },
+);
+
 </script>
 
 <template>
@@ -445,6 +456,7 @@ function pcieChange(value:any, type: string) {
               @close="closeDialog"
             >
               <el-form
+                ref="formRef"
                 :model="editData"
                 :rules="rules"
                 label-width="176"
