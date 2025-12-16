@@ -28,7 +28,7 @@ const hasBasicConfig = checkPrivil(UserPrivil.baseConfig);
 const dialogRef = ref();
 const dialogConfig = reactive({
   id: 'httpsStateMessage',
-  content: traduction('SERVICE_WBS_HTTPS_TIP'),
+  content: traduction('SERVICE_WBS_HTTPS_TIP', { softwareName: store.state.loct.sn }),
   title: traduction('COMMON_CONFIRM'),
 });
 
