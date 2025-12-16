@@ -219,7 +219,8 @@ export enum sensorUnit {
   Volts = 'V',
   'degrees C' = '℃',
   Watts = 'W',
-  Amps = 'A'
+  Amps = 'A',
+  percent = '%'
 }
 
 // Dialog配置对象
