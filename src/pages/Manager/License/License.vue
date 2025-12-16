@@ -307,13 +307,10 @@ function setLicenseType(licenseTypeParams: string, data: any) {
 }
 function setTableData(licenseInfo: any, validDateParams: string, data: any) {
   let validDate = validDateParams;
-  const featureKey = licenseInfo.KeyInfo.FeatureKey ? licenseInfo.KeyInfo.FeatureKey : [];
+  const featureKey = licenseInfo.KeyInfo.FeatureKey ? licenseInfo.KeyInfo.FeatureKey.filter((item: any) => item.Name.indexOf('accelerator') === -1 || item.Value !== 0) : [];
   tableData.data = [];
   featureKey.forEach(
     (item: { ValidDate: string; State: any; Name: any; Value: any }, index: number) => {
-      if (item.Name.indexOf('accelerator') > -1 && item.Value === 0) {
-        return;
-      }
       if (item.ValidDate !== '' && validDate === '') {
         validDate = item.ValidDate;
       }
