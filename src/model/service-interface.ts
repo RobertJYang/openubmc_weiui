@@ -22,6 +22,7 @@ export interface IPort {
   KVM?: IPortProps | IPortProps[];
   VMM?: IPortProps | IPortProps[];
   VNC?: IPortProps;
+  WEBVNC?: IPortProps;
   SNMPAgent?: IPortProps;
   Video?: IPortProps;
   IPMILANRMCP?: IPortProps;

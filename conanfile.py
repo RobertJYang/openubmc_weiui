@@ -42,6 +42,16 @@ def build_vtpcm_enabled_configure():
         fo.write(configure)
 
 
+def build_webvnc_enabled_configure():
+    configure = ""
+    with open('src/model/configure.ts', 'r') as fi:
+        configure = fi.read()
+    configure = configure.replace("export const WEBVNC_PAGE_ENABLED = false;",
+                                    "export const WEBVNC_PAGE_ENABLED = true;")
+    with open('src/model/configure.ts', 'w') as fo:
+        fo.write(configure)
+
+
 def build_three_dui_enabled_configure():
     home_src = ""
     home_path = 'src/apps/app-bmc/Navigate/Home/Home.vue'
@@ -69,6 +79,7 @@ class WebUIConan(ConanBase):
         ldap_enabled = self.options.ldap_enabled
         energy_enabled = self.options.energy_enabled
         vtpcm_enabled = self.options.vtpcm_enabled
+        webvnc_enabled = self.options.webvnc_enabled
         three_dui_enabled = self.options.three_dui_enabled
         if ldap_enabled == False:
             build_ldap_enabled_configure()
@@ -76,6 +87,8 @@ class WebUIConan(ConanBase):
             build_energy_enabled_configure()
         if vtpcm_enabled:
             build_vtpcm_enabled_configure()
+        if webvnc_enabled:
+            build_webvnc_enabled_configure()
         if three_dui_enabled:
             build_three_dui_enabled_configure()
         self.run(f"npm install")

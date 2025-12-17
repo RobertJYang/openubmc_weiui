@@ -31,6 +31,11 @@ const appRoutes: Array<RouteRecordRaw> = [
     component: () => import('@/pages/VirtualControl/KvmH5/KvmH5.vue'),
   },
   {
+    path: '/vnc_h5',
+    name: 'VNC',
+    component: () => import('@/pages/VirtualControl/VncH5/VncH5.vue'),
+  },
+  {
     path: '/videoPlayer/:id',
     component: () => import('@/pages/VirtualControl/VideoPlayer/VideoPlayer.vue'),
   },
