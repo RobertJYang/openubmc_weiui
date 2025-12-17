@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
+import { WEBVNC_PAGE_ENABLED } from '@/model/configure';
+import { computed, reactive, ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import Dialog from '@/components/Dialog/Dialog.vue';
 import { reset } from '../../services/home.service';
@@ -8,15 +9,24 @@ import useStore from '@/stores';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { SecondAuthorityFail, SystemModel, UserPrivil } from '@/model/base-enum';
 import SecondPassword from '@/components/SecondPassword/SecondPassword.vue';
-import { traduction, getErrorTranslate,  } from '@/utils/language';
+import { traduction, getErrorTranslate } from '@/utils/language';
 import { IconUser, IconAlarm } from '@computing/opendesign-icons';
 import { clearCurrentLoginInfo } from '@/utils/common-service';
 import { getStoreData, showFailedMessage } from '@/utils/composition';
 import { getBrowserType, urlReplace } from '@/utils/utils';
 import { Resolution, useHome, WebStyleType, IPVersionType } from '../../hooks/useHome';
+import { getKvmData } from '@/pages/Service/Kvm/services/kvm.services';
+import { getVncData } from '@/pages/Service/Vnc/vnc.server';
+import { getPortInfo } from '@/services/port-service';
 
 const { getResolution, getWebStyle } = useHome();
 const multihost = computed(() => getStoreData('loct', 'multihost'));
+const kvmSupported = computed(() => {
+  return getStoreData('loct', 'kvmspt');
+});
+const vncSupported = computed(() => {
+  return getStoreData('loct', 'vncspt');
+});
 const resolution = getResolution;
 const webStyle = getWebStyle();
 const props = defineProps({
@@ -59,9 +69,12 @@ const hasSecurityConfig = checkPrivil(UserPrivil.securityConfig);
 const hasUserConfig = checkPrivil(UserPrivil.userConfig);
 const hasBaseConfig = checkPrivil(UserPrivil.baseConfig);
 const hasQuery = checkPrivil(UserPrivil.query);
+const remoteControl = checkPrivil(UserPrivil.remoteControl);
 const hardShow = store.state.glob.partityspt;
 const nopwd = getStoreData('loct', 'nopwd');
 const userRole = getStoreData('loct', 'ur');
+let vncCheckTimer = null as any;
+let webVncStorageListened = false;
 
 const collectVisible = ref(false);
 const productLabel = ref(store.state.loct.sn);
@@ -145,6 +158,15 @@ const accesses: any = ref([
     nodeIp: '',
     lock: false,
   },
+  {
+    show:remoteControl && WEBVNC_PAGE_ENABLED,
+    title: 'HOME_WEB_VNC',
+    id: 'WebVNC',
+    imgClass: 'home-style-icon-HTML',
+    state: '/vnc_h5',
+    lock: false,
+    disable: false,
+  },
 ]);
 
 const browserType = getBrowserType();
@@ -157,6 +179,59 @@ function init() {
   }
   accesses.value = accesses.value.filter((accesse: any) => {
     return accesse.show;
+  });
+}
+
+function continuedSearchVncStatus() {
+  if (!WEBVNC_PAGE_ENABLED) {
+    return;
+  }
+  searchVncActiveStatus();
+
+  vncCheckTimer = setInterval(() => {
+    searchVncActiveStatus();
+  }, 10000);
+
+  if (getStoreData('glob', 'isTimeOut')) {
+    clearInterval(vncCheckTimer);
+  }
+}
+
+function listenVncConnected() {
+  if (localStorage.getItem('vncConnected')) {
+    searchVncActiveStatus();
+  }
+}
+
+function searchVncActiveStatus(): void {
+  if (!WEBVNC_PAGE_ENABLED) {
+    return;
+  }
+  Promise.all([
+    kvmSupported.value ? getKvmData() : Promise.resolve(null),
+    vncSupported.value ? getVncData() : Promise.resolve(null),
+    getPortInfo(),
+  ]).then(resArr => {
+    const kvmData = resArr[0]?.data;
+    const vncData = resArr[1] as any;
+    const portInfoList = resArr[2] as any;
+    const webVncPortInfo = portInfoList?.find((item: any) => item.name === 'WEBVNC');
+    const webVncEnabled = webVncPortInfo?.enabled ?? true;
+    const activeStatus1 = vncData?.ActivatedSessionsType || kvmData?.GraphicalConsole[0]?.ActivatedSessionsType || [];
+    const allDisabled1 = vncData?.VNCSettings[0]?.MaximumNumberOfSessions === vncData?.VNCSettings[0]?.NumberOfActiveSessions ||
+      !vncData?.Enabled ||
+      (kvmData && kvmData?.GraphicalConsole[0]?.MaximumNumberOfSessions === kvmData?.GraphicalConsole[0]?.NumberOfActiveSessions);
+    const activeStatus2 = vncData?.ActivatedSessionsType || kvmData?.GraphicalConsole[1]?.ActivatedSessionsType || [];
+    const allDisabled2 = vncData?.VNCSettings[1]?.MaximumNumberOfSessions === vncData?.VNCSettings[1]?.NumberOfActiveSessions ||
+      !vncData?.Enabled ||
+      (kvmData && kvmData?.GraphicalConsole[1]?.MaximumNumberOfSessions === kvmData?.GraphicalConsole[1]?.NumberOfActiveSessions);
+    const webVncAccess = accesses.value.find((access: any) => access.id === 'WebVNC');
+    let shouldDisable = !webVncEnabled || allDisabled1 || activeStatus1.indexOf('Private') > -1;
+    if (kvmData?.GraphicalConsole?.length === 2) {
+      shouldDisable = shouldDisable || allDisabled2 || activeStatus2.indexOf('Private') > -1;
+    }
+    webVncAccess.disable = shouldDisable;
+  }).catch(() => {
   });
 }
 
@@ -217,12 +292,22 @@ function progressClose() {
   collectVisible.value = false;
 }
 function clickFn(access: any) {
+  // 按钮禁用
+  if (access.disable || (access.lock && systemLockDownEnabled.value)) {
+    return;
+  }
   if (access.state) {
     if (access.state === '/navigate/system/power') {
       if (multihost.value) {
         router.push({ path: access.state + '/multi-control' });
       } else {
         router.push({ path: access.state + '/control' });
+      }
+    } else if (access.state === '/vnc_h5') {
+      const toURL = '#/vnc_h5';
+      const win = window.open(toURL, '_blank');
+      if (win) {
+        win.opener = null;
       }
     } else {
       router.push({ path: access.state });
@@ -266,6 +351,22 @@ function showConfirmMsg() {
   dialogConfig.content = traduction('HOME_CONFIRM_ONE_KEY_SELECT');
   dialogRef.value.show();
 }
+
+onMounted(() => {
+  if (WEBVNC_PAGE_ENABLED) {
+    continuedSearchVncStatus();
+    window.addEventListener('storage', listenVncConnected);
+    webVncStorageListened = true;
+  }
+});
+onUnmounted(() => {
+  if (vncCheckTimer) {
+    clearInterval(vncCheckTimer);
+  }
+  if (webVncStorageListened) {
+    window.removeEventListener('storage', listenVncConnected);
+  }
+});
 </script>
 
 <template>
@@ -285,7 +386,7 @@ function showConfirmMsg() {
           <div
             :id="'homeQuickAccess' + access.id"
             :class="{ 
-              'icon-disabled': access.lock && systemLockDownEnabled,
+              'icon-disabled': (access.lock && systemLockDownEnabled) || access.disable,
               'home-quick-access-small': resolution === Resolution.SMALL,
               'home-quick-access': resolution !== Resolution.SMALL
             }"
@@ -314,7 +415,7 @@ function showConfirmMsg() {
           <div
             :id="'homeQuickAccess' + access.id"
             :class="{ 
-              'icon-disabled': access.lock && systemLockDownEnabled,
+              'icon-disabled': (access.lock && systemLockDownEnabled) || access.disable,
               'home-quick-access-small': resolution === Resolution.SMALL,
               'home-quick-access': resolution !== Resolution.SMALL
             }"
@@ -346,7 +447,7 @@ function showConfirmMsg() {
           <div
             :id="'homeQuickAccess' + access.id"
             :class="{
-              'icon-disabled': access.lock && systemLockDownEnabled,
+              'icon-disabled': (access.lock && systemLockDownEnabled) || access.disable,
               'home-quick-access-small': resolution === Resolution.SMALL,
               'home-quick-access': resolution !== Resolution.SMALL
             }"
@@ -378,7 +479,7 @@ function showConfirmMsg() {
           <div
             :id="'homeQuickAccess' + access.id"
             :class="{ 
-              'icon-disabled': access.lock && systemLockDownEnabled,
+              'icon-disabled': (access.lock && systemLockDownEnabled) || access.disable,
               'home-quick-access-small': resolution === Resolution.SMALL,
               'home-quick-access': resolution !== Resolution.SMALL 
             }"
@@ -412,7 +513,8 @@ function showConfirmMsg() {
         >
           <div
             :id="'homeQuickAccess' + access.id"
-            :class="{ 'icon-disabled': access.lock && systemLockDownEnabled,
+            :class="{
+              'icon-disabled': (access.lock && systemLockDownEnabled) || access.disable,
               'home-quick-access-small': resolution === Resolution.SMALL,
               'home-quick-access': resolution !== Resolution.SMALL 
             }"
