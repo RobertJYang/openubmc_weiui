@@ -29,11 +29,11 @@ const isLocked = computed(() => {
 const dialogRef = ref();
 const isEdit = ref(false);
 const disabled = ref(true);
-const dialogConfig = {
+const dialogConfig = reactive({
   title: traduction('COMMON_INFORMATION'),
   content: traduction('SERVICE_TIMESSAGE_CONTENT'),
   okButton: { label: traduction('COMMON_CONFIRM') },
-};
+});
 const RMCPdialogRef = ref();
 const RMCPdiaginfo = reactive({
   id: '',
@@ -292,8 +292,21 @@ function showWarningInfo(message: string) {
   });
 }
 
+function hasVncChange(): boolean {
+  return (
+    'VNC' in changeData.port1 ||
+    'VNC' in changeData.port2 ||
+    'VNC' in changeData.switch
+  );
+}
+
 // 点保存按钮时打开提示框
 function confirm() {
+  if (hasVncChange()) {
+    dialogConfig.content = traduction('SERVICE_VNC_PORT_CHANGE_MESSAGE');
+  } else {
+    dialogConfig.content = traduction('SERVICE_TIMESSAGE_CONTENT');
+  }
   dialogRef.value.show();
 }
 

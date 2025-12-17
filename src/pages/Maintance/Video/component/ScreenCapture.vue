@@ -55,11 +55,11 @@ const dialogConfig = reactive({
 });
 initData();
 function initData() {
-  if (tabScreenShotData.value[0].data['Time3'] !== '' && tabScreenShotData.value[0].data['Time3'] !== null) {
+  if (tabScreenShotData.value[0].data['Time3'] !== '' && tabScreenShotData.value[0].data['Time3'] !== undefined && tabScreenShotData.value[0].data['Time3'] !== null) {
     getImg1(imageUrl1);
   } else {
   }
-  if (tabScreenShotData.value[1].data['Time3'] !== '' && tabScreenShotData.value[1].data['Time3'] !== null) {
+  if (tabScreenShotData.value[1].data['Time3'] !== '' && tabScreenShotData.value[1].data['Time3'] !== undefined && tabScreenShotData.value[1].data['Time3'] !== null) {
     getImg2(imageUrl2);
   } else {
   }

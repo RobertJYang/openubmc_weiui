@@ -30,6 +30,9 @@ const routeList = {
   '/kvm_h5': {
     access: ['RemoteControlEnabled'],
   },
+  '/vnc_h5': {
+    access: ['RemoteControlEnabled'],
+  },
   '/navigate/home': {
     access: ['QueryEnabled'],
   },

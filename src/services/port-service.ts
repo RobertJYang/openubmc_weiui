@@ -12,6 +12,7 @@ import { IPort, IPortListItem } from '@/model/service-interface';
 import { UI_REST_SERVICE_PORT } from '@/api/api';
 import { traduction } from '@/utils/language';
 import { IResponse } from '@/model/base-interface';
+import { WEBVNC_PAGE_ENABLED } from '@/model/configure';
 export function getPortInfo(): Promise<IPortListItem[]> {
   return new Promise<IPortListItem[]>((resolve, reject) => {
     const dataArr: IPortListItem[] = [];
@@ -45,6 +46,9 @@ export function getPortInfo(): Promise<IPortListItem[]> {
         }
 
         Object.keys(data).forEach(key => {
+          if (key === 'WEBVNC' && !WEBVNC_PAGE_ENABLED) {
+            return;
+          }
           if (data[key] === null) {
             return;
           }
@@ -206,8 +210,16 @@ const configInfoMap = {
     defaultPort: '443',
     alias: 'HTTPS',
   },
-  IPMILANRMCP: {
+  WEBVNC: {
     priority: 14,
+    id1: 'editWEBVNC',
+    id2: '',
+    i18nKey: 'SERVICE_WEBVNC',
+    defaultPort: '6100',
+    alias: 'WEBVNC',
+  },
+  IPMILANRMCP: {
+    priority: 15,
     id1: 'editIPMI',
     id2: 'editStandbyIPMI',
     i18nKey: 'SERVICE_IPMI',
@@ -216,7 +228,7 @@ const configInfoMap = {
     alias: 'IPMI',
   },
   IPMILANRMCPPlus: {
-    priority: 15,
+    priority: 16,
     id1: '',
     id2: '',
     i18nKey: 'SERVICE_IPMI_RMCP',
