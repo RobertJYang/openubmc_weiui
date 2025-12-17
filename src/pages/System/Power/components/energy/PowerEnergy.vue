@@ -188,7 +188,7 @@ function initStatus(res: Array<any>): void {
     powerObj.section[1].value = power?.RecommendedPolicies;
   }
   // 判断是否开启节能状态（风扇或电源节能状态有一个开启即可）
-  status.value = funStatus.value.map(item => item.section[0].value).some(v => v);
+  status.value = funStatus.value.map(item => item.section[2].value).some(v => v);
   lastStartTime.value = measurement.value?.LastEnabledTime || '';
   noData.value = measurement.value?.PowerPredictStatus !== ready;
   const totalValue = status.value

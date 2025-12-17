@@ -13,6 +13,7 @@ import ErrorIcon from '@/components/ErrorIcon/ErrorIcon.vue';
 import ClearableIcon from '@/components/ClearableIcon/ClearableIcon.vue';
 import Schema from 'async-validator';
 import TableNoData from '@/components/TableNoData/TableNoData.vue';
+import useStore from '@/stores';
 
 const checkSupported = reactive({
   KVM: getStoreData('loct', 'kvmspt'),
@@ -131,15 +132,15 @@ function beforeStateChange(row: IPortListItem) {
 
     // 非双因素下关闭SSH端口
     if (row.name === 'SSH' && row.enabledEdit && row.enabled) {
-      showWarningInfo(traduction('IBMC_SSH_CLOSE_TIP'));
+      showWarningInfo(traduction('IBMC_SSH_CLOSE_TIP', { softwareName: useStore().state.loct.sn }));
     }
 
     if (row.name === 'HTTP' && row.enabledEdit && row.enabled) {
-      showWarningInfo(traduction('IBMC_HTTP_CLOSE_TIP'));
+      showWarningInfo(traduction('IBMC_HTTP_CLOSE_TIP', { softwareName: useStore().state.loct.sn }));
     }
 
     if (row.name === 'HTTPS' && row.enabledEdit && row.enabled) {
-      showWarningInfo(traduction('IBMC_HTTPS_CLOSE_TIP'));
+      showWarningInfo(traduction('IBMC_HTTPS_CLOSE_TIP', { softwareName: useStore().state.loct.sn }));
     }
 
     // IPMI，VNC由关闭状态变为开启状态时，应提示警告信息

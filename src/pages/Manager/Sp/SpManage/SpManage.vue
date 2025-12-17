@@ -81,7 +81,7 @@ const statusList = reactive({
   },
   iBMCNeedsUpdate: {
     value: traduction('IBMC_SP_STATE2'),
-    label: traduction('IBMC_SP_TIP3'),
+    label: traduction('IBMC_SP_TIP3', { softwareName: store.state.loct.sn }),
     valueClass: 'none',
     labelClass: 'orangeColor',
   },
@@ -93,7 +93,7 @@ const statusList = reactive({
   },
   SPPartitionTableNotExist: {
     value: traduction('IBMC_SP_STATE2'),
-    label: traduction('IBMC_SP_TIP5'),
+    label: traduction('IBMC_SP_TIP5', { softwareName: store.state.loct.sn }),
     valueClass: 'none',
     labelClass: 'orangeColor',
   },
@@ -122,9 +122,9 @@ const selectItems = reactive([
   },
   {
     label: 'iBMC',
-    text: traduction('IBMA_SP_TEXT3'),
+    text: traduction('IBMA_SP_TEXT3', { softwareName: store.state.loct.sn }),
     isSelect: false,
-    tip: traduction('IBMA_SP_TIP3'),
+    tip: traduction('IBMA_SP_TIP3', { softwareName: store.state.loct.sn }),
     value: 'iBMC',
   },
 ]);
@@ -641,7 +641,7 @@ getData();
               <IconRemind />
             </el-icon>
             <span class="text">
-              {{ $t('IBMA_SP_IDEA') }}
+              {{ $t('IBMA_SP_IDEA', { softwareName: store.state.loct.sn }) }}
             </span>
           </div>
           <div v-for="item in selectItems" :id="item.value" :key="item.label" class="select-box">

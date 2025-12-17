@@ -703,7 +703,7 @@ onUnmounted(() => {
             {{ $t('CONFIG_SAVED_NO') }}
           </el-radio>
           <!-- 是否保留配置升级说明Tip -->
-          <span id="configSavedTip">{{ $t('CONFIG_SAVED_TIP') }}</span>
+          <span id="configSavedTip">{{ $t('CONFIG_SAVED_TIP', { softwareName: store.state.loct.sn }) }}</span>
         </div>
       </el-form-item>
       <el-form-item class="submit-item" label="">
@@ -734,7 +734,7 @@ onUnmounted(() => {
                 </el-icon>
               </div>
               <div class="d-container">
-                <div>{{ $t('CONFIG_SAVED_IBMC_RISK') }}</div>
+                <div>{{ $t('CONFIG_SAVED_IBMC_RISK', { softwareName: store.state.loct.sn }) }}</div>
                 <div>{{ $t('CONFIG_SAVED_BIOS_RISK') }}</div>
               </div>
             </div>

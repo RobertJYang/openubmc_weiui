@@ -91,7 +91,7 @@ const syslogEnabled = reactive({
 } as ISwitchOption);
 // 订阅iBMC系统事件
 const subscription = reactive({
-  label: traduction('IBMA_SYSTEM_EVENT_SUBSCRIBING'),
+  label: traduction('IBMA_SYSTEM_EVENT_SUBSCRIBING', { softwareName: store.state.loct.sn }),
   value: false,
   initValue: false,
   id: 'BMCEventSubscription',
@@ -160,7 +160,7 @@ const communicationMode = reactive({
 // iBMC通信IP地址
 const iBMCIp = reactive({
   id: 'BMCVethIp',
-  label: traduction('IBMA_BMC_IP'),
+  label: traduction('IBMA_BMC_IP', { softwareName: store.state.loct.sn }),
   value: '',
   tip: traduction('IBMA_IPV4_TIP'),
   initValue: '',
@@ -168,7 +168,7 @@ const iBMCIp = reactive({
 // iBMC子网掩码
 const iBMCNetMask = reactive({
   id: 'BMCNetmask',
-  label: traduction('IBMA_BMC_Net_Mask'),
+  label: traduction('IBMA_BMC_Net_Mask', { softwareName: store.state.loct.sn }),
   value: '',
   tip: traduction('IBMA_MASK_TIP'),
   initValue: '',
@@ -743,7 +743,7 @@ function isInfinity() {
           :disabled="systemLockDownEnabled || !isBaseConfig"
           @change="detectChange()"
         ></el-switch>
-        <div class="black-box-tip">{{ $t('IBMC_BLACK_BOX_TIP') }}</div>
+        <div class="black-box-tip">{{ $t('IBMC_BLACK_BOX_TIP', { softwareName: store.state.loct.sn }) }}</div>
       </el-form-item>
       <!-- 日志记录至syslog -->
       <el-form-item :label="syslogEnabled.label" class="small-item">

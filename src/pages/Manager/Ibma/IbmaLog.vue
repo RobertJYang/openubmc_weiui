@@ -74,11 +74,11 @@ const logDescriptions = [
   },
   {
     logName: 'Alert',
-    logDescription: traduction('IBMA_LOG_DES_ALERT'),
+    logDescription: traduction('IBMA_LOG_DES_ALERT', { softwareName: useStore().state.loct.sn }),
   },
   {
     logName: 'AlertSys',
-    logDescription: traduction('IBMA_LOG_DES_ALERTSYS'),
+    logDescription: traduction('IBMA_LOG_DES_ALERTSYS', { softwareName: useStore().state.loct.sn }),
   },
   {
     logName: 'Kmsg',
