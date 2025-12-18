@@ -3003,5 +3003,6 @@
   "VNC_NOT_CONNECTED": "Veuillez d'abord vous connecter à VNC",
   "VNC_HOST_DIFFERENT_CONFIRM":"L'hôte sélectionné est différent de l'hôte actif. Changer d'hôte affectera les connexions existantes. Continuer ?",
   "VNC_CONNECTION_TIMEOUT":"Délai d'expiration de la connexion, déconnecté automatiquement",
-  "VNC_CONNECTION_FAILED":"Échec de la connexion, veuillez vérifier le mot de passe ou le réseau"
+  "VNC_CONNECTION_FAILED":"Échec de la connexion, veuillez vérifier le mot de passe ou le réseau",
+  "NET_RELATED_PROCESSOR": "Processeur associé"
 }

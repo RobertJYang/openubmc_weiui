@@ -3004,5 +3004,6 @@
   "VNC_NOT_CONNECTED": "Please connect VNC first",
   "VNC_HOST_DIFFERENT_CONFIRM":"The selected host is different from the active host. Switching will affect existing connections. Continue?",
   "VNC_CONNECTION_TIMEOUT":"Connection timeout, automatically disconnected",
-  "VNC_CONNECTION_FAILED":"Connection failed, please check the password or network connection"
+  "VNC_CONNECTION_FAILED":"Connection failed, please check the password or network connection",
+  "NET_RELATED_PROCESSOR": "Associated Processor"
 }

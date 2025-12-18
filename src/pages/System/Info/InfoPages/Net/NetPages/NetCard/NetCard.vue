@@ -66,6 +66,14 @@ const columns: IColumns[] = [
   },
 ];
 
+const columnsWRelated: IColumns[] = [
+  ...columns,
+  {
+    title: traduction('NET_RELATED_PROCESSOR'),
+    key: 'RelatedProcessor',
+  },
+];
+
 const opticalColumns: IColumns[] = [
   {
     title: traduction('NET_OPTICAL_ID'),
@@ -184,6 +192,25 @@ function initNetworkAttribute(item: IBasicAttribute): void {
   }
 }
 
+function ubDataList(): void {
+  const cardName = nicDeviceData.filter(item => item.label === traduction('NET_NAME'))[0]?.value as string;
+  const filteredFields: ILabelValue[] = [];
+  if (['Ethernet Adapter Board', 'UBoE Adapter Board'].some(item => cardName?.includes(item))) {
+    const labels = ['PCIE_SLOTID', 'COMMON_RESOURCE_OWNER', 'BUS_INFO_BDF'].map(item => traduction(item));
+    nicDeviceData.forEach((item) => {
+      if (item.label === traduction('OTHER_CHIP_MODEL')) {
+        filteredFields.push({ ...item, value: 'NPU' });
+        return;
+      }
+      if (!labels.includes(item.label)) {
+        filteredFields.push(item);
+      }
+    });
+    nicDeviceData.splice(0);
+    nicDeviceData.push(...filteredFields);
+  }
+}
+
 function initTx(data: any): void {
   splitPortInfo.value = data.CardName?.includes('Ethernet Adapter Board');
   txTableData.value.splice(0);
@@ -218,6 +245,7 @@ function initData() {
   }
   // 网卡设备
   initShowData(data, nicFields, nicDeviceData);
+  ubDataList();
   initTx(data);
 
   // 端口属性
@@ -229,6 +257,7 @@ function initData() {
       // 介质类型：电口或者光口
       item.MediaType = initMediaType(item.MediaType);
       const checkItem = openRow.find((i: any) => i.PhysicalPortNumber === item.PhysicalPortNumber);
+      item.RelatedProcessor = item.RelatedProcessorPorts?.[0]?.ProcessorSilkText ?? '--';
       if (checkItem) {
         tableData.value.push({ ...checkItem, ...item, adapterId: data.adapterId});
       } else {
@@ -364,7 +393,7 @@ initData();
           <div class="table-box">
             <CanOpenRowTable
               id="netCardPort"
-              :columns="columns"
+              :columns="columnsWRelated"
               :table-data="tableData"
               :selected-attrs="['OpticalModule']"
               @expand-change="expandChange"

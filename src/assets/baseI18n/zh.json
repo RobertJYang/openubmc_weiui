@@ -3012,5 +3012,6 @@
   "VNC_NOT_CONNECTED": "请先连接VNC",
   "VNC_HOST_DIFFERENT_CONFIRM":"当前选择主机与已激活主机不同，切换主机会影响已有连接，是否继续？",
   "VNC_CONNECTION_TIMEOUT":"连接超时，已自动断开",
-  "VNC_CONNECTION_FAILED":"连接失败，请检查密码或网络连接"
+  "VNC_CONNECTION_FAILED":"连接失败，请检查密码或网络连接",
+  "NET_RELATED_PROCESSOR": "关联处理器"
 }

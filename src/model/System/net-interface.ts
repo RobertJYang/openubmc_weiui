@@ -28,6 +28,12 @@ export interface IAny {
   [propName: string]: any;
 }
 
+interface IRelatedProcessorPort {
+  ProcessorSilkText: string;
+  PortId: string;
+  IODDieId: number;
+}
+
 // 表格数据
 export interface IBasicAttribute {
   PhysicalPortNumber?: string | number;
@@ -37,6 +43,7 @@ export interface IBasicAttribute {
   InterfaceType?: string | null;
   LinkStatus?: string | null;
   Name?: string | number | null;
+  RelatedProcessorPorts?: IRelatedProcessorPort[];
   extendData?: INetDataPortProperties;
   [propName: string]: any;
 }

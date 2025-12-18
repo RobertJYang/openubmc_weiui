@@ -139,6 +139,12 @@ function expandChange(row: any, expandedRows: any[]) {
           >
             {{ $t(scope.row[item.key]) }}
           </span>
+          <span
+            v-else-if="item.key === 'RelatedProcessor'"
+            :id="'related' + scope.$index"
+          >
+            {{ $t(scope.row[item.key]) }}
+          </span>
         </template>
       </el-table-column>
     </el-table>
