@@ -8,7 +8,7 @@
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
 export interface Imonitor {
-  iBMARunningStatus: boolean;
+  BMARunningStatus: boolean;
   cpuUsagePercent?: string | number;
   cpuThresholdPercent: number;
   editorCPUThresholdPercent?: string | number;

@@ -252,15 +252,15 @@ function getLabelItemArray(
 export function getOSData(osInfo: any): ISystemInfo {
   const itemArray = [
     { label: 'INFO_SYSTEM_LOCAL_DOMAIN', id: systemId.localDomain, data: osInfo.HostName },
-    { label: 'INFO_SYSTEM_IBMA_SERVICE', id: systemId.ibmaService, data: osInfo.iBMAVersion },
+    { label: 'INFO_SYSTEM_IBMA_SERVICE', id: systemId.ibmaService, data: osInfo.BMAVersion },
     {
       label: 'INFO_SYSTEM_HOST_DESCRIPTION',
       id: systemId.description,
       data: osInfo.HostDescription,
     },
-    { label: 'INFO_SYSTEM_IBMA_STATUS', id: systemId.ibmaStatus, data: osInfo.iBMARunningStatus },
+    { label: 'INFO_SYSTEM_IBMA_STATUS', id: systemId.ibmaStatus, data: osInfo.BMARunningStatus },
     { label: 'INFO_SYSTEM_KERNAL_VERSION', id: systemId.kernalVersion, data: osInfo.KernalVersion },
-    { label: 'INFO_SYSTEM_IBMA_DRIVER', id: systemId.ibmaDriver, data: osInfo.iBMADriver },
+    { label: 'INFO_SYSTEM_IBMA_DRIVER', id: systemId.ibmaDriver, data: osInfo.BMADriver },
     { label: 'INFO_SYSTEM_DOMAIN', id: systemId.domain, data: osInfo.Domain },
     { label: 'INFO_SYSTEM_OPERATOR', id: systemId.operator, data: osInfo.OSVersion },
   ];
