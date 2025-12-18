@@ -24,7 +24,7 @@ getProductInfo()
     }
     // 软件信息
     if (!multihost) {
-      if (systemData.OS && systemData.OS.iBMARunningStatus === 'Running') {
+      if (systemData.OS && systemData.OS.BMARunningStatus === 'Running') {
         systemInfoArray.value.push(getOSData(systemData.OS));
       } else {
         systemInfoArray.value.push({

@@ -42,7 +42,7 @@ export function getGenericInfo(): Promise<IGeneric> {
         major: data.HealthSummary.NumberOfMajorAlarm,
         minor: data.HealthSummary.NumberOfMinorAlarm,
       };
-      result.ibmaRunning = data.SmsSupported && data.iBMARunningStatus === 'Running';
+      result.ibmaRunning = data.SmsSupported && data.BMARunningStatus === 'Running';
       result.ibmaSupport = data.SmsSupported;
       result.licenseSupport = data.LicSerSupported;
       result.partitySupport = data.FusionPartSupported;
