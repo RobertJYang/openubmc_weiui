@@ -3003,5 +3003,6 @@
   "VNC_NOT_CONNECTED": "先にVNCに接続してください",
   "VNC_HOST_DIFFERENT_CONFIRM":"選択中のホストはアクティブなホストと異なります。ホストを切り替えると既存の接続に影響します。続行しますか？",
   "VNC_CONNECTION_TIMEOUT":"接続タイムアウト、自動的に切断されました",
-  "VNC_CONNECTION_FAILED":"接続失敗、パスワードを確認してください"
+  "VNC_CONNECTION_FAILED":"接続失敗、パスワードを確認してください",
+  "NET_RELATED_PROCESSOR": "関連するプロセッサ"
 }
