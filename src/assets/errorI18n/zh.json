@@ -133,6 +133,10 @@
     "errorMessage": "操作失败",
     "attrMessage": "最后一个能够执行操作的管理员账户无法删除。"
   },
+  "AccountNotModified": {
+    "type": "error",
+    "errorMessage": "用户属性修改失败，请检查是否为最后一个管理员或者存在其他限制。"
+  },
   "SettingPropertyFailedExtend": {
     "type": "error",
     "errorMessage": "操作失败"

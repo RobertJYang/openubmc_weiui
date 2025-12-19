@@ -129,6 +129,10 @@
     "errorMessage": "Opération a échoué.",
     "attrMessage": "Le dernier compte administrateur pouvant effectuer des opérations ne peut pas être supprimé."
   },
+  "AccountNotModified": {
+    "type": "error",
+    "errorMessage": "Échec de la modification des attributs de l'utilisateur, veuillez vérifier s'il s'agit du dernier administrateur ou s'il existe d'autres restrictions."
+  },
   "SettingPropertyFailedExtend": {
     "type": "error",
     "errorMessage": "L'opération a échoué."
