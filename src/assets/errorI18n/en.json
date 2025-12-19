@@ -133,6 +133,10 @@
     "errorMessage": "Operation failed.",
     "attrMessage": "The last admin account that can perform operations cannot be deleted."
   },
+  "AccountNotModified": {
+    "type": "error",
+    "errorMessage": "Failed to modify user attributes. Please check if you are the last administrator or if there are other restrictions."
+  },
   "SettingPropertyFailedExtend": {
     "type": "error",
     "errorMessage": "Operation failed."

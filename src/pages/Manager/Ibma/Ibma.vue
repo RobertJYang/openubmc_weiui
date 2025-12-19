@@ -100,7 +100,7 @@ function getIBMAInfo(data: any) {
   }
   const installedPackage = data.InstalledPackage;
   const targetData = {
-    installableVersionShow: data.iBMAPacketStatus === 'iBMAPacketIsAvailable',
+    installableVersionShow: data.BMAPacketStatus === 'BMAPacketIsAvailable',
     ibmaInfos: installables,
     inserted: data.Inserted,
     insertedStr: data.Inserted ? traduction('IBMA_READY') : traduction('IBMA_NOTREADY'),

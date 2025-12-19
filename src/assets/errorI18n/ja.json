@@ -129,6 +129,10 @@
     "errorMessage": "操作に失敗",
     "attrMessage": "操作を実行できる最後の管理者アカウントは削除できません。"
   },
+  "AccountNotModified": {
+    "type": "error",
+    "errorMessage": "ユーザー属性の変更に失敗しました。最後の管理者であるか、他の制限があるかを確認してください。"
+  },
   "SettingPropertyFailedExtend": {
     "type": "error",
     "errorMessage": "操作に失敗"
