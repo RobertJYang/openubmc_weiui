@@ -406,7 +406,7 @@ onMounted(() => {
     </div>
     <div class="info-list">
       <!-- 电源信息列表 -->
-      <InfoCard v-for="item in infoList" :key="item.id" :data="item" :support="activeStandbySupported"></InfoCard>
+      <InfoCard v-for="item in infoList" :key="item.Name" :data="item" :support="activeStandbySupported"></InfoCard>
     </div>
   </div>
 </template>

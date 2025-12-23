@@ -51,7 +51,7 @@ class IbmaService {
   getIbmaData(): Promise<any> {
     return new Promise((resolve, reject) => {
       $http
-        .get(reqPath.manager.ibma.getIbmaData.replace(BMA, this.smsName))
+        .get(reqPath.manager.ibma.getIbmaData)
         .then((res: any) => {
           resolve(res.data);
         })
@@ -65,7 +65,7 @@ class IbmaService {
   getIbmaLogData(): Promise<any> {
     return new Promise((resolve, reject) => {
       $http
-        .get(reqPath.manager.ibma.getIbmaLogData.replace(BMA, this.smsName))
+        .get(reqPath.manager.ibma.getIbmaLogData)
         .then((res: any) => {
           resolve(res);
         })
@@ -80,7 +80,7 @@ class IbmaService {
     const config = { headers: { 'If-Match': etag } };
     return new Promise((resolve, reject) => {
       $http
-        .patch(reqPath.manager.ibma.getIbmaLogData.replace(BMA, this.smsName), params, config)
+        .patch(reqPath.manager.ibma.getIbmaLogData, params, config)
         .then((res: any) => {
           resolve(res.data);
         })
@@ -94,7 +94,7 @@ class IbmaService {
   usbStickControl(params: any): Promise<any> {
     return new Promise((resolve, reject) => {
       $http
-        .post(reqPath.manager.ibma.usbStickControl.replace(BMA, this.smsName), params)
+        .post(reqPath.manager.ibma.usbStickControl, params)
         .then((res: any) => {
           resolve(res.data);
         })
@@ -139,7 +139,7 @@ class IbmaService {
   getBasicData(): Promise<any> {
     return new Promise((resolve, reject) => {
       $http
-        .get(`/UI/Rest/BMCSettings/${this.smsName}/Base`)
+        .get('/UI/Rest/BMCSettings/BMA/Base')
         .then((res: any) => {
           resolve(res);
         })
@@ -156,7 +156,7 @@ class IbmaService {
     };
     return new Promise((resolve, reject) => {
       $http
-        .patch(`/UI/Rest/BMCSettings/${this.smsName}/Base`, param, config)
+        .patch('/UI/Rest/BMCSettings/BMA/Base', param, config)
         .then((res: any) => {
           resolve(res.data);
         })
@@ -169,7 +169,7 @@ class IbmaService {
   getTimerData(): Promise<any> {
     return new Promise((resolve, reject) => {
       $http
-        .get(`/UI/Rest/BMCSettings/${this.smsName}/Monitor`)
+        .get('/UI/Rest/BMCSettings/BMA/Monitor')
         .then((res: any) => {
           resolve(res);
         })
@@ -186,7 +186,7 @@ class IbmaService {
     };
     return new Promise((resolve, reject) => {
       $http
-        .patch(`/UI/Rest/BMCSettings/${this.smsName}/Monitor`, params, config)
+        .patch('/UI/Rest/BMCSettings/BMA/Monitor', params, config)
         .then((res: any) => {
           resolve(res.data);
         })
