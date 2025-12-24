@@ -84,7 +84,7 @@ const DEFAULT_USER_INFO = {
     },
   },
   customerType: '',
-  SystemIds: null, // 空值表示数据未请求，请求返回的数据格式为单主机: [1], 双主机: [1,2]
+  systemIds: null, // 空值表示数据未请求，请求返回的数据格式为单主机: [1], 双主机: [1,2]
 };
 
 function createStore() {
