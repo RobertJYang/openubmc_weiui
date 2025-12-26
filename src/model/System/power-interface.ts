@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 export interface IInfoCard {
   id: number;
+  Name: string;
   firmwareVersion: string | null;
   inputWatts: number | null;
   lineInputVoltage: number | null;

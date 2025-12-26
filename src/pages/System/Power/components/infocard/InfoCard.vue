@@ -120,7 +120,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div :id="'powerInfo' + data.id" class="card-box">
+  <div :id="'powerInfo' + data.Name" class="card-box">
     <div class="title">
       <div class="title-left">
         <div class="power-name">{{ infoData?.Name }}</div>
@@ -150,7 +150,7 @@ onMounted(() => {
       </div>
     </div>
     <div class="content">
-      <DataList :id="'powerDataList' + data.id" :columns-num="1" :data-list="showList" />
+      <DataList :id="'powerDataList' + data.Name" :columns-num="1" :data-list="showList" />
     </div>
   </div>
 </template>
