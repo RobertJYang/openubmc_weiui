@@ -104,7 +104,7 @@ function init() {
   });
   showList.push({
     label: traduction('POWER_OUTPUT_VOLTAGE'),
-    value: OutputVoltage || OutputVoltage === 0 ? `${OutputVoltage} V` : '--',
+    value: OutputVoltage || OutputVoltage === 0 ? `${parseFloat(OutputVoltage).toFixed(2)} V` : '--',
   });
   if (infoData.Capacitor) {
     showList.push({

@@ -77,6 +77,7 @@ const dialogConfig = reactive({
   title: traduction('COMMON_CONFIRM'),
 });
 const multihost = computed(() => getStoreData('loct', 'multihost'));
+const systemIds = computed(() => getStoreData('loct', 'systemIds') || []);
 
 const percentValue = ref(0);
 const percent = ref('0%');
@@ -92,7 +93,7 @@ const npuTypeDialogConfig = reactive({
   content: '',
   title: traduction('COMMON_DOWN'),
   okButton: { id: 'npu_type_download_button', label: traduction('COMMON_DOWN') },
-  cancelButton: { id: 'npu_type_cancel_button' }
+  cancelButton: { id: 'npu_type_cancel_button' },
 });
 let timer: any[] = [];
 
@@ -140,7 +141,7 @@ let systemInfo = reactive([
     show: !multihost.value,
   },
   {
-    show: !multihost.value,
+    show: !multihost.value && systemIds.value.length < 2,
     id: 'serialPort',
     title: traduction('SYSTEM_LOG_SERIAL_PORT'),
     desc: traduction('SYSTEM_LOG_SERIAL_PORT1_TIP'),
@@ -159,7 +160,8 @@ let hostLogCards: Ref<hostItemT[]> = ref([]);
 function getAllHostLog() {
   hostLogCards.value.splice(0);
   let arr = [];
-  for (let i = 1; i <= 8; i++) {
+  let length = systemIds.value.length === 2 ? systemIds.value.length : 8;
+  for (let i = 1; i <= length; i++) {
     arr.push({
       title: `system${i}com.tar`,
       id: 'HOST',
@@ -191,8 +193,8 @@ function getAllProcessor() {
           .filter(
             item =>
               ['NPU'].some(itemTemp =>
-                (item.FunctionType as string)?.toUpperCase().includes(itemTemp)
-              ) && npuSupportedPartNumber.includes(item.PartNumber)
+                (item.FunctionType as string)?.toUpperCase().includes(itemTemp),
+              ) && npuSupportedPartNumber.includes(item.PartNumber),
           )
           .map(item => {
             const match = (item.Id as string).match(/\d+/) as any;
@@ -200,9 +202,9 @@ function getAllProcessor() {
             return isNaN(slotNumber)
               ? null
               : {
-                  slotNumber,
-                  ...item
-                };
+                slotNumber,
+                ...item,
+              };
           });
         cardNPU = parsingInfo(adaptedRes) as any[];
       }
@@ -212,8 +214,8 @@ function getAllProcessor() {
         const targetArr = JSON.parse(npuArr);
         isSecondEntry = true;
         const npuCardsMap = npuCards.reduce((map, npu) => {
-            map[npu.title] = npu;
-            return map;
+          map[npu.title] = npu;
+          return map;
         }, {});
         targetArr.forEach((target: any) => {
           const targetItem = npuCardsMap[target.title];
@@ -396,7 +398,7 @@ function closeNPUModal(reason: boolean) {
       }
       item.down = true;
       let npuId: number = getParams(item);
-      const url = `/UI/Rest/Maintenance/SystemDiagnostic/DownloadNPUDeviceLog`;
+      const url = '/UI/Rest/Maintenance/SystemDiagnostic/DownloadNPUDeviceLog';
       const params = { NpuId: npuId, LogType: npuType.value };
       getDownloadUrl(url, params)
         .then((data: any) => {
@@ -617,7 +619,7 @@ function getData() {
 
   // 获取npu日志数据
   getAllProcessor();
-  if (multihost.value) {
+  if (multihost.value || systemIds.value.length > 1) {
     getAllHostLog();
   }
 
@@ -901,8 +903,8 @@ onUnmounted(() => {
             <div class="check-content">
               <el-checkbox
                 id="check-all"
-                class="dialog-check-box"
                 v-model="checkAll"
+                class="dialog-check-box"
                 :indeterminate="isIndeterminate"
                 @change="handleCheckAllChange"
               >
