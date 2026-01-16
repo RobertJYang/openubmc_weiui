@@ -96,6 +96,7 @@ const nicVersion = ref<any[]>([]);
 const powerVersion = ref<any[]>([]);
 const sdiVersion = ref<any[]>([]);
 const lcnVersion = ref<any[]>([]);
+const npuVersion = ref<any[]>([]);
 
 // dialog框开启
 function resetDialog(id: any) {
@@ -238,6 +239,7 @@ watch(
     powerVersion.value = getVersionList(props.versionList, 'Power');
     sdiVersion.value = getVersionList(props.versionList, 'SDI');
     lcnVersion.value = getTraVersionList(props.versionList, 'LCN', lcnMappingList);
+    npuVersion.value = getVersionList(props.versionList, 'NpuBoard');
   },
   { deep: true },
 );
@@ -278,6 +280,7 @@ watch(
         <VersionCard :title="$t('IBMC_VERSION_PEU')" :version-list="peuVersion" />
         <VersionCard :title="$t('IBMC_VERSION_SDI')" :version-list="sdiVersion" />
         <VersionCard :title="$t('IBMC_VERSION_LCN')" :version-list="lcnVersion" />
+        <VersionCard :title="$t('IBMC_VERSION_NPU_BOARD')" :version-list="npuVersion" />
       </div>
     </div>
   </div>
