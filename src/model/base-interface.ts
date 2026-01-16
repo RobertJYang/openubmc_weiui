@@ -136,6 +136,7 @@ export interface IUserInfo {
     langSet?: string;
     copyright?: string;
     pwdCheck?: boolean;
+    interChassisEnabled?: boolean;
   };
 }
 

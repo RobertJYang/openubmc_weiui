@@ -30,6 +30,7 @@ const securityConfig = computed(() => {
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
+const interChassisEnabled = computed(() => getStoreData('glob', 'interChassisEnabled'));
 // 免密登录
 const nopwd = getStoreData('loct', 'nopwd') || false;
 const loct = localStorage.getItem('loct');
@@ -282,6 +283,11 @@ function delCert(item: any) {
   if (isSystemLock.value || !securityConfig.value) {
     return;
   }
+  if ((item?.id === '31' || item?.id === '32') && interChassisEnabled.value) {
+    delDialogConfig.content = traduction('CERT_DEL_MANAGE');
+  } else {
+    delDialogConfig.content = traduction('COMMON_ASK_OK');
+  }
   delItem = item;
   delDialog.value.show();
 }
@@ -487,6 +493,7 @@ onMounted(() => {
                 <span>
                   {{ scope.row[col?.content || ''] }}
                 </span>
+                <el-tag v-if="(scope.row.id === '31' || scope.row.id === '32') && interChassisEnabled" :id="`manageCer${scope.row.id}`" class="cer-tag" type="primary">{{ $t('CERT_MANAGE_CA') }}</el-tag>
               </div>
             </template>
             <template v-else-if="col.content === 'isImportCrl'">
@@ -779,6 +786,16 @@ onMounted(() => {
           width: 30px;
           height: 24px;
           margin-right: 8px;
+        }
+
+        .cer-tag {
+          margin-left: 4px;
+          max-width: 160px !important;
+          overflow: visible !important;
+
+          .el-tag_content {
+            white-space: normal;
+          }
         }
       }
 

@@ -720,6 +720,8 @@
   "CERT_SERVER_FORMAT": "服务器证书格式支持.CRT、.CER、.PEM、.DER",
   "CERT_CUSTOM_FORMAT": "自定义证书格式支持.PFX、.P12",
   "CERT_IMPORT_WARNING": "证书已成功导入，但该证书的部分属性（如签名算法、密钥长度、基本约束或者密钥用法）无法提供足够的安全性，请谨慎使用",
+  "CERT_MANAGE_CA": "管理板通信",
+  "CERT_DEL_MANAGE": "当前CA证书被框内管理板认证所使用，删除后可能导致管理板认证失败，请确认是否需要删除？",
   "SERVICE_WBS_CRE_CUSTOM": "自定义",
   "SERVICE_WBS_CRE_WINDOWS": "Windows",
   "SERVICE_WBS_SERVER_CRE_INFO": "证书信息",

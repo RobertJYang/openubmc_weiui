@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { PropType } from 'vue';
+import { PropType, computed } from 'vue';
 import { IconDelete } from '@computing/opendesign-icons';
+import { getStoreData } from '@/utils/composition';
 
 interface ICrlConfig {
   headers: object;
@@ -74,6 +75,7 @@ const propsData = defineProps({
 });
 
 const emits = defineEmits(['delCert', 'delCrlCertify']);
+const interChassisEnabled = computed(() => getStoreData('glob', 'interChassisEnabled'));
 
 function delCert() {
   emits('delCert');
@@ -113,7 +115,10 @@ function delCrlCertify() {
             </el-tooltip>
           </div>
         </div>
-        <div class="row">{{ $t('ALARM_REPORT_SYSLOG_USER') }}</div>
+        <div class="user-box">
+          <span>{{ $t('ALARM_REPORT_SYSLOG_USER') }}</span>
+          <el-tag v-if="(showData.id === '31' || showData.id === '32') && interChassisEnabled" :id="`manageCer${showData.id}`" class="cer-tag" type="primary">{{ $t('CERT_MANAGE_CA') }}</el-tag>
+        </div>
       </div>
     </div>
     <div class="content">
@@ -206,6 +211,7 @@ function delCrlCertify() {
   background-color: var(--o-bg-color-light);
   border-radius: var(--o-border-radius);
   min-height: 180px;
+  position: relative;
 
   .top {
     padding: 12px 24px;
@@ -275,6 +281,16 @@ function delCrlCertify() {
               white-space: nowrap;
             }
           }
+        }
+      }
+
+      .user-box {
+        display: flex;
+        align-items: center;
+
+        .cer-tag {
+          margin-left: 4px;
+          max-width: none !important;
         }
       }
     }
