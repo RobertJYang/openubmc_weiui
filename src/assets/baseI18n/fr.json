@@ -2188,6 +2188,7 @@
   "IBMC_VERSION_POWER": "Alimentation",
   "IBMC_VERSION_SDI": "SmartNIC",
   "IBMC_VERSION_LCN": "LCN",
+  "IBMC_VERSION_NPU_BOARD": "Carte NPU",
   "IBMC_MANUAL_FIRMWARE": "Micrologiciel",
   "IBMC_MANUAL_SOFTWARE": "Logiciel",
   "IBMC_MANUAL_DRUVING": "Pilote",

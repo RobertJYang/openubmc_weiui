@@ -42,6 +42,10 @@ const props = defineProps({
   min-width: 300px;
   margin-right: 16px;
   margin-bottom: 16px;
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+  scrollbar-width: 4px;
 }
 .title {
   width: 100%;
@@ -65,6 +69,8 @@ const props = defineProps({
   background: var(--o-bg-color-light);
   border-radius: var(--o-border-radius);
   padding: 24px;
+  max-height: 328px;
+  overflow: auto;
 
   :deep(.el-form-item) {
     height: 16px;

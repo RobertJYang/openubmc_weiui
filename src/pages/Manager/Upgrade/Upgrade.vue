@@ -40,7 +40,8 @@ function transformName(name: string) {
     .replace(/\bNIC\s*(?<idx>\d*)(?<tail>.*?)$/g, '网络接口控制器$<idx>$<tail>')
     .replace(/\bCSR\b/g, '组件自描述')
     .replace(/\bPSR\b/g, '产品自描述文件')
-    .replace(/\bRiser(?<idx>\d*)\s*CSR\b/g, 'Riser卡$<idx> 组件自描述');
+    .replace(/\bRiser(?<idx>\d*)\s*CSR\b/g, 'Riser卡$<idx> 组件自描述')
+    .replace(/\bNpuBoard(?<idx>\d*)(?<tail>.*?)$/g, '模组$<idx>$<tail>');
 }
 getUpgradeInfo().then(res => {
   firmwareVersion.activeBMCVersion = res.data.FirmwareVersion.ActiveBMCVersion;

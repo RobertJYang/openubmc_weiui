@@ -2192,6 +2192,7 @@
   "IBMC_VERSION_POWER": "Питание",
   "IBMC_VERSION_SDI": "SmartNIC",
   "IBMC_VERSION_LCN": "LCN",
+  "IBMC_VERSION_NPU_BOARD": "Плата с процессором NPU",
   "IBMC_MANUAL_FIRMWARE": "Встроенное ПО",
   "IBMC_MANUAL_SOFTWARE": "Программное обеспечение",
   "IBMC_MANUAL_DRUVING": "Драйвер",
