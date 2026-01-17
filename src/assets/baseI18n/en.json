@@ -360,6 +360,8 @@
   "CERT_SERVER_FORMAT": "The server certificate must be in CRT, CER, PEM or DER format.",
   "CERT_CUSTOM_FORMAT": "The custom certificate must be in PFX or P12 format.",
   "CERT_IMPORT_WARNING": "The certificate has been successfully imported but fails to meet certain security standards, such as the signature algorithm, key length, basic constraints, or key usage. Exercise caution when using it.",
+  "CERT_MANAGE_CA": "Management Module Communication",
+  "CERT_DEL_MANAGE": "The current CA certificate is required for management module authentication. Deleting it may result in authentication failures. Do you want to proceed?",
   "SERVICE_WBS_CRE_CUSTOM": "Custom",
   "SERVICE_WBS_CRE_WINDOWS": "Windows",
   "SERVICE_WBS_SERVER_CRE_INFO": "Server Certificate Information",

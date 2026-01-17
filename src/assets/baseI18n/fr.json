@@ -303,6 +303,8 @@
   "CERT_SERVER_FORMAT": "Le certificat du serveur doit être au format CRT, CER, PEM ou DER.",
   "CERT_CUSTOM_FORMAT": "Le certificat personnalisé doit être au format PFX ou P12.",
   "CERT_IMPORT_WARNING": "Le certificat a été importé avec succès mais ne répond pas à certaines normes de sécurité, telles que l'algorithme de signature, la longueur de la clé, les contraintes de base ou l'utilisation de la clé. Utilisez-le avec prudence.",
+  "CERT_MANAGE_CA": "Communication du module de gestion",
+  "CERT_DEL_MANAGE": "Le certificat CA actuel est requis pour l'authentification du module de gestion. Sa suppression peut entraîner des échecs d'authentification. Souhaitez-vous vraiment continuer ?",
   "SERVICE_WBS_CRE_CUSTOM": "Personnalisé",
   "SERVICE_WBS_CRE_WINDOWS": "Windows",
   "SERVICE_WBS_SERVER_CRE_INFO": "Informations sur le certificat du serveur",

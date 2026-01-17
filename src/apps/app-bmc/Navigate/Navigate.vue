@@ -111,6 +111,7 @@ function getSecurityInfoData() {
       setStoreData('glob', 'snmpCommunityPasswordPattern', new RegExp(res?.SnmpCommunityPasswordPattern || ''));
       setStoreData('glob', 'vncPasswordRulePolicy', res.VNCPasswordRulePolicy || 'Default');
       setStoreData('glob', 'vncPasswordPattern', new RegExp(res?.VNCPasswordPattern || ''));
+      setStoreData('glob', 'interChassisEnabled', res?.InterChassisCertificateAuthEnabled || false);
     })
     .finally(() => {
       // 以后定时10秒获取系统锁定状态

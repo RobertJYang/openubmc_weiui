@@ -36,6 +36,7 @@ const useGlobalStore = defineStore('global', {
       vncPasswordRulePolicy: '',
       vncPasswordPattern: '',
       isActive: false,
+      interChassisEnabled: false,
     };
   },
   getters: {},
