@@ -79,14 +79,39 @@
               <p class="row-right">{{ getI18n(item[1]) }}</p>
             </div>
           </template>
-          <template v-if="raid.bbu.length > 0">
-            <div class="bbu-title">BBU</div>
-            <template v-for="item in raid.bbu" :key="item">
-              <div v-if="item[0]" class="row">
+          <div class="clearBoth"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="raidInfo" class="raid-info" v-if="raid.bbu.length > 0">
+    <div id="bbuInfo" class="raid-content">
+      <div id="bbuInfoLeft" class="raid-info-lfet">
+        <div class="system-icon bbu-img"></div>
+        <p class="info-title">BBU</p>
+      </div>
+      <div id="bbuContent">
+        <div>
+          <template v-for="item in raid.bbu" :key="item">
+            <div v-if="item[0]" class="row">
+              <div v-if="item[0] === 'NET_HEALTH_STATUS'">
+                <p class="row-left">{{ $t(item[0]) }}</p>
+                <div class="row-right">
+                  <div class="bbu-info">
+                    <el-icon v-if="item[1] === traduction('STORE_NORMAL')" :size="14"><IconSuccess /></el-icon>
+                    <el-icon v-if="item[1]?.indexOf(traduction('STORE_ABNORMAL')) > -1" :size="14"><IconError /></el-icon>
+                    <p>{{ getI18n(item[1]?.split('|')[0]) }}</p>
+                    <el-tooltip v-if="item[1]?.indexOf(traduction('STORE_ABNORMAL')) > -1" :content="item[1]?.split('|')[1]" trigger-keys>
+                      <div class="bbu-detail">{{ $t('IBMC_TASK_DETAILS') }}</div>
+                    </el-tooltip>
+                  </div>
+                </div>
+              </div>
+              <div v-else>
                 <p class="row-left">{{ $t(item[0]) }}</p>
                 <p class="row-right">{{ getI18n(item[1]) }}</p>
               </div>
-            </template>
+            </div>
           </template>
           <div class="clearBoth"></div>
         </div>
@@ -113,6 +138,7 @@ import { getLocationSearch, getMessageId, getSsoErrorMsg, showElMessage } from '
 import { alertMessage } from '../../../../Maintance/Report/report.service';
 import { IconAlarm } from '@computing/opendesign-icons';
 import { downloadFileWithResponse } from '@/utils/common-service';
+import { IconSuccess, IconError } from '@computing/opendesign-icons';
 const store = useStore();
 let systemLocked = computed(() => {
   return store.state.glob.systemLocked;
@@ -567,13 +593,16 @@ function showIsCollecting() {
       margin-bottom: 12px;
       background: url(@/assets/assets-bmc/default/storage_control.svg) 50% 50%;
     }
+    .bbu-img {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 8px;
+      background: url(@/assets/assets-bmc/default/power.png) no-repeat;
+      background-position: center;
+      background-size: contain;
+    }
   }
   #raidContent {
-    .bbu-title {
-      width: 100%;
-      float: left;
-      padding: 8px 0;
-    }
     .row {
       width: 50%;
       float: left;
@@ -591,6 +620,37 @@ function showIsCollecting() {
         font-size: 12px;
         color: var(--o-text-color-secondary);
         word-break: break-word;
+      }
+    }
+  }
+  #bbuContent {
+    width: 100%;
+    .row {
+      width: 50%;
+      float: left;
+      padding: 8px 0;
+      .row-left {
+        width: 35%;
+        display: inline-block;
+        font-size: 12px;
+        color: var(--o-text-color-secondary);
+        word-break: break-word;
+      }
+      .row-right {
+        width: 65%;
+        display: inline-block;
+        font-size: 12px;
+        color: var(--o-text-color-secondary);
+        word-break: break-word;
+      }
+      .bbu-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        .bbu-detail {
+          cursor: pointer;
+          color: #3291FE;
+        }
       }
     }
   }

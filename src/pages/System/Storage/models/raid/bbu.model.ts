@@ -18,7 +18,7 @@ export class BBUModel {
     healthState: string,
   ) {
     this.name = ['COMMON_NAME', name];
-    this.state = ['STATUS', state];
+    this.state = ['STORE_PRESENT', state];
     this.healthState = ['NET_HEALTH_STATUS', healthState];
   }
 }
