@@ -17,6 +17,15 @@ import { StorageTree } from '../../models';
 import { RaidNode } from '../../models/raid/raid-node.model';
 
 const empty = '--';
+const errorMessage = {
+  1: 'STORE_V_LOW',
+  2: 'STORE_BATTERY_REPLACED',
+  3: 'STORE_LEARN_FAILED',
+  4: 'STORE_LEARN_TIMEOUT',
+  5: 'STORE_PACK_FAIL',
+  6: 'STORE_CAPACITY_LOW',
+  7: 'STORE_NO_SPACE',
+} as any;
 function setHealth(severity: string, bodyData: any) {
   let health = '';
   if (!severity) {
@@ -65,11 +74,27 @@ function setbbuModel(bodyData: any): BBUModel | null {
   } else if (bbuHealth === 'OK' || bbuHealth === 'Informational') {
     bbuHealth = traduction('STORE_NORMAL');
   } else {
-    const detail = bodyData.BBU.FaultDetails || empty;
-    bbuHealth = `${traduction('STORE_ABNORMAL')}(${detail})`;
+    const detail = getDetail(bodyData?.BBU?.FaultCode || []);
+    bbuHealth = `${traduction('STORE_ABNORMAL')}|${detail}`;
   }
   bbuModel = new BBUModel(bodyData.BBU.Name || empty, position, bbuHealth);
   return bbuModel;
+}
+
+function getDetail(detail: number[]): string {
+  let detailString = empty;
+  if (detail && detail?.length > 0) {
+    detailString = '';
+    for (let index = 0; index < detail.length; index++) {
+      const element = detail[index];
+      if (index === detail.length - 1 || !errorMessage?.[element]) {
+        detailString += traduction(errorMessage?.[element] || '');
+      } else {
+        detailString += `${traduction(errorMessage?.[element] || '')}; `;
+      }
+    }
+  }
+  return detailString;
 }
 function setChildData(bodyData: any): IChildData {
   return {
