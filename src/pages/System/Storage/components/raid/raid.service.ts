@@ -176,6 +176,7 @@ export function factory(raidNode: RaidNode, url: string): Promise<any> {
       const childData: IChildData = setChildData(bodyData);
       const driveArr: DriveCheckBox[] = getCheckBoxArr(bodyData.Drives);
       const foreignConfigStatus = !getForeignConfigStatus(bodyData.Drives);
+      const slowDiskDetectionMode = bodyData.SlowDriveDetectionMode;
       let bbuModel = setbbuModel(bodyData);
       const modes = getModes(bodyData.SupportedModes);
       sessionStorage.setItem('JBODState', bodyData.JBODState);
@@ -213,7 +214,7 @@ export function factory(raidNode: RaidNode, url: string): Promise<any> {
           smartErrors, jbodModel, jbodShow, childData, driveArr, bbuModel, foreignConfigStatus, modes, _raidNode.epdSupported, raidType,
           enabled, delayForStart, runningStatus, period, autoRepairEnabled, completedVolumeCount, totalVolumeCount,
           rate, pcieLinkWidth, bootDevices, _raidNode.jbodStateSupported, noBBUWrite, readCache, spareActivationMode,
-          writeCachePolicy, writeCacheData,
+          writeCachePolicy, writeCacheData, slowDiskDetectionMode,
         ),
       );
     });

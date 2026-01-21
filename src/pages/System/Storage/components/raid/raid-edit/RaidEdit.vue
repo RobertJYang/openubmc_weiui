@@ -63,6 +63,20 @@
         ></el-option>
       </el-select>
     </el-form-item>
+    <el-form-item v-if="slowDiskType !== 0xff" :label="$t('STORE_SLOW_SUPPORTED')">
+      <template #default>
+        <div class="slowDiskSwitchGroup">
+          <div class="slowDiskSwitch">
+            <span>{{ $t('STORE_RAW') }}</span>
+            <el-switch id="rawDisk" v-model="rawDisk" @change="setSlowDiskValue"></el-switch>
+          </div>
+          <div class="slowDiskSwitch">
+            <span>{{ $t('STORE_RAID') }}</span>
+            <el-switch id="logicDisk" v-model="logicDisk" @change="setSlowDiskValue"></el-switch>
+          </div>
+        </div>
+      </template>
+    </el-form-item>
     <!-- 硬盘写缓存策略 -->
     <el-form-item :label="$t('STORE_WRITE_CACHE_POLICY')" v-if="isPMCCard">
       <template #default>
@@ -258,7 +272,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { ElMessage as elMessage } from 'element-plus';
 import {
   Raid,
@@ -266,7 +280,7 @@ import {
   StorageStaticData,
   RaidType,
   IOptions,
-  IWriteCachePolicy
+  IWriteCachePolicy,
 } from '../../../models';
 import Dialog from '@/components/Dialog/Dialog.vue';
 import { traduction } from '@/utils/language';
@@ -418,6 +432,8 @@ const thisAutoRepairEnabled = raid?.getAutoRepairEnabled;
 const thisRate = raid?.getRate || '';
 const thisPeriod = raid?.getPeriod;
 const thisDelayForStart = raid?.getDelayForStart;
+const thisSlowDiskType = raid?.slowDiskDetectionMode ?? 0xff;
+const [thisRawDiskState, thisLogicDiskState] = parseSlowDiskType(thisSlowDiskType);
 const checkRateOptions = StorageStaticData.checkRateOptions;
 const bootDevice1Options = ref(<any>[]);
 const bootList = ref(<any>[]);
@@ -446,9 +462,12 @@ const cardType = ref(raid?.raidCardType);
 const baseNoBBUState = ref(false as any);
 const writeCacheType = ref();
 const writeCachePolicy = ref();
+const rawDisk = ref(thisRawDiskState);
+const logicDisk = ref(thisLogicDiskState);
+const slowDiskType = ref(thisSlowDiskType);
 const noBbuWriteState = ref(thisNoBatteryWriteCacheEnable);
 let params = {
-  ConsisCheckInfo: {}
+  ConsisCheckInfo: {},
 };
 function checkChange() {
   setLabelWidth();
@@ -528,6 +547,11 @@ function checkChange() {
   } else {
     delete params['ReadCachePercent'];
   }
+  if (slowDiskType.value !== thisSlowDiskType) {
+    params.SlowDriveDetectionMode = slowDiskType.value;
+  } else {
+    delete params.SlowDriveDetectionMode;
+  }
   if (cardType.value !== RaidType.ARIES) {
     const { ConsisCheckInfo, ...newobj } = params;
     emits('editChange', newobj);
@@ -606,6 +630,39 @@ function dialogClose(val: boolean) {
         }
       });
   }
+}
+
+function parseSlowDiskType(rawValue: number): [raw: boolean, logic: boolean] {
+  if (rawValue === 0xff) {
+    return [false, false];
+  }
+
+  const reversedBits = (4 - rawValue) % 4;
+  
+  /**
+   * reversed:
+   * reverse(0) -- b00 -- !raw && !logic
+   * reverse(1) -- b11 --  raw &&  logic
+   * reverse(2) -- b10 --  raw && !logic
+   * reverse(3) -- b01 -- !raw &&  logic
+   */
+  const raw = (reversedBits & 2) === 2;
+  const logic = (reversedBits & 1) === 1;
+  return [raw, logic];
+}
+
+function setSlowDiskValue(): void {
+  nextTick(() => {
+    let rawBits = 0;
+    if (rawDisk.value) {
+      rawBits ^= 2;
+    }
+    if (logicDisk.value) {
+      rawBits ^= 1;
+    }
+    slowDiskType.value = (4 - rawBits) % 4;
+    checkChange();
+  });
 }
 
 function resetFun() {
@@ -900,6 +957,15 @@ onMounted(() => {
   :deep(.el-form-item__label) {
     padding-top: 8px !important;
     padding-bottom: 8px !important;
+  }
+}
+.slowDiskSwitchGroup {
+  display: flex;
+  gap: 16px;
+  .slowDiskSwitch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 }
 </style>
