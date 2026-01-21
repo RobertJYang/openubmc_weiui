@@ -67,7 +67,7 @@
       <template #default>
         <div class="slowDiskSwitchGroup">
           <div class="slowDiskSwitch">
-            <span>{{ $t('STORE_RAW') }}</span>
+            <span>{{ $t('STORE_RAW_DISK') }}</span>
             <el-switch id="rawDisk" v-model="rawDisk" @change="setSlowDiskValue"></el-switch>
           </div>
           <div class="slowDiskSwitch">
