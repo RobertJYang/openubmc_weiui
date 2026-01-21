@@ -73,6 +73,7 @@ export class Raid {
   private jbodStateSupported: boolean;
   // 卡的类型
   public raidCardType: string;
+  public slowDiskDetectionMode: number;
 
   constructor(
     name: string,
@@ -119,6 +120,7 @@ export class Raid {
     spareActivationMode: string,
     writeCachePolicy: any,
     writeCacheData: any,
+    slowDiskDetectionMode: number,
   ) {
     this.setStatus(
       name,
@@ -149,14 +151,14 @@ export class Raid {
     this.jbodStateSupported = jbodStateSupported;
     this.raidCardType = raidType;
     this.jbodModel = ['STORE_JBOD_MODE', isoobAndibma ? jbodModel : null];
+    this.slowDiskDetectionMode = slowDiskDetectionMode;
     let param = {
       isoobAndibma,
       cachePinned,
       enabled,
       delayForStart,
       runningStatus,
-      period,
-      rate,
+      period, rate,
       autoRepairEnabled,
       completedVolumeCount,
       totalVolumeCount,
