@@ -755,7 +755,7 @@
     "errorMessage": "When trap is enabled, the SNMP v3 trap user names cannot be changed."
   },
   "RootCertificateInUse": {
-    "errorMessage": "The root certificate cannot be deleted, when two-factor authentication, and intra-chassis communication, and other certifacate-dependent features are enabled."
+    "errorMessage": "The root certificate cannot be deleted during the two-factor authentication."
   },
   "UserNotExist": {
     "errorMessage": "The user does not exist."

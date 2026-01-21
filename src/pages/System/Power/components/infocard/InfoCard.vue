@@ -93,7 +93,12 @@ function init() {
       value: PowerCapacityWatts || PowerCapacityWatts === 0 ? `${PowerCapacityWatts} W` : '--',
     });
   }
-  
+  if (Object.prototype.hasOwnProperty.call(infoData, 'PowerSupplyChannel')) {
+    showList.push({
+      label: traduction('IRM_SYSTEM_POWER_SUPPLY_CIRCUIT'),
+      value: infoData.PowerSupplyChannel ? getSupplyChannelText(infoData.PowerSupplyChannel) : '--',
+    });
+  }
   showList.push({
     label: traduction('POWER_SUPPLY_TYPE'),
     value: infoData.PowerSupplyType || '--',
@@ -112,6 +117,21 @@ function init() {
       value: infoData.Capacitor.HardwareVersion ?? '--',
     });
   }
+}
+
+function getSupplyChannelText(name: string | null): string {
+  let channelText = '';
+  switch (name) {
+    case 'MainCircuit':
+      channelText = traduction('IRM_SYSTEM_POWER_MAIN_CIRCUIT');
+      break;
+    case 'BackupCircuit':
+      channelText = traduction('IRM_SYSTEM_POWER_BACKUP_CIRCUIT');
+      break;
+    default:
+      channelText = '--';
+  }
+  return channelText;
 }
 
 onMounted(() => {
