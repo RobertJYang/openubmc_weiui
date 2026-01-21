@@ -767,7 +767,7 @@
     "errorMessage": "トラップが有効な場合、SNMP v3トラップのユーザー名は変更できません。"
   },
   "RootCertificateInUse": {
-    "errorMessage": "二要素認証、シャーシ内通信、およびその他の証明書に依存する機能が有効になっている場合、ルート証明書は削除できません。"
+    "errorMessage": "ルート証明書は、二要素認証中に削除できません。"
   },
   "UserNotExist": {
     "errorMessage": "ユーザーが存在しません。"

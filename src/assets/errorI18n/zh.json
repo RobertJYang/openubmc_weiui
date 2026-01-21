@@ -755,7 +755,7 @@
     "errorMessage": "Trap使能下，TrapV3用户无法修改用户名。"
   },
   "RootCertificateInUse": {
-    "errorMessage": "启用双因素认证、框内通信等依赖证书认证的功能时，不能删除根证书。"
+    "errorMessage": "启用双因素认证时，不能删除根证书。"
   },
   "UserNotExist": {
     "errorMessage": "用户不存在"
