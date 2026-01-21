@@ -7,8 +7,10 @@
 //  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
+import { RouterChangeReason } from '@/model/base-enum';
 import { getCPUData } from '@/services/system/bios-service';
 import { getStoreData, setStoreData } from '@/utils/composition';
+import { getRandomNumber } from '@/utils/utils';
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 
 // 这类具体的路由守卫主要是验证环境是否支持该功能，以防止不支持该功能的环境可以通过路由跳转的方式进入该页面
@@ -17,6 +19,13 @@ export function biosGuard(
   from: RouteLocationNormalized,
   next: NavigationGuardNext,
 ): void {
+  const biosSupported = getStoreData('loct', 'biosSupported');
+  // 不支持 BIOS 时，触发路由变更错误
+  if (biosSupported === false) {
+    setStoreData('event', 'routeChangeError', RouterChangeReason.invalid + getRandomNumber());
+    return;
+  }
+
   const supported = getStoreData('loct', 'cpuspt');
   if (supported === null || supported === undefined) {
     getCPUData()

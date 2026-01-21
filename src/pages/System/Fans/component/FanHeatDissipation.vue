@@ -34,6 +34,8 @@ const props = defineProps({
   }
 });
 
+const smartCoolingSupported = computed(() => getStoreData('loct', 'smartCoolingSupported'));
+
 const store = useStore();
 // 用户配置权限
 const isConfigureUser = checkPrivil(UserPrivil.userConfig);
@@ -593,55 +595,57 @@ onUnmounted(() => {
                     ></el-switch>
                   </div>
                 </div>
-                <div class="item">
-                  <div class="mpc-title">{{ $t('POWER_SELECT_MODE') }}</div>
-                </div>
-                <div id="intelSpeedAdjustId">
-                  <div id="customTip">
-                    <AlarmAlert
-                      v-if="speedMode[MODE_INDEX.CUSTOM].isSelect"
-                      :content="speedMode[MODE_INDEX.CUSTOM].tip"
-                      :show-close="true"
-                    />
+                <template v-if="smartCoolingSupported">
+                  <div class="item">
+                    <div class="mpc-title">{{ $t('POWER_SELECT_MODE') }}</div>
                   </div>
-                  <div>
-                    <div id="intelSpeedAdjust" class="tab">
-                      <div
-                        v-for="(mode, index) in speedMode"
-                        v-show="mode.isShow"
-                        :id="mode.id"
-                        :key="index"
-                        class="custom-mode"
-                        :class="{
-                          isSelectedLabel: mode.isSelect,
-                          unselectedLabel: !mode.isSelect,
-                          tdBottomNone: index === 4
-                        }"
-                        @click="selected(mode)"
-                      >
-                        <div class="tdContent">
-                          <div class="label">{{ mode.label }}</div>
-                          <span v-if="index !== 4" class="content">{{ mode.content }}</span>
-                          <div class="imgState" :class="{ selectedImg: mode.isSelect }">
-                            <el-icon :size="8">
-                              <IconCheckBold v-if="mode.isSelect" />
-                            </el-icon>
+                  <div id="intelSpeedAdjustId">
+                    <div id="customTip">
+                      <AlarmAlert
+                        v-if="speedMode[MODE_INDEX.CUSTOM].isSelect"
+                        :content="speedMode[MODE_INDEX.CUSTOM].tip"
+                        :show-close="true"
+                      />
+                    </div>
+                    <div>
+                      <div id="intelSpeedAdjust" class="tab">
+                        <div
+                          v-for="(mode, index) in speedMode"
+                          v-show="mode.isShow"
+                          :id="mode.id"
+                          :key="index"
+                          class="custom-mode"
+                          :class="{
+                            isSelectedLabel: mode.isSelect,
+                            unselectedLabel: !mode.isSelect,
+                            tdBottomNone: index === 4
+                          }"
+                          @click="selected(mode)"
+                        >
+                          <div class="tdContent">
+                            <div class="label">{{ mode.label }}</div>
+                            <span v-if="index !== 4" class="content">{{ mode.content }}</span>
+                            <div class="imgState" :class="{ selectedImg: mode.isSelect }">
+                              <el-icon :size="8">
+                                <IconCheckBold v-if="mode.isSelect" />
+                              </el-icon>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                    <div
-                      class="custom-mode"
-                      :class="{
-                        customSelected: speedMode[MODE_INDEX.CUSTOM].isSelect,
-                        customUnselected: !speedMode[MODE_INDEX.CUSTOM].isSelect
-                      }"
-                      @click="selected(speedMode[MODE_INDEX.CUSTOM])"
-                    >
-                      <CustomAdjustSpeed v-if="showCustom" :data="intelSpeedAdjustInfo.data" @select="selectCustom" />
+                      <div
+                        class="custom-mode"
+                        :class="{
+                          customSelected: speedMode[MODE_INDEX.CUSTOM].isSelect,
+                          customUnselected: !speedMode[MODE_INDEX.CUSTOM].isSelect
+                        }"
+                        @click="selected(speedMode[MODE_INDEX.CUSTOM])"
+                      >
+                        <CustomAdjustSpeed v-if="showCustom" :data="intelSpeedAdjustInfo.data" @select="selectCustom" />
+                      </div>
                     </div>
                   </div>
-                </div>
+                </template>
               </div>
             </el-form-item>
             <div class="set-rate-item" v-else>

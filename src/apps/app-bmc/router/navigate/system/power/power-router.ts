@@ -18,6 +18,7 @@ import {
 import { energyGuard } from '@/apps/app-bmc/guard/energy.guard';
 import { storageGuard } from '@/apps/app-bmc/guard/storage.guard';
 import { psuModeGuard } from '@/apps/app-bmc/guard/psumode.guard';
+import { powerCapGuard } from '@/apps/app-bmc/guard/support.guard';
 
 const powerRoutes: Array<RouteRecordRaw> = [
   {
@@ -33,7 +34,7 @@ const powerRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/power/capping',
     component: () => import('@/pages/System/Power/components/capping/PowerCapping.vue'),
-    beforeEnter: [energyGuard],
+    beforeEnter: [energyGuard, powerCapGuard],
   },
   {
     path: '/navigate/system/power/control',

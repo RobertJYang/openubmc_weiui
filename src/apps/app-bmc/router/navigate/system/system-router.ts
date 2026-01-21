@@ -7,14 +7,14 @@
 //  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
-import { forbidGuard } from '@/apps/app-bmc/guard/forbid.guard';
-import { storageGuard } from '@/apps/app-bmc/guard/storage.guard';
 import { RouteRecordRaw } from 'vue-router';
 import infoRoutes from './info/info-router';
 import biosRoutes from './bios/bios-router';
 import powerRoutes from './power/power-router';
 import fansRoutes from './fans/fans-router';
 import { fansGuard, partityGuard, biosGuard, infoGuard } from '@/apps/app-bmc/guard';
+import { storageSupportedGuard } from '@/apps/app-bmc/guard/support.guard';
+import { monitorGuard } from '@/apps/app-bmc/guard/support.guard';
 
 const systemRoutes: Array<RouteRecordRaw> = [
   {
@@ -27,11 +27,12 @@ const systemRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/monitor',
     component: () => import('@/pages/System/Monitor/Monitor.vue'),
+    beforeEnter: monitorGuard,
   },
   {
     path: '/navigate/system/storage',
     component: () => import('@/pages/System/Storage/Storage.vue'),
-    beforeEnter: storageGuard,
+    beforeEnter: storageSupportedGuard,
   },
   {
     path: '/navigate/system/power',

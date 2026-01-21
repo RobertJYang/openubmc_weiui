@@ -6,7 +6,10 @@ import { getStoreData } from '@/utils/composition';
 
 const $router = useRouter();
 const unitsSupport = computed(() => getStoreData('loct', 'unitspt'));
-const isMultihost = getStoreData('loct', 'multihost');
+const fruListSupported = computed(() => getStoreData('loct', 'fruListSupported'));
+const processorSupported = getStoreData('loct', 'processorSupported');
+const memorySupported = getStoreData('loct', 'memorySupported');
+const networkAdapterSupported = getStoreData('loct', 'networkAdapterSupported');
 
 let checkTabIndex = '1';
 let tabList = reactive([
@@ -21,18 +24,21 @@ let tabList = reactive([
     label: 'HOME_PROCESSOR',
     router: '/navigate/system/info/processor',
     id: 'systemInfoProcessor',
+    hide: !(processorSupported.CPU || processorSupported.NPU),
   },
   {
     index: '3',
     label: 'SYSINFO_MEMORY',
     router: '/navigate/system/info/memory',
     id: 'systemInfoMemory',
+    hide: !memorySupported,
   },
   {
     index: '4',
     label: 'COMMON_NETWORK',
     router: '/navigate/system/info/net',
     id: 'systemInfoNic',
+    hide: !networkAdapterSupported,
   },
   {
     index: '5',
@@ -46,10 +52,11 @@ let tabList = reactive([
     router: '/navigate/system/info/discrete-sensors',
     id: 'discreteInfoSensor',
   },
-]);
+].filter(item => !item.hide));
+
 // 判断信息页面中，只有天池板才添加组件页签
 function getInitTableList() {
-  if (!isMultihost) {
+  if (fruListSupported.value) {
     tabList.push({
       index: '9',
       label: 'FRU_INFO',

@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import { RouteRecordRaw } from 'vue-router';
 import { storageGuard } from '@/apps/app-bmc/guard/storage.guard';
+import { processorGuard, memoryGuard, networkAdapterGuard } from '@/apps/app-bmc/guard/support.guard';
 
 const infoRoutes: Array<RouteRecordRaw> = [
   {
@@ -18,14 +19,17 @@ const infoRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/info/processor',
     component: () => import('@/pages/System/Info/InfoPages/Processor/Processor.vue'),
+    beforeEnter: processorGuard,
   },
   {
     path: '/navigate/system/info/memory',
     component: () => import('@/pages/System/Info/InfoPages/Memory/Memory.vue'),
+    beforeEnter: memoryGuard,
   },
   {
     path: '/navigate/system/info/net',
     component: () => import('@/pages/System/Info/InfoPages/Net/Net.vue'),
+    beforeEnter: networkAdapterGuard,
   },
   {
     path: '/navigate/system/info/sensor',

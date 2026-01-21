@@ -6,7 +6,10 @@ import { getStoreData } from '@/utils/composition';
 
 
 const { getResolution, getWebStyle } = useHome();
-const multihost = getStoreData('loct', 'multihost');
+const processorSupported = getStoreData('loct', 'processorSupported');
+const memorySupported = getStoreData('loct', 'memorySupported');
+const storageSupported = getStoreData('loct', 'storageSupported');
+const networkAdapterSupported = getStoreData('loct', 'networkAdapterSupported');
 const resolution = getResolution;
 const webStyle = getWebStyle();
 const locale = getStoreData('loct', 'locale');
@@ -57,6 +60,7 @@ let resources = reactive([
         value: resourceData.Processor?.CurrentNum ?? '--',
       },
     ],
+    hide: !processorSupported.CPU && !processorSupported.NPU,
   },
   {
     title: 'HOME_MEMORY',
@@ -77,13 +81,14 @@ let resources = reactive([
         value: (resourceData.Memory?.CapacityGiB ?? '--') + 'GB',
       },
     ],
+    hide: !memorySupported,
   },
   {
     title: 'HOME_STORE',
     backgroundClassName: webStyle === WebStyleType.DEFAULT ? 'store-img' : 'home-style-icon-4',
     id: 'Store',
     targetNav: '/navigate/system/storage',
-    hide: multihost || false,
+    hide: !storageSupported,
     details: resourceData?.Storage?.PhysicalDriveSlotTotalNum || resourceData?.Storage?.PhysicalDriveSlotTotalNum === 0 ? memResource : memResource.splice(0, 3),
   },
   {
@@ -135,6 +140,7 @@ let resources = reactive([
         value: resourceData.Netadapter?.CurrentNum ?? '--',
       },
     ],
+    hide: !networkAdapterSupported,
   },
 ]);
 
@@ -148,19 +154,11 @@ function navigatorToResource(url: string) {
     <div class="dashboard-overview-com-data">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
       <div class="resouce-content">
-        <div
-          v-for="item in resources"
-          :id="'homeResource' + item.id"
-          :key="item.id"
-          class="resource-container"
-          :class="{
-            'special-fan-content': locale === 'ru' && item.title === 'HOME_FAN',
-            'special-power-content': locale === 'fr' && item.title === 'HOME_PROCESSOR',
-            'special-fan1-content': locale === 'fr' && item.title === 'HOME_FAN',
-          }"
-          @click="navigatorToResource(item.targetNav)"
-          v-show="!item.hide"
-        >
+        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" class="resource-container" :class="{
+          'special-fan-content': locale === 'ru' && item.title === 'HOME_FAN',
+          'special-power-content': locale === 'fr' && item.title === 'HOME_PROCESSOR',
+          'special-fan1-content': locale === 'fr' && item.title === 'HOME_FAN',
+        }" @click="navigatorToResource(item.targetNav)" v-show="!item.hide">
           <span v-t="item.title" class="detail-title"></span>
           <div class="resource-details">
             <div class="img-background">
@@ -183,14 +181,8 @@ function navigatorToResource(url: string) {
     <div class="dashboard-overview-com-data-standard">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
       <div v-if="resolution === Resolution.SMALL" class="resouce-content-small">
-        <div
-          v-for="item in resources"
-          :id="'homeResource' + item.id"
-          :key="item.id"
-          v-show="!item.hide"
-          class="resource-container"
-          @click="navigatorToResource(item.targetNav)"
-        >
+        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!item.hide"
+          class="resource-container" @click="navigatorToResource(item.targetNav)">
           <span v-t="item.title" class="detail-title"></span>
           <div class="resource-details">
             <div class="img-background">
@@ -208,14 +200,8 @@ function navigatorToResource(url: string) {
         </div>
       </div>
       <div v-else class="resouce-content">
-        <div
-          v-for="item in resources"
-          :id="'homeResource' + item.id"
-          :key="item.id"
-          v-show="!item.hide"
-          class="resource-container"
-          @click="navigatorToResource(item.targetNav)"
-        >
+        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!item.hide"
+          class="resource-container" @click="navigatorToResource(item.targetNav)">
           <span v-t="item.title" class="detail-title"></span>
           <div class="resource-details">
             <div class="img-background">
@@ -237,19 +223,10 @@ function navigatorToResource(url: string) {
   <template v-if="webStyle === WebStyleType.IBMA">
     <div class="dashboard-overview-com-data-ibma">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
-      <div
-        v-if="resolution === Resolution.SMALL || resolution === Resolution.MID"
-        class="resouce-content-small"
-        :class="{ 'resouce-content-mid': resolution === Resolution.MID }"
-      >
-        <div
-          v-for="item in resources"
-          :id="'homeResource' + item.id"
-          :key="item.id"
-          v-show="!item.hide"
-          class="resource-container"
-          @click="navigatorToResource(item.targetNav)"
-        >
+      <div v-if="resolution === Resolution.SMALL || resolution === Resolution.MID" class="resouce-content-small"
+        :class="{ 'resouce-content-mid': resolution === Resolution.MID }">
+        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!item.hide"
+          class="resource-container" @click="navigatorToResource(item.targetNav)">
           <div class="mid-content">
             <div class="detail-top">
               <span v-t="item.title" class="detail-title"></span>
@@ -271,14 +248,8 @@ function navigatorToResource(url: string) {
         </div>
       </div>
       <div v-else class="resouce-content">
-        <div
-          v-for="item in resources"
-          :id="'homeResource' + item.id"
-          :key="item.id"
-          v-show="!item.hide"
-          class="resource-container"
-          @click="navigatorToResource(item.targetNav)"
-        >
+        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!item.hide"
+          class="resource-container" @click="navigatorToResource(item.targetNav)">
           <div class="mid-content">
             <div class="detail-top">
               <span v-t="item.title" class="detail-title"></span>
@@ -305,14 +276,8 @@ function navigatorToResource(url: string) {
     <div class="dashboard-overview-com-data-simple">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
       <div v-if="resolution === Resolution.SMALL" class="resouce-content-small">
-        <div
-          v-for="item in resources"
-          :id="'homeResource' + item.id"
-          :key="item.id"
-          v-show="!item.hide"
-          class="resource-container"
-          @click="navigatorToResource(item.targetNav)"
-        >
+        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!item.hide"
+          class="resource-container" @click="navigatorToResource(item.targetNav)">
           <div class="mid-content">
             <div class="detail-top">
               <span v-t="item.title" class="detail-title"></span>
@@ -334,14 +299,8 @@ function navigatorToResource(url: string) {
         </div>
       </div>
       <div v-else class="resouce-content">
-        <div
-          v-for="item in resources"
-          :id="'homeResource' + item.id"
-          :key="item.id"
-          v-show="!item.hide"
-          class="resource-container"
-          @click="navigatorToResource(item.targetNav)"
-        >
+        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!item.hide"
+          class="resource-container" @click="navigatorToResource(item.targetNav)">
           <div class="mid-content">
             <div class="detail-top">
               <span v-t="item.title" class="detail-title"></span>
@@ -368,14 +327,8 @@ function navigatorToResource(url: string) {
     <div class="dashboard-overview-com-data-beautiful">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
       <div v-if="resolution !== Resolution.DEFAULT" class="resouce-content-small">
-        <div
-          v-for="item in resources"
-          :id="'homeResource' + item.id"
-          :key="item.id"
-          v-show="!item.hide"
-          class="resource-container"
-          @click="navigatorToResource(item.targetNav)"
-        >
+        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!item.hide"
+          class="resource-container" @click="navigatorToResource(item.targetNav)">
           <div class="mid-content">
             <div class="detail-top">
               <div v-t="item.title" class="detail-title"></div>
@@ -397,14 +350,8 @@ function navigatorToResource(url: string) {
         </div>
       </div>
       <div v-else class="resouce-content">
-        <div
-          v-for="item in resources"
-          :id="'homeResource' + item.id"
-          :key="item.id"
-          v-show="!item.hide"
-          class="resource-container"
-          @click="navigatorToResource(item.targetNav)"
-        >
+        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!item.hide"
+          class="resource-container" @click="navigatorToResource(item.targetNav)">
           <div class="mid-content">
             <div class="detail-top">
               <div v-t="item.title" class="detail-title"></div>
@@ -441,20 +388,24 @@ function navigatorToResource(url: string) {
 
 .dashboard-overview-com-data {
   width: 100%;
+
   .title {
     font-weight: normal !important;
   }
+
   .resouce-content {
     display: flex;
     margin-bottom: 24px;
     margin-top: 16px;
     flex-wrap: wrap;
+
     .resource-container {
       display: flex;
       flex-direction: column;
       margin-right: 40px;
       padding-bottom: 24px;
       width: auto;
+
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
@@ -464,6 +415,7 @@ function navigatorToResource(url: string) {
         margin-right: 0;
       }
     }
+
     .img-background {
       width: 72px;
       height: 72px;
@@ -473,15 +425,18 @@ function navigatorToResource(url: string) {
       text-align: center;
       margin: 8px 8px 0 0;
     }
+
     .detail-title {
       font-size: 16px;
     }
   }
+
   .details {
     float: left;
     cursor: pointer;
     margin-top: 4px;
   }
+
   .resource-img {
     width: 64px;
     height: 64px;
@@ -489,10 +444,12 @@ function navigatorToResource(url: string) {
     margin-top: 4px;
     margin-left: 4px;
   }
+
   .resource-details {
     display: flex;
     margin-top: 8px;
   }
+
   .resource-key {
     margin-left: 0;
     text-align: left;
@@ -507,6 +464,7 @@ function navigatorToResource(url: string) {
     color: var(--o-text-color-primary);
     font-size: 16px;
   }
+
   .blank-line {
     margin-bottom: 24px;
   }
@@ -515,17 +473,21 @@ function navigatorToResource(url: string) {
     .special-fan-content {
       min-width: 210px;
     }
+
     .special-power-content {
       min-width: 188px;
     }
+
     .special-fan1-content {
       min-width: 186px;
     }
   }
+
   @media screen and (max-width: 1599px) {
     .special-fan-content {
       min-width: 0px;
     }
+
     .special-power-content {
       min-width: 0px;
     }
@@ -534,10 +496,12 @@ function navigatorToResource(url: string) {
 
 .dashboard-overview-com-data-standard {
   width: 100%;
+
   .resouce-content-small {
     display: flex;
     margin-top: 16px;
     flex-wrap: wrap;
+
     .resource-container {
       display: flex;
       flex-direction: column;
@@ -545,35 +509,45 @@ function navigatorToResource(url: string) {
       padding: 24px 16px 16px 16px;
       margin-bottom: 24px;
       border-radius: 4px;
+
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
       }
+
       &:nth-child(3n) {
         margin-right: 0;
         width: 219px;
       }
+
       &:nth-child(1) {
         width: 219px;
       }
+
       &:nth-child(2) {
         width: 211px;
       }
+
       &:nth-child(4) {
         width: 219px;
       }
+
       &:nth-child(5) {
         width: 211px;
       }
+
       @media screen and (width: 1280px) {
         &:nth-child(2) {
           width: 241px;
         }
+
         &:nth-child(5) {
           width: 241px;
         }
       }
+
       background-color: var(--o-bg-color-light);
+
       .detail-title {
         padding-left: 8px;
         font-size: 16px;
@@ -582,17 +556,21 @@ function navigatorToResource(url: string) {
         font-size: 16px;
         line-height: 24px;
       }
+
       .resource-details {
         display: flex;
         margin-top: 8px;
+
         .details {
           display: flex;
           align-items: center;
           flex: 1;
           width: 100%;
+
           table {
             width: 100%;
           }
+
           .resource-value {
             padding-left: 8px;
             text-align: left;
@@ -604,6 +582,7 @@ function navigatorToResource(url: string) {
             text-align: right;
           }
         }
+
         .img-background {
           width: 72px;
           height: 72px;
@@ -612,6 +591,7 @@ function navigatorToResource(url: string) {
           border-radius: 4px;
           text-align: center;
           margin: 8px 16px 0 0;
+
           .resource-img {
             width: 64px;
             height: 64px;
@@ -624,10 +604,12 @@ function navigatorToResource(url: string) {
       }
     }
   }
+
   .resouce-content {
     display: flex;
     margin-top: 16px;
     flex-wrap: wrap;
+
     .resource-container {
       display: flex;
       flex-direction: column;
@@ -636,23 +618,30 @@ function navigatorToResource(url: string) {
       width: calc(33.3% - 11px);
       margin-bottom: 24px;
       border-radius: 4px;
+
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
       }
+
       &:nth-child(3n) {
         margin-right: 0;
       }
+
       &:nth-child(4) {
         margin-bottom: 0;
       }
+
       &:nth-child(5) {
         margin-bottom: 0;
       }
+
       &:nth-child(6) {
         margin-bottom: 0;
       }
+
       background-color: var(--o-bg-color-light);
+
       .detail-title {
         padding-left: 8px;
         font-size: 16px;
@@ -661,17 +650,21 @@ function navigatorToResource(url: string) {
         font-size: 16px;
         line-height: 24px;
       }
+
       .resource-details {
         display: flex;
         margin-top: 8px;
+
         .details {
           display: flex;
           align-items: center;
           flex: 1;
           width: 100%;
+
           table {
             width: 100%;
           }
+
           .resource-value {
             padding-left: 24px;
             text-align: left;
@@ -683,6 +676,7 @@ function navigatorToResource(url: string) {
             text-align: right;
           }
         }
+
         .img-background {
           width: 72px;
           height: 72px;
@@ -690,6 +684,7 @@ function navigatorToResource(url: string) {
           border-radius: 4px;
           text-align: center;
           margin: 8px 16px 0 0;
+
           .resource-img {
             width: 64px;
             height: 64px;
@@ -711,15 +706,19 @@ function navigatorToResource(url: string) {
 .memory-img {
   background: url(/src/assets/assets-bmc/default/memory.png) no-repeat;
 }
+
 .store-img {
   background: url(/src/assets/assets-bmc/default/RAM.png) no-repeat;
 }
+
 .power-img {
   background: url(/src/assets/assets-bmc/default/power.png) no-repeat;
 }
+
 .fan-img {
   background: url(/src/assets/assets-bmc/default/fan.png) no-repeat;
 }
+
 .netcard-img {
   background: url(/src/assets/assets-bmc/default/netcard.png) no-repeat;
 }
@@ -738,10 +737,12 @@ function navigatorToResource(url: string) {
 
 .dashboard-overview-com-data-simple {
   width: 100%;
+
   .resouce-content {
     display: flex;
     margin-top: 16px;
     flex-wrap: wrap;
+
     .resource-container {
       display: flex;
       flex-direction: column;
@@ -749,24 +750,31 @@ function navigatorToResource(url: string) {
       border-radius: 4px;
       min-width: 200px;
       width: 16.6%;
+
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
       }
+
       background-color: var(--o-bg-color-light);
+
       .mid-content {
         padding: 0px 24px;
         border-right: 1px solid var(--o-border-color-base);
         height: 100%;
+
         .detail-top {
           display: flex;
           justify-content: space-between;
+
           .detail-title {
             font-size: 16px;
             line-height: 24px;
           }
+
           .img-background {
             padding: 0px;
+
             .resource-img {
               width: 64px;
               height: 64px;
@@ -775,12 +783,15 @@ function navigatorToResource(url: string) {
             }
           }
         }
+
         .resource-details {
           display: flex;
           margin-top: 8px;
+
           .details {
             display: flex;
             align-items: center;
+
             .resource-value {
               padding-left: 24px;
               text-align: left;
@@ -791,6 +802,7 @@ function navigatorToResource(url: string) {
           }
         }
       }
+
       &:nth-last-child(1) {
         .mid-content {
           border-right: none;
@@ -798,34 +810,43 @@ function navigatorToResource(url: string) {
       }
     }
   }
+
   .resouce-content-small {
     display: flex;
     margin-top: 16px;
     flex-wrap: wrap;
+
     .resource-container {
       display: flex;
       flex-direction: column;
       padding: 24px 0px;
       border-radius: 4px;
       width: 392px;
+
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
       }
+
       background-color: var(--o-bg-color-light);
+
       .mid-content {
         padding: 0px 24px;
         border-right: 1px solid #dfe5ef;
         height: 100%;
+
         .detail-top {
           display: flex;
           justify-content: space-between;
+
           .detail-title {
             font-size: 16px;
             line-height: 24px;
           }
+
           .img-background {
             padding: 0px;
+
             .resource-img {
               width: 64px;
               height: 64px;
@@ -834,12 +855,15 @@ function navigatorToResource(url: string) {
             }
           }
         }
+
         .resource-details {
           display: flex;
           margin-top: 8px;
+
           .details {
             display: flex;
             align-items: center;
+
             .resource-value {
               padding-left: 24px;
               text-align: left;
@@ -850,22 +874,27 @@ function navigatorToResource(url: string) {
           }
         }
       }
+
       &:nth-last-child(1) {
         .mid-content {
           border-right: none;
         }
       }
+
       &:nth-child(3n) {
         .mid-content {
           border-right: none;
         }
       }
+
       &:nth-child(1) {
         margin-bottom: 16px;
       }
+
       &:nth-child(2) {
         margin-bottom: 16px;
       }
+
       &:nth-child(3) {
         margin-bottom: 16px;
       }
@@ -875,10 +904,12 @@ function navigatorToResource(url: string) {
 
 .dashboard-overview-com-data-ibma {
   width: 100%;
+
   .resouce-content {
     display: flex;
     margin-top: 16px;
     flex-wrap: wrap;
+
     .resource-container {
       display: flex;
       flex-direction: column;
@@ -886,18 +917,23 @@ function navigatorToResource(url: string) {
       border-radius: 4px;
       width: calc(16.6% - 16px);
       margin-right: 16px;
+
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
       }
+
       background-color: var(--o-bg-color-light);
+
       .mid-content {
         padding-left: 24px;
         height: 100%;
+
         .detail-top {
           display: flex;
           justify-content: space-between;
           align-items: center;
+
           .detail-title {
             font-family: HarmonyOS_Sans_SC;
             font-size: 16px;
@@ -905,26 +941,32 @@ function navigatorToResource(url: string) {
             font-weight: bolder;
             min-width: 50px;
           }
+
           .img-background {
             padding: 0px;
+
             .resource-img {
               width: 88px;
               height: 88px;
               background-size: contain !important;
               opacity: 0.24;
               color: #163a94;
+
               &:before {
                 font-size: 88px;
               }
             }
           }
         }
+
         .resource-details {
           display: flex;
           margin-top: 8px;
+
           .details {
             display: flex;
             align-items: center;
+
             .resource-value {
               padding-left: 24px;
               text-align: left;
@@ -937,15 +979,18 @@ function navigatorToResource(url: string) {
           }
         }
       }
+
       &:nth-last-child(1) {
         margin-right: 0px;
       }
     }
   }
+
   .resouce-content-small {
     display: flex;
     margin-top: 16px;
     flex-wrap: wrap;
+
     .resource-container {
       display: flex;
       flex-direction: column;
@@ -954,44 +999,55 @@ function navigatorToResource(url: string) {
       min-width: 292px;
       width: calc(33% - 10px);
       margin-right: 16px;
+
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
       }
+
       background-color: var(--o-bg-color-light);
+
       .mid-content {
         padding-left: 24px;
         height: 100%;
+
         .detail-top {
           display: flex;
           justify-content: space-between;
           align-items: center;
+
           .detail-title {
             font-family: HarmonyOS_Sans_SC;
             font-size: 16px;
             line-height: 24px;
             font-weight: bolder;
           }
+
           .img-background {
             padding: 0px;
+
             .resource-img {
               width: 82px;
               height: 82px;
               background-size: contain !important;
               opacity: 0.24;
               color: #163a94;
+
               &:before {
                 font-size: 82px;
               }
             }
           }
         }
+
         .resource-details {
           display: flex;
           margin-top: 8px;
+
           .details {
             display: flex;
             align-items: center;
+
             .resource-value {
               padding-left: 24px;
               text-align: left;
@@ -1004,23 +1060,29 @@ function navigatorToResource(url: string) {
           }
         }
       }
+
       &:nth-last-child(1) {
         margin-right: 0px;
       }
+
       &:nth-child(3n) {
         margin-right: 0px;
       }
+
       &:nth-child(4) {
         margin-top: 16px;
       }
+
       &:nth-child(5) {
         margin-top: 16px;
       }
+
       &:nth-child(6) {
         margin-top: 16px;
       }
     }
   }
+
   .resouce-content-mid {
     .resource-container {
       min-width: 0px;
@@ -1030,10 +1092,12 @@ function navigatorToResource(url: string) {
 
 .dashboard-overview-com-data-beautiful {
   width: 100%;
+
   .resouce-content {
     display: flex;
     margin-top: 16px;
     flex-wrap: wrap;
+
     .resource-container {
       display: flex;
       flex-direction: column;
@@ -1043,17 +1107,22 @@ function navigatorToResource(url: string) {
       width: calc(16.6% - 13px);
       margin-right: 16px;
       min-height: 196px;
+
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
       }
+
       background-color: var(--o-bg-color-light);
+
       .mid-content {
         padding-left: 24px;
         height: 100%;
         display: flex;
+
         .detail-top {
           flex: 1;
+
           .detail-title {
             font-family: HarmonyOS_Sans_SC;
             font-size: 16px;
@@ -1064,14 +1133,17 @@ function navigatorToResource(url: string) {
             margin-top: 24px;
             margin-bottom: 24px;
           }
+
           .details {
             display: flex;
             align-items: center;
             min-height: 100px;
             align-items: flex-end;
+
             .resource-key {
               font-size: 14px;
             }
+
             .resource-value {
               padding-left: 24px;
               text-align: left;
@@ -1083,18 +1155,22 @@ function navigatorToResource(url: string) {
             }
           }
         }
+
         .resource-details {
           display: flex;
           margin-top: 8px;
           height: 64px;
+
           .img-background {
             padding: 0px;
+
             .resource-img {
               width: 88px;
               height: 88px;
               background-size: contain !important;
               color: #485cc7;
               opacity: 0.28;
+
               &:before {
                 font-size: 88px;
               }
@@ -1102,15 +1178,18 @@ function navigatorToResource(url: string) {
           }
         }
       }
+
       &:nth-last-child(1) {
         margin-right: 0px;
       }
     }
   }
+
   .resouce-content-small {
     display: flex;
     margin-top: 16px;
     flex-wrap: wrap;
+
     .resource-container {
       display: flex;
       flex-direction: column;
@@ -1119,18 +1198,23 @@ function navigatorToResource(url: string) {
       width: calc((100% - 80px) / 6);
       margin-right: 16px;
       margin-top: 16px;
+
       &:hover {
         background: var(--o-bg-color-light);
         border-radius: 4px;
       }
+
       background-color: var(--o-bg-color-light);
+
       .mid-content {
         padding-left: 16px;
         height: 100%;
+
         .detail-top {
           display: flex;
           justify-content: space-between;
           align-items: flex-start;
+
           .detail-title {
             font-family: 'HarmonyOS Sans SC Medium';
             font-size: 16px;
@@ -1140,26 +1224,32 @@ function navigatorToResource(url: string) {
             margin-top: 24px;
             word-wrap: break-word;
           }
+
           .img-background {
             padding: 0px;
+
             .resource-img {
               width: 88px;
               height: 88px;
               background-size: contain !important;
               color: #485cc7;
               opacity: 0.28;
+
               &:before {
                 font-size: 88px;
               }
             }
           }
         }
+
         .resource-details {
           display: flex;
           margin-top: 8px;
+
           .details {
             display: flex;
             align-items: center;
+
             .resource-value {
               padding-left: 16px;
               text-align: left;
@@ -1172,12 +1262,14 @@ function navigatorToResource(url: string) {
           }
         }
       }
+
       &:nth-last-child(1) {
         margin-right: 0px;
       }
     }
   }
 }
+
 .resource-img {
   &:before {
     font-size: 64px;

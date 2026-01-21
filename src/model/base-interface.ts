@@ -46,7 +46,7 @@ export interface IGeneric {
   uidState: string;
   storageConfigReady: boolean;
   customeCertFlag: boolean;
-  powerPredictSupported: boolean; 
+  powerPredictSupported: boolean;
   multihostSupported: boolean;
   kvmSupported: boolean;
   vmmSupported: boolean;
@@ -86,6 +86,25 @@ export interface IGeneric {
   };
   SystemIds: Array<number>;
   tempSystemIds: null | Array<number>;
+  biosSupported: boolean;
+  processorSupported: {
+    CPU: boolean;
+    NPU: boolean;
+  };
+  memorySupported: boolean;
+  storageSupported: boolean;
+  networkAdapterSupported: boolean;
+  snmpTrapSupported: boolean;
+  fruListSupported: boolean;
+  pcieInterfaceSupported: boolean;
+  powerWaveRecordSupported: {
+    System: boolean;
+    CPU: boolean;
+    Memory: boolean;
+    Fan: boolean;
+  };
+  smartCoolingSupported: boolean;
+  serialPortDataSupported: boolean;
 }
 
 export interface IUserInfo {

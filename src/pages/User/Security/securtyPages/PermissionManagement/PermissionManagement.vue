@@ -132,7 +132,8 @@ let saveIndex: number = -1;
 // 是否免密登录
 const nopwd = getStoreData('loct', 'nopwd');
 
-const multihost = computed(() => getStoreData('loct', 'multihost'));
+const kvmspt = computed(() => getStoreData('loct', 'kvmspt'));
+const vmmspt = computed(() => getStoreData('loct', 'vmmspt'));
 
 interface RoleConfig {
   roleName: string;
@@ -164,8 +165,16 @@ const roleMap: Record<string, RoleConfig> = {
 };
  
 function getColumns() {
-  if (multihost.value) {
-    columns.splice(3,2);
+  const hiddenIds: string[] = [];
+  if (!kvmspt.value) {
+    hiddenIds.push('oemKvm');
+  }
+  if (!vmmspt.value) {
+    hiddenIds.push('oemVmm');
+  }
+  if (hiddenIds.length > 0) {
+    const filtered = columns.filter(col => !hiddenIds.includes(col.id as string));
+    columns.splice(0, columns.length, ...filtered);
   }
 }
 

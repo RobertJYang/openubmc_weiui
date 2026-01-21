@@ -18,9 +18,7 @@ import { ENERGY_PAGE_ENABLED } from '@/model/configure';
 
 let activeUnit = ref('W');
 const multihost = getStoreData('loct', 'multihost');
-const fanSupported = computed(() => {
-  return getStoreData('loct', 'fanspt');
-});
+const powerWaveRecordSupported = computed(() => getStoreData('loct', 'powerWaveRecordSupported'));
 const unitSwitchValue = ref(getStoreData('loct', 'locale') === 'zh' ? 1 : 2);
 const hostNumber = ref('');
 // 历史功率可选列表
@@ -90,20 +88,25 @@ const conditionsList = reactive([
   {
     id: 'System',
     label: traduction('POWER_SYSTEM_HISTORY'),
+    hide: !powerWaveRecordSupported.value.System,
   },
   {
     id: 'Fan',
     label: traduction('POWER_FAN_HISTORY'),
+    hide: !powerWaveRecordSupported.value.Fan,
   },
   {
     id: 'Cpu',
     label: traduction('POWER_CPU_HISTORY'),
+    hide: !powerWaveRecordSupported.value.CPU,
   },
   {
     id: 'Memory',
     label: traduction('POWER_MEM_MINOR'),
+    hide: !powerWaveRecordSupported.value.Memory,
   },
-]);
+].filter(item => !item.hide));
+
 const showWarnLimit = ref(false);
 
 const PCIeList = reactive<any>({
@@ -466,12 +469,6 @@ onMounted(() => {
   } else {
     // 走multihost逻辑
     getMultiPower();
-    conditionsList.splice(1,1);
-  }
-  if (!fanSupported.value) {
-    const fullList = [...conditionsList];
-    conditionsList.splice(0);
-    fullList.filter(opt => opt.id !== 'Fan').forEach(opt => conditionsList.push(opt));
   }
 });
 

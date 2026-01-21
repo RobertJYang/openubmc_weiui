@@ -76,8 +76,11 @@ const dialogConfig = reactive({
   content: '',
   title: traduction('COMMON_CONFIRM'),
 });
+
+const pcieInterfaceSupported = computed(() => getStoreData('loct', 'pcieInterfaceSupported'));
 const multihost = computed(() => getStoreData('loct', 'multihost'));
 const systemIds = computed(() => getStoreData('loct', 'systemIds') || []);
+const serialPortDataSupported = computed(() => getStoreData('loct', 'serialPortDataSupported'));
 
 const percentValue = ref(0);
 const percent = ref('0%');
@@ -141,7 +144,7 @@ let systemInfo = reactive([
     show: !multihost.value,
   },
   {
-    show: !multihost.value && systemIds.value.length < 2,
+    show: serialPortDataSupported.value,
     id: 'serialPort',
     title: traduction('SYSTEM_LOG_SERIAL_PORT'),
     desc: traduction('SYSTEM_LOG_SERIAL_PORT1_TIP'),
@@ -671,19 +674,20 @@ onUnmounted(() => {
         <div v-if="item.show" class="box">
           <el-form label-width="auto" label-position="left">
             <!-- PCIe接口 -->
-            <el-form-item v-if="item.id === 'blackBox'" class="item-box" :label="item.titlePCIe">
-              <el-switch
-                :id="item.idPCIe"
-                v-model="item.statusPCIe"
-                :disabled="isSystemLock"
-                @change="changePCIe(item)"
-              />
-            </el-form-item>
-
-            <div v-if="item.id === 'blackBox' && !multihost" class="desc">{{ $t('SYSTEM_LOG_PCIE_DESCRIBE') }}</div>
-            <div v-if="item.id === 'blackBox' && multihost" class="desc">{{ $t('SYSTEM_LOG_PCIE_DESCRIBE2') }}</div>
-
-            <el-form-item v-if="item.id !== 'blackBox' || (!multihost && fdmSupport)" class="item-box" :label="item.title">
+            <template v-if="item.id === 'blackBox' && pcieInterfaceSupported">
+              <el-form-item class="item-box" :label="item.titlePCIe">
+                <el-switch
+                  :id="item.idPCIe"
+                  v-model="item.statusPCIe"
+                  :disabled="isSystemLock"
+                  @change="changePCIe(item)"
+                />
+              </el-form-item>
+              <div v-if="!multihost" class="desc">{{ $t('SYSTEM_LOG_PCIE_DESCRIBE') }}</div>
+              <div v-else class="desc">{{ $t('SYSTEM_LOG_PCIE_DESCRIBE2') }}</div>
+            </template>
+            <!-- 黑匣子 -->
+            <el-form-item v-if="item.id !== 'blackBox' || fdmSupport" class="item-box" :label="item.title">
               <el-switch
                 :id="item.id"
                 v-model="item.status"
@@ -691,11 +695,10 @@ onUnmounted(() => {
                 @change="change(item)"
               />
             </el-form-item>
-
-            <div v-if="item.id !== 'blackBox' || (!multihost && fdmSupport)" class="desc">{{ item.desc }}</div>
+            <div v-if="item.id !== 'blackBox' || fdmSupport" class="desc">{{ item.desc }}</div>
           </el-form>
           <!-- 下载链接 -->
-          <div v-if="item.id !== 'blackBox' || (!multihost && fdmSupport)" class="section up">
+          <div v-if="item.id !== 'blackBox' || fdmSupport" class="section up">
             <div class="left">
               <img class="file-img" src="@/assets/common/image/folder.svg" alt="" />
               <div class="name-size">
@@ -703,7 +706,6 @@ onUnmounted(() => {
                 <p class="size">{{ item.size }}</p>
               </div>
             </div>
-
             <div class="right">
               <!-- 没有通过v-if或者v-show来控制显示，而是通过类名绑定设置visibility: hidden; 这样利用了按钮的宽度来对加载中的图标进行定位，
               否则加载中的位置不方便设置（毕竟小语种的文本宽度不同） -->
@@ -789,7 +791,7 @@ onUnmounted(() => {
       </Dialog>
     </div>
     <!-- 各个HOST的串口数据 -->
-    <div v-if="hostLogCards.length" id="systemLogHost" class="npu">
+    <div v-if="hostLogCards.length && serialPortDataSupported" id="systemLogHost" class="npu">
       <div class="title">{{ $t('SYSTEM_LOG_SERIAL_PORT') }}</div>
       <div class="content">
         <div v-for="item in hostLogCards" :key="item.title" class="item">

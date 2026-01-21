@@ -7,7 +7,7 @@ import { useRouter } from 'vue-router';
 import { Resolution, useHome, WebStyleType } from '../../hooks/useHome';
 
 const { getResolution, getWebStyle } = useHome();
-const multihost = computed(() => getStoreData('loct', 'multihost'));
+const biosSupported = computed(() => getStoreData('loct', 'biosSupported'));
 const resolution = getResolution;
 const webStyle = getWebStyle();
 
@@ -54,13 +54,13 @@ const productinfoArr = [
     id: 'bios',
     label: traduction('HOME_BIOS_VERSION'),
     value: deviceData.BIOSVersion || '--',
-    hide: multihost.value,
+    hide: !biosSupported.value,
   },
   {
     id: 'tee',
     label: traduction('HOME_TEEOS_FIRMWARE_VERSION'),
     value: deviceData.TEEOSVersion || '--',
-    hide: multihost.value,
+    hide: !biosSupported.value,
   },
   {
     id: 'mac',

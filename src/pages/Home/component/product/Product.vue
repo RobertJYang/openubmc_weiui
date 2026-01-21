@@ -8,7 +8,7 @@ import { Resolution, useHome, WebStyleType } from '../../hooks/useHome';
 import { getDataType } from '@/utils/utils';
 
 const { getResolution, getWebStyle } = useHome();
-const multihost = computed(() => getStoreData('loct', 'multihost'));
+const biosSupported = getStoreData('loct', 'biosSupported');
 const resolution = getResolution;
 const webStyle = getWebStyle();
 
@@ -55,7 +55,7 @@ const deviceInfoItems = [
     id: 'tee',
     label: traduction('HOME_TEEOS_FIRMWARE_VERSION'),
     value: deviceData.TEEOSVersion || '--',
-    hide: multihost.value,
+    hide: !biosSupported,
   },
   {
     id: 'mac',
@@ -93,17 +93,15 @@ const biosInfoItems = getDataType(deviceData.Bios) === 'Array' && deviceData.Bio
       id: 'bios',
       label: traduction('HOME_BIOS_VERSION'),
       value: deviceData.BIOSVersion || '--',
-      hide: multihost.value,
     },
     {
       id: 'biosDate',
       label: traduction('HOME_BIOS_DATE'),
       value: deviceData.BIOSReleaseDate || '--',
-      hide: multihost.value,
     },
-  ].filter((item: any) => item.hide !== true);
+  ];
 
-const productinfoArr = [...hostInfoWithPadding, ...biosInfoItems];
+const productinfoArr = [...hostInfoWithPadding, ...(biosSupported ? biosInfoItems : [])];
 let serverDetail = reactive({
   serverType: null,
   serverType1: null,

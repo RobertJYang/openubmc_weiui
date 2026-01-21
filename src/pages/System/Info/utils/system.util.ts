@@ -183,7 +183,34 @@ function getName(product: any): string {
   return name;
 }
 
-export function getProductData(product: any, store: any): ISystemInfo {
+/**
+ * 获取 BIOS 相关信息项
+ * 处理双主机下 bios 信息展示
+ */
+function getBiosItems(product: any): Array<{ label: string; id: string; data: any }> {
+  const isDualHost = getDataType(product.Bios) === 'Array' && product.Bios.length > 0;
+  if (isDualHost) {
+    return product.Bios.flatMap((item: any) => [
+      {
+        id: `${productId.biosVersion}-${item.SystemId}`,
+        label: `${traduction('HOME_HOST')}${item.SystemId} ${traduction('HOME_BIOS_VERSION')}`,
+        data: item.Version || '--',
+      },
+      {
+        id: `${productId.biosReleaseDate}-${item.SystemId}`,
+        label: `${traduction('HOME_HOST')}${item.SystemId} ${traduction('HOME_BIOS_DATE')}`,
+        data: item.ReleaseDate || '--',
+      },
+    ]);
+  }
+  return [
+    { label: 'INFO_MAIN_BOARD_BIOS_VERSION', id: productId.biosVersion, data: product.BIOSVersion },
+    { label: 'HOME_BIOS_DATE', id: productId.biosReleaseDate, data: product.BIOSReleaseDate },
+  ];
+}
+
+export function getProductData(product: any, store: any, options?: { biosSupported?: boolean }): ISystemInfo {
+  const biosSupported = options?.biosSupported ?? true;
   const name = getName(product);
   const itemArray = [
     { label: 'INFO_PRODUCT_NAME', id: productId.productInfoName, data: name },
@@ -196,26 +223,7 @@ export function getProductData(product: any, store: any): ISystemInfo {
       hide: product.ProductSN === product.SystemSN,
     },
     { label: 'INFO_PRODUCT_NUMBER', id: productId.bomNumber, data: product.PartNumber },
-    // 处理多主机下 bios 信息展示
-    ...(getDataType(product.Bios) === 'Array' && product.Bios.length > 0
-      ? product.Bios.flatMap((item: any) => (
-        [
-          {
-            id: `${productId.biosVersion}-${item.SystemId}`,
-            label: `${traduction('HOME_HOST')}${item.SystemId} ${traduction('HOME_BIOS_VERSION')}`,
-            data: item.Version || '--',
-          },
-          {
-            id: `${productId.biosReleaseDate}-${item.SystemId}`,
-            label: `${traduction('HOME_HOST')}${item.SystemId} ${traduction('HOME_BIOS_DATE')}`,
-            data: item.ReleaseDate || '--',
-          },
-        ]
-      ))
-      : [
-        { label: 'INFO_MAIN_BOARD_BIOS_VERSION', id: productId.biosVersion, data: product.BIOSVersion },
-        { label: 'HOME_BIOS_DATE', id: productId.biosReleaseDate, data: product.BIOSReleaseDate },
-      ]),
+    ...(biosSupported ? getBiosItems(product) : []),
     { label: 'INFO_MAIN_BOARD_IBMC_VERSION', id: productId.ibmcVersion, data: product.BMCVersion },
     { label: 'INFO_MAIN_BOARD_MAIN_BOOT', id: productId.mainBoot, data: product.ActiveUbootVersion },
     { label: 'INFO_MAIN_BOARD_BACKUP_BOOT', id: productId.backupBoot, data: product.BackupUbootVersion },
