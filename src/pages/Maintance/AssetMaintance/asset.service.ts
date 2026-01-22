@@ -44,6 +44,10 @@ export function refreshInfo(params: any): Promise<any> {
         resolve(res.data);
       })
       .catch((err: any) => {
+        // 统一转换错误码：ActionNotSupported -> ActionNotSupportedPowerOff
+        if (err?.data?.error?.[0]?.code === 'ActionNotSupported') {
+          err.data.error[0].code = 'ActionNotSupportedPowerOff';
+        }
         reject(err);
       });
   });
