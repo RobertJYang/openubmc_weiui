@@ -2751,6 +2751,8 @@
   "CONFIG_SAVED_TIP": "Only {softwareName} and BIOS firmware can be upgraded with or without the configuration retained. This option is not applicable to other firmware upgrade.",
   "CONFIG_SAVED_IBMC_RISK": "If the {softwareName} is upgraded without retaining the configuration, it will be automatically restarted and restored to factory settings. The {softwareName} account and related information will be restored to factory defaults, and the IP address will be reset to the default one.",
   "CONFIG_SAVED_BIOS_RISK": "If the BIOS is upgraded without retaining the configuration, it will be restored to default settings after the upgrade takes effect.",
+  "FORCE_UPDATE_LABEL": "Forcible Upgrade",
+  "FORCE_UPDATE_TIP": "If disabled, firmware with the same version number is not upgraded.",
   "KVM_SAME_PLAN": "This custom key already exists.",
   "KVM_MAX_PLAN": "The number of saved custom keys reaches the upper limit.",
   "KVM_UNFIND_PLAN": "There are no custom button schemes to delete",
