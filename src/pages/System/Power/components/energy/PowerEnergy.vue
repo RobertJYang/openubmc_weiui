@@ -163,10 +163,14 @@ function initStatus(res: Array<any>): void {
   const powerObj = defaultStatus.filter(item => item.id === 'switch')[0];
 
   isRack.value = res[3]?.data?.ChassisType === 'Rack_Mgmt';
-  if (isRack.value) {
+  if (fan && power) {
+    funStatus.value = [...defaultStatus];
+  } else if (fan) {
+    funStatus.value = [fanObj];
+  } else if (power) {
     funStatus.value = [powerObj];
   } else {
-    funStatus.value = [...defaultStatus];
+    funStatus.value = [];
   }
 
   // 设置风扇节能状态显示
