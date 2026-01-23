@@ -20,11 +20,8 @@ const store = useStore();
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
-const fanSupported = computed(() => {
-  return getStoreData('loct', 'fanspt');
-});
+const powerWaveRecordSupported = computed(() => getStoreData('loct', 'powerWaveRecordSupported'));
 const isArm = getStoreData('loct', 'armspt');
-const isMultihost = getStoreData('loct', 'multihost');
 const isPrivileges = checkPrivil(UserPrivil.powerControl);
 const props = defineProps({
   data: {
@@ -561,7 +558,7 @@ watch(
       </div>
     </div>
     <!-- 信息列表 -->
-    <div class="card-content">
+    <div v-if="powerWaveRecordSupported.System" class="card-content">
       <!-- 当前功率 -->
       <div class="info-item info-item-4">
         <div class="item-inner">
@@ -655,7 +652,7 @@ watch(
     </div>
     <div class="card-content">
       <!-- CPU当前功耗 -->
-      <div class="info-item info-item-3">
+      <div v-if="powerWaveRecordSupported.CPU" class="info-item info-item-3">
         <div class="item-inner">
           <div class="name">
             <span>{{ $t('POWER_CPU_CURRT_POWER_CONSUMPTION') }}</span>
@@ -671,7 +668,7 @@ watch(
         </div>
       </div>
       <!-- 内存当前功耗 -->
-      <div class="info-item info-item-3">
+      <div v-if="powerWaveRecordSupported.Memory" class="info-item info-item-3">
         <div class="item-inner">
           <div class="name">
             <span>{{ $t('POWER_MEMORY_CURRT_POWER_CONSUMPTION') }}</span>
@@ -688,7 +685,7 @@ watch(
         </div>
       </div>
       <!-- 风扇当前功率 -->
-      <div v-if="!isMultihost && fanSupported" class="info-item info-item-3">
+      <div v-if="powerWaveRecordSupported.Fan" class="info-item info-item-3">
         <div class="item-inner">
           <div class="name">
             <span>{{ $t('POWER_FAN_CURRT_POWER') }}</span>

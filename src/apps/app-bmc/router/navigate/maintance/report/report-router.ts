@@ -8,7 +8,7 @@
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
 import { RouteRecordRaw } from 'vue-router';
-import { kvmMultiGuard } from '@/apps/app-bmc/guard/kvmMulti.guard';
+import { snmpTrapGuard } from '@/apps/app-bmc/guard/support.guard';
 
 const reportRoutes: Array<RouteRecordRaw> = [
   {
@@ -26,7 +26,7 @@ const reportRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/maintenance/report/trap',
     component: () => import('@/pages/Maintance/Report/component/Trap.vue'),
-    beforeEnter: [kvmMultiGuard],
+    beforeEnter: [snmpTrapGuard],
   },
 ];
 export default reportRoutes;

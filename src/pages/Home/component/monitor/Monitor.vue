@@ -18,10 +18,12 @@ const kvmSupported = computed(() => {
   return getStoreData('loct', 'kvmspt');
 });
 const { getResolution, getWebStyle } = useHome();
-const multihost = computed(() => getStoreData('loct', 'multihost'));
-const fanSupported = computed(() => {
-  return getStoreData('loct', 'fanspt');
-});
+const processorSupported = getStoreData('loct', 'processorSupported');
+const memorySupported = getStoreData('loct', 'memorySupported');
+const storageSupported = getStoreData('loct', 'storageSupported');
+const powerWaveRecordSupported = getStoreData('loct', 'powerWaveRecordSupported');
+const ibmaspt = getStoreData('loct', 'ibmaspt');
+const fanSupported = computed(() => getStoreData('loct', 'fanspt'));
 const resolution = getResolution;
 const webStyle = getWebStyle();
 interface ChartElement extends Element {
@@ -165,7 +167,7 @@ onMounted(() => {
       <div v-if="!refreshing" class="monitor-container">
         <!-- 磁盘占用率 -->
         <div
-          v-if="chartOptions[0].show && !multihost"
+          v-if="chartOptions[0].show && storageSupported && ibmaspt"
           :id="chartOptions[0].id"
           class="monitor-chart float-left"
           @click="gotoPage(0)"
@@ -190,7 +192,7 @@ onMounted(() => {
         </div>
         <!-- CPU占用率 -->
         <div
-          v-if="chartOptions[1].show && !multihost"
+          v-if="chartOptions[1].show && processorSupported.CPU"
           :id="chartOptions[1].id"
           class="monitor-chart float-left"
           @click="gotoPage(1)"
@@ -215,7 +217,7 @@ onMounted(() => {
         </div>
         <!-- 内存占用率 -->
         <div
-          v-if="chartOptions[2].show && !multihost"
+          v-if="chartOptions[2].show && memorySupported && ibmaspt"
           :id="chartOptions[2].id"
           class="monitor-chart float-left"
           @click="gotoPage(2)"
@@ -240,7 +242,7 @@ onMounted(() => {
         </div>
         <!-- 进风口温度 -->
         <div
-          v-if="chartOptions[3].show && fanSupported && !multihost"
+          v-if="chartOptions[3].show && fanSupported"
           :id="chartOptions[3].id"
           class="monitor-chart float-left"
           @click="gotoPage(3)"
@@ -265,7 +267,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED && powerWaveRecordSupported.System"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"
@@ -316,7 +318,7 @@ onMounted(() => {
       <div v-if="!refreshing" class="monitor-container">
         <!-- 磁盘占用率 -->
         <div
-          v-if="chartOptions[0].show && !multihost"
+          v-if="chartOptions[0].show && storageSupported && ibmaspt"
           :id="chartOptions[0].id"
           class="monitor-chart float-left"
           @click="gotoPage(0)"
@@ -341,7 +343,7 @@ onMounted(() => {
         </div>
         <!-- CPU占用率 -->
         <div
-          v-if="chartOptions[1].show && !multihost"
+          v-if="chartOptions[1].show && processorSupported.CPU"
           :id="chartOptions[1].id"
           class="monitor-chart float-left"
           @click="gotoPage(1)"
@@ -366,7 +368,7 @@ onMounted(() => {
         </div>
         <!-- 内存占用率 -->
         <div
-          v-if="chartOptions[2].show && !multihost"
+          v-if="chartOptions[2].show && memorySupported && ibmaspt"
           :id="chartOptions[2].id"
           class="monitor-chart float-left"
           @click="gotoPage(2)"
@@ -391,7 +393,7 @@ onMounted(() => {
         </div>
         <!-- 进风口温度 -->
         <div
-          v-if="chartOptions[3].show && fanSupported && !multihost"
+          v-if="chartOptions[3].show && fanSupported"
           :id="chartOptions[3].id"
           class="monitor-chart float-left"
           @click="gotoPage(3)"
@@ -416,7 +418,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED && powerWaveRecordSupported.System"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"
@@ -467,7 +469,7 @@ onMounted(() => {
       <div v-if="!refreshing" class="monitor-container">
         <!-- 磁盘占用率 -->
         <div
-          v-if="chartOptions[0].show && !multihost"
+          v-if="chartOptions[0].show && storageSupported && ibmaspt"
           :id="chartOptions[0].id"
           class="monitor-chart float-left"
           @click="gotoPage(0)"
@@ -487,7 +489,7 @@ onMounted(() => {
         </div>
         <!-- CPU占用率 -->
         <div
-          v-if="chartOptions[1].show && !multihost"
+          v-if="chartOptions[1].show && processorSupported.CPU"
           :id="chartOptions[1].id"
           class="monitor-chart float-left"
           @click="gotoPage(1)"
@@ -507,7 +509,7 @@ onMounted(() => {
         </div>
         <!-- 内存占用率 -->
         <div
-          v-if="chartOptions[2].show && !multihost"
+          v-if="chartOptions[2].show && memorySupported && ibmaspt"
           :id="chartOptions[2].id"
           class="monitor-chart float-left"
           @click="gotoPage(2)"
@@ -527,7 +529,7 @@ onMounted(() => {
         </div>
         <!-- 进风口温度 -->
         <div
-          v-if="chartOptions[3].show && fanSupported && !multihost"
+          v-if="chartOptions[3].show && fanSupported"
           :id="chartOptions[3].id"
           class="monitor-chart float-left"
           @click="gotoPage(3)"
@@ -547,7 +549,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED && powerWaveRecordSupported.System"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"
@@ -593,7 +595,7 @@ onMounted(() => {
       <div v-if="!refreshing" class="monitor-container">
         <!-- 磁盘占用率 -->
         <div
-          v-if="chartOptions[0].show && !multihost"
+          v-if="chartOptions[0].show && storageSupported && ibmaspt"
           :id="chartOptions[0].id"
           class="monitor-chart float-left"
           @click="gotoPage(0)"
@@ -618,7 +620,7 @@ onMounted(() => {
         </div>
         <!-- CPU占用率 -->
         <div
-          v-if="chartOptions[1].show && !multihost"
+          v-if="chartOptions[1].show && processorSupported.CPU"
           :id="chartOptions[1].id"
           class="monitor-chart float-left"
           @click="gotoPage(1)"
@@ -643,7 +645,7 @@ onMounted(() => {
         </div>
         <!-- 内存占用率 -->
         <div
-          v-if="chartOptions[2].show && !multihost"
+          v-if="chartOptions[2].show && memorySupported && ibmaspt"
           :id="chartOptions[2].id"
           class="monitor-chart float-left"
           @click="gotoPage(2)"
@@ -668,7 +670,7 @@ onMounted(() => {
         </div>
         <!-- 进风口温度 -->
         <div
-          v-if="chartOptions[3].show && fanSupported && !multihost"
+          v-if="chartOptions[3].show && fanSupported"
           :id="chartOptions[3].id"
           class="monitor-chart float-left"
           @click="gotoPage(3)"
@@ -693,7 +695,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED && powerWaveRecordSupported.System"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"
@@ -744,7 +746,7 @@ onMounted(() => {
       <div v-if="!refreshing" class="monitor-container">
         <!-- 磁盘占用率 -->
         <div
-          v-if="chartOptions[0].show && !multihost"
+          v-if="chartOptions[0].show && storageSupported && ibmaspt"
           :id="chartOptions[0].id"
           class="monitor-chart float-left"
           @click="gotoPage(0)"
@@ -764,7 +766,7 @@ onMounted(() => {
         </div>
         <!-- CPU占用率 -->
         <div
-          v-if="chartOptions[1].show && !multihost"
+          v-if="chartOptions[1].show && processorSupported.CPU"
           :id="chartOptions[1].id"
           class="monitor-chart float-left"
           @click="gotoPage(1)"
@@ -784,7 +786,7 @@ onMounted(() => {
         </div>
         <!-- 内存占用率 -->
         <div
-          v-if="chartOptions[2].show && !multihost"
+          v-if="chartOptions[2].show && memorySupported && ibmaspt"
           :id="chartOptions[2].id"
           class="monitor-chart float-left"
           @click="gotoPage(2)"
@@ -804,7 +806,7 @@ onMounted(() => {
         </div>
         <!-- 进风口温度 -->
         <div
-          v-if="chartOptions[3].show && fanSupported && !multihost"
+          v-if="chartOptions[3].show && fanSupported"
           :id="chartOptions[3].id"
           class="monitor-chart float-left"
           @click="gotoPage(3)"
@@ -824,7 +826,7 @@ onMounted(() => {
         </div>
         <!-- 功率-->
         <div
-          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED"
+          v-if="chartOptions[4].show && ENERGY_PAGE_ENABLED && powerWaveRecordSupported.System"
           :id="chartOptions[4].id"
           class="monitor-chart float-left"
           @click="gotoPage(4)"

@@ -40,6 +40,11 @@ const successMsg = traduction('COMMON_SUCCESS');
 const refreshTip = traduction('COMMON_REFRESH');
 const echartsTitle = traduction('MONITOR_USAGE') + '(%)';
 const multihost = computed(() => getStoreData('loct', 'multihost'));
+const processorSupported = computed(() => getStoreData('loct', 'processorSupported'));
+const memorySupported = computed(() => getStoreData('loct', 'memorySupported'));
+const storageSupported = computed(() => getStoreData('loct', 'storageSupported'));
+const networkAdapterSupported = computed(() => getStoreData('loct', 'networkAdapterSupported'));
+const ibmaspt = computed(() => getStoreData('loct', 'ibmaspt'));
 
 const isPrivileges = checkPrivil(UserPrivil.baseConfig);
 const dialogVisible = ref(false);
@@ -496,7 +501,7 @@ getData();
       <!-- 主要内容区域 -->
       <div v-if="chartShow" class="content-details">
         <!-- CPU占用率 和 内存占用率 -->
-        <div class="cup-npu-box">
+        <div class="cup-npu-box" v-if="processorSupported.CPU">
           <!-- CPU占用率 -->
           <div 
             v-for="(cpuData, cIndex) in cpuDatas" 
@@ -601,7 +606,7 @@ getData();
           </div>
 
           <!-- 内存占用率 -->
-          <div v-if="resolution === Resolution.DEFAULT && !multihost" class="cup-npu-part">
+          <div v-if="resolution === Resolution.DEFAULT && memorySupported && ibmaspt" class="cup-npu-part">
             <Loading :state="memory.loading" />
             <div class="monitor-header">
               <span class="monitor-title">{{ $t('MONITOR_MEMORY_USAGE') }}</span>
@@ -763,7 +768,7 @@ getData();
           </div>
         </div>
         <!-- 内存占用率 -->
-        <div v-if="resolution !== Resolution.DEFAULT && !multihost" class="cup-npu-part">
+        <div v-if="resolution !== Resolution.DEFAULT && memorySupported && ibmaspt" class="cup-npu-part">
           <Loading :state="memory.loading" />
           <div class="monitor-header">
             <span class="monitor-title">{{ $t('MONITOR_MEMORY_USAGE') }}</span>
@@ -922,7 +927,7 @@ getData();
           </div>
         </div>
         <!-- 网口带宽占用率 -->
-        <div v-if="!multihost" class="full-width">
+        <div v-if="networkAdapterSupported && ibmaspt" class="full-width">
           <Loading :state="network.loading" />
           <div class="monitor-header">
             <span class="monitor-title">{{ $t('MONITOR_BANDWIDTH_USAGE') }}</span>
@@ -1099,7 +1104,7 @@ getData();
         </div>
 
         <!-- 磁盘占用率 -->
-        <div v-if="!multihost" class="full-width hard-disk-box">
+        <div v-if="storageSupported && ibmaspt" class="full-width hard-disk-box">
           <Loading :state="hardDisk.loading" />
           <!-- 标题和刷新 -->
           <div class="monitor-header">

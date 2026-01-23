@@ -13,14 +13,11 @@ import { useRouter } from 'vue-router';
 import { Resolution, useHome, WebStyleType } from '../../hooks/useHome';
 import { getStoreData } from '@/utils/composition';
 
-const kvmSupported = computed(() => {
-  return getStoreData('loct', 'kvmspt');
-});
 const { getResolution, getWebStyle } = useHome();
-const multihost = computed(() => getStoreData('loct', 'multihost'));
-const fanSupported = computed(() => {
-  return getStoreData('loct', 'fanspt');
-});
+const processorSupported = computed(() => getStoreData('loct', 'processorspt'));
+const memorySupported = computed(() => getStoreData('loct', 'memoriespt'));
+const storageSupported = computed(() => getStoreData('loct', 'storagespt'));
+const fanSupported = computed(() => getStoreData('loct', 'fanspt'));
 const resolution = getResolution;
 const webStyle = getWebStyle();
 interface ChartElement extends Element {
@@ -164,7 +161,7 @@ onMounted(() => {
     <div v-if="!refreshing" class="monitor-container">
       <!-- 磁盘占用率 -->
       <div
-        v-if="chartOptions[0].show && !multihost"
+        v-if="chartOptions[0].show && storageSupported"
         :id="chartOptions[0].id"
         class="monitor-chart"
         @click="gotoPage(0)"
@@ -184,7 +181,7 @@ onMounted(() => {
       </div>
       <!-- CPU占用率 -->
       <div
-        v-if="chartOptions[1].show && !multihost"
+        v-if="chartOptions[1].show && processorSupported.CPU"
         :id="chartOptions[1].id"
         class="monitor-chart"
         @click="gotoPage(1)"
@@ -204,7 +201,7 @@ onMounted(() => {
       </div>
       <!-- 内存占用率 -->
       <div
-        v-if="chartOptions[2].show && !multihost"
+        v-if="chartOptions[2].show && memorySupported"
         :id="chartOptions[2].id"
         class="monitor-chart"
         @click="gotoPage(2)"
@@ -224,7 +221,7 @@ onMounted(() => {
       </div>
       <!-- 进风口温度 -->
       <div
-        v-if="chartOptions[3].show && fanSupported && !multihost"
+        v-if="chartOptions[3].show && fanSupported"
         :id="chartOptions[3].id"
         class="monitor-chart"
         @click="gotoPage(3)"

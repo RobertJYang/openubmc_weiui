@@ -57,23 +57,34 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.secureBootVerificationEnabled = data.SecureBootVerificationEnabled;
       result.observabilitySupported = data.ObservabilitySupported;
       result.customeCertFlag = data.CustomeCertFlag;
-      result.powerPredictSupported = data.PowerPredictSupported; 
-      result.multihostSupported = data.MultihostSupported; 
-      result.kvmSupported = data.KVMSupported; 
-      result.vmmSupported = data.VMMSupported; 
-      result.vncSupported = data.VNCSupported; 
-      result.snmpSupported = data.SnmpSupported; 
-      result.rmcpSupported = data.IPMILANSupported; 
+      result.powerPredictSupported = data.PowerPredictSupported;
+      result.multihostSupported = data.MultihostSupported;
+      result.kvmSupported = data.KVMSupported;
+      result.vmmSupported = data.VMMSupported;
+      result.vncSupported = data.VNCSupported;
+      result.snmpSupported = data.SnmpSupported;
+      result.rmcpSupported = data.IPMILANSupported;
       result.computeSupported = data.GlobalDomainSupported;
       result.sensorSupported = data.SensorLocationSupported;
       result.assetChangeEnabled = data.AssetChangeEnabled;
       result.powerSupplySupported = data.PowerSupplySupported;
-      result.powerConverterSupported = data.PowerConverterSupported; 
+      result.powerConverterSupported = data.PowerConverterSupported;
       result.dynamicEnergySavingSupported = data.DynamicEnergySavingSupported;
       result.langSupported = data.LanguageSetSupported;
       result.syslog = data.Syslog;
       result.SystemIds = data.SystemIds || [];
       result.tempSystemIds = data.SystemIds;
+      result.biosSupported = data.BiosSupported;
+      result.processorSupported = data.ProcessorSupported;
+      result.memorySupported = data.MemorySupported;
+      result.storageSupported = data.StorageSupported;
+      result.networkAdapterSupported = data.NetworkAdapterSupported;
+      result.snmpTrapSupported = data.SNMPTrapSupported;
+      result.fruListSupported = data.FruListSupported;
+      result.pcieInterfaceSupported = data.PCIeInterfaceSupported;
+      result.powerWaveRecordSupported = data.PowerWaveRecordSupported;
+      result.smartCoolingSupported = data.SmartCoolingSupported;
+      result.serialPortDataSupported = data.SerialPortDataSupported;
       resolve(result);
     });
   });
@@ -90,12 +101,12 @@ export function setPowerState(param: { type: string; systemId?: string }): Promi
   } else {
     obj.FruID = 0;
   }
-  
+
   // 如果提供了systemId参数，将其添加到请求体中
   if (param.systemId) {
     obj.SystemId = param.systemId;
   }
-  
+
   let mul = {
     OperateType: param.type,
   };

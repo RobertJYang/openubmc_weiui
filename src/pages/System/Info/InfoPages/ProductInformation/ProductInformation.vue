@@ -12,18 +12,18 @@ const systemInfoArray = ref([] as ISystemInfo[]);
 const store = useStore();
 const boardName = getStoreData('glob', 'boardName');
 // 多系统裁剪
-const multihost = getStoreData('loct', 'multihost');
-
+const ibmaspt = getStoreData('loct', 'ibmaspt');
+const biosSupported = getStoreData('loct', 'biosSupported');
 
 getProductInfo()
   .then((res: any) => {
     const systemData = res.data;
     // 产品信息
     if (systemData.Product) {
-      systemInfoArray.value.push(getProductData(systemData.Product, store));
+      systemInfoArray.value.push(getProductData(systemData.Product, store, { biosSupported }));
     }
     // 软件信息
-    if (!multihost) {
+    if (ibmaspt) {
       if (systemData.OS && systemData.OS.BMARunningStatus === 'Running') {
         systemInfoArray.value.push(getOSData(systemData.OS));
       } else {

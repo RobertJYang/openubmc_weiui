@@ -5,7 +5,6 @@ import { Resolution, useHome, WebStyleType } from '../../hooks/useHome';
 import { getStoreData } from '@/utils/composition';
 
 const { getResolution, getWebStyle } = useHome();
-const multihost = getStoreData('loct', 'multihost');
 const resolution = getResolution;
 const webStyle = getWebStyle();
 const locale = getStoreData('loct', 'locale');

@@ -19,9 +19,7 @@ import { onBeforeRouteUpdate, useRouter } from 'vue-router';
 import { getStoreData } from '@/utils/composition';
 import { computed } from 'vue';
 
-const kvmSupported = computed(() => {
-  return getStoreData('loct', 'kvmspt');
-});
+const snmpTrapSupported = computed(() => getStoreData('loct', 'snmpTrapSupported'));
 const customerType = ref(getStoreData('loct', 'customerType'));
 const $router = useRouter();
 let checkTabIndex = ref('');
@@ -75,9 +73,9 @@ const dbTabList = [
 const tabList = ref([] as any[]);
 
 if (customerType.value === 'ByteDance') {
-  tabList.value = kvmSupported.value ? dbTabList : dbTabList.splice(0,2);
+  tabList.value = snmpTrapSupported.value ? dbTabList : dbTabList.splice(0,2);
 } else {
-  tabList.value = kvmSupported.value ? commonList : commonList.splice(0,2);
+  tabList.value = snmpTrapSupported.value ? commonList : commonList.splice(0,2);
 }
 
 let currentRoute = $router.currentRoute.value.fullPath;

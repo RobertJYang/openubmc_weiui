@@ -8,6 +8,7 @@ import { ENERGY_PAGE_ENABLED } from '@/model/configure';
 const $router = useRouter();
 const powPreSupport = computed(() => getStoreData('loct', 'powprespt'));
 const multihost = computed(() => getStoreData('loct', 'multihost'));
+const powerWaveRecordSupported = computed(() => getStoreData('loct', 'powerWaveRecordSupported'));
 const powerSupplySupported = computed(() => getStoreData('loct', 'powerSupplySupported'));
 const powerConverterSupported = computed(() => getStoreData('loct', 'powerConverterSupported'));
 // tab信息
@@ -78,7 +79,9 @@ function getInitTableList() {
     tabList.splice(0, 1);
   } else {
   }
-  if (!ENERGY_PAGE_ENABLED) {
+  // 功率页面显示条件：任一功率信息类型支持即可
+  const powerSupported = Object.values(powerWaveRecordSupported.value ?? {}).some(Boolean);
+  if (!ENERGY_PAGE_ENABLED || !powerSupported) {
     let tabIndex = tabList.findIndex(v => v.id === 'powerCappingTab'); 
     if (tabIndex !== -1) {
       tabList.splice(tabIndex, 1);

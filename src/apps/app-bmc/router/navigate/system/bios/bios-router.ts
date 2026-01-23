@@ -9,14 +9,13 @@
 //  See the Mulan PSL v2 for more details.
 import { armGuard } from '@/apps/app-bmc/guard/arm.guard';
 import { cpuGuard } from '@/apps/app-bmc/guard/cpu.guard';
-import { storageGuard } from '@/apps/app-bmc/guard/storage.guard';
 import { systemIdsGuard } from '@/apps/app-bmc/guard/system-ids.guard';
 import { RouteRecordRaw } from 'vue-router';
 const biosRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/bios-settings/bios',
     component: () => import('@/pages/System/BiosConfig/Bios/Bios.vue'),
-    beforeEnter: [storageGuard, systemIdsGuard],
+    beforeEnter: systemIdsGuard,
   },
   {
     path: '/navigate/system/bios-settings/cpu',
@@ -26,17 +25,16 @@ const biosRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/bios-settings/setting',
     component: () => import('@/pages/System/BiosConfig/Setting/setting.vue'),
-    beforeEnter: [storageGuard, systemIdsGuard],
+    beforeEnter: systemIdsGuard,
   },
   {
     path: '/navigate/system/bios-settings/export',
     component: () => import('@/pages/System/BiosConfig/Export/BiosExport.vue'),
-    beforeEnter: [systemIdsGuard],
+    beforeEnter: systemIdsGuard,
   },
   {
     path: '',
     redirect: '/navigate/system/bios-settings/bios',
-    beforeEnter: storageGuard,
   },
 ];
 export default biosRoutes;

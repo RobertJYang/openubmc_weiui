@@ -214,7 +214,7 @@ function showPresetCertMessage(flag: any) {
 
 function showAssetChangeAlarm() {
   getSupplyChainConfig()
-    .then((res: { data: { CheckEnabled: any; ChangedEvents: string|any[]; }; }) => {
+    .then((res: { data: { CheckEnabled: any; ChangedEvents: string | any[]; }; }) => {
       if (res.data.CheckEnabled && res.data.ChangedEvents.length > 0) {
         let presetMessage = elMessage({
           type: 'warning',
@@ -258,7 +258,7 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'customizedId', res.customizedId || 0);
   setStoreData('loct', 'tpcmspt', res.tpcmSupport || false);
   setStoreData('loct', 'obsspt', res.observabilitySupported || false);
-  setStoreData('loct', 'sbootspt', res.secureBootVerificationEnabled || false); 
+  setStoreData('loct', 'sbootspt', res.secureBootVerificationEnabled || false);
   setStoreData('loct', 'powerState', res.powerState);
   setStoreData(
     'loct',
@@ -275,6 +275,17 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'langSupported', res.langSupported || {});
   setStoreData('loct', 'syslog', res.syslog);
   setStoreData('loct', 'systemIds', res.SystemIds || []);
+  setStoreData('loct', 'biosSupported', res.biosSupported ?? false);
+  setStoreData('loct', 'processorSupported', res.processorSupported ?? { CPU: false, NPU: false });
+  setStoreData('loct', 'memorySupported', res.memorySupported ?? false);
+  setStoreData('loct', 'storageSupported', res.storageSupported ?? false);
+  setStoreData('loct', 'networkAdapterSupported', res.networkAdapterSupported ?? false);
+  setStoreData('loct', 'snmpTrapSupported', res.snmpTrapSupported ?? false);
+  setStoreData('loct', 'fruListSupported', res.fruListSupported ?? false);
+  setStoreData('loct', 'pcieInterfaceSupported', res.pcieInterfaceSupported ?? false);
+  setStoreData('loct', 'powerWaveRecordSupported', res.powerWaveRecordSupported ?? { System: false, CPU: false, Memory: false, Fan: false });
+  setStoreData('loct', 'smartCoolingSupported', res.smartCoolingSupported ?? false);
+  setStoreData('loct', 'serialPortDataSupported', res.serialPortDataSupported ?? false);
   saveStoreToLocal();
 }
 
@@ -288,7 +299,6 @@ function saveBaseGenericInfo(res: IGeneric) {
  */
 function updateMenu(res: IGeneric) {
   const privil = getStoreData('loct', 'privil');
-  const multihost = getStoreData('loct', 'multihost');
   const maintanceMenu = findMainMenu(MainMenuId.Maintance);
   const userMenu = findMainMenu(MainMenuId.User);
   const systemMenu = findMainMenu(MainMenuId.System);
@@ -319,14 +329,18 @@ function updateMenu(res: IGeneric) {
   toggleMenu(manageMenu, [ManageId.USB], res.usbSupport);
   toggleMenu(maintanceMenu, [MaintanceId.Data], res.observabilitySupported);
 
-  // multiHost裁剪
-  toggleMenu(systemMenu, [SysId.Storage], !multihost);
+  // 按后端返回的字段裁剪
+  toggleMenu(systemMenu, [SysId.Storage], res.storageSupported);
   toggleMenu(serviceMenu, [ServiceId.Kvm], res.kvmSupported);
-  toggleMenu(maintanceMenu, [MaintanceId.Video], res.kvmSupported && hasOemDiagnosis);
+  toggleMenu(maintanceMenu, [MaintanceId.Video], hasOemDiagnosis && res.kvmSupported);
   toggleMenu(serviceMenu, [ServiceId.Vmm], res.vmmSupported);
   toggleMenu(serviceMenu, [ServiceId.Vnc], res.vncSupported);
   toggleMenu(serviceMenu, [ServiceId.Snmp], res.snmpSupported);
-  toggleMenu(systemMenu, [SysId.Bios], !multihost);
+  toggleMenu(systemMenu, [SysId.Bios], res.biosSupported);
+  // 监控页面显示条件：CPU 支持 或 (有内存/磁盘/网卡数据 且 ibma 支持)
+  const hasMonitorData = res.memorySupported || res.storageSupported || res.networkAdapterSupported;
+  const monitorSupported = res.processorSupported?.CPU || (hasMonitorData && res.ibmaSupport);
+  toggleMenu(systemMenu, [SysId.Monitor], monitorSupported);
 }
 
 function toggleMenu(mainMenu: IMainMenu, subMenuIds: string[], supported: boolean) {
@@ -393,21 +407,14 @@ function leftNavCollapseChange(status: boolean[]) {
 <template>
   <Loading :state="isInLoading" />
   <NavBar :options="mainMenus" :theme="theme" :data="data" @reload="reload" />
-  <section
-    class="nav-container"
-    :class="{
-      'padding-left': leftNavTheme === NavTheme.Top,
-      'is-home-section': leftNavCollapseStatus.isHome
-    }"
-  >
-    <div
-      v-if="leftNavTheme === NavTheme.Left"
-      id="leftNavCollapseBox"
-      :class="{
-        'is-collapse': leftNavCollapseStatus.collapse,
-        'is-home-left-nav': leftNavCollapseStatus.isHome
-      }"
-    >
+  <section class="nav-container" :class="{
+    'padding-left': leftNavTheme === NavTheme.Top,
+    'is-home-section': leftNavCollapseStatus.isHome
+  }">
+    <div v-if="leftNavTheme === NavTheme.Left" id="leftNavCollapseBox" :class="{
+      'is-collapse': leftNavCollapseStatus.collapse,
+      'is-home-left-nav': leftNavCollapseStatus.isHome
+    }">
       <LeftNavCollapse @collapse-change="leftNavCollapseChange"></LeftNavCollapse>
     </div>
     <router-view />
@@ -441,17 +448,22 @@ function leftNavCollapseChange(status: boolean[]) {
   &.padding-left {
     padding-left: 24px;
   }
+
   &.is-home-section {
     padding-left: 0;
   }
 }
+
 #leftNavCollapseBox {
   margin-right: 280px;
+
   &.is-collapse {
     margin-right: 88px;
   }
+
   &.is-home-left-nav {
     margin-right: 256px;
+
     &.is-collapse {
       margin-right: 64px;
     }
@@ -462,7 +474,8 @@ function leftNavCollapseChange(status: boolean[]) {
 .el-message {
   margin-top: 36px !important;
   box-shadow: none !important;
-  #commonAlert{
+
+  #commonAlert {
     padding-right: 16px;
   }
 }
