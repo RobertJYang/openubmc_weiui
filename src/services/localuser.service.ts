@@ -478,7 +478,9 @@ export default class LocaluserService {
   }
 
   public static async deleteUserParamGen(key: string, password: string): Promise<any> {
-    let params: any = {};
+    let params: any = {
+      OperateType: 'Delete',
+    };
     if (password !== '') {
       const pubKey = await importRsaPublicKey(key, 'SHA-1');
       params.ReauthKey = arrayBufferToHexStr(await rsaEncrypt(window.btoa(password), pubKey));
@@ -489,7 +491,7 @@ export default class LocaluserService {
   public static async deleteUserSensitive(userId: string, password: string): Promise<any> {
     const encryptedPaths = ['ReauthKey'];
     return await $sensitive(encryptedPaths, key =>
-      LocaluserService.deleteUserParamGen(key, password)).delete(`/UI/Rest/AccessMgnt/Accounts/${userId}`);
+      LocaluserService.deleteUserParamGen(key, password)).post(`/UI/Rest/AccessMgnt/Accounts/${userId}`);
   }
 
   // 删除用户
@@ -600,7 +602,7 @@ export default class LocaluserService {
           };
         }
         return params;
-      }).delete(url)
+      }).post(url)
         .then(() => {
           resolve({
             type: 'success',

@@ -33,7 +33,7 @@ export default class CaCertificateService {
       const url = '/UI/Rest/AccessMgnt/CertMgnt/DeleteCert';
       let params = { CertificateType: Number(certificateType), ID: Number(id) };
       $http
-        .delete(url, params)
+        .post(url, params)
         .then((res: any) => {
           resolve(res);
         })

@@ -28,7 +28,7 @@ export function getWorknoteData() {
 export function addWorknote(params: any) {
   return new Promise((resolve, reject) => {
     $http
-      .post(reqPath.maintance.worknote.workRecord, params)
+      .post(reqPath.maintance.worknote.workRecord, { ...params, OperateType: 'Create' })
       .then((res: any) => {
         resolve(res.data);
       })
@@ -56,7 +56,7 @@ export function editWorknote(params: any) {
 export function delWorknote(id: string) {
   return new Promise((resolve, reject) => {
     $http
-      .delete(`${reqPath.maintance.worknote.workRecord}/${id}`)
+      .post(reqPath.maintance.worknote.workRecord, { OperateType: 'Delete', Id: id })
       .then((res: any) => {
         resolve(res.data);
       })

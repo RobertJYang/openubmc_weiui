@@ -78,7 +78,7 @@ export function capturescreenshot(params: any) {
 
 // 删除截屏
 export function deletescreenshot(params: any) {
-  return $http.delete(reqPath.maintance.video.deleteScreenshot, params);
+  return $http.post(reqPath.maintance.video.deleteScreenshot, params);
 }
 
 // 下载
