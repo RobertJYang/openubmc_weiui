@@ -88,6 +88,8 @@ const props = defineProps<{
 const emits = defineEmits(['nextStep']);
 const mode = ref(props.upgradeMode);
 const modeDisabled = ref(false);
+const forceUpdate = ref(true);
+const forceUpdateDisabled = ref(false);
  
 // 生效分离勾选状态
 const activeMode = ref(props.activeMode);
@@ -245,7 +247,7 @@ async function beginImportUpgradeFile(name: any) {
   progress.value = 0;
   const importAction = mode.value ? importParallelUpdate : importUpgradeFile;
   try {
-    taskUrl.value = (await importAction(name, configSelected.value, isStage.value))?.data?.url;
+    taskUrl.value = (await importAction(name, configSelected.value, forceUpdate.value, isStage.value))?.data?.url;
     onUpgrade.value = false;
     elNotification.closeAll();
     elNotification({
@@ -444,6 +446,7 @@ function taskParallelCompleted() {
   retainedDisabled.value = false;
   configRadioDisabled.value = false;
   modeDisabled.value = false;
+  forceUpdateDisabled.value = false;
   uploadDisabled.value = false;
   uploadConfig.disabled = false;
   uploadRef.value.clear();
@@ -487,13 +490,13 @@ function handleReqError(err: any) {
     taskInterval = setTimeout(queryParallelTask, 2000);
   } else {
     clearQueryProgress();
-    modeDisabled.value = false;
     bmcUpdating = false;
     elNotification.closeAll();
     onUpgrade.value = false;
     retainedDisabled.value = false;
     configRadioDisabled.value = false;
     modeDisabled.value = false;
+    forceUpdateDisabled.value = false;
     uploadDisabled.value = false;
     uploadConfig.disabled = false;
     uploadRef.value.clear();
@@ -563,6 +566,7 @@ async function queryParallelTask() {
   retainedDisabled.value = true;
   configRadioDisabled.value = true;
   modeDisabled.value = tableData.some(item => ['Pending', 'Running'].includes(item.state));
+  forceUpdateDisabled.value = modeDisabled.value;
   if (modeDisabled.value) {
     if (!bmcUpdating) {
       elNotification({
@@ -582,6 +586,7 @@ async function queryParallelTask() {
     clearQueryProgress();
     elNotification.closeAll();
     modeDisabled.value = false;
+    forceUpdateDisabled.value = false;
     retainedDisabled.value = false;
     configRadioDisabled.value = false;
     uploadDisabled.value = false;
@@ -685,6 +690,7 @@ function init() {
   }
 
   modeDisabled.value = true;
+  forceUpdateDisabled.value = true;
   queryParallelTask();
 }
 
@@ -775,6 +781,10 @@ onUnmounted(() => {
           <!-- 是否保留配置升级说明Tip -->
           <span id="configSavedTip">{{ $t('CONFIG_SAVED_TIP', { softwareName: store.state.loct.sn }) }}</span>
         </div>
+      </el-form-item>
+      <el-form-item class="upload-item" :label="$t('FORCE_UPDATE_LABEL')">
+        <el-switch id="forceUpdate" v-model="forceUpdate" :disabled="forceUpdateDisabled"></el-switch>
+        <span id="forceUpdateTip" class="forceUpdateTip">{{ $t('FORCE_UPDATE_TIP') }}</span>
       </el-form-item>
       <el-form-item class="submit-item" label="">
         <el-button
@@ -1059,6 +1069,16 @@ $language-widths: (
   :deep(.el-progress) {
     margin-top: 0 !important;
   }
+}
+
+#configSavedTip {
+  color: var(--o-text-color-tertiary);
+}
+
+.forceUpdateTip {
+  margin-left: 40px;
+  vertical-align: middle;
+  color: var(--o-text-color-tertiary);
 }
 
 #delimiter::after {

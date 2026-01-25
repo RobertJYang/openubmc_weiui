@@ -52,8 +52,8 @@ export function reauth(key: string): Promise<any> {
 }
 
 // 导入固件升级文件
-export function importUpgradeFile(fileName: string, configSelected: string, isStage: boolean): Promise<any> {
-  const data = { FilePath: `/tmp/web/${fileName}`, Stage: isStage };
+export function importUpgradeFile(fileName: string, configSelected: string, forceUpdate: boolean, isStage: boolean): Promise<any> {
+  const data = { FilePath: `/tmp/web/${fileName}`, ForceUpdate: forceUpdate, Stage: isStage };
   if (configSelected !== 'yes') {
     Object.assign(data, {
       RestoreFactorySettings: true,
@@ -62,8 +62,8 @@ export function importUpgradeFile(fileName: string, configSelected: string, isSt
   return $http.post(reqPath.ibmc.firmwareUpdate, data);
 }
 
-export function importParallelUpdate(fileName: string, _: any, isStage: boolean): Promise<any> {
-  const data = { FilePath: `/tmp/web/${fileName}`, Stage: isStage };
+export function importParallelUpdate(fileName: string, _: any, forceUpdate: boolean, isStage: boolean): Promise<any> {
+  const data = { FilePath: `/tmp/web/${fileName}`, ForceUpdate: forceUpdate, Stage: isStage };
   return $http.post(reqPath.ibmc.parallelUpdate, data);
 }
 

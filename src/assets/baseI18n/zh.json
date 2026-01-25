@@ -2759,6 +2759,8 @@
   "CONFIG_SAVED_TIP": "仅{softwareName}或者BIOS固件支持是否保留配置升级，其他固件升级此选项不生效。",
   "CONFIG_SAVED_IBMC_RISK": "{softwareName}不保留配置升级：{softwareName}将自动重启并恢复到出厂默认配置，{softwareName}用户账号等信息将会恢复成出厂默认值，当前IP地址将会被清除并恢复默认。",
   "CONFIG_SAVED_BIOS_RISK": "BIOS不保留配置升级：BIOS将在升级生效后恢复到出厂默认配置",
+  "FORCE_UPDATE_LABEL": "是否强制升级",
+  "FORCE_UPDATE_TIP": "强制升级关闭，则版本号一致的固件不升级。",
   "KVM_SAME_PLAN": "已有相同的自定义按键方案",
   "KVM_MAX_PLAN": "保存的自定义按键方案数量达到上限",
   "KVM_UNFIND_PLAN": "没有可删除的自定义按键方案",

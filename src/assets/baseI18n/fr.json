@@ -2750,6 +2750,8 @@
   "CONFIG_SAVED_TIP": "Seuls les micrologiciels de l'{softwareName} et du BIOS peuvent être mis à jour avec ou sans la configuration. Cette option ne s'applique pas aux autres mises à niveau des micrologiciels.",
   "CONFIG_SAVED_IBMC_RISK": "Si l'{softwareName} est mis à niveau sans conserver la configuration, il sera automatiquement redémarré et restauré aux paramètres d'usine. Le compte {softwareName} et les informations associées seront restaurés aux valeurs par défaut d'usine, et l'adresse IP sera réinitialisée à la valeur par défaut.",
   "CONFIG_SAVED_BIOS_RISK": "Si le BIOS est mis à jour sans conserver la configuration, il sera restauré aux paramètres par défaut après la mise à niveau.",
+  "FORCE_UPDATE_LABEL": "Mise à niveau forcée",
+  "FORCE_UPDATE_TIP": "Si cette option est désactivée, les micrologiciels ayant le même numéro de version ne sont pas mis à niveau.",
   "KVM_SAME_PLAN": "Cette touche personnalisée existe déjà.",
   "KVM_MAX_PLAN": "Le nombre de touches personnalisées enregistrées atteint la limite supérieure.",
   "KVM_UNFIND_PLAN": "Aucun schéma de touches personnalisé à supprimer",
