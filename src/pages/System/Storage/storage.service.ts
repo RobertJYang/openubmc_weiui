@@ -230,7 +230,7 @@ export function getData(url: string) {
 }
 
 export function deleteVolumn(logicalID: string, raidId: string) {
-  return $http.delete(`/UI/Rest/System/Storage/${raidId}/Volumes/${logicalID}`);
+  return $http.post(`/UI/Rest/System/Storage/${raidId}/Volumes`, { VolumeIds: [logicalID], OperateType: 'Delete'});
 }
 
 export function deleteBatchVolumnFun(nodeArr: any) {

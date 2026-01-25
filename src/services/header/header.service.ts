@@ -7,7 +7,7 @@
 //  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
-import { UI_RESET_GENERIC, UI_RESET_LOGINOUT } from '@/api/api';
+import { UI_RESET_GENERIC, UI_RESET_SESSIONS } from '@/api/api';
 import { reqPath } from '@/api/reqPath';
 import { IGeneric } from '@/model/base-interface';
 import { AxiosResponse } from 'axios';
@@ -20,8 +20,7 @@ const multihost = computed(() => getStoreData('loct', 'multihost'));
 
 // 退出会话
 export function deleteSession(sid: string) {
-  const url = urlReplace(UI_RESET_LOGINOUT, { sid });
-  return $http.delete(url);
+  return $http.post(UI_RESET_SESSIONS, { OperateType: 'Delete', SessionId: sid });
 }
 
 // 查询 GenericInfo 请求

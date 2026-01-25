@@ -46,7 +46,7 @@ import { traduction } from './utils/language';
 import { IconError } from '@computing/opendesign-icons';
 import { useRouter } from 'vue-router';
 import { RouterChangeReason } from './model/base-enum';
-import { UI_RESET_LOGINOUT } from './api/api';
+import { UI_RESET_SESSIONS } from './api/api';
 import { clearCurrentLoginInfo } from './utils/common-service';
 import { authorizeGuard } from './apps/app-bmc/guard/authorize.guard';
 import { getBrowserType, isIE11, isSafari, urlReplace, escapeHeader, updateLocalLoginCount } from './utils/utils';
@@ -143,8 +143,7 @@ onMounted(() => {
         case RouterChangeReason.noPermission: {
           const rn = getStoreData('loct', 'rn');
           if (rn) {
-            const url = urlReplace(UI_RESET_LOGINOUT, { sid: rn });
-            $http.delete(url).finally(() => {
+            $http.post(UI_RESET_SESSIONS, { OperateType: 'Delete', SessionId: rn }).finally(() => {
               clearCurrentLoginInfo();
             });
           }

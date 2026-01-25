@@ -71,7 +71,7 @@ export function getSPRestore() {
 export function deleteSPRestore() {
   return new Promise((resolve, reject) => {
     $http
-      .delete(reqPath.manager.sp.SPRestore)
+      .post('/UI/Rest/BMCSettings/SPService/SystemErase/Actions/SystemErase.Delete', {})
       .then((res: any) => {
         resolve(res.data);
       })

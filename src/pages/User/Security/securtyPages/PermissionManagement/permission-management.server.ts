@@ -41,7 +41,7 @@ export function editPermissionManagementData(params: any) {
 
 export function addCustomRoleHandler(params: any): Promise<any> {
   return new Promise((resolve, reject) => {
-    reauthHandler(params)
+    reauthHandler({ ...params, OperateType: 'Create' })
       .post(reqPath.userAndSecurity.permissionManagement, params)
       .then((res: any) => {
         resolve(res.data);
@@ -54,8 +54,8 @@ export function addCustomRoleHandler(params: any): Promise<any> {
 
 export function deleteCustomRoleHandler(id: number, params: any): Promise<any> {
   return new Promise((resolve, reject) => {
-    reauthHandler(params)
-      .delete(`${reqPath.userAndSecurity.permissionManagement}/${id}`, params)
+    reauthHandler({ ...params, OperateType: 'Delete', ID: id })
+      .post(reqPath.userAndSecurity.permissionManagement, params)
       .then((res: any) => {
         resolve(res.data);
       })
