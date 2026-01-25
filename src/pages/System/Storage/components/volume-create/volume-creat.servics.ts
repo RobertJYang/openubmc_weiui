@@ -104,7 +104,6 @@ export class VolumeCreateService {
       delete param.DefaultCachePolicy;
       delete param.AccessPolicy;
     }
-    param.OperateType = 'Create';
     return $http.post(url, param);
   }
 
