@@ -42,7 +42,6 @@ export interface ITableStep2 {
   firmwareName: string;
   description: string;
   eta?: number;
-  firmwareId?: string;
 }
 
 export interface ITableStep3 {
