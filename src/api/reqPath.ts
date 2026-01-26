@@ -70,8 +70,6 @@ const ibmc = {
   DeleteSPUpdateFile: '/UI/Rest/BMCSettings/UpdateService/DeleteSPUpdateFile',
   pendingFirmwareList: '/UI/Rest/BMCSettings/UpdateService/PendingFirmwareList',
   startActive: '/UI/Rest/BMCSettings/UpdateService/StartActive',
-  upgradeStagedFirmware: '/UI/Rest/BMCSettings/UpdateService/ActiveStagedFirmwares',
-  deleteStagedFirmware: '/UI/Rest/BMCSettings/UpdateService/DiscardStagedFirmwares',
 };
 const exportConfig = {
   genericInfo: '/UI/Rest/GenericInfo',

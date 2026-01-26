@@ -52,8 +52,8 @@ export function reauth(key: string): Promise<any> {
 }
 
 // 导入固件升级文件
-export function importUpgradeFile(fileName: string, configSelected: string, forceUpdate: boolean, isStage: boolean): Promise<any> {
-  const data = { FilePath: `/tmp/web/${fileName}`, ForceUpdate: forceUpdate, Stage: isStage };
+export function importUpgradeFile(fileName: string, configSelected: string, forceUpdate: boolean): Promise<any> {
+  const data = { FilePath: `/tmp/web/${fileName}`, ForceUpdate: forceUpdate };
   if (configSelected !== 'yes') {
     Object.assign(data, {
       RestoreFactorySettings: true,
@@ -62,8 +62,8 @@ export function importUpgradeFile(fileName: string, configSelected: string, forc
   return $http.post(reqPath.ibmc.firmwareUpdate, data);
 }
 
-export function importParallelUpdate(fileName: string, _: any, forceUpdate: boolean, isStage: boolean): Promise<any> {
-  const data = { FilePath: `/tmp/web/${fileName}`, ForceUpdate: forceUpdate, Stage: isStage };
+export function importParallelUpdate(fileName: string, _: any, forceUpdate: boolean): Promise<any> {
+  const data = { FilePath: `/tmp/web/${fileName}`, ForceUpdate: forceUpdate };
   return $http.post(reqPath.ibmc.parallelUpdate, data);
 }
 
@@ -108,16 +108,4 @@ export function getActiveInfo(type: string[]): any {
 
 export function getFirmwareList(): any {
   return $http.get(reqPath.ibmc.pendingFirmwareList);
-}
-
-export function upgradeStaged(firmwareIds: string[]): Promise<any> {
-  return $http.post(reqPath.ibmc.upgradeStagedFirmware, {
-    Packages: firmwareIds.map((id) => ({ FirmwareId: id })),
-  });
-}
-
-export function deleteStaged(firmwareIds: string[]): Promise<any> {
-  return $http.post(reqPath.ibmc.deleteStagedFirmware, {
-    Packages: firmwareIds.map((id) => ({ FirmwareId: id })),
-  });
 }
