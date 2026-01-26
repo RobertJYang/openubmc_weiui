@@ -667,7 +667,7 @@ export function getSsoErrorMsg(errorCode: number): string {
       result = 'LOGING_SSO_ERROR_137';
       break;
     case 144:
-      result = 'LOGING_SSO_ERROR_134';
+      result = 'LOGING_SSO_ERROR_144';
       break;
     case 146:
       result = 'LOGING_SSO_ERROR_146';
