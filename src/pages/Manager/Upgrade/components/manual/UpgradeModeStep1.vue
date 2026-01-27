@@ -793,7 +793,7 @@ onUnmounted(() => {
         </el-button>
         <el-button
           id="tempStorageButton"
-          :disabled="submitDisabled || !forceUpdate || (onUpgrade && progress !== 100)"
+          :disabled="submitDisabled || (onUpgrade && progress !== 100)"
           @click="tempStorage"
         >
           {{ $t('IBMC_UPGRADE_TEMP_STORAGE_BTN') }}
