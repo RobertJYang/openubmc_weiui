@@ -15,6 +15,8 @@ import {
   queryParallelUpdateProgress,
   reauth,
   importParallelUpdate,
+  upgradeStaged,
+  deleteStaged,
 } from '../../upgrade.services';
 import Date from '@/utils/date';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
@@ -35,8 +37,12 @@ const multihost = computed(() => getStoreData('loct', 'multihost'));
 const productLabel = store.state.loct.sn;
 const loct: any = localStorage.getItem('loct');
 const dialogRef = ref();
+const stagedDialogRef = ref();
 const tipRef = ref();
 const uploadRef = ref();
+const isStage = ref(false);
+const isUpgrade = ref(false);
+const selectedStageFirmware = ref<ITableStep2[]>([]);
 const currentPage = ref(1);
 const pageSize = ref(10);
 let hpmUpload: any = null;
@@ -241,7 +247,7 @@ async function beginImportUpgradeFile(name: any) {
   progress.value = 0;
   const importAction = mode.value ? importParallelUpdate : importUpgradeFile;
   try {
-    taskUrl.value = (await importAction(name, configSelected.value, forceUpdate.value))?.data?.url;
+    taskUrl.value = (await importAction(name, configSelected.value, forceUpdate.value, isStage.value))?.data?.url;
     onUpgrade.value = false;
     elNotification.closeAll();
     elNotification({
@@ -266,7 +272,7 @@ async function beginImportUpgradeFile(name: any) {
         bmcUpdating = true;
       });
     }
-  } catch (err) {
+  } catch (err: any) {
     onUpgrade.value = false;
     elNotification.closeAll();
     uploadRef.value.clear();
@@ -283,26 +289,26 @@ async function beginImportUpgradeFile(name: any) {
     }
   }
 }
- 
+
 // 升级前确认弹窗
 const dialogConfig = reactive({
   id: '',
   content: traduction('COMMON_ASK_OK'),
   title: traduction('ALARM_OK'),
 });
- 
+
 const tipConfig = {
   id: 'tipConfig',
   content: traduction('COMMON_ASK_OK'),
   title: traduction('ALARM_OK'),
 };
- 
+
 const user = {
   loginWithoutPassword: getStoreData('loct', 'nopwd') || false,
 };
 let minPwdLength: number = 8;
 const loginWithoutPassword = ref(user.loginWithoutPassword);
- 
+
 const secondRef = ref();
 function resetDialog() {
   if (configSelected.value === 'no' && !mode.value) {
@@ -322,7 +328,70 @@ function confirmReset(param: { reason: boolean; password: string }) {
     startToUpload(param.password);
   }
 }
- 
+
+function upgrade(): void {
+  isStage.value = false;
+  resetDialog();
+}
+
+function tempStorage(): void {
+  isStage.value = true;
+  resetDialog();
+}
+
+function upgradeStagedFirmware(): void {
+  isUpgrade.value = true;
+  stagedDialogRef.value.show();
+}
+
+function deleteStagedFirmware(): void {
+  isUpgrade.value = false;
+  stagedDialogRef.value.show();
+}
+
+async function stagedFirmwareOperation(reason: boolean): Promise<void> {
+  if (!reason) {
+    stagedDialogRef.value.hide();
+    return;
+  }
+  try {
+    if (isUpgrade.value) {
+      await upgradeStaged(selectedStageFirmware.value.map(item => item.firmwareId ?? ''));
+    } else {
+      await deleteStaged(selectedStageFirmware.value.map(item => item.firmwareId ?? ''));
+    }
+    elNotification.closeAll();
+    elNotification({
+      title: traduction('IBMC_UPGRADE_UPLOAD_SUCCESS'),
+      message: traduction('IBMC_UPGRADE_UPLOAD_COMPLETE'),
+      position: 'bottom-right',
+      type: 'success',
+      offset: 10,
+    });
+    if (!taskInterval) {
+      await queryParallelTask();
+    } else {
+      nextTick(() => {
+        elNotification({
+          title: traduction('IBMC_AUTOMATIC_PROCEED'),
+          message: traduction('IBMC_FIMWARE_UPDATE_TIP'),
+          icon: UploadingIcon as any,
+          position: 'bottom-right',
+          duration: 0,
+          offset: 10,
+        });
+        bmcUpdating = true;
+      });
+    }
+  } catch (err: any) {
+    const errorId = getMessageId(err.data);
+    const errorMsg = getErrorTranslate(errorId[0]?.code as string) || traduction('COMMON_FAILED');
+    showElMessage('error', errorMsg);
+  } finally {
+    stagedDialogRef.value.hide();
+  }
+}
+
 function startToUpload(key?: string) {
   // 点击确定后，开始升级，并将进度清0, 升级状态复位, 升级失败次数重置
   progress.value = 10;
@@ -483,6 +552,7 @@ async function queryParallelTask() {
       firmwareName: item.FileName ?? '--',
       description: errCode ? getErrMsg(errCode) : '--',
       eta: item.EstimatedRemainingTime,
+      firmwareId: item.FirmwareId ?? '',
     };
     if (task.state === 'Completed') {
       task.description = traduction(getSuccessMessage(task.name));
@@ -490,7 +560,7 @@ async function queryParallelTask() {
     tableData.push(task);
   });
   filterTable();
-  setStoreData('glob', 'isUpgrading', !tableData.every(item => ['Exception', 'Completed'].includes(item.state)));
+  setStoreData('glob', 'isUpgrading', !tableData.every(item => ['Exception', 'Completed', 'Staged'].includes(item.state)));
   uploadDisabled.value = !mode.value;
   uploadConfig.disabled = !mode.value;
   retainedDisabled.value = true;
@@ -524,7 +594,7 @@ async function queryParallelTask() {
     uploadRef.value.clear();
   }
 }
- 
+
 // 记录升级失败日志
 function recordUpgradeErrorLogs(errorMsg: string) {
   const upgradeError = JSON.parse(localStorage.getItem('upgradeError') as string) || {};
@@ -532,7 +602,7 @@ function recordUpgradeErrorLogs(errorMsg: string) {
   upgradeError[curTime] = errorMsg;
   localStorage.setItem('upgradeError', JSON.stringify(upgradeError));
 }
- 
+
 // 清除定时查询任务
 function clearQueryProgress() {
   if (taskInterval) {
@@ -540,7 +610,7 @@ function clearQueryProgress() {
     taskInterval = null;
   }
 }
- 
+
 function getErrMsg(errorCode: number): string {
   let msg = traduction('IBMC_FIMWARE_FAILED');
   switch (errorCode) {
@@ -599,7 +669,7 @@ function getErrMsg(errorCode: number): string {
   recordUpgradeErrorLogs(msg);
   return msg;
 }
- 
+
 // 固件升级状态提示
 function displayUpgradeState(state: 'success' | 'failed' | 'clear', msg: string) {
   elNotification.closeAll();
@@ -610,7 +680,7 @@ function displayUpgradeState(state: 'success' | 'failed' | 'clear', msg: string)
     showElMessage('success', traduction('IBMC_FIMWARE_UPDATE_FIND'));
   }
 }
- 
+
 function init() {
   if (upgradeActiveModeSupported.value && activeMode.value) {
     configRadioDisabled.value = true;
@@ -618,21 +688,21 @@ function init() {
     configSelected.value = 'yes';
     configRadioDisabled.value = isSystemLock.value;
   }
- 
+
   modeDisabled.value = true;
   forceUpdateDisabled.value = true;
   queryParallelTask();
 }
- 
+
 function next() {
   emits('nextStep');
 }
- 
+
 function handlePageChange(page: number) {
   currentPage.value = page;
   filterTable();
 }
- 
+
 onMounted(() => {
   init();
 });
@@ -646,7 +716,7 @@ onUnmounted(() => {
   elNotification.closeAll();
 });
 </script>
- 
+
 <template>
   <div class="step1-choose-mode">
     <el-form label-width="auto" label-position="left">
@@ -721,19 +791,28 @@ onUnmounted(() => {
           id="upgradeButton"
           :disabled="submitDisabled || (onUpgrade && progress !== 100)"
           type="primary"
-          @click="resetDialog"
+          @click="upgrade"
         >
           {{ $t('IBMC_UPGRADE_CONGIF_BTN') }}
         </el-button>
         <el-button
+          id="tempStorageButton"
+          :disabled="submitDisabled || forceUpdate || (onUpgrade && progress !== 100)"
+          @click="tempStorage"
+        >
+          {{ $t('IBMC_UPGRADE_TEMP_STORAGE_BTN') }}
+        </el-button>
+        <span id="delimiter"></span>
+        <el-button
           id="next" 
           :disabled="tableData.length !== 0 &&
-            tableData.some(item => !['Completed', 'Exception'].includes(item.state))" 
+            tableData.some(item => !['Completed', 'Exception', 'Staged'].includes(item.state))" 
           @click="next"
         >
           {{ $t('UPDATE_NEXT') }}
         </el-button>
         <Dialog ref="dialogRef" :config="dialogConfig" @close="submitUpload"></Dialog>
+        <Dialog ref="stagedDialogRef" :config="dialogConfig" @close="stagedFirmwareOperation"></Dialog>
         <!-- 不保留配置项提示弹窗 -->
         <Dialog ref="tipRef" :config="tipConfig" class="config-dialog" @close="tipClose">
           <div slot="other">
@@ -755,14 +834,23 @@ onUnmounted(() => {
     </el-form>
     <div class="step1-check-status">
       <div class="step2-title">{{ $t('UPDATE_FIRMWARE_STATUS') }}</div>
-    
+      <div class="stageBtnGroup">
+        <el-button :disabled="modeDisabled || selectedStageFirmware.length === 0" @click="upgradeStagedFirmware">
+          {{ $t('IBMC_UPGRADE_STAGED_FIRMWARE_BTN') }}
+        </el-button>
+        <el-button :disabled="selectedStageFirmware.length === 0" @click="deleteStagedFirmware">
+          {{ $t('IBMC_DELETE_STAGED_FIRMWARE_BTN') }}
+        </el-button>
+      </div>
       <div id="upgradeTableBox">
         <el-table
           v-addId.table="'upgradeTable'"
           :data="filteredTable"
           border
           resizable
+          @selection-change="(rows: ITableStep2[]) => selectedStageFirmware = rows"
         >
+          <el-table-column type="selection" width="55" :selectable="(row: ITableStep2) => row.state === 'Staged'"></el-table-column>
           <el-table-column
             v-for="item in columns"
             :key="item.title"
@@ -771,8 +859,9 @@ onUnmounted(() => {
             :sortable="item.sortable"
           >
             <template #default="scope">
+              <span v-if="item.content === 'progress' && scope.row.state === 'Staged'">--</span>
               <span
-                v-if="item.content === 'progress'"
+                v-else-if="item.content === 'progress' && scope.row.state !== 'Staged'"
                 :id="item.content + scope.row.index"
                 :class="['progress-bar-cell', item.content]"
               >
@@ -796,6 +885,9 @@ onUnmounted(() => {
               >
                 <el-tag v-if="scope.row[item.content] === 'Completed'" type="success">
                   {{ $t('IBMC_AUTOMATIC_SUCCESS') }}
+                </el-tag>
+                <el-tag v-else-if="scope.row[item.content] === 'Staged'" type="other">
+                  {{ $t('IBMC_AUTOMATIC_STAGED') }}
                 </el-tag>
                 <el-tag v-else-if="scope.row[item.content] === 'Exception'" type="danger">
                   {{ $t('IBMC_AUTOMATIC_FAILED') }}
@@ -841,6 +933,7 @@ $language-widths: (
   .step1-check-status {
     height: calc(100% - 221px);
     #upgradeTableBox {
+      margin-top: 14px;
       height: calc(100% - 112px);
     }
   }
@@ -897,39 +990,39 @@ $language-widths: (
     }
   }
 }
- 
+
 .step2-title {
   font-size: 16px;
   color: #000000;
   font-weight: bolder;
   line-height: 24px;
-  margin: 16px 0;
+  margin: 16px 0 10px 0;
 }
 .step2-button {
   margin-bottom: 16px;
 }
- 
+
 .el-form {
   margin-top: 16px;
- 
+
   :deep(.el-input) {
     max-width: 320px;
   }
 }
- 
+
 .upload-item {
   :deep(.el-form-item__content) {
     display: block;
- 
+
     .upload-and-res {
       display: flex;
       align-items: center;
- 
+
       .upload-res {
         margin-left: 8px;
         display: flex;
         align-items: center;
- 
+
         .res-msg {
           margin-left: 4px;
         }
@@ -937,27 +1030,27 @@ $language-widths: (
     }
   }
 }
- 
+
 :deep(.active-mode-item) {
   .el-form-item__label {
     padding-top: 0;
     padding-bottom: 0;
   }
- 
+
   .el-checkbox {
     height: auto;
   }
 }
- 
+
 .submit-item {
   margin-bottom: 0;
 }
- 
+
 .el-progress {
   margin-top: 8px;
   width: 320px;
 }
- 
+
 .manualTip {
   margin-left: 8px;
   color: var(--o-text-color-tertiary);
@@ -1005,6 +1098,11 @@ $language-widths: (
       width: calc(100% - #{$width});
     }
   }
+}
+
+:deep(.el-tag--other) {
+  background-color: #2a739d;
+  color: #ffffff;
 }
 
 </style>
