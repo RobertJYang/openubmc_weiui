@@ -361,13 +361,6 @@ async function stagedFirmwareOperation(reason: boolean): Promise<void> {
       await deleteStaged(selectedStageFirmware.value.map(item => item.firmwareId ?? ''));
     }
     elNotification.closeAll();
-    elNotification({
-      title: traduction('IBMC_UPGRADE_UPLOAD_SUCCESS'),
-      message: traduction('IBMC_UPGRADE_UPLOAD_COMPLETE'),
-      position: 'bottom-right',
-      type: 'success',
-      offset: 10,
-    });
     if (!taskInterval) {
       await queryParallelTask();
     } else {
@@ -797,7 +790,7 @@ onUnmounted(() => {
         </el-button>
         <el-button
           id="tempStorageButton"
-          :disabled="submitDisabled || forceUpdate || (onUpgrade && progress !== 100)"
+          :disabled="submitDisabled || !forceUpdate || (onUpgrade && progress !== 100)"
           @click="tempStorage"
         >
           {{ $t('IBMC_UPGRADE_TEMP_STORAGE_BTN') }}
