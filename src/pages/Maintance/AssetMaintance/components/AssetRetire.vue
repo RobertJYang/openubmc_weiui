@@ -221,11 +221,11 @@ function click(): void {
           :percentage="taskData?.progress"
         />
         <ul class="entry-list">
-          <li v-for="entry in (taskData?.details ?? [])" :key="entry.scope">
+          <li v-for="(entry, idx) in (taskData?.details ?? [])" :key="entry.scope">
             <img v-if="entry.state === EntryState.EXCEPTION" src="@/assets/common/image/failed.svg" />
             <img v-else-if="entry.state === EntryState.COMPLETED" src="@/assets/common/image/succeed.svg" />
             <img class="rotation" v-else src="@/assets/common/image/running.svg" />
-            <span>{{ traduction(getEntryStateText(entry.state), [entry.scope]) }}</span>
+            <span :id="`state-text-${idx}`">{{ traduction(getEntryStateText(entry.state), [entry.scope]) }}</span>
           </li>
         </ul>
       </div>
