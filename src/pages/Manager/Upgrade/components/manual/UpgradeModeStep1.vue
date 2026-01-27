@@ -463,9 +463,12 @@ async function getTipResult() {
 function getSuccessMessage(componentName: string): string {
   const isBIOS = ['Bios', 'Teeos'].includes(componentName);
   const isCPLD = componentName?.toLowerCase()?.indexOf('cpld') > -1 && !CPLDList.includes(componentName);
-  if (isBIOS || isCPLD) {
+  const isJBOGRetimer = ['JBOGRetimer'].includes(componentName);
+  if (isBIOS || isCPLD || isJBOGRetimer) {
     if (upgradeModeData.value?.PowerState[0].State !== 'Off') {
       return isCPLD ? 'IBMC_AFTER_CPLD' : 'IBMC_AFTER_REBOOT';
+    } else if (isJBOGRetimer) {
+      return 'IBMC_FIMWARE_FAILED';
     }
   }
   return 'IBMC_FIMWARE_UPDATE_FIND';
