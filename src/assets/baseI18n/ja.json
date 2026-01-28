@@ -443,7 +443,7 @@
   "IBMC_IBMC_IMG_VERSION": "{softwareName}バックアップパーティションイメージバージョン",
   "IBMC_FDM_ALARM_BIOS_VERSION": "BIOSバージョン",
   "IBMC_NP_CARD_CPLD": "NPカードCPLDバージョン",
-  "IBMC_FIMWARE_TIP_INFO": "{softwareName}またはSDカードコントローラのファームウェアがアップグレードされた後、アップグレードを有効にするには、{softwareName}が自動的に再起動します。システムの稼働中にBIOSまたはCPLDまたはVRDをアップグレードする場合、BIOSのアップグレードを有効にするには、システムの電源サイクルまたは再起動を実行する必要があります。CPLD,VRDのアップグレードを有効にするには、システムのパワーオフを実行する必要があります。",
+  "IBMC_FIMWARE_TIP_INFO": "{softwareName}またはSDカードコントローラのファームウェアをアップグレードすると、変更を適用するために{softwareName}は自動的に再起動します。システム電源オン中にBIOS、CPLD、VRD、またはハードディスクをアップグレードした場合、BIOSおよびハードディスクの更新は、システムの電源をオフにしてから再度電源をオンにする、または再起動することで有効になります。一方、CPLDおよびVRDの更新は、システムの電源をオフにした後にのみ有効になります。",
   "IBMC_FIMWARE_UPDATE_TIP": "更新中にシステムのパワーオフや再起動をしないでください。",
   "IBMC_UPGRADE_CONGIF_BTN": "更新",
   "IBMC_UPGRADE_TEMP_STORAGE_BTN": "ステージ",

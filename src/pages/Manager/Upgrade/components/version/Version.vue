@@ -98,6 +98,7 @@ const sdiVersion = ref<any[]>([]);
 const lcnVersion = ref<any[]>([]);
 const npuVersion = ref<any[]>([]);
 const diskVersion = ref<any[]>([]);
+const raidVersion = ref<any[]>([]);
 
 // dialog框开启
 function resetDialog(id: any) {
@@ -242,6 +243,7 @@ watch(
     lcnVersion.value = getTraVersionList(props.versionList, 'LCN', lcnMappingList);
     npuVersion.value = getVersionList(props.versionList, 'NpuBoard');
     diskVersion.value = getVersionList(props.versionList, 'Drive');
+    raidVersion.value = getVersionList(props.versionList, 'RAID');
   },
   { deep: true },
 );
@@ -284,6 +286,7 @@ watch(
         <VersionCard :title="$t('IBMC_VERSION_LCN')" :version-list="lcnVersion" />
         <VersionCard :title="$t('IBMC_VERSION_NPU_BOARD')" :version-list="npuVersion" />
         <VersionCard :title="$t('HOME_HDD')" :version-list="diskVersion" />
+        <VersionCard :title="$t('OTHER_RAID_CARD')" :version-list="raidVersion" />
       </div>
     </div>
   </div>

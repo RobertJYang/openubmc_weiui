@@ -500,7 +500,7 @@
   "IBMC_IBMC_IMG_VERSION": "Backup Partition Image Version",
   "IBMC_FDM_ALARM_BIOS_VERSION": "BIOS Version",
   "IBMC_NP_CARD_CPLD": "NP Card CPLD Version",
-  "IBMC_FIMWARE_TIP_INFO": "After the {softwareName} or SD card controller firmware is upgraded, the {softwareName} automatically restarts for the upgrade to take effect. If the BIOS or CPLD or VRD is upgraded while the system is powered on, power cycle or restart the system for the BIOS upgrade to take effect, or power off the system for the CPLD,VRD upgrade to take effect.",
+  "IBMC_FIMWARE_TIP_INFO": "After the {softwareName} or SD card controller firmware is upgraded, the {softwareName} automatically restarts to apply the changes. If the BIOS, CPLD, VRD, or hard drive is upgraded during system power-on, BIOS and hard drive updates take effect after the system is powered off and then powered on or restarted, while CPLD and VRD updates take effect only after the system is powered off.",
   "IBMC_FIMWARE_UPDATE_TIP": "Do not power off or restart the system during the upgrade.",
   "IBMC_UPGRADE_CONGIF_BTN": "Upgrade",
   "IBMC_UPGRADE_TEMP_STORAGE_BTN": "Stage",
