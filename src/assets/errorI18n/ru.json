@@ -39,6 +39,10 @@
     "type": "error",
     "errorMessage": "Недостаточно прав для выполнения операции."
   },
+  "NoPrivilegeToOperateSpecifiedFile": {
+    "type": "error",
+    "errorMessage": "Недостаточно прав для выполнения операции."
+  },
   "AuthorizationFailed": {
     "type": "error",
     "attrMessage": "Неверный пароль или аккаунт пользователя заблокирован."

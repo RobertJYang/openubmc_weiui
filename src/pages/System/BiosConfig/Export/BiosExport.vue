@@ -1,15 +1,22 @@
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch } from 'vue';
+import { ref, reactive, onMounted, watch, computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { exportBiosConfig, getTask } from '@/services/system/bios-service';
+import { exportBiosConfig, getBiosExportEnableState, getTask, setBiosExportEnableState } from '@/services/system/bios-service';
 import { generalDownLoadFile, downloadFileWithResponse } from '@/utils/common-service';
-import { traduction } from '@/utils/language';
+import { getErrorTranslate, traduction } from '@/utils/language';
 import { ElNotification as elNotification } from 'element-plus';
 import UploadingIcon from '@/components/UploadingIcon/UploadingIcon.vue';
 import { notificationIcons } from '@/model/base-constant';
+import useStore from '@/stores';
+import { checkPrivil } from '@/apps/app-bmc/router/routes';
+import { UserPrivil } from '@/model/base-enum';
+import { loading, showFailedMessage } from '@/utils/composition';
+import { showElMessage } from '@/utils/utils';
 
 const route = useRoute();
 
+const switchEnabled = ref(false);
+const switchState = ref(false);
 const exportState = ref(false);
 
 const exportProgress = reactive({
@@ -24,6 +31,10 @@ const currentExportTaskKey = ref('');
 function setExportButtonState(state: boolean) {
   exportState.value = state;
 }
+
+const store = useStore();
+const isSystemLocked = computed(() => store.state.glob.systemLocked);
+const isAdmin = checkPrivil(UserPrivil.userConfig);
 
 function exportConfig() {
   setExportButtonState(true);
@@ -123,8 +134,18 @@ function openNotification(param: any) {
 
 // 页面初始化时检查是否有未完成导出任务
 onMounted(() => {
+  checkSwitchEnable();
   checkAndResumeExportTask();
 });
+
+async function checkSwitchEnable(): Promise<void> {
+  const systemId = route.query.systemId as string ?? '1';
+  const state = await getBiosExportEnableState(systemId);
+  if (state !== null) {
+    switchEnabled.value = true;
+    switchState.value = state;
+  }
+} 
 
 // 检查并恢复当前主机的导出任务
 function checkAndResumeExportTask() {
@@ -145,6 +166,21 @@ function checkAndResumeExportTask() {
   }
 }
 
+async function setExportEnable(state: boolean): Promise<void> {
+  const systemId = route.query.systemId as string ?? '1';
+  loading(true);
+  try {
+    await setBiosExportEnableState(systemId, state);
+    showElMessage('success', traduction('COMMON_SUCCESS'));
+  } catch (error: any) {
+    const code = error?.data?.error?.[0]?.code;
+    showFailedMessage(getErrorTranslate(code));
+  } finally {
+    loading(false);
+    checkSwitchEnable();
+  }
+}
+
 // 监听路由参数变化，当systemId改变时重新获取数据
 watch(
   () => route.query.systemId,
@@ -161,9 +197,14 @@ watch(
 <template>
   <div id="configUpdateBox" class="root-container">
     <div class="config-item">
+      <div v-if="switchEnabled && isAdmin" class="bios-enable">
+        <span class="bios-enable-label">{{ $t('BIOS_EXPORT_ENABLED') }}</span>
+        <el-switch v-model="switchState" :disabled="exportState || isSystemLocked" @change="setExportEnable" />
+      </div>
       <div class="export">
         <el-button
-          :disabled="exportState"
+          type="primary"
+          :disabled="exportState || (switchEnabled && !switchState) || isSystemLocked"
           :class="{ 'default-disabled-btn': exportState }"
           @click="exportConfig"
         >
@@ -191,6 +232,14 @@ watch(
   padding: 24px;
   background: var(--o-bg-color-base);
   border-radius: 4px;
+  .bios-enable {
+    margin-bottom: 16px;
+    display: flex;
+    gap: 32px;
+    .bios-enable-label {
+      color: var(--o-text-color-secondary);
+    }
+  }
   h3 {
     font-size: 16px;
     margin-bottom: 16px;

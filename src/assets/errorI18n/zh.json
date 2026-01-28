@@ -39,6 +39,10 @@
     "type": "error",
     "errorMessage": "权限不足。"
   },
+  "NoPrivilegeToOperateSpecifiedFile": {
+    "type": "error",
+    "errorMessage": "权限不足。"
+  },
   "AuthorizationFailed": {
     "type": "error",
     "attrMessage": "当前用户密码错误或账户已锁定。"

@@ -2995,6 +2995,7 @@
   "BIOS_EXPORT_SUCCESS": "BIOS固件导出完成",
   "BIOS_EXPORTING": "BIOS固件导出中",
   "BIOS_EXPORT_FAILED": "BIOS固件导出失败",
+  "BIOS_EXPORT_ENABLED": "固件导出使能",
   "FIRMWARE_UPGADING_FAILED": "固件{0}正在升级，不允许上电。",
   "ADVANCED_SETTINGS": "高级设置",
   "WEAR_RATE_THRESHOLD_SETTINGS": "硬盘剩余磨损率告警设置",

@@ -35,6 +35,10 @@
     "type": "error",
     "errorMessage": "この操作を実行する権限がありません。"
   },
+  "NoPrivilegeToOperateSpecifiedFile": {
+    "type": "error",
+    "errorMessage": "この操作を実行する権限がありません。"
+  },
   "AuthorizationFailed": {
     "type": "error",
     "attrMessage": "パスワードが間違っているか、またはユーザーアカウントがロックされています。"
