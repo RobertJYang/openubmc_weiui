@@ -28,7 +28,7 @@ export function snmpGuard(
     }
   } else {
     getGenericInfo().then(res => {
-      if (res.ibmaSupport === false) {
+      if (res.snmpSupported === false) {
         setStoreData('event', 'routeChangeError', RouterChangeReason.invalid + getRandomNumber());
       } else {
         next();

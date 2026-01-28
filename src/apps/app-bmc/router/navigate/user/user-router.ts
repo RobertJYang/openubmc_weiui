@@ -13,6 +13,8 @@ import certificateRoutes from './certificate/certificate-router';
 import twoFactorRoutes from './twofactor/twofactor-router';
 import { forbidGuard } from '@/apps/app-bmc/guard/forbid.guard';
 import { twoFactorGuard } from '@/apps/app-bmc/guard/twoFactor.guard';
+import { tpcmGuard } from '@/apps/app-bmc/guard/tpcm.guard';
+
 const userRouters: Array<RouteRecordRaw> = [
   {
     path: '/navigate/user/local-users',
@@ -48,6 +50,7 @@ const userRouters: Array<RouteRecordRaw> = [
   {
     path: '/navigate/user/tpcm',
     component: () => import('@/pages/User/Tpcm/tpcm.vue'),
+    beforeEnter: [tpcmGuard],
   },
   {
     path: '/navigate/user/certificate',

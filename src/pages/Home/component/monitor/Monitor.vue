@@ -18,11 +18,12 @@ const kvmSupported = computed(() => {
   return getStoreData('loct', 'kvmspt');
 });
 const { getResolution, getWebStyle } = useHome();
-const processorSupported = getStoreData('loct', 'processorSupported');
-const memorySupported = getStoreData('loct', 'memorySupported');
-const storageSupported = getStoreData('loct', 'storageSupported');
-const powerWaveRecordSupported = getStoreData('loct', 'powerWaveRecordSupported');
-const ibmaspt = getStoreData('loct', 'ibmaspt');
+// 使用 computed 响应式读取 store 数据，确保异步初始化后能触发重新渲染
+const processorSupported = computed(() => getStoreData('loct', 'processorSupported'));
+const memorySupported = computed(() => getStoreData('loct', 'memorySupported'));
+const storageSupported = computed(() => getStoreData('loct', 'storageSupported'));
+const powerWaveRecordSupported = computed(() => getStoreData('loct', 'powerWaveRecordSupported'));
+const ibmaspt = computed(() => getStoreData('loct', 'ibmaspt'));
 const fanSupported = computed(() => getStoreData('loct', 'fanspt'));
 const resolution = getResolution;
 const webStyle = getWebStyle();

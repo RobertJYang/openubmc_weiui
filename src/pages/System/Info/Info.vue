@@ -1,63 +1,66 @@
 <script lang="ts" setup>
 import RightTabs from '@/pages/System/Info/components/RightTabs.vue';
-import { reactive, computed } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { getStoreData } from '@/utils/composition';
 
 const $router = useRouter();
 const unitsSupport = computed(() => getStoreData('loct', 'unitspt'));
 const fruListSupported = computed(() => getStoreData('loct', 'fruListSupported'));
-const processorSupported = getStoreData('loct', 'processorSupported');
-const memorySupported = getStoreData('loct', 'memorySupported');
-const networkAdapterSupported = getStoreData('loct', 'networkAdapterSupported');
+// 使用 computed 响应式读取 store 数据，确保异步初始化后能触发重新渲染
+const processorSupported = computed(() => getStoreData('loct', 'processorSupported'));
+const memorySupported = computed(() => getStoreData('loct', 'memorySupported'));
+const networkAdapterSupported = computed(() => getStoreData('loct', 'networkAdapterSupported'));
 
 let checkTabIndex = '1';
-let tabList = reactive([
-  {
-    index: '1',
-    label: 'SYSINFO_ASSET_SUMMARY',
-    router: '/navigate/system/info/product',
-    id: 'systemInfoProduct',
-  },
-  {
-    index: '2',
-    label: 'HOME_PROCESSOR',
-    router: '/navigate/system/info/processor',
-    id: 'systemInfoProcessor',
-    hide: !(processorSupported.CPU || processorSupported.NPU),
-  },
-  {
-    index: '3',
-    label: 'SYSINFO_MEMORY',
-    router: '/navigate/system/info/memory',
-    id: 'systemInfoMemory',
-    hide: !memorySupported,
-  },
-  {
-    index: '4',
-    label: 'COMMON_NETWORK',
-    router: '/navigate/system/info/net',
-    id: 'systemInfoNic',
-    hide: !networkAdapterSupported,
-  },
-  {
-    index: '5',
-    label: 'THRESHOLD_SENSOR',
-    router: '/navigate/system/info/sensor',
-    id: 'systemInfoSensor',
-  },
-  {
-    index: '6',
-    label: 'SYSINFO_DISCRETE_SENSOR',
-    router: '/navigate/system/info/discrete-sensors',
-    id: 'discreteInfoSensor',
-  },
-].filter(item => !item.hide));
 
-// 判断信息页面中，只有天池板才添加组件页签
-function getInitTableList() {
+// 使用 computed 使 tabList 能响应 store 数据更新
+const tabList = computed(() => {
+  const baseList = [
+    {
+      index: '1',
+      label: 'SYSINFO_ASSET_SUMMARY',
+      router: '/navigate/system/info/product',
+      id: 'systemInfoProduct',
+    },
+    {
+      index: '2',
+      label: 'HOME_PROCESSOR',
+      router: '/navigate/system/info/processor',
+      id: 'systemInfoProcessor',
+      hide: !(processorSupported.value?.CPU || processorSupported.value?.NPU),
+    },
+    {
+      index: '3',
+      label: 'SYSINFO_MEMORY',
+      router: '/navigate/system/info/memory',
+      id: 'systemInfoMemory',
+      hide: !memorySupported.value,
+    },
+    {
+      index: '4',
+      label: 'COMMON_NETWORK',
+      router: '/navigate/system/info/net',
+      id: 'systemInfoNic',
+      hide: !networkAdapterSupported.value,
+    },
+    {
+      index: '5',
+      label: 'THRESHOLD_SENSOR',
+      router: '/navigate/system/info/sensor',
+      id: 'systemInfoSensor',
+    },
+    {
+      index: '6',
+      label: 'SYSINFO_DISCRETE_SENSOR',
+      router: '/navigate/system/info/discrete-sensors',
+      id: 'discreteInfoSensor',
+    },
+  ].filter(item => !item.hide);
+
+  // 动态添加额外的 tab
   if (fruListSupported.value) {
-    tabList.push({
+    baseList.push({
       index: '9',
       label: 'FRU_INFO',
       router: '/navigate/system/info/fru-info',
@@ -65,7 +68,7 @@ function getInitTableList() {
     });
   }
   if (unitsSupport.value) {
-    tabList.push(
+    baseList.push(
       {
         index: '7',
         label: 'SYSINFO_ASSEMBLY',
@@ -80,19 +83,19 @@ function getInitTableList() {
       },
     );
   } else {
-    tabList.push({
+    baseList.push({
       index: '7',
       label: 'SYSINFO_OTHERS',
       router: '/navigate/system/info/others',
       id: 'systemInfoOthers',
     });
   }
-}
 
-getInitTableList();
+  return baseList;
+});
 
 let currentRoute = $router.currentRoute.value.fullPath;
-const currentTabItem = tabList.find(item => {
+const currentTabItem = tabList.value.find(item => {
   return item.router === currentRoute;
 });
 if (currentTabItem) {
@@ -100,7 +103,7 @@ if (currentTabItem) {
 }
 
 const handleSelect = (key: any) => {
-  let res = tabList.find(item => {
+  let res = tabList.value.find(item => {
     return item.index === key;
   });
   if (res) {

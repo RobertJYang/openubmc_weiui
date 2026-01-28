@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import InfoFormFiled from '@/pages/System/Info/components/product/InfoFormFiled.vue';
 import { getProductInfo } from '../../service/system.service';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import useStore from '@/stores';
 import { ISystemInfo } from '../../product.datatype';
 import { getProductData, getOSData, getDigitalWarrantyData } from '../../utils/system.util';
@@ -11,19 +11,19 @@ loading(true);
 const systemInfoArray = ref([] as ISystemInfo[]);
 const store = useStore();
 const boardName = getStoreData('glob', 'boardName');
-// 多系统裁剪
-const ibmaspt = getStoreData('loct', 'ibmaspt');
-const biosSupported = getStoreData('loct', 'biosSupported');
+// 使用 computed 响应式读取 store 数据，确保异步初始化后能触发重新渲染
+const ibmaspt = computed(() => getStoreData('loct', 'ibmaspt'));
+const biosSupported = computed(() => getStoreData('loct', 'biosSupported'));
 
 getProductInfo()
   .then((res: any) => {
     const systemData = res.data;
     // 产品信息
     if (systemData.Product) {
-      systemInfoArray.value.push(getProductData(systemData.Product, store, { biosSupported }));
+      systemInfoArray.value.push(getProductData(systemData.Product, store, { biosSupported: biosSupported.value }));
     }
     // 软件信息
-    if (ibmaspt) {
+    if (ibmaspt.value) {
       if (systemData.OS && systemData.OS.BMARunningStatus === 'Running') {
         systemInfoArray.value.push(getOSData(systemData.OS));
       } else {

@@ -7,9 +7,9 @@
 //  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
-import { forbidGuard } from '@/apps/app-bmc/guard/forbid.guard';
 import { spGuard } from '@/apps/app-bmc/guard/sp.guard';
 import { ibmaGuard } from '@/apps/app-bmc/guard/ibma.guard';
+import { usbGuard } from '@/apps/app-bmc/guard/usb.guard';
 import { licenseGuard } from '@/apps/app-bmc/guard/license.guard';
 import { langGuard } from '@/apps/app-bmc/guard/lang.guard';
 import { RouteRecordRaw } from 'vue-router';
@@ -58,6 +58,7 @@ const managerRoutes: Array<RouteRecordRaw> = [
   {
     path: ibmcManageMentSecondMenu[8].router,
     component: () => import('@/pages/Manager/Usb/Usb.vue'),
+    beforeEnter: [usbGuard],
   },
   {
     path: '',

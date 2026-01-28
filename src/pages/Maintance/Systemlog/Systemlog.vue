@@ -141,10 +141,8 @@ let systemInfo = reactive([
     sizeSDIBlackBox: '60K',
     downSDIBlackBox: false,
     currentDownType: '',
-    show: !multihost.value,
   },
   {
-    show: serialPortDataSupported.value,
     id: 'serialPort',
     title: traduction('SYSTEM_LOG_SERIAL_PORT'),
     desc: traduction('SYSTEM_LOG_SERIAL_PORT1_TIP'),
@@ -155,6 +153,29 @@ let systemInfo = reactive([
     disable: false,
   },
 ]);
+
+// 响应式判断 systemInfo 项是否显示
+function shouldShowSystemInfo(item: any): boolean {
+  if (item.id === 'blackBox') {
+    return pcieInterfaceSupported.value || fdmSupport.value;
+  }
+  if (item.id === 'serialPort') {
+    // 串口日志由 serialPortDataSupported 控制，双主机/HPC 串口日志单独显示，不在这里显示
+    return serialPortDataSupported.value && !(multihost.value || systemIds.value.length > 1);
+  }
+  return true;
+}
+
+// 响应式判断 systemInfo 项是否显示下载区域
+function shouldShowDownload(item: any): boolean {
+  if (item.id === 'blackBox') {
+    return fdmSupport.value;
+  }
+  if (item.id === 'serialPort') {
+    return serialPortDataSupported.value;
+  }
+  return true;
+}
 
 let npuCards: any[] = reactive([]);
 let hostLogCards: Ref<hostItemT[]> = ref([]);
@@ -241,7 +262,7 @@ const progressFormat = (value: number) => {
 
 // 黑匣子功能 / 系统串口数据记录功能 开关发生修改
 function change(item: any) {
-  const par = {};
+  const par:any = {};
   if (item.id === 'blackBox') {
     par['BlackBoxEnabled'] = item.status;
   } else if (item.id === 'serialPort') {
@@ -671,7 +692,7 @@ onUnmounted(() => {
   <div id="systemLog" class="system-log">
     <div class="boxs">
       <template v-for="item in systemInfo" :key="item.title">
-        <div v-if="item.show" class="box">
+        <div v-if="shouldShowSystemInfo(item)" class="box">
           <el-form label-width="auto" label-position="left">
             <!-- PCIe接口 -->
             <template v-if="item.id === 'blackBox' && pcieInterfaceSupported">
@@ -683,11 +704,10 @@ onUnmounted(() => {
                   @change="changePCIe(item)"
                 />
               </el-form-item>
-              <div v-if="!multihost" class="desc">{{ $t('SYSTEM_LOG_PCIE_DESCRIBE') }}</div>
-              <div v-else class="desc">{{ $t('SYSTEM_LOG_PCIE_DESCRIBE2') }}</div>
+              <div class="desc">{{ fdmSupport ? $t('SYSTEM_LOG_PCIE_DESCRIBE') : $t('SYSTEM_LOG_PCIE_DESCRIBE2') }}</div>
             </template>
-            <!-- 黑匣子 -->
-            <el-form-item v-if="item.id !== 'blackBox' || fdmSupport" class="item-box" :label="item.title">
+            <!-- 黑匣子/通用机型串口日志 -->
+            <el-form-item v-if="shouldShowDownload(item)" class="item-box" :label="item.title">
               <el-switch
                 :id="item.id"
                 v-model="item.status"
@@ -695,10 +715,10 @@ onUnmounted(() => {
                 @change="change(item)"
               />
             </el-form-item>
-            <div v-if="item.id !== 'blackBox' || fdmSupport" class="desc">{{ item.desc }}</div>
+            <div v-if="shouldShowDownload(item)" class="desc">{{ item.desc }}</div>
           </el-form>
           <!-- 下载链接 -->
-          <div v-if="item.id !== 'blackBox' || fdmSupport" class="section up">
+          <div v-if="shouldShowDownload(item)" class="section up">
             <div class="left">
               <img class="file-img" src="@/assets/common/image/folder.svg" alt="" />
               <div class="name-size">

@@ -14,7 +14,7 @@ import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router';
 import { getRandomNumber } from '@/utils/utils';
 
 // 这类具体的路由守卫主要是验证环境是否支持该功能，以防止不支持该功能的环境可以通过路由跳转的方式进入该页面
-export function storageGuard(
+export function powerControlGuard(
   to: RouteLocationNormalized,
   from: RouteLocationNormalized,
   next: NavigationGuardNext,
