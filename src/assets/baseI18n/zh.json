@@ -860,7 +860,7 @@
   "IBMC_IBMC_IMG_VERSION": "备分区镜像版本",
   "IBMC_FDM_ALARM_BIOS_VERSION": "BIOS版本",
   "IBMC_NP_CARD_CPLD": "NP卡CPLD版本",
-  "IBMC_FIMWARE_TIP_INFO": "在{softwareName}或SD卡控制器固件升级完成之后，{softwareName}会自动重启使升级的固件生效。如果在系统上电状态时升级BIOS或CPLD或VRD，则BIOS在系统下电再上电或重启后生效，CPLD、VRD在系统下电后生效。",
+  "IBMC_FIMWARE_TIP_INFO": "在{softwareName}或SD卡控制器固件升级完成之后，{softwareName}会自动重启使升级的固件生效。如果在系统上电状态时升级BIOS或CPLD或VRD或硬盘，则BIOS、硬盘在系统下电再上电或重启后生效，CPLD、VRD在系统下电后生效。",
   "IBMC_FIMWARE_UPDATE_TIP": "升级过程中请勿断电，请勿重启。",
   "IBMC_UPGRADE_CONGIF_BTN": "开始升级",
   "IBMC_UPGRADE_TEMP_STORAGE_BTN": "开始暂存",
