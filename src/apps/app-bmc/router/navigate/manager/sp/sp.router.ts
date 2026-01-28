@@ -7,24 +7,21 @@
 //  EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
-import { storageGuard } from '@/apps/app-bmc/guard/storage.guard';
 import { basicGuard } from '@/apps/app-bmc/guard/basic.guard';
 import { RouteRecordRaw } from 'vue-router';
 const spRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/manager/sp/sp-manage',
     component: () => import('@/pages/Manager/Sp/SpManage/SpManage.vue'),
-    beforeEnter: storageGuard,
   },
   {
     path: '/navigate/manager/sp/sp-task',
     component: () => import('@/pages/Manager/Sp/SpTask/SpTaskTabs.vue'),
-    beforeEnter: [storageGuard, basicGuard],
+    beforeEnter: [basicGuard],
   },
   {
     path: '',
     redirect: '/navigate/manager/sp/sp-manage',
-    beforeEnter: storageGuard,
   },
 ];
 export default spRoutes;

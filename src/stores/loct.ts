@@ -85,17 +85,17 @@ const DEFAULT_USER_INFO = {
   },
   customerType: '',
   systemIds: null, // 空值表示数据未请求，请求返回的数据格式为单主机: [1], 双主机: [1,2]
-  biosSupported: false,
-  processorSupported: { CPU: false, NPU: false },
-  memorySupported: false,
-  storageSupported: false,
-  networkAdapterSupported: false,
-  snmpTrapSupported: false,
-  fruListSupported: false,
-  pcieInterfaceSupported: false,
-  powerWaveRecordSupported: { System: false, CPU: false, Memory: false, Fan: false },
-  smartCoolingSupported: false,
-  serialPortDataSupported: false,
+  biosSupported: null,
+  processorSupported: { CPU: null, NPU: null },
+  memorySupported: null,
+  storageSupported: null,
+  networkAdapterSupported: null,
+  snmpTrapSupported: null,
+  fruListSupported: null,
+  pcieInterfaceSupported: null,
+  powerWaveRecordSupported: { System: null, CPU: null, Memory: null, Fan: null },
+  smartCoolingSupported: null,
+  serialPortDataSupported: null,
 };
 
 function createStore() {

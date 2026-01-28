@@ -8,8 +8,7 @@
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
 import { RouteRecordRaw } from 'vue-router';
-import { storageGuard } from '@/apps/app-bmc/guard/storage.guard';
-import { processorGuard, memoryGuard, networkAdapterGuard } from '@/apps/app-bmc/guard/support.guard';
+import { processorGuard, memoryGuard, networkAdapterGuard, fruListGuard } from '@/apps/app-bmc/guard/support.guard';
 
 const infoRoutes: Array<RouteRecordRaw> = [
   {
@@ -42,7 +41,7 @@ const infoRoutes: Array<RouteRecordRaw> = [
   {
     path: '/navigate/system/info/fru-info',
     component: () => import('@/pages/System/Info/InfoPages/Fru/Fru.vue'),
-    beforeEnter: storageGuard,
+    beforeEnter: fruListGuard,
   },
   {
     path: '/navigate/system/info/units',
