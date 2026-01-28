@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, toRefs, ref, PropType, Ref, onUnmounted, watch } from 'vue';
+import { onMounted, toRefs, ref, PropType, Ref, onUnmounted, watch, nextTick } from 'vue';
 import { IconRefresh } from '@computing/opendesign-icons';
 import { computed } from 'vue';
 import useStore from '@/stores';
@@ -77,6 +77,27 @@ const tempEl: Ref<ChartElement | null> = ref(null);
 const powerEl: Ref<ChartElement | null> = ref(null);
 let option = ref();
 
+// 定义 ref 与 chartOptions 索引的映射
+const chartRefMap = [
+  { ref: diskEl, index: 0 },
+  { ref: cpuEl, index: 1 },
+  { ref: ramEl, index: 2 },
+  { ref: tempEl, index: 3 },
+  { ref: powerEl, index: 4 },
+];
+
+// 监听图表 ref：当 v-if 条件满足、图表组件渲染后自动更新数据
+chartRefMap.forEach(({ ref: chartRef, index }) => {
+  watch(chartRef, (el) => {
+    if (el && chartOptions.value[index]?.option) {
+      nextTick(() => {
+        el.update(chartOptions.value[index].option);
+        loadingData.value = false;
+      });
+    }
+  });
+});
+
 const updateChart = () => {
   loadingData.value = false;
 
@@ -104,20 +125,23 @@ function refresh() {
   refreshing.value = true;
   loadingData.value = true;
 
-  getOverView().then((res: any) => {
-    const overviewData = res.data;
-    getThermalOverView().then((rsp: any) => {
-      overviewData.Summary = { ...overviewData.Summary, ...rsp.data };
+  getOverView()
+    .then((res: any) => {
+      const overviewData = res.data;
+      return getThermalOverView().then((rsp: any) => {
+        overviewData.Summary = { ...overviewData.Summary, ...rsp.data };
 
-      let monitorInfo: IMonitorInfo = {};
-      monitorInfo.powerConsumedWatts = 500;
-      monitorInfo = factoryMonitorInfo(overviewData);
-      chartOptions.value = getChartData(monitorInfo, true, webStyle);
-      drawChart();
+        let monitorInfo: IMonitorInfo = {};
+        monitorInfo.powerConsumedWatts = 500;
+        monitorInfo = factoryMonitorInfo(overviewData);
+        chartOptions.value = getChartData(monitorInfo, true, webStyle);
+        drawChart();
+      });
+    })
+    .finally(() => {
+      refreshing.value = false;
+      loadingData.value = false;
     });
-  });
-
-  refreshing.value = false;
 }
 
 function drawChart() {
