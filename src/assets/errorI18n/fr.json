@@ -35,6 +35,10 @@
     "type": "error",
     "errorMessage": "Vous n\"êtes pas autorisé à effectuer cette opération."
   },
+  "NoPrivilegeToOperateSpecifiedFile": {
+    "type": "error",
+    "errorMessage": "Vous n\"êtes pas autorisé à effectuer cette opération."
+  },
   "AuthorizationFailed": {
     "type": "error",
     "attrMessage": "Mot de passe incorrect ou compte utilisateur verrouillé."

@@ -152,3 +152,27 @@ export function exportBiosConfig(systemId?: string): Promise<any> {
 export function getTask(url: string): Promise<any> {
   return $http.get(url);
 }
+
+export function getBiosExportEnableState(systemId: string): Promise<boolean | null> {
+  return new Promise((resolve, reject) => {
+    $http.get(`/UI/Rest/System/Bios/${systemId}/ExportFirmwareEnabled`).then(
+      res => {
+        resolve(res.data.Enabled);
+      },
+      error => {
+        if (error.status === 404) {
+          resolve(null);
+        } else {
+          reject(error);
+        }
+      },
+    );
+  });
+}
+
+export function setBiosExportEnableState(systemId: string, enabled: boolean): Promise<any> {
+  const requestBody = {
+    Enabled: enabled,
+  };
+  return $http.patch(`/UI/Rest/System/Bios/${systemId}/ExportFirmwareEnabled`, requestBody);
+}

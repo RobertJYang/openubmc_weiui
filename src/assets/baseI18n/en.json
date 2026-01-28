@@ -2987,6 +2987,7 @@
   "BIOS_EXPORT_SUCCESS": "BIOS Firmware Export Successful",
   "BIOS_EXPORTING": "BIOS Firmware Exporting",
   "BIOS_EXPORT_FAILED": "BIOS Firmware Export Failed",
+  "BIOS_EXPORT_ENABLED": "Firmware Export",
   "FIRMWARE_UPGADING_FAILED": "Firmware {0} upgrading, power-on is not allowed.",
   "ADVANCED_SETTINGS": "Advanced Settings",
   "WEAR_RATE_THRESHOLD_SETTINGS": "Hard Drive Remaining Wear Level",

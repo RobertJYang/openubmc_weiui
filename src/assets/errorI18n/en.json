@@ -39,6 +39,10 @@
     "type": "error",
     "errorMessage": "You are not authorized to perform this operation. "
   },
+  "NoPrivilegeToOperateSpecifiedFile": {
+    "type": "error",
+    "errorMessage": "You are not authorized to perform this operation. "
+  },
   "AuthorizationFailed": {
     "type": "error",
     "attrMessage": "Incorrect password or locked user account."

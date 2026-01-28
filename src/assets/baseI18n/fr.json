@@ -2986,6 +2986,7 @@
   "BIOS_EXPORT_SUCCESS": "Exportation du firmware BIOS réussie",
   "BIOS_EXPORTING": "Exportation du firmware BIOS en cours",
   "BIOS_EXPORT_FAILED": "Échec de l'exportation du firmware BIOS",
+  "BIOS_EXPORT_ENABLED": "Exportation du micrologiciel",
   "FIRMWARE_UPGADING_FAILED": "La mise à niveau du micrologiciel {0} est en cours, la mise sous tension n'est pas autorisée.",
   "ADVANCED_SETTINGS": "Paramètres avancés",
   "WEAR_RATE_THRESHOLD_SETTINGS": "Niveau d'usure restant du disque dur",
