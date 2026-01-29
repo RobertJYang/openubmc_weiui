@@ -99,6 +99,8 @@ const npuTypeDialogConfig = reactive({
   cancelButton: { id: 'npu_type_cancel_button' },
 });
 let timer: any[] = [];
+// 用于取消正在进行的 API 请求
+let abortController: AbortController | null = null;
 
 let isSecondEntry: boolean = false;
 let hostSecondEntry = false;
@@ -569,7 +571,10 @@ function setCatch(item: any, err: { data: any }) {
 }
 // 获取下载进度等
 function taskService(url: string, item: any) {
-  getDownloadProgress(url)
+  // 创建新的 AbortController 用于取消请求
+  abortController = new AbortController();
+
+  getDownloadProgress(url, { signal: abortController.signal })
     .then((data: any) => {
       if (item.id === 'HOST') {
         item.hostPercent = data.prepare_progress ? data.prepare_progress + '%' : '0%';
@@ -594,6 +599,10 @@ function taskService(url: string, item: any) {
       }
     })
     .catch((err: any) => {
+      // 如果是取消请求导致的错误（err 为空或 err.name 为 CanceledError/AbortError），直接忽略
+      if (!err || err.name === 'CanceledError' || err.name === 'AbortError') {
+        return;
+      }
       setCatch(item, err);
       item.down = false;
     });
@@ -681,6 +690,8 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
+  // 取消正在进行的 API 请求
+  abortController?.abort();
   // 清空定时器
   timer.forEach((item: any) => {
     clearTimeout(item);
