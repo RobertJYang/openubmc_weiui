@@ -143,7 +143,7 @@ onMounted(() => {
         case RouterChangeReason.noPermission: {
           const rn = getStoreData('loct', 'rn');
           if (rn) {
-            $http.post(UI_RESET_SESSIONS, { OperateType: 'Delete', SessionId: rn }).finally(() => {
+            $http.post(UI_RESET_SESSIONS, { RequestMethod: 'DELETE', SessionId: rn }).finally(() => {
               clearCurrentLoginInfo();
             });
           }

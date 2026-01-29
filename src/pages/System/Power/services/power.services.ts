@@ -93,7 +93,7 @@ export function resetPowerCapping(): Promise<any> {
 export function clearHistoryData(dataType: string, id?: string): Promise<any> {
   let params = {
     DataType: dataType,
-    OperateType: 'Delete',
+    RequestMethod: 'DELETE',
   } as any;
   if (id && dataType !== 'System') {
     params.SystemId = Number(id.slice(6));
@@ -120,7 +120,7 @@ export function setPowerOnOff(param: any, id?: string): Promise<any> {
 export function downLoadHistory(dataType: string, id?: string): Promise<any> {
   let params = {
     DataType: dataType,
-    OperateType: 'Create',
+    RequestMethod: 'POST',
   } as any;
   if (id && dataType !== 'System') {
     params.SystemId = Number(id.slice(6));

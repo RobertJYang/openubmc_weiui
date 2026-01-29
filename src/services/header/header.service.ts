@@ -20,7 +20,7 @@ const multihost = computed(() => getStoreData('loct', 'multihost'));
 
 // 退出会话
 export function deleteSession(sid: string) {
-  return $http.post(UI_RESET_SESSIONS, { OperateType: 'Delete', SessionId: sid });
+  return $http.post(UI_RESET_SESSIONS, { RequestMethod: 'DELETE', SessionId: sid });
 }
 
 // 查询 GenericInfo 请求
