@@ -82,10 +82,10 @@ export function getDownloadUrl(url: string, params: any) {
 }
 
 // 获取下载进度
-export function getDownloadProgress(url: string) {
+export function getDownloadProgress(url: string, options?: { signal?: AbortSignal }) {
   return new Promise((resolve, reject) => {
     $http
-      .get(url)
+      .get(url, { signal: options?.signal })
       .then((res: any) => {
         resolve(res.data);
       })
