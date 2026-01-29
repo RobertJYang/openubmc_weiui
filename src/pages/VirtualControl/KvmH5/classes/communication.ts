@@ -113,7 +113,7 @@ export class Communication {
   deleteKvmUser(id: string) {
     return new Promise((resolve, reject) => {
       $http
-        .post(`${reqPath.onlineUser.sessions}`, { OperateType: 'Delete', SessionId: id })
+        .post(`${reqPath.onlineUser.sessions}`, { RequestMethod: 'DELETE', SessionId: id })
         .then((res: any) => {
           resolve(res.data);
         })
