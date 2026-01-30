@@ -443,7 +443,7 @@
   "IBMC_IBMC_IMG_VERSION": "Version de l'image de partition de sauvegarde",
   "IBMC_FDM_ALARM_BIOS_VERSION": "Version du BIOS",
   "IBMC_NP_CARD_CPLD": "Version CPLD de la carte NP",
-  "IBMC_FIMWARE_TIP_INFO": "Une fois le {softwareName} ou le micrologiciel du contrôleur de la carte SD mis à niveau, le {softwareName} redémarre automatiquement pour appliquer les modifications. Si le BIOS, le CPLD, le VRD ou le disque dur est mis à niveau pendant la mise sous tension du système, les mises à niveau du BIOS et du disque dur prennent effet après que le système est mis hors tension, puis mis sous tension ou redémarré, tandis que les mises à niveau du CPLD et du VRD ne prennent effet qu'après que le système est mis hors tension.",
+  "IBMC_FIMWARE_TIP_INFO": "Une fois le {softwareName} ou le micrologiciel du contrôleur de la carte SD mis à niveau, le {softwareName} redémarre automatiquement pour appliquer les modifications. Si le BIOS, le CPLD, le VRD ou le disque dur est mis à niveau pendant la mise sous tension du système, les mises à niveau du BIOS et du disque dur prennent effet après que le système est mis hors tension, puis mis sous tension ou redémarré, tandis que les mises à niveau du CPLD et du VRD ne prennent effet qu'après que le système est mis hors tension.Lors du démarrage du système, l'invocation manuelle de l'interface d'activation pour valider le micrologiciel du disque entraîne une courte interruption des services du disque (impact de niveau seconde).",
   "IBMC_FIMWARE_UPDATE_TIP": "Ne mettez pas le système hors tension et ne le redémarrez pas pendant la mise à niveau.",
   "IBMC_UPGRADE_CONGIF_BTN": "Mettre à niveau",
   "IBMC_UPGRADE_TEMP_STORAGE_BTN": "Étape",
