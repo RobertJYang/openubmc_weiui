@@ -99,8 +99,10 @@ const npuTypeDialogConfig = reactive({
   cancelButton: { id: 'npu_type_cancel_button' },
 });
 let timer: any[] = [];
-// 用于取消正在进行的 API 请求
-let abortController: AbortController | null = null;
+// 用于取消正在进行的 API 请求（支持多个并行任务）
+let abortControllers: AbortController[] = [];
+// 标志位：组件是否已卸载，用于阻止异步回调在组件卸载后继续执行
+let isUnmounted = false;
 
 let isSecondEntry: boolean = false;
 let hostSecondEntry = false;
@@ -571,11 +573,21 @@ function setCatch(item: any, err: { data: any }) {
 }
 // 获取下载进度等
 function taskService(url: string, item: any) {
+  // 如果组件已卸载，直接返回，不再发起新请求
+  if (isUnmounted) {
+    return;
+  }
+
   // 创建新的 AbortController 用于取消请求
-  abortController = new AbortController();
+  const abortController = new AbortController();
+  abortControllers.push(abortController);
 
   getDownloadProgress(url, { signal: abortController.signal })
     .then((data: any) => {
+      // 如果组件已卸载，不再处理响应
+      if (isUnmounted) {
+        return;
+      }
       if (item.id === 'HOST') {
         item.hostPercent = data.prepare_progress ? data.prepare_progress + '%' : '0%';
         item.hostPercentValue = data.prepare_progress;
@@ -599,12 +611,23 @@ function taskService(url: string, item: any) {
       }
     })
     .catch((err: any) => {
+      // 如果组件已卸载，不再处理错误
+      if (isUnmounted) {
+        return;
+      }
       // 如果是取消请求导致的错误（err 为空或 err.name 为 CanceledError/AbortError），直接忽略
       if (!err || err.name === 'CanceledError' || err.name === 'AbortError') {
         return;
       }
       setCatch(item, err);
       item.down = false;
+    })
+    .finally(() => {
+      // 请求完成后从数组中移除，避免内存泄漏
+      const index = abortControllers.indexOf(abortController);
+      if (index > -1) {
+        abortControllers.splice(index, 1);
+      }
     });
 }
 // 清除下载状态
@@ -679,6 +702,8 @@ function getData() {
 }
 
 onMounted(() => {
+  // 重置卸载标志位
+  isUnmounted = false;
   getData();
   if (hostLogProgressUrl) {
     hostSecondEntry = true;
@@ -690,8 +715,11 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  // 取消正在进行的 API 请求
-  abortController?.abort();
+  // 设置卸载标志位，阻止后续异步操作
+  isUnmounted = true;
+  // 取消所有正在进行的 API 请求
+  abortControllers.forEach(controller => controller.abort());
+  abortControllers = [];
   // 清空定时器
   timer.forEach((item: any) => {
     clearTimeout(item);
