@@ -732,6 +732,7 @@ onMounted(() => {
     );
     raidEditModel = RaidEditModel.getInstance();
     bootDevice1.value = raidEditModel.getSelectData.bootDevice1?.label;
+    thisBootPriority1 = bootDevice1.value as string;
   } else if (cardType.value === RaidType.BRCM) {
     RaidEditModel.initRaidEdit(
       raid?.getJBODState?.id as boolean,
