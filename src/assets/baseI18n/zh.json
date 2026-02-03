@@ -2973,7 +2973,7 @@
   "UPDATE_ACTIVE_MODE": "生效控制类型",
   "IBMC_ETA_MIN_SEC": "（预计剩余 {0} 分 {1} 秒）",
   "IBMC_ETA_SEC": "（预计剩余 {0} 秒）",
-  "SYSTEM_POWER_SUPPLY_MODE": "机柜供电模式",
+  "SYSTEM_POWER_SUPPLY_MODE": "供电模式",
   "SYSTEM_CURRENT_SUPPLY_MODE": "当前供电模式",
   "SUPPLY_MODE_SWITCH": "模式切换",
   "SUPPLY_MODE_SWITCH_PROGRESS": "切换进度",

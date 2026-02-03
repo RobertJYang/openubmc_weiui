@@ -2964,7 +2964,7 @@
   "UPDATE_ACTIVE_MODE": "Méthode d'activation",
   "IBMC_ETA_MIN_SEC": "(Temps restant : {0} min {1} s)",
   "IBMC_ETA_SEC": "(Temps restant : {0} s)",
-  "SYSTEM_POWER_SUPPLY_MODE": "Mode d'alimentation de l'armoire",
+  "SYSTEM_POWER_SUPPLY_MODE": "Mode d'alimentation électrique",
   "SYSTEM_CURRENT_SUPPLY_MODE": "Mode actuel",
   "SUPPLY_MODE_SWITCH": "Changement de mode",
   "SUPPLY_MODE_SWITCH_PROGRESS": "Progression du changement",

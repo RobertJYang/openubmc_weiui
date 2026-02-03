@@ -105,6 +105,7 @@ export interface IGeneric {
   };
   smartCoolingSupported: boolean;
   serialPortDataSupported: boolean;
+  nmiSupported: boolean;
 }
 
 export interface IUserInfo {

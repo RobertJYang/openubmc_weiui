@@ -84,6 +84,7 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.powerWaveRecordSupported = data.PowerWaveRecordSupported;
       result.smartCoolingSupported = data.SmartCoolingSupported;
       result.serialPortDataSupported = data.SerialPortDataSupported;
+      result.nmiSupported = data.NMISupported;
       resolve(result);
     });
   });

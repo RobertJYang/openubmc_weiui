@@ -286,6 +286,7 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'powerWaveRecordSupported', res.powerWaveRecordSupported ?? { System: false, CPU: false, Memory: false, Fan: false });
   setStoreData('loct', 'smartCoolingSupported', res.smartCoolingSupported ?? false);
   setStoreData('loct', 'serialPortDataSupported', res.serialPortDataSupported ?? false);
+  setStoreData('loct', 'nmiSupported', res.nmiSupported ?? false);
   saveStoreToLocal();
 }
 
