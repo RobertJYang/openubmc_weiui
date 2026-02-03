@@ -2968,7 +2968,7 @@
   "UPDATE_ACTIVE_MODE": "Способ активации",
   "IBMC_ETA_MIN_SEC": "(Оставшееся время: {0} мин {1} с)",
   "IBMC_ETA_SEC": "(Оставшееся время: {0} с)",
-  "SYSTEM_POWER_SUPPLY_MODE": "Режим питания шкафа",
+  "SYSTEM_POWER_SUPPLY_MODE": "Режим питания",
   "SYSTEM_CURRENT_SUPPLY_MODE": "Текущий режим питания",
   "SUPPLY_MODE_SWITCH": "Переключение режима",
   "SUPPLY_MODE_SWITCH_PROGRESS": "Прогресс переключения",

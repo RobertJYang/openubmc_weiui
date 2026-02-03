@@ -96,6 +96,7 @@ const DEFAULT_USER_INFO = {
   powerWaveRecordSupported: { System: null, CPU: null, Memory: null, Fan: null },
   smartCoolingSupported: null,
   serialPortDataSupported: null,
+  nmiSupported: null,
 };
 
 function createStore() {

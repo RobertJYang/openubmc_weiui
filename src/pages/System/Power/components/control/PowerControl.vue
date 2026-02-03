@@ -20,7 +20,7 @@ const store = useStore();
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
-const isArm = getStoreData('loct', 'armspt');
+const nmiSupported = computed(() => { return getStoreData('loct', 'nmiSupported') });
 const multihost = getStoreData('loct', 'multihost');
 const computeDomain = getStoreData('loct', 'computeDomain');
 const isPrivileges = checkPrivil(UserPrivil.powerControl);
@@ -445,7 +445,7 @@ function dataFactory2() {
   });
   virtualKeyLists.push({
     id: 'nmi',
-    show: !isArm,
+    show: nmiSupported.value,
     className: 'nmi',
     information: 'NMI',
     helpTips: 'POWER_NMI_TIP',
