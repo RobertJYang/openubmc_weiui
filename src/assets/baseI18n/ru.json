@@ -2686,6 +2686,7 @@
   "TPCM_PART_CPU": "CPU",
   "TPCM_PART_NETWORKADAPTER": "Сетевой адаптер",
   "TPCM_PART_NPU": "NPU",
+  "TPCM_PART_GPU": "GPU",
   "TPCM_TRUST_SERVICE_NOSTART": "TPCM отключен",
   "TPCM_TRUST_LEVEL_HIGH": "Высокая степень",
   "TPCM_TRUST_LEVEL_LOW": "Низкая степень",

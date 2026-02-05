@@ -441,7 +441,7 @@ function taskParallelCompleted() {
   modeDisabled.value = false;
   forceUpdateDisabled.value = false;
   uploadDisabled.value = false;
-  uploadConfig.disabled = false;
+  uploadConfig.disabled = isSystemLock.value;
   uploadRef.value.clear();
   if (!isInit.value) {
     elNotification({
@@ -494,7 +494,7 @@ function handleReqError(err: any) {
     modeDisabled.value = false;
     forceUpdateDisabled.value = false;
     uploadDisabled.value = false;
-    uploadConfig.disabled = false;
+    uploadConfig.disabled = isSystemLock.value;
     uploadRef.value.clear();
     isInit.value = false;
     tableData.splice(0);
@@ -557,8 +557,8 @@ async function queryParallelTask() {
   });
   filterTable();
   setStoreData('glob', 'isUpgrading', !tableData.every(item => ['Exception', 'Completed', 'Staged'].includes(item.state)));
-  uploadDisabled.value = !mode.value;
-  uploadConfig.disabled = !mode.value;
+  uploadDisabled.value = !mode.value || isSystemLock.value;
+  uploadConfig.disabled = !mode.value || isSystemLock.value;
   retainedDisabled.value = true;
   configRadioDisabled.value = true;
   modeDisabled.value = tableData.some(item => ['Pending', 'Running'].includes(item.state));
@@ -586,7 +586,7 @@ async function queryParallelTask() {
     retainedDisabled.value = false;
     configRadioDisabled.value = false;
     uploadDisabled.value = false;
-    uploadConfig.disabled = false;
+    uploadConfig.disabled = isSystemLock.value;
     uploadRef.value.clear();
   }
 }
@@ -717,7 +717,7 @@ onUnmounted(() => {
   <div class="step1-choose-mode">
     <el-form label-width="auto" label-position="left">
       <el-form-item class="upload-item" :label="$t('UPDATE_MODE')">
-        <el-switch id="parallelEnable" v-model="mode" :disabled="modeDisabled"></el-switch>
+        <el-switch id="parallelEnable" v-model="mode" :disabled="modeDisabled || isSystemLock"></el-switch>
       </el-form-item>
       <el-form-item class="upload-item" :error="uploadError" :label="$t('IBMC_MANUAL_UPDATE')">
         <div class="upload-and-res">
@@ -761,7 +761,7 @@ onUnmounted(() => {
             v-addId.radio="'configSave'"
             size="middle"
             label="yes"
-            :disabled="retainedDisabled || mode"
+            :disabled="retainedDisabled || mode || isSystemLock"
           >
             {{ $t('CONFIG_SAVED_YES') }}
           </el-radio>
@@ -770,7 +770,7 @@ onUnmounted(() => {
             v-addId.radio="'configChange'"
             size="middle"
             label="no"
-            :disabled="configRadioDisabled || mode"
+            :disabled="configRadioDisabled || mode || isSystemLock"
           >
             {{ $t('CONFIG_SAVED_NO') }}
           </el-radio>
@@ -779,7 +779,7 @@ onUnmounted(() => {
         </div>
       </el-form-item>
       <el-form-item class="upload-item" :label="$t('FORCE_UPDATE_LABEL')">
-        <el-switch id="forceUpdate" v-model="forceUpdate" :disabled="forceUpdateDisabled"></el-switch>
+        <el-switch id="forceUpdate" v-model="forceUpdate" :disabled="forceUpdateDisabled || isSystemLock"></el-switch>
         <span id="forceUpdateTip" class="forceUpdateTip">{{ $t('FORCE_UPDATE_TIP') }}</span>
       </el-form-item>
       <el-form-item class="submit-item" label="">
@@ -831,10 +831,10 @@ onUnmounted(() => {
     <div class="step1-check-status">
       <div class="step2-title">{{ $t('UPDATE_FIRMWARE_STATUS') }}</div>
       <div class="stageBtnGroup">
-        <el-button :disabled="modeDisabled || selectedStageFirmware.length === 0" @click="upgradeStagedFirmware">
+        <el-button :disabled="modeDisabled || isSystemLock || selectedStageFirmware.length === 0" @click="upgradeStagedFirmware">
           {{ $t('IBMC_UPGRADE_STAGED_FIRMWARE_BTN') }}
         </el-button>
-        <el-button :disabled="selectedStageFirmware.length === 0" @click="deleteStagedFirmware">
+        <el-button :disabled="isSystemLock || selectedStageFirmware.length === 0" @click="deleteStagedFirmware">
           {{ $t('IBMC_DELETE_STAGED_FIRMWARE_BTN') }}
         </el-button>
       </div>
@@ -846,7 +846,7 @@ onUnmounted(() => {
           resizable
           @selection-change="(rows: ITableStep2[]) => selectedStageFirmware = rows"
         >
-          <el-table-column type="selection" width="55" :selectable="(row: ITableStep2) => row.state === 'Staged'"></el-table-column>
+          <el-table-column type="selection" width="55" :selectable="(row: ITableStep2) => !isSystemLock && row.state === 'Staged'"></el-table-column>
           <el-table-column
             v-for="item in columns"
             :key="item.title"
