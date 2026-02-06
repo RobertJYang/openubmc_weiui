@@ -60,8 +60,7 @@
         <!-- SMTP服务器端口 -->
         <el-form-item
           :label="formMailSMTP.servicePort.label"
-          class="service-addr"
-          :class="{ 'hide-required-icon': !formMailSMTP.smtp.state }"
+          class="service-addr hide-required-icon"
           prop="servicePort"
           :rule="rules.servicePort"
         >
@@ -726,24 +725,13 @@ const rules = reactive({
   },
   servicePort: {
     trigger: 'blur',
-    required: formMailSMTP.smtp.state,
+    required: true,
     type: 'number',
     isInteger: true,
     min: 1,
     max: 65535,
     message: traduction('VALIDTOR_RANGE'),
-    validator: (rule: any, value: any, callback: any) => {
-      if (!value) {
-        if (!formMailSMTP.smtp.state) {
-          callback();
-          return true;
-        } else {
-          callback(new Error(traduction('VALID_REQUIRED_ERR')));
-          return false;
-        }
-      }
-      return rangeVerification(rule, value, callback);
-    },
+    validator: rangeVerification,
   },
   sendEmailUserName: {
     trigger: 'blur',
@@ -830,7 +818,6 @@ const rules = reactive({
 // SMTP使能开启时增加服务器地址必填校验
 function addressRequire() {
   SMTPRef.value.validateField('serviceAddr');
-  SMTPRef.value.validateField('servicePort');
 }
 function change(key: string, value: string) {
   switch (key) {
@@ -942,7 +929,7 @@ function getParams(params: Object, emailInfo: Object) {
   if (formMailSMTP.serviceAddr.value !== defaultData['smtpServiceAddr']) {
     params['ServerAddress'] = formMailSMTP.serviceAddr.value;
   }
-  if (formMailSMTP.servicePort.value !== '' && formMailSMTP.servicePort.value + '' !== defaultData['smtpServicePort'] + '') {
+  if (formMailSMTP.servicePort.value + '' !== defaultData['smtpServicePort'] + '') {
     params['ServerPort'] = Number(formMailSMTP.servicePort.value);
   }
   if (formMailSMTP.tls.value !== defaultData['tlsEnable']) {
