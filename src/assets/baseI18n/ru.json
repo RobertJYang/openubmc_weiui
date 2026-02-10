@@ -2486,6 +2486,7 @@
   "IBMC_LCN_PATCH_VERSION": "Патч для ПО LinkBoard{boardIndex}",
   "IBMC_UP_COMPROCESSOR_FIRMWARE_UPGRADE_FAILED": "Сбой обновления бстроенного ПО сопроцессора BMC.",
   "IBMC_UP_COMM_FILE_TOO_EARLY": "Версия пакета обновления слишком старая.",
+  "IBMC_UP_BIOS_POST": "Невозможно выполнить обновление, когда выполняется фаза POST для BIOS.",
   "IBMC_UP_POWER_SUPPLY_INSUFFICIENT": "Недостаточный источник питания.",
   "IBMC_UP_VRD_UPGRADE_IS_IN_PROGRESS": "Невозможно обновить MCU или VRD, так как выполняется проверка VRD.",
   "IBMC_UPGRADE_TASK_TTITLE": "Очередь заданий",
