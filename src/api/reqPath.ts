@@ -92,6 +92,7 @@ const maintance = {
       '/UI/Rest/Maintenance/SystemDiagnostic/DownloadSerialPortDataResUrl',
     downloadNpuLog: '/UI/Rest/Maintenance/SystemDiagnostic/DownloadNpuLog',
     downloadNpuLogResUrl: '/UI/Rest/Maintenance/SystemDiagnostic/downloadNpuLogResUrl',
+    downloadNPUDeviceLog: '/UI/Rest/Maintenance/SystemDiagnostic/DownloadNPUDeviceLog',
   },
   worknote: {
     workRecord: '/UI/Rest/Maintenance/WorkRecord',

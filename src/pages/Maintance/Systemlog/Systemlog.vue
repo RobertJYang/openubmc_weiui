@@ -4,7 +4,7 @@ import { IconDownload, IconError, IconSuccess, IconRemind } from '@computing/ope
 import { downloadFileWithResponse } from '@/utils/common-service';
 import { traduction, getErrorTranslate } from '@/utils/language';
 import { safeStringify, showElMessage } from '@/utils/utils';
-import { computed, onMounted, onUnmounted, ref, reactive, Ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, reactive, watch, Ref } from 'vue';
 import useStore from '@/stores';
 import {
   downloadData,
@@ -80,6 +80,7 @@ const dialogConfig = reactive({
 const pcieInterfaceSupported = computed(() => getStoreData('loct', 'pcieInterfaceSupported'));
 const multihost = computed(() => getStoreData('loct', 'multihost'));
 const systemIds = computed(() => getStoreData('loct', 'systemIds') || []);
+const isMultihost = computed(() => multihost.value || systemIds.value.length > 1);
 const serialPortDataSupported = computed(() => getStoreData('loct', 'serialPortDataSupported'));
 
 const percentValue = ref(0);
@@ -112,81 +113,92 @@ const str = sessionStorage.getItem('npuLogProgressItem');
 if (str) {
   npuLogProgressItem = JSON.parse(str);
 }
-let hostLogProgressUrl: any = sessionStorage.getItem('hostLogProgressUrl');
-let hostLogProgressItem: any = {};
-const str1 = sessionStorage.getItem('hostLogProgressItem');
-if (str1) {
-  hostLogProgressItem = JSON.parse(str1);
+// hostLogProgress: 支持多个并行下载任务的恢复
+let hostLogProgressArr: { url: string; title: string }[] = [];
+const hostLogProgressStr = sessionStorage.getItem('hostLogProgress');
+if (hostLogProgressStr) {
+  hostLogProgressArr = JSON.parse(hostLogProgressStr);
 }
 const store = useStore();
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
 const fdmSupport = computed(() => getStoreData('loct', 'fdmspt'));
-// systemInfo第二个待判断产品类型更换desc描述
-let systemInfo = reactive([
-  {
-    id: 'blackBox',
-    title: traduction('SYSTEM_LOG_BLACKCLIP'),
-    idPCIe: 'blackBoxPCIe',
-    titlePCIe: traduction('SYSTEM_LOG_PCIE'),
-    statusPCIe: false,
-    disable: false,
-    desc: traduction('SYSTEM_LOG_BLACKCLIP1'),
-    status: false,
-    fileName: 'blackbox.tar',
-    size: '4M',
-    down: false,
-    idSDIBlackBox: 'SDIBlackBox',
-    titleSDIBlackBox: traduction('SYSTEM_LOG_SDI'),
-    descSDIBlackBox: traduction('SYSTEM_LOG_PCIE_SID'),
-    statusSDIBlackBox: false,
-    fileNameSDIBlackBox: 'SmartNIC_blackbox.tar',
-    sizeSDIBlackBox: '60K',
-    downSDIBlackBox: false,
-    currentDownType: '',
-  },
-  {
-    id: 'serialPort',
-    title: traduction('SYSTEM_LOG_SERIAL_PORT'),
-    desc: traduction('SYSTEM_LOG_SERIAL_PORT1_TIP'),
-    status: false,
-    fileName: 'systemcom.tar',
-    size: '2M',
-    down: false,
-    disable: false,
-  },
-]);
+const pcieItem = reactive({
+  id: 'blackBoxPCIe',
+  title: traduction('SYSTEM_LOG_PCIE'),
+  status: false,
+});
+const blackBoxItem = reactive({
+  id: 'blackBox',
+  title: traduction('SYSTEM_LOG_BLACKCLIP'),
+  disable: false,
+  desc: traduction('SYSTEM_LOG_BLACKCLIP1'),
+  status: false,
+  fileName: 'blackbox.tar',
+  size: '4M',
+  down: false,
+  currentDownType: '',
+  showProgress: false,
+  progressResult: '',
+  isCollectingOk: false,
+  isCollectingErr: false,
+  hostPercent: '0%',
+  hostPercentValue: 0,
+});
+const sdiItem = reactive({
+  id: 'SDIBlackBox',
+  title: traduction('SYSTEM_LOG_SDI'),
+  desc: traduction('SYSTEM_LOG_PCIE_SID'),
+  status: false,
+  fileName: 'SmartNIC_blackbox.tar',
+  size: '60K',
+  down: false,
+  currentDownType: 'sdiBlackBox',
+});
+// 黑匣子卡片：双主机模式下为每个主机生成独立卡片，单主机模式下复用原对象
+const blackBoxCards = ref([] as any[]);
 
-// 响应式判断 systemInfo 项是否显示
-function shouldShowSystemInfo(item: any): boolean {
-  if (item.id === 'blackBox') {
-    return pcieInterfaceSupported.value || fdmSupport.value;
-  }
-  if (item.id === 'serialPort') {
-    // 串口日志由 serialPortDataSupported 控制，双主机/HPC 串口日志单独显示，不在这里显示
-    return serialPortDataSupported.value && !(multihost.value || systemIds.value.length > 1);
-  }
-  return true;
+// 黑匣子下载进度：支持多个并行下载任务的恢复
+let blackBoxLogProgressArr: { url: string; title: string }[] = [];
+const blackBoxLogProgressStr = sessionStorage.getItem('blackBoxLogProgress');
+if (blackBoxLogProgressStr) {
+  blackBoxLogProgressArr = JSON.parse(blackBoxLogProgressStr);
 }
 
-// 响应式判断 systemInfo 项是否显示下载区域
-function shouldShowDownload(item: any): boolean {
-  if (item.id === 'blackBox') {
-    return fdmSupport.value;
-  }
-  if (item.id === 'serialPort') {
-    return serialPortDataSupported.value;
-  }
-  return true;
-}
+const serialPortItem = reactive({
+  id: 'serialPort',
+  title: traduction('SYSTEM_LOG_SERIAL_PORT'),
+  desc: traduction('SYSTEM_LOG_SERIAL_PORT1_TIP'),
+  status: false,
+  fileName: 'systemcom.tar',
+  size: '2M',
+});
 
-let npuCards: any[] = reactive([]);
+const npuCards: any[] = reactive([]);
 let hostLogCards: Ref<hostItemT[]> = ref([]);
 
 // 获取host集合数据
 function getAllHostLog() {
   hostLogCards.value.splice(0);
+  if (!isMultihost.value) {
+    // 单主机：创建1个卡片
+    hostLogCards.value = [{
+      title: 'systemcom.tar',
+      id: 'HOST',
+      progressResult: '',
+      isCollectingOk: false,
+      isCollectingErr: false,
+      showProgress: false,
+      down: false,
+      fileName: 'systemcom.tar',
+      systemId: '',
+      hostPercent: '0%',
+      hostPercentValue: 0,
+    }];
+    return;
+  }
+  // 多主机
   let arr = [];
   let length = systemIds.value.length === 2 ? systemIds.value.length : 8;
   for (let i = 1; i <= length; i++) {
@@ -283,62 +295,64 @@ function change(item: any) {
 }
 
 // PCIe接口 开关发生修改
-function changePCIe(item: any) {
+function changePCIe() {
   editSystemDiagnostic({
-    PCIeInterfaceEnabled: item.statusPCIe,
+    PCIeInterfaceEnabled: pcieItem.status,
   })
     .then(() => {
-      if (item.statusPCIe) {
-        item.disable = false;
+      if (pcieItem.status) {
+        blackBoxItem.disable = false;
       } else {
-        item.disable = true;
-        item.status = false;
+        blackBoxItem.disable = true;
+        blackBoxItem.status = false;
       }
       showElMessage('success', traduction('SYSTEM_LOG_PCIE_TIP'));
     })
     .catch(() => {
-      item.statusPCIe = !item.statusPCIe;
+      pcieItem.status = !pcieItem.status;
       showElMessage('error', traduction('COMMON_FAILED'));
     });
 }
 
-// 点击下载 获取下载地址
-function download(item: any) {
-  const id = item.id;
-  if (id === 'NPU') {
-    npuTypeDialogRef.value.show();
-    initNPUType();
-    npuSelectItem.value = item;
+function openNPUDownloadDialog(item: any) {
+  npuTypeDialogRef.value.show();
+  initNPUType();
+  npuSelectItem.value = item;
+}
+
+// 点击下载黑匣子日志
+function handleBlackBoxDownload(item: any) {
+  // 检查全局开关状态
+  if (!blackBoxItem.status) {
+    showElMessage('error', traduction('SYSTEM_LOG_BLACKCLIP_MEG'));
     return;
   }
- 
-  if (item.status) {
-    if (item.down) {
-      return;
-    }
-    item.down = true;
-    let url = '';
-    let npuId = 0;
-    if (id === 'blackBox') {
-      url = reqPath.maintance.systemlog.downloadBlackBox;
-      item.currentDownType = 'blackBox';
-    } else if (id === 'serialPort') {
-      url = reqPath.maintance.systemlog.downloadSerialPortData;
-    }
-    getDownloadUrl(url, {})
-      .then((data: any) => {
-        taskService(data.url, item);
-      })
-      .catch(() => {
-        item.down = false;
-      });
-  } else {
-    if (id === 'blackBox') {
-      showElMessage('error', traduction('SYSTEM_LOG_BLACKCLIP_MEG'));
-    } else if (id === 'serialPort') {
-      showElMessage('error', traduction('SYSTEM_LOG_SERIAL_PORT_MEG'));
-    }
+  if (item.down) {
+    return;
   }
+  item.down = true;
+  item.currentDownType = 'blackBox';
+  
+  // 双主机场景下附带 SystemId 参数
+  const params = item.systemId ? { SystemId: `${item.systemId}` } : {};
+
+  getDownloadUrl(reqPath.maintance.systemlog.downloadBlackBox, params)
+    .then((data: any) => {
+      // 保存下载进度到 sessionStorage，用于页面刷新后恢复
+      item.showProgress = true;
+      const stored = sessionStorage.getItem('blackBoxLogProgress');
+      const arr = stored ? JSON.parse(stored) : [];
+      // 避免重复添加
+      if (!arr.some((p: any) => p.title === item.title)) {
+        arr.push({ url: data.url, title: item.title });
+        sessionStorage.setItem('blackBoxLogProgress', JSON.stringify(arr));
+      }
+      taskService(data.url, item);
+    })
+    .catch(() => {
+      item.down = false;
+      item.showProgress = false;
+    });
 }
 
 function initNPUType() {
@@ -349,9 +363,9 @@ function initNPUType() {
 }
 
 // SDI点击下载 获取下载地址
-function sdiDownload(item: any) {
-  if (item.statusSDIBlackBox) {
-    if (item.downSDIBlackBox) {
+function sdiDownload() {
+  if (sdiItem.status) {
+    if (sdiItem.down) {
       return;
     }
     dialogRef.value.show();
@@ -363,35 +377,44 @@ function sdiDownload(item: any) {
 function closeModal(reason: boolean) {
   if (reason) {
     dialogRef.value.hide();
-    systemInfo[0].downSDIBlackBox = true;
+    sdiItem.down = true;
     getDownloadUrl(reqPath.maintance.systemlog.downloadSDIBlackBox, {})
       .then((data: any) => {
-        systemInfo[0].currentDownType = 'sdiBlackBox';
         if (!data.url || data.url === '') {
           showElMessage('error', traduction('COMMON_FAILED'));
-          systemInfo[0].downSDIBlackBox = false;
+          sdiItem.down = false;
         } else {
-          taskService(data.url, systemInfo[0]);
+          taskService(data.url, sdiItem);
         }
       })
       .catch(() => {
-        systemInfo[0].downSDIBlackBox = false;
+        sdiItem.down = false;
       });
   } else {
     dialogRef.value.hide();
   }
 }
 function hostLogDownload(item: hostItemT) {
+  // 单主机需检查开关状态
+  if (!isMultihost.value && !serialPortItem.status) {
+    showElMessage('error', traduction('SYSTEM_LOG_SERIAL_PORT_MEG'));
+    return;
+  }
   if (item.down) {
     return;
   }
   item.down = true;
   let url = reqPath.maintance.systemlog.downloadSerialPortData;
-  getDownloadUrl(url, { SystemId: item.systemId })
+  const params = item.systemId ? { SystemId: item.systemId } : {};
+  getDownloadUrl(url, params)
     .then((data: any) => {
       item.showProgress = true;
-      sessionStorage.setItem('hostLogProgressUrl', data.url);
-      sessionStorage.setItem('hostLogProgressItem', JSON.stringify(item));
+      const stored = sessionStorage.getItem('hostLogProgress');
+      const arr = stored ? JSON.parse(stored) : [];
+      if (!arr.some((p: any) => p.title === item.title)) {
+        arr.push({ url: data.url, title: item.title });
+        sessionStorage.setItem('hostLogProgress', JSON.stringify(arr));
+      }
       taskService(data.url, item);
     })
     .catch(err => {
@@ -426,7 +449,7 @@ function closeNPUModal(reason: boolean) {
       }
       item.down = true;
       let npuId: number = getParams(item);
-      const url = '/UI/Rest/Maintenance/SystemDiagnostic/DownloadNPUDeviceLog';
+      const url = reqPath.maintance.systemlog.downloadNPUDeviceLog;
       const params = { NpuId: npuId, LogType: npuType.value };
       getDownloadUrl(url, params)
         .then((data: any) => {
@@ -458,48 +481,34 @@ function closeNPUModal(reason: boolean) {
 
 // 开始下载
 function beginDownLoad(item: any) {
-  let tempFileName = '';
-  if (item.currentDownType === 'sdiBlackBox') {
-    tempFileName = item.fileNameSDIBlackBox;
-  } else {
-    tempFileName = item.fileName;
-  }
-  downloadData(tempFileName)
+  downloadData(item.fileName)
     .then((res: any) => {
       const fileName = res.headers['content-disposition'].split('=')[1];
       downloadFileWithResponse(res.data, fileName);
-      if (item.currentDownType === 'sdiBlackBox') {
-        item.downSDIBlackBox = false;
-      } else {
-        item.down = false;
-      }
+      item.down = false;
       showElMessage('success', traduction('DOWNLOAD_SUCCESS'));
     })
     .catch(() => {
-      if (item.currentDownType === 'sdiBlackBox') {
-        item.downSDIBlackBox = false;
-      } else {
-        item.down = false;
-      }
+      item.down = false;
       showElMessage('error', traduction('DOWNLOAD_FAILED'));
     });
 }
 
 function getParams(item: any) {
-  const pattern_multi = /^NPU\d+-\d+$/;
-  const pattern_single = /^NPU\d+$/;
-  const pattern_card = /^(NPU Card )\d+$/;
+  const patternMulti = /^NPU\d+-\d+$/;
+  const patternSingle = /^NPU\d+$/;
+  const patternCard = /^(NPU Card )\d+$/;
   let npuId: number = 0;
   item.fileName = 'npu_device_log.tar.gz';
-  if (pattern_multi.test(item.title)) {
+  if (patternMulti.test(item.title)) {
     npuId =
     ((Number(item.title.slice(3).split('-')[0]) - 1) * 2) +
     Number(item.title.slice(3).split('-')[1]);
-  } else if (pattern_single.test(item.title)) {
+  } else if (patternSingle.test(item.title)) {
     const match = item.title.match(/^(?<npuId>NPU\d+)$/);
     npuId = Number(match.groups.npuId.slice(3));
     item.fileName = `npu${npuId}_device_log.tar.gz`;
-  } else if (pattern_card.test(item.title)) {
+  } else if (patternCard.test(item.title)) {
     npuId = parseInt(((item.title as string).match(/\d+/) as any[])[0], 10);
     npuId = (npuId * 2) - 1; 
   } else {}
@@ -512,58 +521,37 @@ function setPercent(data: any, id: string, item: any) {
     item.percentValue = data.prepare_progress;
   }
 }
-function setTaskStatus(item: any) {
-  item.isCollectingOk = true;
-  item.progressResult = 'success';
+// 设置下载结果状态（成功/失败）并清理任务
+function setDownloadResult(item: any, success: boolean) {
+  const statusKey = success ? 'isCollectingOk' : 'isCollectingErr';
+  item[statusKey] = true;
+  item.progressResult = success ? 'success' : 'warning';
   if (item.id === 'NPU') {
-    clearTask(item);
+    clearDownloadTask(item, 'npuLogProgressItem', true);
     if (isSecondEntry) {
-      let cur = npuCards.find(npu => npu.title === item.title);
+      const cur = npuCards.find(npu => npu.title === item.title);
       if (cur) {
-        cur.isCollectingOk = true;
-        clearTask(cur);
+        cur[statusKey] = true;
+        clearDownloadTask(cur, 'npuLogProgressItem', true);
       }
     }
   }
   if (item.id === 'HOST') {
-    clearHostTask(item);
+    clearDownloadTask(item, 'hostLogProgress');
     if (hostSecondEntry) {
-      let cur = hostLogCards.value.find(host => host.title === item.title);
+      const cur = hostLogCards.value.find(host => host.title === item.title);
       if (cur) {
-        cur.isCollectingOk = true;
-        clearHostTask(cur);
+        cur[statusKey] = true;
+        clearDownloadTask(cur, 'hostLogProgress');
       }
     }
   }
-}
-function setErr(item: any) {
-  item.isCollectingErr = true;
-  item.progressResult = 'warning';
-  if (item.id === 'NPU') {
-    clearTask(item);
-    if (isSecondEntry) {
-      let cur = npuCards.find(npu => npu.title === item.title);
-      if (cur) {
-        cur.isCollectingErr = true;
-        clearTask(cur);
-      }
-    }
-  }
-  if (item.id === 'HOST') {
-    clearHostTask(item);
-    if (hostSecondEntry) {
-      let cur = hostLogCards.value.find(host => host.title === item.title);
-      if (cur) {
-        cur.isCollectingErr = true;
-        clearHostTask(cur);
-      }
-    }
+  if (item.currentDownType === 'blackBox') {
+    clearDownloadTask(item, 'blackBoxLogProgress');
   }
 }
 function setCatch(item: any, err: { data: any }) {
-  item.isCollectingErr = true;
-  item.progressResult = 'warning';
-  setErr(item);
+  setDownloadResult(item, false);
   const errorCode = err?.data?.error?.[0]?.code;
   if (errorCode) {
     showFailedMessage(getErrorTranslate(errorCode));
@@ -576,19 +564,20 @@ function handleTaskProgress(data: any, url: string, item: any) {
   if (isUnmounted) {
     return;
   }
-  if (item.id === 'HOST') {
+  if (item.id === 'HOST' || item.currentDownType === 'blackBox') {
     item.hostPercent = data.prepare_progress ? data.prepare_progress + '%' : '0%';
     item.hostPercentValue = data.prepare_progress;
   }
   setPercent(data, item.id, item);
   if (data.prepare_progress === 100 && data.state === 'Completed') {
-    setTaskStatus(item);
+    setDownloadResult(item, true);
     beginDownLoad(item);
   } else if (data.prepare_progress === null && data.state === 'Exception') {
+    // SDI 没有进度条和 sessionStorage 恢复，直接重置下载状态
     if (item.currentDownType === 'sdiBlackBox') {
-      item.downSDIBlackBox = false;
+      item.down = false;
     }
-    setErr(item);
+    setDownloadResult(item, false);
     showElMessage('error', traduction('COMMON_FAILED'));
   } else {
     const timerItem = setTimeout(() => {
@@ -630,6 +619,35 @@ function handleTaskError(err: any, url: string, item: any, retryCount: number) {
   }
 }
 
+// 清除下载状态（通用）
+function clearDownloadTask(item: any, storageKey: string, isNpu = false) {
+  const stored = sessionStorage.getItem(storageKey);
+  if (stored) {
+    const arr = JSON.parse(stored);
+    const updated = arr.filter((p: any) => p.title !== item.title);
+    if (updated.length === 0) {
+      sessionStorage.removeItem(storageKey);
+    } else {
+      sessionStorage.setItem(storageKey, JSON.stringify(updated));
+    }
+  }
+  const timerItem = setTimeout(() => {
+    if (isNpu) {
+      percentValue.value = 0;
+      percent.value = '0%';
+    } else {
+      item.hostPercentValue = 0;
+      item.hostPercent = '0%';
+    }
+    item.showProgress = false;
+    item.isCollectingOk = false;
+    item.isCollectingErr = false;
+    item.down = false;
+    item.progressResult = '';
+  }, 3000);
+  timer.push(timerItem);
+}
+
 // 获取下载进度等
 function taskService(url: string, item: any, retryCount = 0) {
   if (isUnmounted) {
@@ -650,87 +668,125 @@ function taskService(url: string, item: any, retryCount = 0) {
       removeAbortController(abortController);
     });
 }
-// 清除下载状态
-function clearHostTask(item: any) {
-  sessionStorage.removeItem('hostLogProgressItem');
-  sessionStorage.removeItem('hostLogProgressUrl');
-  const timerItem = setTimeout(() => {
-    item.hostPercentValue = 0;
-    item.hostPercent = '0%';
-    item.showProgress = false;
-    item.isCollectingOk = false;
-    item.isCollectingErr = false;
-    item.down = false;
-    item.progressResult = '';
-  }, 3000);
-  timer.push(timerItem);
-}
-// 清除下载状态
-function clearTask(item: any) {
-  const targetItem = sessionStorage.getItem('npuLogProgressItem');
-  if (targetItem) {
-    const targetArr = JSON.parse(targetItem);
-    const updatedArr = targetArr.filter((npu: any) => npu.title !== item.title);
-    if (updatedArr.length === 0) {
-      sessionStorage.removeItem('npuLogProgressItem');
-    } else {
-      sessionStorage.setItem('npuLogProgressItem', JSON.stringify(updatedArr));
-    }
-  }
-  const timerItem = setTimeout(() => {
-    percentValue.value = 0;
-    percent.value = '0%';
-    item.showProgress = false;
-    item.isCollectingOk = false;
-    item.isCollectingErr = false;
-    item.down = false;
-    item.progressResult = '';
-  }, 3000);
-  timer.push(timerItem);
-}
 
 // 获取数据
+function applyDiagnosticData(data: any) {
+  blackBoxItem.status = data.BlackBoxEnabled;
+  serialPortItem.status = data.SerialPortDataEnabled;
+  pcieItem.status = data.PCIeInterfaceEnabled;
+  sdiItem.status = data.IsSupportBlackBoxOfSdi;
+  if (!pcieItem.status) {
+    blackBoxItem.disable = true;
+  }
+  // 此处需要根据产品名称修改大小
+  const blackBoxSize = Math.round(data.BlackBoxSize / (1024 * 1024));
+  const serialDataSize = Math.round(data.SerialPortDataSize / (1024 * 1024));
+  blackBoxItem.size = blackBoxSize + 'M';
+  serialPortItem.size = serialDataSize + 'M';
+  serialPortItem.desc = traduction('SYSTEM_LOG_SERIAL_PORT1', [serialDataSize]);
+}
+
+function restoreBlackBoxProgress() {
+  blackBoxLogProgressArr.forEach((progress) => {
+    const idx = blackBoxCards.value.findIndex((v: any) => v.title === progress.title);
+    if (idx >= 0) {
+      const card = blackBoxCards.value[idx];
+      card.showProgress = true;
+      card.down = true;
+      card.currentDownType = 'blackBox';
+      taskService(progress.url, card);
+    }
+  });
+}
+
+// systemIds 由 Navigate.vue 的 getGeneric() 写入 store，可能与 systemDiagnostic 存在竞态
+// 若 systemIds 尚未就绪（null），保持 loading 状态直到其写入后再初始化卡片
+function initCardsWhenReady() {
+  const doInit = () => {
+    getAllHostLog();
+    initBlackBoxCards();
+    restoreBlackBoxProgress();
+    globalStoreService.setValue('isLoading', false);
+  };
+  if (getStoreData('loct', 'systemIds') !== null) {
+    doInit();
+  } else {
+    const unwatch = watch(systemIds, () => {
+      unwatch();
+      doInit();
+    });
+  }
+}
+
 function getData() {
   globalStoreService.setValue('isLoading', true);
-
-  // 获取npu日志数据
   getAllProcessor();
-  if (multihost.value || systemIds.value.length > 1) {
-    getAllHostLog();
-  }
-
-  // 获取PCLe、黑匣子功能、系统串口数据记录功能 数据
   systemDiagnostic()
     .then((data: any) => {
-      systemInfo[0].status = data.BlackBoxEnabled;
-      systemInfo[1].status = data.SerialPortDataEnabled;
-      systemInfo[0].statusPCIe = data.PCIeInterfaceEnabled;
-      systemInfo[0].statusSDIBlackBox = data.IsSupportBlackBoxOfSdi;
-      if (!systemInfo[0].statusPCIe) {
-        systemInfo[0].disable = true;
-      }
-      // 此处需要根据产品名称修改大小
-      const blackBoxSize = Math.round(data.BlackBoxSize / (1024 * 1024));
-      const serialDataSize = Math.round(data.SerialPortDataSize / (1024 * 1024));
-      systemInfo[0].size = blackBoxSize + 'M';
-      systemInfo[1].size = serialDataSize + 'M';
-      systemInfo[1].desc = traduction('SYSTEM_LOG_SERIAL_PORT1', [serialDataSize]);
+      applyDiagnosticData(data);
+      initCardsWhenReady();
     })
-    .finally(() => {
+    .catch(() => {
       globalStoreService.setValue('isLoading', false);
     });
 }
 
+function initBlackBoxCards() {
+  blackBoxCards.value = [];
+  if (isMultihost.value && systemIds.value.length === 2) {
+    // 双主机模式：为每个主机创建独立的下载卡片，只拷贝需要独立维护的状态字段
+    systemIds.value.forEach((id: string) => {
+      blackBoxCards.value.push({
+        id: 'blackBox',
+        title: `system${id}blackbox.tar`,
+        fileName: `system${id}blackbox.tar`,
+        systemId: id,
+        currentDownType: '',
+        down: false,
+        showProgress: false,
+        hostPercent: '0%',
+        hostPercentValue: 0,
+        progressResult: '',
+        isCollectingOk: false,
+        isCollectingErr: false,
+      });
+    });
+  } else {
+    // 单主机模式：创建独立下载卡片，避免下载状态污染 blackBoxItem 配置对象
+    blackBoxCards.value.push({
+      id: 'blackBox',
+      title: blackBoxItem.fileName,
+      fileName: blackBoxItem.fileName,
+      systemId: '',
+      currentDownType: '',
+      down: false,
+      showProgress: false,
+      hostPercent: '0%',
+      hostPercentValue: 0,
+      progressResult: '',
+      isCollectingOk: false,
+      isCollectingErr: false,
+    });
+  }
+}
+
+// 处理 Navigate.vue 的 getGeneric() 与 systemDiagnostic() 的竞态：
+// 若 store 中的 isMultihost 在 systemDiagnostic 回调之后才更新，需重新初始化卡片
 onMounted(() => {
   // 重置卸载标志位
   isUnmounted = false;
   getData();
-  if (hostLogProgressUrl) {
+  if (hostLogProgressArr.length > 0) {
     hostSecondEntry = true;
-    let idx = hostLogCards.value.findIndex((v: hostItemT) => v.title === hostLogProgressItem.title);
-    hostLogCards.value.splice(idx, 1, hostLogProgressItem);
-    let item = hostLogCards.value[idx];
-    taskService(hostLogProgressUrl, item);
+    hostLogProgressArr.forEach((progress) => {
+      const idx = hostLogCards.value.findIndex((v: hostItemT) => v.title === progress.title);
+      if (idx >= 0) {
+        const card = hostLogCards.value[idx];
+        card.showProgress = true;
+        card.down = true;
+        taskService(progress.url, card);
+      }
+    });
   }
 });
 
@@ -750,105 +806,188 @@ onUnmounted(() => {
 <template>
   <div id="systemLog" class="system-log">
     <div class="boxs">
-      <template v-for="item in systemInfo" :key="item.title">
-        <div v-if="shouldShowSystemInfo(item)" class="box">
-          <el-form label-width="auto" label-position="left">
-            <!-- PCIe接口 -->
-            <template v-if="item.id === 'blackBox' && pcieInterfaceSupported">
-              <el-form-item class="item-box" :label="item.titlePCIe">
-                <el-switch
-                  :id="item.idPCIe"
-                  v-model="item.statusPCIe"
-                  :disabled="isSystemLock"
-                  @change="changePCIe(item)"
-                />
-              </el-form-item>
-              <div class="desc">{{ fdmSupport ? $t('SYSTEM_LOG_PCIE_DESCRIBE') : $t('SYSTEM_LOG_PCIE_DESCRIBE2') }}</div>
-            </template>
-            <!-- 黑匣子/通用机型串口日志 -->
-            <el-form-item v-if="shouldShowDownload(item)" class="item-box" :label="item.title">
+      <!-- PCIe 接口，黑匣子功能区 -->
+      <div v-if="pcieInterfaceSupported || fdmSupport" class="box">
+        <el-form label-width="auto" label-position="left">
+          <!-- PCIe接口 -->
+          <template v-if="pcieInterfaceSupported">
+            <el-form-item class="item-box" :label="pcieItem.title">
               <el-switch
-                :id="item.id"
-                v-model="item.status"
-                :disabled="isSystemLock || item.disable"
-                @change="change(item)"
+                :id="pcieItem.id"
+                v-model="pcieItem.status"
+                :disabled="isSystemLock"
+                @change="changePCIe"
               />
             </el-form-item>
-            <div v-if="shouldShowDownload(item)" class="desc">{{ item.desc }}</div>
-          </el-form>
-          <!-- 下载链接 -->
-          <div v-if="shouldShowDownload(item)" class="section up">
+            <div class="desc">
+              {{ fdmSupport ? $t('SYSTEM_LOG_PCIE_DESCRIBE') : $t('SYSTEM_LOG_PCIE_DESCRIBE2') }}
+            </div>
+          </template>
+          <!-- 黑匣子功能开关 -->
+          <template v-if="fdmSupport">
+            <el-form-item class="item-box" :label="blackBoxItem.title">
+              <el-switch
+                :id="blackBoxItem.id"
+                v-model="blackBoxItem.status"
+                :disabled="isSystemLock || blackBoxItem.disable"
+                @change="change(blackBoxItem)"
+              />
+            </el-form-item>
+            <div class="desc">{{ blackBoxItem.desc }}</div>
+          </template>
+        </el-form>
+
+        <!-- 黑匣子下载 -->
+        <div v-if="fdmSupport">
+          <div v-for="card in blackBoxCards" :key="card.title" class="section up">
             <div class="left">
               <img class="file-img" src="@/assets/common/image/folder.svg" alt="" />
               <div class="name-size">
-                <p class="name">{{ item.fileName }}</p>
-                <p class="size">{{ item.size }}</p>
+                <p class="name">{{ card.fileName }}</p>
+                <p v-if="!card.showProgress" class="size">{{ blackBoxItem.size }}</p>
+                <div v-if="card.showProgress" class="progress">
+                  <el-progress
+                    :percentage="card.hostPercentValue"
+                    :format="progressFormat"
+                    :status="card.progressResult"
+                  />
+                  <span class="percent">{{ card.hostPercent }}</span>
+                  <span v-if="card.isCollectingOk" class="download-res">
+                    <el-icon>
+                      <IconSuccess />
+                    </el-icon>
+                    <span>{{ $t('NPU_COMPLETED') }}</span>
+                  </span>
+                  <span v-if="card.isCollectingErr" class="download-res">
+                    <el-icon>
+                      <IconError />
+                    </el-icon>
+                    <span>{{ $t('NPU_COLLECTION_FAILED') }}</span>
+                  </span>
+                </div>
               </div>
             </div>
             <div class="right">
-              <!-- 没有通过v-if或者v-show来控制显示，而是通过类名绑定设置visibility: hidden; 这样利用了按钮的宽度来对加载中的图标进行定位，
-              否则加载中的位置不方便设置（毕竟小语种的文本宽度不同） -->
-              <!-- 下载按钮 -->
               <el-button
-                :id="item.id + 'Download'"
-                :class="item.down ? 'visibility-hidden' : ''"
-                @click="download(item)"
+                :id="card.title + 'Download'"
+                :class="card.down ? 'visibility-hidden' : ''"
+                :disabled="!blackBoxItem.status"
+                @click="handleBlackBoxDownload(card)"
               >
-                <el-icon>
-                  <IconDownload />
-                </el-icon>
+                <el-icon><IconDownload /></el-icon>
                 {{ $t('COMMON_DOWN') }}
               </el-button>
-              <!-- 加载中 -->
-              <div class="loading-box" :class="item.down ? '' : 'visibility-hidden'">
-                <Loading :state="true" />
-              </div>
-            </div>
-          </div>
-          <!-- SDI黑匣子描述信息 -->
-          <el-form
-            v-if="item.id === 'blackBox' && item.statusSDIBlackBox"
-            label-width="auto"
-            label-position="left"
-            class="sdi-sction"
-          >
-            <el-form-item class="item-box" :label="item.titleSDIBlackBox"></el-form-item>
-            <div class="desc">{{ item.descSDIBlackBox }}</div>
-          </el-form>
-          <!-- SDI黑匣子下载链接 -->
-          <div v-if="item.id === 'blackBox' && item.statusSDIBlackBox" class="section">
-            <div class="left">
-              <img class="file-img" src="@/assets/common/image/folder.svg" alt="" />
-
-              <div class="name-size">
-                <p class="name">{{ item.fileNameSDIBlackBox }}</p>
-                <p class="size">{{ item.sizeSDIBlackBox }}</p>
-              </div>
-            </div>
-
-            <div class="right">
-              <!-- 没有通过v-if或者v-show来控制显示，而是通过类名绑定设置visibility: hidden; 这样利用了按钮的宽度来对加载中的图标进行定位，
-              否则加载中的位置不方便设置（毕竟小语种的文本宽度不同） -->
-              <!-- 下载按钮 -->
-              <el-button
-                :id="item.idSDIBlackBox + 'Download'"
-                :class="item.downSDIBlackBox ? 'visibility-hidden' : ''"
-                @click="sdiDownload(item)"
-              >
-                <el-icon>
-                  <IconDownload />
-                </el-icon>
-                {{ $t('COMMON_DOWN') }}
-              </el-button>
-              <!-- 加载中 -->
-              <div class="loading-box" :class="item.downSDIBlackBox ? '' : 'visibility-hidden'">
+              <div class="loading-box" :class="card.down ? '' : 'visibility-hidden'">
                 <Loading :state="true" />
               </div>
             </div>
           </div>
         </div>
-      </template>
-      <!-- SDI黑匣子瞎子弹窗信息 -->
+
+        <!-- SDI黑匣子描述信息 -->
+        <el-form
+          v-if="sdiItem.status"
+          label-width="auto"
+          label-position="left"
+          class="sdi-sction"
+        >
+          <el-form-item class="item-box" :label="sdiItem.title"></el-form-item>
+          <div class="desc">{{ sdiItem.desc }}</div>
+        </el-form>
+        <!-- SDI黑匣子下载链接 -->
+        <div v-if="sdiItem.status" class="section">
+          <div class="left">
+            <img class="file-img" src="@/assets/common/image/folder.svg" alt="" />
+            <div class="name-size">
+              <p class="name">{{ sdiItem.fileName }}</p>
+              <p class="size">{{ sdiItem.size }}</p>
+            </div>
+          </div>
+          <div class="right">
+            <!-- 没有通过v-if或者v-show来控制显示，而是通过类名绑定设置visibility: hidden; 这样利用了按钮的宽度来对加载中的图标进行定位，
+              否则加载中的位置不方便设置（毕竟小语种的文本宽度不同） -->
+            <!-- 下载按钮 -->
+            <el-button
+              :id="sdiItem.id + 'Download'"
+              :class="sdiItem.down ? 'visibility-hidden' : ''"
+              @click="sdiDownload()"
+            >
+              <el-icon><IconDownload /></el-icon>
+              {{ $t('COMMON_DOWN') }}
+            </el-button>
+            <!-- 加载中 -->
+            <div class="loading-box" :class="sdiItem.down ? '' : 'visibility-hidden'">
+              <Loading :state="true" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 系统串口数据记录功能区 -->
+      <div v-if="serialPortDataSupported" class="box">
+        <!-- 串口日志开关（仅单主机显示） -->
+        <el-form v-if="!isMultihost" label-width="auto" label-position="left">
+          <el-form-item class="item-box" :label="serialPortItem.title">
+            <el-switch
+              :id="serialPortItem.id"
+              v-model="serialPortItem.status"
+              :disabled="isSystemLock"
+              @change="change(serialPortItem)"
+            />
+          </el-form-item>
+          <div class="desc">{{ serialPortItem.desc }}</div>
+        </el-form>
+
+        <!-- 多主机标题 -->
+        <div v-if="isMultihost" class="serial-port-title">{{ serialPortItem.title }}</div>
+
+        <!-- 串口日志下载列表 -->
+        <div v-for="card in hostLogCards" :key="card.title" class="section up">
+          <div class="left">
+            <img class="file-img" src="@/assets/common/image/folder.svg" alt="" />
+            <div class="name-size">
+              <p class="name">{{ card.title }}</p>
+              <p v-if="!card.showProgress" class="size">{{ serialPortItem.size }}</p>
+              <div v-if="card.showProgress" class="progress">
+                <el-progress
+                  :percentage="card.hostPercentValue"
+                  :format="progressFormat"
+                  :status="card.progressResult"
+                />
+                <span class="percent">{{ card.hostPercent }}</span>
+                <span v-if="card.isCollectingOk" class="download-res">
+                  <el-icon>
+                    <IconSuccess />
+                  </el-icon>
+                  <span>{{ $t('NPU_COMPLETED') }}</span>
+                </span>
+                <span v-if="card.isCollectingErr" class="download-res">
+                  <el-icon>
+                    <IconError />
+                  </el-icon>
+                  <span>{{ $t('NPU_COLLECTION_FAILED') }}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="right">
+            <el-button
+              :id="card.title + 'Download'"
+              :class="card.down ? 'visibility-hidden' : ''"
+              @click="hostLogDownload(card)"
+            >
+              <el-icon>
+                <IconDownload />
+              </el-icon>
+              {{ $t('COMMON_DOWN') }}
+            </el-button>
+            <div class="loading-box" :class="card.down ? '' : 'visibility-hidden'">
+              <Loading :state="true" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- SDI黑匣子下载弹窗信息 -->
       <Dialog ref="dialogRef" :config="dialogConfig" @close="closeModal">
         <template v-if="dialogConfig.id === 'SDIBlackBoxTip'" #other>
           <div>
@@ -868,58 +1007,6 @@ onUnmounted(() => {
           </div>
         </template>
       </Dialog>
-    </div>
-    <!-- 各个HOST的串口数据 -->
-    <div v-if="hostLogCards.length && serialPortDataSupported" id="systemLogHost" class="npu">
-      <div class="title">{{ $t('SYSTEM_LOG_SERIAL_PORT') }}</div>
-      <div class="content">
-        <div v-for="item in hostLogCards" :key="item.title" class="item">
-          <div class="left">
-            <img src="@/assets/common/image/folder.svg" class="folder" />
-            <div class="file-info">
-              <div class="file-name">{{ item.title }}</div>
-              <div v-if="item.showProgress" class="progress">
-                <el-progress
-                  :percentage="item.hostPercentValue"
-                  :format="progressFormat"
-                  :status="item.progressResult"
-                />
-                <span class="percent">{{ item.hostPercent }}</span>
-                <!-- 成功 -->
-                <span v-if="item.isCollectingOk" class="download-res">
-                  <el-icon>
-                    <IconSuccess />
-                  </el-icon>
-                  <span>{{ $t('NPU_COMPLETED') }}</span>
-                </span>
-                <!-- 失败 -->
-                <span v-if="item.isCollectingErr" class="download-res">
-                  <el-icon>
-                    <IconError />
-                  </el-icon>
-                  <span>{{ $t('NPU_COLLECTION_FAILED') }}</span>
-                </span>
-              </div>
-            </div>
-          </div>
-          <!-- 下载 -->
-          <div class="right">
-            <el-button
-              :id="item.title + 'Download'"
-              :class="item.down ? 'visibility-hidden' : ''"
-              @click="hostLogDownload(item)"
-            >
-              <el-icon>
-                <IconDownload />
-              </el-icon>
-              {{ $t('COMMON_DOWN') }}
-            </el-button>
-            <div class="loading-box" :class="item.down ? '' : 'visibility-hidden'">
-              <Loading :state="true" />
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
     <div v-if="npuCards.length" id="systemLogNPU" class="npu">
       <div class="title">{{ $t('NPU_LOG') }}</div>
@@ -959,11 +1046,9 @@ onUnmounted(() => {
             <el-button
               :id="item.title + 'Download'"
               :class="item.down ? 'visibility-hidden' : ''"
-              @click="download(item)"
+              @click="openNPUDownloadDialog(item)"
             >
-              <el-icon>
-                <IconDownload />
-              </el-icon>
+              <el-icon><IconDownload /></el-icon>
               {{ $t('COMMON_DOWN') }}
             </el-button>
             <div class="loading-box" :class="item.down ? '' : 'visibility-hidden'">
@@ -995,7 +1080,13 @@ onUnmounted(() => {
                 v-model="npuType"
                 @change="handleCheckTypeChange"
               >
-                <el-checkbox v-for="npuItem in npuTypeList" :key="npuItem" :id="npuItem.value" :label="npuItem.label" :value="npuItem.value">
+                <el-checkbox
+                  v-for="npuItem in npuTypeList"
+                  :id="npuItem.value"
+                  :key="npuItem"
+                  :label="npuItem.label"
+                  :value="npuItem.value"
+                >
                   {{ $t(npuItem.label) }}
                 </el-checkbox>
               </el-checkbox-group>
@@ -1113,6 +1204,32 @@ onUnmounted(() => {
             .size {
               color: rgba(141, 152, 170, 1);
             }
+
+            .progress {
+              display: flex;
+              align-items: center;
+
+              :deep(.el-progress) {
+                width: 262px;
+                margin-right: 8px;
+                border-radius: 3px;
+                background-color: var(--o-border-color-light);
+
+                .el-progress__text {
+                  display: none;
+                }
+              }
+
+              .download-res {
+                display: flex;
+                align-items: center;
+
+                .el-icon {
+                  margin: 0 8px;
+                  font-size: 16px;
+                }
+              }
+            }
           }
         }
 
@@ -1124,6 +1241,14 @@ onUnmounted(() => {
       }
       .sdi-sction {
         margin-top: 12px;
+      }
+
+      .serial-port-title {
+        font-weight: 600;
+        color: var(--o-text-color-primary);
+        font-size: 16px;
+        line-height: 24px;
+        margin-bottom: 8px;
       }
     }
   }
@@ -1250,12 +1375,7 @@ onUnmounted(() => {
     margin-top: 16px;
   }
 }
-#systemLogHost {
-  .title {
-    font-size: 16px;
-    font-weight: 600;
-  }
-}
+
 .dialog-content {
   .dialog-check-content {
     display: flex;
