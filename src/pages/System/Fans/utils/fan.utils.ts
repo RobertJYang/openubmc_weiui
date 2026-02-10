@@ -263,6 +263,7 @@ function getDoubleFan(fans: any): IFanInfo {
       fanPartNumber: (frontFan.PartNumber !== '' && frontFan.PartNumber !== null) ? frontFan.PartNumber : '--',
       fanDutyCycle: frontFan.DutyCycle !== null && frontFan.DutyCycle !== undefined ? frontFan.DutyCycle : '--',
       presence,
+      position: (frontFan.Position !== '' && frontFan.Position !== null) ? frontFan.Position : '--',
     };
   } else {
     return {
@@ -274,6 +275,7 @@ function getDoubleFan(fans: any): IFanInfo {
       fanPartNumber: '--',
       fanDutyCycle: '--',
       presence,
+      position: '--',
     };
   }
 }
@@ -298,6 +300,8 @@ export function fanStitching(fans: any): IFanInfo {
         fanPartNumber: (fan.PartNumber !== '' && fan.PartNumber !== null) ? fan.PartNumber : '--',
         fanDutyCycle: fan.DutyCycle !== null && fan.DutyCycle !== undefined ? fan.DutyCycle : '--',
         presence,
+        position: (fan.Position !== '' && fan.Position !== null) ? fan.Position : '--',
+
       };
     } else {
       fanInfo = {
@@ -309,6 +313,7 @@ export function fanStitching(fans: any): IFanInfo {
         fanPartNumber: presence === '' ? fan.PartNumber : '--',
         fanDutyCycle: presence === '' ? fan.DutyCycle : '--',
         presence,
+        position: presence === '' ? fan.Position : '--',
       };
     }
   }
