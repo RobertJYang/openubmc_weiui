@@ -2482,6 +2482,7 @@
   "IBMC_LCN_PATCH_VERSION": "LinkBoard{boardIndex}ソフトウェアパッチ",
   "IBMC_UP_COMPROCESSOR_FIRMWARE_UPGRADE_FAILED": "BMCコプロセッサファームウェアのアップグレードに失敗しました。",
   "IBMC_UP_COMM_FILE_TOO_EARLY": "アップグレードパッケージのバージョンが古すぎます。",
+  "IBMC_UP_BIOS_POST": "BIOSがPOSTフェーズにある場合、アップグレードは許可されません。",
   "IBMC_UP_POWER_SUPPLY_INSUFFICIENT": "電力供給が不足しています。",
   "IBMC_UP_VRD_UPGRADE_IS_IN_PROGRESS": "VRDが検証中のため、MCUまたはVRDをアップグレードできません。",
   "IBMC_UPGRADE_TASK_TTITLE": "タスクキュー",

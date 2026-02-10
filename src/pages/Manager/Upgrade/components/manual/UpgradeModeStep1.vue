@@ -652,6 +652,9 @@ function getErrMsg(errorCode: number): string {
     case 70:
       msg = traduction('IBMC_UP_COMM_FILE_TOO_EARLY');
       break;
+    case 72:
+      msg = traduction('IBMC_UP_BIOS_POST');
+      break;
     case 205:
       msg = traduction('IBMC_UP_POWER_SUPPLY_INSUFFICIENT');
       break;
