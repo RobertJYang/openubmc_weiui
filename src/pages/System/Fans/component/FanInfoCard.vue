@@ -54,6 +54,11 @@ const cardData = computed(() => [
     key: 'fanDutyCycle',
     label: traduction('FAN_RATE'),
     value: prop.data.fanDutyCycle
+  },
+  {
+    key: 'fanPosition',
+    label: traduction('SERVICE_SNMP_LOCATION'),
+    value: prop.data.position
   }
 ]);
 

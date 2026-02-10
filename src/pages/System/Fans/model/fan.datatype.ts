@@ -17,6 +17,7 @@ export interface IFanInfo {
   presence: string;
   expectedSpeedRatio?: number | string;
   fanDutyCycle: string;
+  position?: string;
 }
 
 export interface IIntelSpeedAdjust {
