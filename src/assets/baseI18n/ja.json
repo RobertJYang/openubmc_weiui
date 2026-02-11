@@ -700,6 +700,7 @@
   "NET_MAC_ADDRESS": "MACアドレス",
   "HOME_GUID_TAG": "GUID",
   "HOME_TEEOS_FIRMWARE_VERSION": "TEE OSファームウェアバージョン",
+  "HOME_CCA_FIRMWARE_VERSION": "CCA{systemId}ファームウェアバージョン",
   "HOME_PRODUCT_TIP": "この図は参考用であり、実際の構成によって異なる場合があります。",
   "HOME_DEVICEINFO": "デバイス情報",
   "HOME_LOCALUSER": "ローカルユーザー",

@@ -1041,6 +1041,7 @@
   "NET_MAC_ADDRESS": "MAC-адрес",
   "HOME_GUID_TAG": "GUID",
   "HOME_TEEOS_FIRMWARE_VERSION": "Версия встроенного ПО TEE OS",
+  "HOME_CCA_FIRMWARE_VERSION": "Версия встроенного ПО CCA{systemId}",
   "HOME_PRODUCT_TIP": "Рисунок носит ознакомительный характер, за основу принимается фактическая настройка.",
   "HOME_DEVICEINFO": "Информация об устройстве",
   "HOME_LOCALUSER": "Локальные пользователи",

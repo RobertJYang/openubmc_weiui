@@ -52,12 +52,6 @@ const deviceInfoItems = [
     value: deviceData.BMCVersion || '--',
   },
   {
-    id: 'tee',
-    label: traduction('HOME_TEEOS_FIRMWARE_VERSION'),
-    value: deviceData.TEEOSVersion || '--',
-    hide: !biosSupported,
-  },
-  {
     id: 'mac',
     label: traduction('NET_MAC_ADDRESS'),
     value: deviceData.MAC || '--',
@@ -101,7 +95,35 @@ const biosInfoItems = getDataType(deviceData.Bios) === 'Array' && deviceData.Bio
     },
   ];
 
-const productinfoArr = [...hostInfoWithPadding, ...(biosSupported ? biosInfoItems : [])];
+const ccaInfoItems =
+  getDataType(deviceData.CCAVersion) === 'Array' && deviceData.CCAVersion.length > 1
+    ? [{
+          id: 'tee',
+          label: traduction('HOME_TEEOS_FIRMWARE_VERSION'),
+          value: deviceData.TEEOSVersion || '--',
+          hide: !biosSupported
+        },
+        ...(deviceData.CCAVersion.flatMap((item: any) => [
+        {
+          id: `cca-${item.SystemId}`,
+          label: traduction('HOME_CCA_FIRMWARE_VERSION', {systemId: item.SystemId}),
+          value: item.Version || '--'
+        }
+      ]))]
+    : [
+        {
+          id: 'tee',
+          label: traduction('HOME_TEEOS_FIRMWARE_VERSION'),
+          value: deviceData.TEEOSVersion || '--',
+          hide: !biosSupported
+        },
+        {
+          id: 'cca',
+          label: traduction('HOME_CCA_FIRMWARE_VERSION'),
+          value: deviceData?.CCAVersion?.[0]?.Version || '--'
+        }
+      ];
+const productinfoArr = [...hostInfoWithPadding, ...(biosSupported ? biosInfoItems : []), ...ccaInfoItems];
 let serverDetail = reactive({
   serverType: null,
   serverType1: null,

@@ -663,6 +663,7 @@
   "NET_MAC_ADDRESS": "MAC Address",
   "HOME_GUID_TAG": "GUID",
   "HOME_TEEOS_FIRMWARE_VERSION": "TEE OS Firmware Version",
+  "HOME_CCA_FIRMWARE_VERSION": "CCA{systemId} Firmware Version",
   "HOME_PRODUCT_TIP": "This figure is for reference only and may vary with the actual configuration.",
   "HOME_DEVICEINFO": "Device Info",
   "HOME_LOCALUSER": "Local Users",
