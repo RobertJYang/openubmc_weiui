@@ -571,63 +571,83 @@ function setCatch(item: any, err: { data: any }) {
     showElMessage('error', errorMsg);
   }
 }
+// 处理下载进度响应
+function handleTaskProgress(data: any, url: string, item: any) {
+  if (isUnmounted) {
+    return;
+  }
+  if (item.id === 'HOST') {
+    item.hostPercent = data.prepare_progress ? data.prepare_progress + '%' : '0%';
+    item.hostPercentValue = data.prepare_progress;
+  }
+  setPercent(data, item.id, item);
+  if (data.prepare_progress === 100 && data.state === 'Completed') {
+    setTaskStatus(item);
+    beginDownLoad(item);
+  } else if (data.prepare_progress === null && data.state === 'Exception') {
+    if (item.currentDownType === 'sdiBlackBox') {
+      item.downSDIBlackBox = false;
+    }
+    setErr(item);
+    showElMessage('error', traduction('COMMON_FAILED'));
+  } else {
+    const timerItem = setTimeout(() => {
+      taskService(url, item);
+    }, 500);
+    timer.push(timerItem);
+  }
+}
+
+// 移除已完成的 AbortController，避免内存泄漏
+function removeAbortController(controller: AbortController) {
+  const index = abortControllers.indexOf(controller);
+  if (index > -1) {
+    abortControllers.splice(index, 1);
+  }
+}
+
+// 处理下载任务错误及重试逻辑
+function handleTaskError(err: any, url: string, item: any, retryCount: number) {
+  if (isUnmounted) {
+    return;
+  }
+  // 忽略取消请求导致的错误
+  if (!err || err.name === 'CanceledError' || err.name === 'AbortError') {
+    return;
+  }
+
+  // 重试逻辑：最多重试 3 次，使用指数退避（1s → 2s → 4s）
+  if (retryCount < 3) {
+    const delay = 1000 * Math.pow(2, retryCount);
+    const timerItem = setTimeout(() => {
+      taskService(url, item, retryCount + 1);
+    }, delay);
+    timer.push(timerItem);
+  } else {
+    // 超过重试次数，走失败流程
+    setCatch(item, err);
+    item.down = false;
+  }
+}
+
 // 获取下载进度等
-function taskService(url: string, item: any) {
-  // 如果组件已卸载，直接返回，不再发起新请求
+function taskService(url: string, item: any, retryCount = 0) {
   if (isUnmounted) {
     return;
   }
 
-  // 创建新的 AbortController 用于取消请求
   const abortController = new AbortController();
   abortControllers.push(abortController);
 
   getDownloadProgress(url, { signal: abortController.signal })
     .then((data: any) => {
-      // 如果组件已卸载，不再处理响应
-      if (isUnmounted) {
-        return;
-      }
-      if (item.id === 'HOST') {
-        item.hostPercent = data.prepare_progress ? data.prepare_progress + '%' : '0%';
-        item.hostPercentValue = data.prepare_progress;
-      }
-      setPercent(data, item.id, item);
-      if (data.prepare_progress === 100 && data.state === 'Completed') {
-        setTaskStatus(item);
-        beginDownLoad(item);
-      } else if (data.prepare_progress === null && data.state === 'Exception') {
-        if (item.currentDownType === 'sdiBlackBox') {
-          item.downSDIBlackBox = false;
-        }
-        setErr(item);
-        showElMessage('error', traduction('COMMON_FAILED'));
-        return;
-      } else {
-        const timerItem = setTimeout(() => {
-          taskService(url, item);
-        }, 500);
-        timer.push(timerItem);
-      }
+      handleTaskProgress(data, url, item);
     })
     .catch((err: any) => {
-      // 如果组件已卸载，不再处理错误
-      if (isUnmounted) {
-        return;
-      }
-      // 如果是取消请求导致的错误（err 为空或 err.name 为 CanceledError/AbortError），直接忽略
-      if (!err || err.name === 'CanceledError' || err.name === 'AbortError') {
-        return;
-      }
-      setCatch(item, err);
-      item.down = false;
+      handleTaskError(err, url, item, retryCount);
     })
     .finally(() => {
-      // 请求完成后从数组中移除，避免内存泄漏
-      const index = abortControllers.indexOf(abortController);
-      if (index > -1) {
-        abortControllers.splice(index, 1);
-      }
+      removeAbortController(abortController);
     });
 }
 // 清除下载状态
