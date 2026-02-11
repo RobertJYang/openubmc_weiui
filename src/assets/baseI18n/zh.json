@@ -1050,6 +1050,7 @@
   "NET_MAC_ADDRESS": "MAC地址",
   "HOME_GUID_TAG": "全局唯一标识符",
   "HOME_TEEOS_FIRMWARE_VERSION": "TEE OS固件版本",
+  "HOME_CCA_FIRMWARE_VERSION": "CCA{systemId}固件版本",
   "HOME_PRODUCT_TIP": "本图仅供参考，具体以实物配置为准。",
   "HOME_DEVICEINFO": "设备信息",
   "HOME_LOCALUSER": "本地用户",

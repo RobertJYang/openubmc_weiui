@@ -700,6 +700,7 @@
   "NET_MAC_ADDRESS": "Adresse MAC",
   "HOME_GUID_TAG": "GUID",
   "HOME_TEEOS_FIRMWARE_VERSION": "Version du micrologiciel du TEE OS",
+  "HOME_CCA_FIRMWARE_VERSION": "Version du micrologiciel du CCA{systemId}",
   "HOME_PRODUCT_TIP": "Cette figure est donnée à titre indicatif seulement et peut varier en fonction de la configuration réelle.",
   "HOME_DEVICEINFO": "Informations sur l'appareil",
   "HOME_LOCALUSER": "Utilisateurs locaux",
