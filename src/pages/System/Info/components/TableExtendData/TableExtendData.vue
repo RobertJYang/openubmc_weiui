@@ -96,6 +96,33 @@ function editValue(arr: any) {
           }}
         </span>
         <span
+          v-else-if="filterDataList[(i - 1) * 2 + (Math.ceil(j / 2) - 1)]?.content === 'portLinkStatus'"
+          :class="['portLinkStatus' + (j % 2 === 0 ? 'Value' : 'Key'),
+                   j % 2 === 0 && (fields as any).portLinkStatus === 'LinkUp'? 'enabled' : '',
+                   j % 2 === 0 && (fields as any).portLinkStatus !== 'LinkUp'? 'disabled' : '',
+                   'big-width'
+          ]"
+        >
+          {{
+            j % 2 === 0
+              ? $t((fields as any).portLinkStatus)
+              : $t(filterDataList[(i - 1) * 2 + (Math.ceil(j / 2) - 1)]?.label)
+          }}
+        </span>
+        <span
+          v-else-if="filterDataList[(i - 1) * 2 + (Math.ceil(j / 2) - 1)]?.content === 'portCableConnectionStatus'"
+          :class="['portCableConnectionStatus' + (j % 2 === 0 ? 'Value' : 'Key'),
+                   j % 2 === 0 && (fields as any).portCableConnectionStatus === 'ALARM_EVENT_NORMAL' ? 'enabled' : '',
+                   j % 2 === 0 && (fields as any).portCableConnectionStatus !== 'ALARM_EVENT_NORMAL' ? 'error' : ''
+          ]"
+        >
+          {{
+            j % 2 === 0
+              ? $t((fields as any).portCableConnectionStatus)
+              : $t(filterDataList[(i - 1) * 2 + (Math.ceil(j / 2) - 1)]?.label)
+          }}
+        </span>
+        <span
           v-else
           :class="
             filterDataList[(i - 1) * 2 + (Math.ceil(j / 2) - 1)]?.content +
@@ -189,6 +216,19 @@ function editValue(arr: any) {
   border-radius: 2px;
   width: 64px;
   color: #ffffff;
+  letter-spacing: 0;
+  text-align: center;
+  line-height: 16px;
+}
+.big-width {
+  width: 72px;
+}
+.error {
+  display: block;
+  background: var(--o-color-major);
+  border-radius: 2px;
+  width: 64px;
+  color: #ffffff;;
   letter-spacing: 0;
   text-align: center;
   line-height: 16px;
