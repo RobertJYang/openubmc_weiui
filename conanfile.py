@@ -51,8 +51,32 @@ def build_webvnc_enabled_configure():
     with open('src/model/configure.ts', 'w') as fo:
         fo.write(configure)
 
+    router = ""
+    with open('src/apps/app-bmc/router/app-router.ts', 'r') as ri:
+        router = ri.read()
+    router = router.replace("},",
+                                    "},{ path: '/vnc_h5', name: 'VNC', component: () => import('@/pages/VirtualControl/VncH5/VncH5.vue'),},")
+    with open('src/apps/app-bmc/router/app-router.ts', 'w') as ro:
+        ro.write(router)
+
+    package = ""
+    with open('package.json', 'r') as pi:
+        package = pi.read()
+    package = package.replace("\"axios\": \"1.12.0\",",
+                                    "\"axios\": \"1.12.0\",\"@novnc/novnc\": \"1.3.0\",")
+    with open('package.json', 'w') as po:
+        po.write(package)
+
 
 def build_three_dui_enabled_configure():
+    package = ""
+    with open('package.json', 'r') as pi:
+        package = pi.read()
+    package = package.replace("\"vue-router\": \"4.4.3\",",
+                                    "\"vue-router\": \"4.4.3\",\"three\": \"0.178.0\",")
+    with open('package.json', 'w') as po:
+        po.write(package)
+
     home_src = ""
     home_path = 'src/apps/app-bmc/Navigate/Home/Home.vue'
     with open(home_path, 'r') as fi:
