@@ -172,7 +172,7 @@ const uploadConfig = reactive({
     if (subfix !== 'hpm') {
       uploadError.value = traduction('IBMC_UP_FILE_FORMAT_ERROR');
       return false;
-    } else if (size && size > 1024 * 1024 * 90) {
+    } else if (size && size > 1024 * 1024 * 100) {
       uploadError.value = traduction('IBMC_UPLOAD_FILE_90M_ERROR');
       return false;
     } else {

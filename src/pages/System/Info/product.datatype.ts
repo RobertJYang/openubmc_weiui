@@ -588,3 +588,42 @@ export interface IUpdateBody {
   DeviceLocation?: string;
   DigitalWarranty?: Record<string, unknown>;
 }
+
+export interface IUBCard {
+  Name: string;
+  Position: string;
+  UID: string;
+  Description: string;
+  Manufacturer: string;
+  PartNumber: string;
+  PCBVersion: string;
+  SerialNumber: string;
+  SRVersion: string;
+  UBPorts?: Array<IPortData>;
+}
+
+export interface ITranUBCard {
+  name: string;
+  position: string;
+  uid: string;
+  description: string;
+  manufacturer: string;
+  partNumber: string;
+  pcbVersion: string;
+  serialNumber: string;
+  srVersion: string;
+  extendAttr?: object;
+}
+
+export interface IPortData {
+  PortId: number;
+  LinkStatus: string;
+  CableConnectionStatus: number;
+}
+
+export interface ITranPortData {
+  title: string;
+  portLinkStatus: string;
+  portCableConnectionStatus: number;
+  extendCardTitleArr?: object[];
+}
