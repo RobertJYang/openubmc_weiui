@@ -226,21 +226,23 @@ watch(collectList, newVal => {
   });
 });
 
-function doesIdExistInData(data, id) {
+function doesVolumeLabelIdExistInData(data: any[], labelId: string): boolean {
   for (const item of data) {
-    if (item?.id === id) {
+    // 逻辑盘的 id（Volumes_ID）在整棵树中不保证唯一，需用全局唯一的 labelId 来判定是否仍存在
+    if (item?.componentName === 'VolumeNode' && item?.labelId === labelId) {
       return true;
     }
-    if (item?.children && doesIdExistInData(item?.children, id)) {
+    if (item?.children && doesVolumeLabelIdExistInData(item?.children, labelId)) {
       return true;
     }
   }
   return false;
 }
 
-function checkIdsInList(data, list) {
+function checkIdsInList(data: any[], list: any[]): boolean {
   for (const item of list) {
-    if (item?.componentName === 'VolumeNode' && doesIdExistInData(data, item.id)) {
+    const volumeLabelId = item?.labelId;
+    if (item?.componentName === 'VolumeNode' && volumeLabelId && doesVolumeLabelIdExistInData(data, volumeLabelId)) {
       return false;
     }
     if (item?.children && !checkIdsInList(data, item?.children)) {
@@ -282,6 +284,8 @@ function factoryFun() {
             callFactoryFunNumber.value++;
             factoryFun();
           }, 2000);
+          // 删除轮询中不应一直阻塞全局loading（否则会表现为“卡死”）
+          loading(false);
           return;
         } else {
           if (batchDeleteSelectedData.value.length === batchDeleteData.value.length) {
@@ -326,7 +330,29 @@ function factoryFun() {
       }
     })
     .catch((error: any) => {
+      // ViewsSummary 拉取失败时，如果正处于删除轮询，继续重试直到超时，避免 UI 永久卡在“删除中”
       loading(false);
+      if (batchDeleteData.value.length) {
+        delDisable.value = true;
+        if (callFactoryFunNumber.value < 30) {
+          if (factoryFunPolling.value) {
+            clearTimeout(factoryFunPolling.value);
+          }
+          factoryFunPolling.value = setTimeout(() => {
+            callFactoryFunNumber.value++;
+            factoryFun();
+          }, 2000);
+          return;
+        }
+        // 超时兜底：清理“删除中”提示，避免永久挂起
+        elNotification.closeAll();
+        batchDeleteData.value = [];
+        batchDeleteSelectedData.value = [];
+        callFactoryFunNumber.value = 0;
+        delDisable.value = false;
+        showFailedMessage();
+        return;
+      }
       delDisable.value = false;
     })
     .finally(() => {
