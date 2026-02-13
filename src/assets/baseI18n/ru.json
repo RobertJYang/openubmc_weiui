@@ -886,7 +886,7 @@
   "IBMC_FIMWARE_ERROR_MSG": "Выполнить эту операцию?",
   "IBMC_UP_COMM_FIRMWARE_BTN": "Выполнить эту операцию?",
   "IBMC_UP_FILE_FORMAT_ERROR": "Файл обновления должен быть в формате .hpm, и имя файла не может быть пустым.",
-  "IBMC_UPLOAD_FILE_90M_ERROR": "Размер файла не должен превышать 100 МБ",
+  "IBMC_UPLOAD_FILE_90M_ERROR": "Размер файла не должен превышать 110 МБ",
   "IBMC_UPLOAD_FILE_320M_ERROR": "Размер файла не должен превышать 320 МБ",
   "IBMC_UPLOAD_FILE_1M_ERROR3": "Файл не может превышать 1 МБ.",
   "IBMC_UPLOAD_FILE_TYPE": "Загрузите файл в формате .pfx или .p12. Имя файла не может быть пустым.",
