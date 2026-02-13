@@ -287,6 +287,7 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'smartCoolingSupported', res.smartCoolingSupported ?? false);
   setStoreData('loct', 'serialPortDataSupported', res.serialPortDataSupported ?? false);
   setStoreData('loct', 'nmiSupported', res.nmiSupported ?? false);
+  setStoreData('loct', 'snmpTrapBobSupported', res.snmpTrapBobSupported ?? false);
   saveStoreToLocal();
 }
 

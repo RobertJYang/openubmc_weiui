@@ -14,6 +14,7 @@
           label-position="left"
           :model="scope.row"
           :rules="rules"
+          :style="{ display: 'flex' }"
           @validate="validate"
         >
           <div class="half-width">
@@ -81,6 +82,7 @@
           </div>
           <div class="half-width">
             <el-form-item
+              v-if="isTrapForwardSupported"
               :id="'trapforward_label' + scope.$index"
               :label="$t('TRAP_FORWARD')"
               class="small-item"
@@ -169,14 +171,14 @@
       </template>
     </el-table-column>
     <!-- 带内转发 -->
-    <el-table-column v-show="!isIRM210" :label="traduction('TRAP_FORWARD')">
+    <el-table-column v-if="isTrapForwardSupported" :label="traduction('TRAP_FORWARD')">
       <template #default="scope">
         <div>
           <span :class="{ statusTrue: scope.row.transBak, statusFalse: !scope.row.transBak }">
-            <span v-show="scope.row.transBak" :id="'transBakEnabled' + scope.$index">
+            <span v-if="scope.row.transBak" :id="'transBakEnabled' + scope.$index">
               {{ traduction('ENABLED') }}
             </span>
-            <span v-show="!scope.row.transBak" :id="'transBakDisabled' + scope.$index">
+            <span v-else :id="'transBakDisabled' + scope.$index">
               {{ traduction('DISABLED') }}
             </span>
           </span>
@@ -264,7 +266,7 @@ const props = defineProps({
       return {};
     },
   },
-  isIRM210: {
+  isTrapForwardSupported: {
     required: true,
     type: Boolean,
   },

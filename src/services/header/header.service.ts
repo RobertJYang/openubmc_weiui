@@ -85,6 +85,7 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.smartCoolingSupported = data.SmartCoolingSupported;
       result.serialPortDataSupported = data.SerialPortDataSupported;
       result.nmiSupported = data.NMISupported;
+      result.snmpTrapBobSupported = data.SNMPTrapBobSupported;
       resolve(result);
     });
   });
