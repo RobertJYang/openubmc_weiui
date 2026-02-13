@@ -468,7 +468,7 @@
   "IBMC_FIMWARE_ERROR_MSG": "ファームウェアの更新に失敗しました。",
   "IBMC_UP_COMM_FIRMWARE_BTN": "この操作を実行しますか？",
   "IBMC_UP_FILE_FORMAT_ERROR": "更新ファイルは.hpm形式である必要があり、ファイル名を空白にすることはできません。",
-  "IBMC_UPLOAD_FILE_90M_ERROR": "ファイルサイズは100MBを超えてはいけません",
+  "IBMC_UPLOAD_FILE_90M_ERROR": "ファイルサイズは110MBを超えてはいけません",
   "IBMC_UPLOAD_FILE_320M_ERROR": "ファイルサイズは320MBを超えてはいけません",
   "IBMC_UPLOAD_FILE_1M_ERROR3": "ファイルサイズは1MBを超えてはいけません。",
   "IBMC_UPLOAD_FILE_TYPE": "証明書は.pfx、または.p12形式である必要があります。ファイル名を空白にすることはできません。",

@@ -530,7 +530,7 @@
   "IBMC_FIMWARE_ERROR_MSG": "Firmware upgrade failed.",
   "IBMC_UP_COMM_FIRMWARE_BTN": "Are you sure you want to perform this operation?",
   "IBMC_UP_FILE_FORMAT_ERROR": "The upgrade file must be in the .hpm format, and the file name cannot be left blank.",
-  "IBMC_UPLOAD_FILE_90M_ERROR": "The file size cannot exceed 100M",
+  "IBMC_UPLOAD_FILE_90M_ERROR": "The file size cannot exceed 110M",
   "IBMC_UPLOAD_FILE_320M_ERROR": "The file size cannot exceed 320M",
   "IBMC_UPLOAD_FILE_1M_ERROR3": "The file cannot exceed 1 MB.",
   "IBMC_UPLOAD_FILE_TYPE": "The file must be in .pfx or .p12 format.The file name cannot be left blank.",

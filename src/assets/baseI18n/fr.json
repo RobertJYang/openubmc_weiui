@@ -468,7 +468,7 @@
   "IBMC_FIMWARE_ERROR_MSG": "La mise à niveau du micrologiciel a échoué.",
   "IBMC_UP_COMM_FIRMWARE_BTN": "Êtes-vous sûr de vouloir le supprimer？",
   "IBMC_UP_FILE_FORMAT_ERROR": "Le fichier de mise à niveau doit être au format .hpm, et le nom du fichier ne peut pas être vide.",
-  "IBMC_UPLOAD_FILE_90M_ERROR": "Le fichier ne peut pas dépasser 100 Mo.",
+  "IBMC_UPLOAD_FILE_90M_ERROR": "Le fichier ne peut pas dépasser 110 Mo.",
   "IBMC_UPLOAD_FILE_320M_ERROR": "Le fichier ne peut pas dépasser 320 Mo.",
   "IBMC_UPLOAD_FILE_1M_ERROR3": "Le fichier ne peut pas dépasser 1 Mo.",
   "IBMC_UPLOAD_FILE_TYPE": "Charger un fichier au format .pfx ou .p12. Le nom du fichier ne peut pas être vide.",

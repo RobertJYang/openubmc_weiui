@@ -895,7 +895,7 @@
   "IBMC_FIMWARE_ERROR_MSG": "升级失败。",
   "IBMC_UP_COMM_FIRMWARE_BTN": "是否确定执行该操作？",
   "IBMC_UP_FILE_FORMAT_ERROR": "升级文件必须是.hpm格式，且文件名不能为空。",
-  "IBMC_UPLOAD_FILE_90M_ERROR": "文件大小不能超过100M",
+  "IBMC_UPLOAD_FILE_90M_ERROR": "文件大小不能超过110M",
   "IBMC_UPLOAD_FILE_320M_ERROR": "文件大小不能超过320M",
   "IBMC_UPLOAD_FILE_1M_ERROR3": "文件大小不大于1MB",
   "IBMC_UPLOAD_FILE_TYPE": "请上传文件后缀为.pfx和.p12且文件名不为空的文件。",
