@@ -97,6 +97,7 @@ const DEFAULT_USER_INFO = {
   smartCoolingSupported: null,
   serialPortDataSupported: null,
   nmiSupported: null,
+  snmpTrapBobSupported: null,
 };
 
 function createStore() {

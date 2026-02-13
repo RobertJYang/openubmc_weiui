@@ -225,7 +225,7 @@
       <TrapTable
         ref="trapTableRef"
         :data="srcData.data"
-        :is-i-r-m210="isIRM210"
+        :is-trap-forward-supported="isTrapForwardSupported"
         :render-data="renderData.data"
         :btn-save-state="btnSaveState"
         :is-system-lock="isSystemLock"
@@ -471,7 +471,11 @@ const renderData = reactive({
 const v3Show = ref(true);
 const groupShow = ref(true);
 const v3Info = ref('');
-const isIRM210 = ref(true);
+// API 返回数据中是否包含 BobEnabled 字段
+const hasBobEnabledField = ref(false);
+const snmpTrapBobSupported = computed(() => store.state.loct.snmpTrapBobSupported);
+// 是否支持 Trap 转发：需要 API 字段支持 且带内转发功能开启
+const isTrapForwardSupported = computed(() => hasBobEnabledField.value && snmpTrapBobSupported.value);
 const btnSaveState = ref(true);
 let defaultData: any;
 
@@ -594,11 +598,6 @@ function setTableData(item: any, arr: any[]) {
   obj['transBak'] = item.BobEnabled;
   obj['statusBak'] = item.Enabled;
   obj['showDetails'] = false;
-  if (item.BobEnabled === undefined) {
-    isIRM210.value = true;
-  } else {
-    isIRM210.value = false;
-  }
   arr.push(obj);
 }
 function isShowTempArr(
@@ -627,6 +626,8 @@ function isShowTempArr(
 }
 // 设置表格数据
 function setTrapTable(trapData: ITableData[]) {
+  // 根据第一条数据判断是否支持 Trap 转发
+  hasBobEnabledField.value = trapData.length > 0 && trapData[0].BobEnabled !== undefined;
   const arr: any[] = [];
   for (const item of trapData) {
     setTableData(item, arr);
