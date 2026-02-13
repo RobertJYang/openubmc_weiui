@@ -1,29 +1,21 @@
 <script setup lang="ts">
 import { traduction } from '@/utils/language';
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, onMounted } from 'vue';
 import useStore from '@/stores';
-import { ElNotification as elNotification } from 'element-plus';
 import CustomAlert from '@/components/CustAlert/CustAlert.vue';
 import { getUpgradeInfo } from '../../upgrade.services';
-import { getStoreData, loading } from '@/utils/composition';
+import { loading } from '@/utils/composition';
 import Step from './Step.vue';
 import UpgradeModeStep1 from './UpgradeModeStep1.vue';
 import CheckStatusStep2 from './CheckStatusStep2.vue';
 
 const store = useStore();
-const isSystemLock = computed(() => {
-  return store.state.glob.systemLocked;
-});
 const step = ref(0);
-const multihost = computed(() => getStoreData('loct', 'multihost'));
 const productLabel = store.state.loct.sn;
-const loct: any = localStorage.getItem('loct');
 const alertInfo = traduction('IBMC_FIMWARE_TIP_INFO', { softwareName: productLabel });
 // 记录网络失败次数
 const upgradeMode = ref<string>('Serial');
 const activeMode = ref(false);
-
-let fileItem: any = null;
 
 // 文件上传
 const message = 'insufficient memory capacity for the upload.';

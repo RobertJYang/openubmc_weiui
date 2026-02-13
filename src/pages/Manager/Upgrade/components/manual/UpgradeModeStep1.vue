@@ -4,6 +4,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, onBeforeUnmount, nextT
 import useStore from '@/stores';
 import Dialog from '@/components/Dialog/Dialog.vue';
 import FileUpload from '@/components/FileUpload/FileUpload.vue';
+import CustomAlert from '@/components/CustAlert/CustAlert.vue';
 import { UploadFile } from 'element-plus/es/components/upload/src/upload';
 import { ElNotification as elNotification } from 'element-plus';
 import UploadingIcon from '@/components/UploadingIcon/UploadingIcon.vue';
@@ -17,6 +18,7 @@ import {
   importParallelUpdate,
   upgradeStaged,
   deleteStaged,
+  unpackFullImage,
 } from '../../upgrade.services';
 import Date from '@/utils/date';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
@@ -24,7 +26,7 @@ import { getStoreData, setStoreData } from '@/utils/composition';
 import { showElMessage, getMessageId, escapeHeader } from '@/utils/utils';
 import { IconSuccess, IconRemind } from '@computing/opendesign-icons';
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
-import { ITableStep2 } from '@/model/Manager/upgrade-interface';
+import { ITableStep2, IFirmwarePackage, IUpgradeTaskRaw } from '@/model/Manager/upgrade-interface';
 import { ITableColumns } from '@/model/base-interface';
 import axios from 'axios';
  
@@ -32,9 +34,9 @@ const store = useStore();
 const isSystemLock = computed(() => {
   return store.state.glob.systemLocked;
 });
-const step = ref(1);
+
 const multihost = computed(() => getStoreData('loct', 'multihost'));
-const productLabel = store.state.loct.sn;
+
 const loct: any = localStorage.getItem('loct');
 const dialogRef = ref();
 const stagedDialogRef = ref();
@@ -45,19 +47,21 @@ const isUpgrade = ref(false);
 const selectedStageFirmware = ref<ITableStep2[]>([]);
 const currentPage = ref(1);
 const pageSize = ref(10);
+const isFullImage = ref(false);
+let modeBeforeFullImage: boolean | null = null;
+const fullImageDialogVisible = ref(false);
+const firmwareList = ref<IFirmwarePackage[]>([]);
+const firmwareSelection = ref<IFirmwarePackage[]>([]);
 let hpmUpload: any = null;
-let formData = ref(); // 表单数据
+
 // 表示进度条的显示状态
 const onUpgrade = ref(false);
 const submitDisabled = ref(true);
 const uploadDisabled = ref(false);
-const taskUrl = ref('');
 const progress = ref(0);
 // 升级进度查询
 let taskInterval: any = null;
-let taskStateErrorAmount = 0;
-// 记录网络失败次数
-let networkErrorAmount = 0;
+
 let bmcUpdating = false;
 const upgradeResult = reactive({
   result: '',
@@ -160,24 +164,34 @@ const uploadConfig = reactive({
   method: 'POST',
   name: 'imgfile',
   isAutoUpload: false,
-  accept: '.hpm',
+  accept: '.hpm,.zip',
   isNeedClearError: false,
   id: 'uploadConfig',
   onAddItem: (file: UploadFile, list: UploadFile[], msg?: any, upload?: any): boolean => {
     hpmUpload = upload;
     uploadError.value = '';
     const subfix = file.name.split('.').reverse()[0];
+    const isZip = subfix === 'zip';
     const size = file.size;
+    // 文件大小限制为 110M，大包升级限制只能并行升级，且不支持暂存升级
+    const maxSize = 1024 * 1024 * 110;
     // 文件格式错误
-    if (subfix !== 'hpm') {
+    if (subfix !== 'hpm' && !isZip) {
       uploadError.value = traduction('IBMC_UP_FILE_FORMAT_ERROR');
       return false;
-    } else if (size && size > 1024 * 1024 * 110) {
-      uploadError.value = traduction('IBMC_UPLOAD_FILE_90M_ERROR');
+    } else if (size && size > maxSize) {
+      uploadError.value = traduction('IBMC_UPLOAD_FILE_110M_ERROR');
       return false;
     } else {
       fileItem = file;
       submitDisabled.value = false;
+      if (isZip) {
+        isFullImage.value = true;
+        modeBeforeFullImage = mode.value;
+        mode.value = true;
+      } else {
+        resetFullImageMode();
+      }
       return true;
     }
   },
@@ -195,6 +209,7 @@ const uploadConfig = reactive({
     onUpgrade.value = false;
     elNotification.closeAll();
     uploadRef.value.clear();
+    resetFullImageMode();
     retainedDisabled.value = false;
     configRadioDisabled.value = false;
     uploadDisabled.value = false;
@@ -208,6 +223,7 @@ const uploadConfig = reactive({
     }
   },
   onSuccess: (res: any, file: UploadFile, fileList: UploadFile[]) => {
+    notifyUploadSuccess();
     beginImportUpgradeFile(fileItem.name);
   },
   onProgress: (event: any, file: UploadFile, fileList: UploadFile[]) => {
@@ -231,8 +247,8 @@ const uploadConfig = reactive({
     submitDisabled.value = true;
   },
 });
-// 开始执行升级流程
-async function beginImportUpgradeFile(name: any) {
+// 上传成功通知
+function notifyUploadSuccess() {
   onUpgrade.value = false;
   elNotification.closeAll();
   elNotification({
@@ -242,21 +258,89 @@ async function beginImportUpgradeFile(name: any) {
     type: 'success',
     offset: 10,
   });
- 
+}
+
+// 重置整包升级模式，恢复用户原有的并行/串行选择
+function resetFullImageMode() {
+  isFullImage.value = false;
+  if (modeBeforeFullImage !== null) {
+    mode.value = modeBeforeFullImage;
+    modeBeforeFullImage = null;
+  }
+}
+
+function handleFirmwareSelectionChange(val: IFirmwarePackage[]) {
+  firmwareSelection.value = val;
+}
+
+function closeFullImageDialog(restoreUI = true) {
+  fullImageDialogVisible.value = false;
+  firmwareList.value = [];
+  firmwareSelection.value = [];
+  if (restoreUI) {
+    resetFullImageMode();
+    modeDisabled.value = false;
+    forceUpdateDisabled.value = false;
+    retainedDisabled.value = false;
+    configRadioDisabled.value = false;
+    uploadDisabled.value = false;
+    uploadConfig.disabled = isSystemLock.value;
+    uploadRef.value.clear();
+  }
+}
+
+// 处理导入升级文件失败
+function handleImportError(err: any) {
+  onUpgrade.value = false;
+  elNotification.closeAll();
+  uploadRef.value.clear();
+  resetFullImageMode();
+  uploadDisabled.value = false;
+  retainedDisabled.value = false;
+  configRadioDisabled.value = false;
+  uploadConfig.disabled = isSystemLock.value || uploadDisabled.value;
+  const errorId = getMessageId(err.data);
+  const errorMsg = getErrorTranslate(errorId[0]?.code as string) || traduction('COMMON_FAILED');
+  uploadError.value = errorMsg;
+  // 文件名错误不需要提示右上角信息
+  if (errorId[0]?.code && errorId[0]?.code !== 'FileNameError') {
+    showElMessage('error', errorMsg);
+  }
+}
+
+function handleFullImageUpgrade() {
+  const selectedFiles = firmwareSelection.value.map((item: IFirmwarePackage) => item.FileName);
+  closeFullImageDialog(false);
+  // 整包升级必须走并行模式，保存当前模式以便升级完成后还原
+  modeBeforeFullImage = mode.value;
+  mode.value = true;
+  showUpgradingNotification();
+  beginImportUpgradeFile(fileItem?.name ?? 'fullImage.zip', selectedFiles, 'FullImage');
+}
+
+// 开始执行升级流程
+async function beginImportUpgradeFile(name: any, selectedFirmwareNames?: string[], imageType?: string) {
   // 设置导入文件进度，并开始导入文件
   progress.value = 0;
-  const importAction = mode.value ? importParallelUpdate : importUpgradeFile;
+  // 如果是大包升级，需要先解压文件
   try {
-    taskUrl.value = (await importAction(name, configSelected.value, forceUpdate.value, isStage.value))?.data?.url;
-    onUpgrade.value = false;
-    elNotification.closeAll();
-    elNotification({
-      title: traduction('IBMC_UPGRADE_UPLOAD_SUCCESS'),
-      message: traduction('IBMC_UPGRADE_UPLOAD_COMPLETE'),
-      position: 'bottom-right',
-      type: 'success',
-      offset: 10,
-    });
+    let res;
+    if (isFullImage.value) {
+      isFullImage.value = false;
+      res = await unpackFullImage(name);
+    } else if (mode.value) {
+      res = await importParallelUpdate({
+        fileName: name,
+        forceUpdate: forceUpdate.value,
+        isStage: isStage.value,
+        imageType,
+        firmwareList: selectedFirmwareNames,
+      });
+    } else {
+      res = await importUpgradeFile(
+        name, configSelected.value, forceUpdate.value, isStage.value,
+      );
+    }
     if (!taskInterval) {
       await queryParallelTask();
     } else {
@@ -273,20 +357,7 @@ async function beginImportUpgradeFile(name: any) {
       });
     }
   } catch (err: any) {
-    onUpgrade.value = false;
-    elNotification.closeAll();
-    uploadRef.value.clear();
-    uploadDisabled.value = false;
-    retainedDisabled.value = false;
-    configRadioDisabled.value = false;
-    uploadConfig.disabled = isSystemLock.value || uploadDisabled.value;
-    const errorId = getMessageId(err.data);
-    const errorMsg = getErrorTranslate(errorId[0]?.code as string) || traduction('COMMON_FAILED');
-    uploadError.value = errorMsg;
-    // 文件名错误不需要提示右上角信息
-    if (errorId[0]?.code && errorId[0]?.code !== 'FileNameError') {
-      showElMessage('error', errorMsg);
-    }
+    handleImportError(err);
   }
 }
 
@@ -306,7 +377,7 @@ const tipConfig = {
 const user = {
   loginWithoutPassword: getStoreData('loct', 'nopwd') || false,
 };
-let minPwdLength: number = 8;
+
 const loginWithoutPassword = ref(user.loginWithoutPassword);
 
 const secondRef = ref();
@@ -390,8 +461,6 @@ function startToUpload(key?: string) {
   progress.value = 10;
   upgradeResult.result = '';
   upgradeResult.msg = '';
-  taskStateErrorAmount = 0;
-  networkErrorAmount = 0;
   if (key) {
     reauth(key).then(
       res => {
@@ -432,6 +501,7 @@ function submitUpload(reason: any) {
 
 function taskParallelCompleted() {
   clearQueryProgress();
+  resetFullImageMode();
   configSelected.value = 'yes';
   bmcUpdating = false;
   elNotification.closeAll();
@@ -452,6 +522,7 @@ function taskParallelCompleted() {
     });
   }
   isInit.value = false;
+  fullImageProgressMap.clear();
 }
 
 async function getTipResult() {
@@ -522,23 +593,61 @@ function formatEta(eta?: number): string {
   }
 }
 
-async function queryParallelTask() {
-  await getTipResult();
-  let res: any;
-  const CancelToken = axios.CancelToken;
-  const source = CancelToken.source();
-  const timeoutId = setTimeout(() => {
-    source.cancel('Request timeout');
-  }, 3000);
-  try {
-    res = await queryParallelUpdateProgress(source);
-    clearTimeout(timeoutId);
-  } catch (err) {
-    handleReqError(err);
-    return;
+// 整包升级模拟解压进度记录（key 为 FileName）
+const fullImageProgressMap = new Map<string, number>();
+
+// 根据 TaskState 计算模拟进度百分比
+function getSimulatedPercentage(fileName: string, taskState: string): string {
+  const prev = fullImageProgressMap.get(fileName) ?? 0;
+  let pct = prev;
+  if (taskState === 'Completed') {
+    pct = 100;
+  } else if (taskState === 'Running') {
+    const step = Math.floor(Math.random() * 6) + 3;
+    pct = Math.min(prev + step, 90);
   }
+  fullImageProgressMap.set(fileName, pct);
+  return `${pct}%`;
+}
+
+// 将 FullImageUnpacking 模式的任务列表转换为 parseUpgradeTasks 所需的通用格式
+function normalizeFullImageTasks(tasks: any[]): IUpgradeTaskRaw {
+  const subTaskList: IUpgradeTaskRaw[] = tasks.map((item: any) => ({
+    TaskState: item.TaskState ?? '',
+    FileName: item.FileName ?? '',
+    Firmware: item.Component ?? '',
+    Component: item.Component ?? '',
+    ErrorCode: 0,
+    Percentage: '',
+    EstimatedRemainingTime: '',
+    FirmwareId: '',
+  }));
+  // 根据子任务状态推导整体状态
+  const allCompleted = tasks.every((t: any) => t.TaskState === 'Completed');
+  const hasException = tasks.some((t: any) => t.TaskState === 'Exception');
+  let taskState = 'Running';
+  if (allCompleted) {
+    taskState = 'Completed';
+  } else if (hasException) {
+    taskState = 'Exception';
+  }
+
+  return {
+    TaskState: taskState,
+    FileName: '--',
+    Component: 'FullImageUnpacking',
+    ErrorCode: 0,
+    Percentage: getSimulatedPercentage('FullImageUnpacking', taskState),
+    EstimatedRemainingTime: '',
+    FirmwareId: '',
+    firmwareList: subTaskList,
+  };
+}
+
+// 解析升级任务列表
+function parseUpgradeTasks(tasks: any[]) {
   tableData.splice(0);
-  res.data?.UpgradeTasks.forEach((item: any, index: number) => {
+  tasks.forEach((item: any, index: number) => {
     const errCode = item.TaskState === 'Exception' && item.ErrorCode === 0 ? 255 : item.ErrorCode;
     const task: ITableStep2 = {
       index: index + 1,
@@ -556,7 +665,76 @@ async function queryParallelTask() {
     tableData.push(task);
   });
   filterTable();
-  setStoreData('glob', 'isUpgrading', !tableData.every(item => ['Exception', 'Completed', 'Staged'].includes(item.state)));
+}
+
+// 重置升级相关 UI 状态
+function resetUpgradeUI() {
+  clearQueryProgress();
+  elNotification.closeAll();
+  resetFullImageMode();
+  modeDisabled.value = false;
+  forceUpdateDisabled.value = false;
+  retainedDisabled.value = false;
+  configRadioDisabled.value = false;
+  uploadDisabled.value = false;
+  uploadConfig.disabled = isSystemLock.value;
+  uploadRef.value.clear();
+}
+
+// 整包解压完成：清理相关状态 + 弹出固件选择对话框
+function handleFullImageCompleted(res: any) {
+  clearQueryProgress();
+  bmcUpdating = false;
+  elNotification.closeAll();
+  fullImageProgressMap.clear();
+  tableData.splice(0); // 清空升级记录表格
+  filterTable();
+  if (!fullImageDialogVisible.value) {
+    fullImageDialogVisible.value = true;
+  }
+  firmwareList.value = res.data?.UpgradeTasks?.[0]?.firmwareList ?? [];
+}
+
+// 显示升级中通知
+function showUpgradingNotification() {
+  if (!bmcUpdating) {
+    elNotification({
+      title: traduction('IBMC_AUTOMATIC_PROCEED'),
+      message: traduction('IBMC_FIMWARE_UPDATE_TIP'),
+      icon: UploadingIcon as any,
+      position: 'bottom-right',
+      duration: 0,
+      offset: 10,
+    });
+  }
+  bmcUpdating = true;
+}
+
+async function queryParallelTask() {
+  await getTipResult();
+  let res: any;
+  const CancelToken = axios.CancelToken;
+  const source = CancelToken.source();
+  const timeoutId = setTimeout(() => {
+    source.cancel('Request timeout');
+  }, 3000);
+  try {
+    res = await queryParallelUpdateProgress(source);
+    clearTimeout(timeoutId);
+  } catch (err) {
+    handleReqError(err);
+    return;
+  }
+  // 如果是整包升级，则需要先处理任务列表，把任务列表处理为通用格式
+  if (res.data?.UpgradeMode === 'FullImageUnpacking') {
+    res.data.UpgradeTasks = [normalizeFullImageTasks(res.data.UpgradeTasks ?? [])];
+  }
+  parseUpgradeTasks(res.data?.UpgradeTasks ?? []);
+  setStoreData(
+    'glob',
+    'isUpgrading',
+    !tableData.every(item => ['Exception', 'Completed', 'Staged'].includes(item.state)),
+  );
   uploadDisabled.value = !mode.value || isSystemLock.value;
   uploadConfig.disabled = !mode.value || isSystemLock.value;
   retainedDisabled.value = true;
@@ -564,30 +742,16 @@ async function queryParallelTask() {
   modeDisabled.value = tableData.some(item => ['Pending', 'Running'].includes(item.state));
   forceUpdateDisabled.value = modeDisabled.value;
   if (modeDisabled.value) {
-    if (!bmcUpdating) {
-      elNotification({
-        title: traduction('IBMC_AUTOMATIC_PROCEED'),
-        message: traduction('IBMC_FIMWARE_UPDATE_TIP'),
-        icon: UploadingIcon as any,
-        position: 'bottom-right',
-        duration: 0,
-        offset: 10,
-      });
-    }
-    bmcUpdating = true;
+    showUpgradingNotification();
     taskInterval = setTimeout(queryParallelTask, 2000);
   } else if (tableData.every(item => item.state === 'Completed')) {
-    taskParallelCompleted();
+    if (res.data?.UpgradeMode === 'FullImageUnpacking') {
+      handleFullImageCompleted(res);
+    } else {
+      taskParallelCompleted();
+    }
   } else {
-    clearQueryProgress();
-    elNotification.closeAll();
-    modeDisabled.value = false;
-    forceUpdateDisabled.value = false;
-    retainedDisabled.value = false;
-    configRadioDisabled.value = false;
-    uploadDisabled.value = false;
-    uploadConfig.disabled = isSystemLock.value;
-    uploadRef.value.clear();
+    resetUpgradeUI();
   }
 }
 
@@ -607,64 +771,29 @@ function clearQueryProgress() {
   }
 }
 
+// 错误码 → 国际化 key 映射
+const errMsgMap: Record<number, string> = {
+  2: 'IBMC_UP_FILE_NOT_EXIST',
+  3: 'IBMC_UP_COMM_FILE_ERROR',
+  4: 'IBMC_UP_COMM_LITTLE_MEM',
+  8: 'IBMC_UP_OS_POWER_ERROR',
+  9: 'IBMC_UP_FIRMWARE_MISMATCH',
+  12: 'IBMC_UP_FIRMWARE_FILE_MISMATCH',
+  13: 'IBMC_UP_FIRMWARE_ERR_WRONG_ME_STATUS',
+  27: 'IBMC_UP_WHITEBRAND_FILE_MISMATCH',
+  28: 'IBMC_UP_FIRMWARE_ERR_RETRY',
+  33: 'IBMC_UP_COMM_FILE_TOO_EARLY',
+  34: 'IBMC_UP_OS_POWER_MCU_ERROR',
+  35: 'IBMC_UP_FIRMWARE_REVOKED',
+  40: 'IBMC_UP_COMPROCESSOR_FIRMWARE_UPGRADE_FAILED',
+  70: 'IBMC_UP_COMM_FILE_TOO_EARLY',
+  72: 'IBMC_UP_BIOS_POST',
+  205: 'IBMC_UP_POWER_SUPPLY_INSUFFICIENT',
+  248: 'IBMC_UP_VRD_UPGRADE_IS_IN_PROGRESS',
+};
+
 function getErrMsg(errorCode: number): string {
-  let msg = traduction('IBMC_FIMWARE_FAILED');
-  switch (errorCode) {
-    case 2:
-      msg = traduction('IBMC_UP_FILE_NOT_EXIST');
-      break;
-    case 3:
-      msg = traduction('IBMC_UP_COMM_FILE_ERROR');
-      break;
-    case 4:
-      msg = traduction('IBMC_UP_COMM_LITTLE_MEM');
-      break;
-    case 8:
-      msg = traduction('IBMC_UP_OS_POWER_ERROR');
-      break;
-    case 9:
-      msg = traduction('IBMC_UP_FIRMWARE_MISMATCH');
-      break;
-    case 12:
-      msg = traduction('IBMC_UP_FIRMWARE_FILE_MISMATCH');
-      break;
-    case 13:
-      msg = traduction('IBMC_UP_FIRMWARE_ERR_WRONG_ME_STATUS');
-      break;
-    case 27:
-      msg = traduction('IBMC_UP_WHITEBRAND_FILE_MISMATCH');
-      break;
-    case 28:
-      msg = traduction('IBMC_UP_FIRMWARE_ERR_RETRY');
-      break;
-    case 33:
-      msg = traduction('IBMC_UP_COMM_FILE_TOO_EARLY');
-      break;
-    case 34:
-      msg = traduction('IBMC_UP_OS_POWER_MCU_ERROR');
-      break;
-    case 35:
-      msg = traduction('IBMC_UP_FIRMWARE_REVOKED');
-      break;
-    case 40:
-      msg = traduction('IBMC_UP_COMPROCESSOR_FIRMWARE_UPGRADE_FAILED');
-      break;
-    case 70:
-      msg = traduction('IBMC_UP_COMM_FILE_TOO_EARLY');
-      break;
-    case 72:
-      msg = traduction('IBMC_UP_BIOS_POST');
-      break;
-    case 205:
-      msg = traduction('IBMC_UP_POWER_SUPPLY_INSUFFICIENT');
-      break;
-    case 248:
-      msg = traduction('IBMC_UP_VRD_UPGRADE_IS_IN_PROGRESS');
-      break;
-    default:
-      msg = traduction('IBMC_FIMWARE_FAILED');
-      break;
-  }
+  const msg = traduction(errMsgMap[errorCode] ?? 'IBMC_FIMWARE_FAILED');
   recordUpgradeErrorLogs(msg);
   return msg;
 }
@@ -720,7 +849,11 @@ onUnmounted(() => {
   <div class="step1-choose-mode">
     <el-form label-width="auto" label-position="left">
       <el-form-item class="upload-item" :label="$t('UPDATE_MODE')">
-        <el-switch id="parallelEnable" v-model="mode" :disabled="modeDisabled || isSystemLock"></el-switch>
+        <el-switch
+          id="parallelEnable"
+          v-model="mode"
+          :disabled="modeDisabled || isSystemLock || isFullImage"
+        ></el-switch>
       </el-form-item>
       <el-form-item class="upload-item" :error="uploadError" :label="$t('IBMC_MANUAL_UPDATE')">
         <div class="upload-and-res">
@@ -796,7 +929,7 @@ onUnmounted(() => {
         </el-button>
         <el-button
           id="tempStorageButton"
-          :disabled="submitDisabled || (onUpgrade && progress !== 100)"
+          :disabled="submitDisabled || (onUpgrade && progress !== 100) || isFullImage"
           @click="tempStorage"
         >
           {{ $t('IBMC_UPGRADE_TEMP_STORAGE_BTN') }}
@@ -814,7 +947,7 @@ onUnmounted(() => {
         <Dialog ref="stagedDialogRef" :config="dialogConfig" @close="stagedFirmwareOperation"></Dialog>
         <!-- 不保留配置项提示弹窗 -->
         <Dialog ref="tipRef" :config="tipConfig" class="config-dialog" @close="tipClose">
-          <div slot="other">
+          <template #other>
             <div class="tip-title">
               <div class="d-icon">
                 <el-icon :size="16">
@@ -827,17 +960,23 @@ onUnmounted(() => {
               </div>
             </div>
             <div class="tip-word">{{ $t('COMMON_ASK_OK') }}</div>
-          </div>
+          </template>
         </Dialog>
       </el-form-item>
     </el-form>
     <div class="step1-check-status">
       <div class="step2-title">{{ $t('UPDATE_FIRMWARE_STATUS') }}</div>
       <div class="stageBtnGroup">
-        <el-button :disabled="modeDisabled || isSystemLock || selectedStageFirmware.length === 0" @click="upgradeStagedFirmware">
+        <el-button
+          :disabled="modeDisabled || isSystemLock || selectedStageFirmware.length === 0"
+          @click="upgradeStagedFirmware"
+        >
           {{ $t('IBMC_UPGRADE_STAGED_FIRMWARE_BTN') }}
         </el-button>
-        <el-button :disabled="isSystemLock || selectedStageFirmware.length === 0" @click="deleteStagedFirmware">
+        <el-button
+          :disabled="isSystemLock || selectedStageFirmware.length === 0"
+          @click="deleteStagedFirmware"
+        >
           {{ $t('IBMC_DELETE_STAGED_FIRMWARE_BTN') }}
         </el-button>
       </div>
@@ -849,7 +988,11 @@ onUnmounted(() => {
           resizable
           @selection-change="(rows: ITableStep2[]) => selectedStageFirmware = rows"
         >
-          <el-table-column type="selection" width="55" :selectable="(row: ITableStep2) => !isSystemLock && row.state === 'Staged'"></el-table-column>
+          <el-table-column
+            type="selection"
+            width="55"
+            :selectable="(row: ITableStep2) => !isSystemLock && row.state === 'Staged'"
+          ></el-table-column>
           <el-table-column
             v-for="item in columns"
             :key="item.title"
@@ -870,10 +1013,7 @@ onUnmounted(() => {
                   class="progress-bar"
                 />
                 <!-- ETA 信息，紧跟在进度条右侧 -->
-                <span
-                  v-if="typeof scope.row.eta === 'number'"
-                  class="eta-info"
-                >
+                <span v-if="typeof scope.row.eta === 'number'" class="eta-info">
                   {{ formatEta(scope.row.eta) }}
                 </span>
               </span>
@@ -915,6 +1055,48 @@ onUnmounted(() => {
       </div>
     </div>
     <SecondPassword ref="secondRef" @close="confirmReset" />
+    <!-- 整包升级选择固件包 -->
+    <el-dialog
+      v-model="fullImageDialogVisible"
+      :title="$t('IBMC_SELECT_FIRMWARE_PACKAGE')"
+      class="full-image-dialog"
+      :close-on-press-escape="false"
+      :close-on-click-modal="false"
+      @close="closeFullImageDialog"
+    >
+      <CustomAlert id="alertType" :content="$t('IBMC_FIRMWARE_PACKAGE_SELECT_TIP')" />
+      <div class="full-image-list-table-top">
+        <span class="full-image-list-table-title">{{ $t('IBMC_FIRMWARE_PACKAGE_LIST') }}</span>
+        <i18n-t keypath="IBMC_SELECTED_PACKAGES_COUNT" tag="span" class="full-image-list-table-info">
+          <template #count>
+            <span class="full-image-list-table-info-count">{{ firmwareSelection.length }}</span>
+          </template>
+        </i18n-t>
+      </div>
+      <div class="full-image-table-container">
+        <el-table
+          class="full-image-table"
+          :header-row-style="{ backgroundColor: 'transparent', padding: 0 }"
+          :header-cell-style="{ backgroundColor: 'transparent', padding: '4px 0'}"
+          :row-style="{ backgroundColor: 'transparent'}"
+          :cell-style="{ padding: '4px 0' }"
+          :data="firmwareList"
+          @selection-change="handleFirmwareSelectionChange"
+        >
+          <el-table-column type="selection" />
+          <el-table-column property="FileName" :label="$t('UPDATE_PACKAGE_NAME')" />
+          <el-table-column property="Firmware" :label="$t('COMMON_TYPE')" />
+        </el-table>
+      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button :disabled="firmwareSelection.length === 0" type="primary" @click="handleFullImageUpgrade">
+            {{ $t('COMMON_OK') }}
+          </el-button>
+          <el-button @click="closeFullImageDialog">{{ $t('COMMON_CANCEL') }}</el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -1104,7 +1286,51 @@ $language-widths: (
   color: #ffffff;
 }
 
+:deep(.full-image-dialog) .el-dialog__body {
+  max-height: unset;
+}
+
+.full-image-list-table-top {
+  margin-top: 16px;
+  margin-bottom: 8px;
+  display: flex;
+  gap: 16px;
+}
+
+.full-image-list-table-title {
+  font-size: 14px;
+  color: var(--o-text-color-primary);
+  font-weight: bolder;
+  line-height: 22px;
+}
+
+.full-image-list-table-info {
+  font-size: 12px;
+  line-height: 22px;
+}
+
+.full-image-list-table-info-count {
+  font-weight: bold;
+  color: var(--o-text-color-primary);
+  display: inline-block;
+  background-color: var(--o-border-color-light);
+  border-radius: 10px;
+  padding: 0 10px;
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+.full-image-table-container {
+  padding: 16px;
+  background-color: var(--o-bg-color-light) !important;
+  height: 400px;
+}
+
+.full-image-table {
+  background-color: var(--o-bg-color-light) !important;
+}
 </style>
+
 <style lang="scss">
 .step1-title {
   font-size: 16px;

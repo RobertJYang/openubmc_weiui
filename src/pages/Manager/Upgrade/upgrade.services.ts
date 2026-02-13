@@ -52,7 +52,9 @@ export function reauth(key: string): Promise<any> {
 }
 
 // 导入固件升级文件
-export function importUpgradeFile(fileName: string, configSelected: string, forceUpdate: boolean, isStage: boolean): Promise<any> {
+export function importUpgradeFile(
+  fileName: string, configSelected: string, forceUpdate: boolean, isStage: boolean,
+): Promise<any> {
   const data = { FilePath: `/tmp/web/${fileName}`, ForceUpdate: forceUpdate, Stage: isStage };
   if (configSelected !== 'yes') {
     Object.assign(data, {
@@ -62,8 +64,32 @@ export function importUpgradeFile(fileName: string, configSelected: string, forc
   return $http.post(reqPath.ibmc.firmwareUpdate, data);
 }
 
-export function importParallelUpdate(fileName: string, _: any, forceUpdate: boolean, isStage: boolean): Promise<any> {
-  const data = { FilePath: `/tmp/web/${fileName}`, ForceUpdate: forceUpdate, Stage: isStage };
+// 获取整包解压文件信息
+export function unpackFullImage(fileName: string): Promise<any> {
+  const data = { FilePath: `/tmp/web/${fileName}` };
+  return $http.post(reqPath.ibmc.fullImageUnpack, data);
+}
+
+interface ParallelUpdateOptions {
+  fileName: string;
+  forceUpdate: boolean;
+  isStage: boolean;
+  imageType?: string;
+  firmwareList?: string[];
+}
+
+export function importParallelUpdate(options: ParallelUpdateOptions): Promise<any> {
+  const data: Record<string, any> = {
+    FilePath: `/tmp/web/${options.fileName}`,
+    ForceUpdate: options.forceUpdate,
+    Stage: options.isStage,
+  };
+  if (options.imageType) {
+    data.ImageType = options.imageType;
+  }
+  if (options.firmwareList) {
+    data.FullImageNames = options.firmwareList;
+  }
   return $http.post(reqPath.ibmc.parallelUpdate, data);
 }
 

@@ -72,6 +72,7 @@ const ibmc = {
   startActive: '/UI/Rest/BMCSettings/UpdateService/StartActive',
   upgradeStagedFirmware: '/UI/Rest/BMCSettings/UpdateService/ActiveStagedFirmwares',
   deleteStagedFirmware: '/UI/Rest/BMCSettings/UpdateService/DiscardStagedFirmwares',
+  fullImageUnpack: '/UI/Rest/BMCSettings/UpdateService/Actions/UpdateService.FullImageUnpack',
 };
 const exportConfig = {
   genericInfo: '/UI/Rest/GenericInfo',
