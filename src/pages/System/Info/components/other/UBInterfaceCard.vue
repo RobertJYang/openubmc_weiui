@@ -185,7 +185,7 @@ function initExtendData(bodyData: IUBCard): object {
 function getExtendCard(extendCardInfo: IPortData): ITranPortData {
   const title = `Port${extendCardInfo?.PortId || 0}`;
   let linkStatus = isOtherEmptyProperty(extendCardInfo.LinkStatus) || ' ';
-  let cableConnectionStatus = isOtherEmptyProperty(extendCardInfo.CableConnectionStatus) ?? ' ';
+  let cableConnectionStatus = isOtherEmptyProperty(extendCardInfo.CableConnection) ?? ' ';
   if (linkStatus !== '--') {
     linkStatus = linkStatusList[linkStatus] ?? '--';
   }

@@ -618,7 +618,7 @@ export interface ITranUBCard {
 export interface IPortData {
   PortId: number;
   LinkStatus: string;
-  CableConnectionStatus: number;
+  CableConnection: number;
 }
 
 export interface ITranPortData {
