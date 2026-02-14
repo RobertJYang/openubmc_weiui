@@ -96,14 +96,14 @@ const biosInfoItems = getDataType(deviceData.Bios) === 'Array' && deviceData.Bio
   ];
 
 const ccaInfoItems =
-  getDataType(deviceData.CCAVersion) === 'Array' && deviceData.CCAVersion.length > 1
+  getDataType(deviceData.CCA) === 'Array' && deviceData.CCA.length > 1
     ? [{
           id: 'tee',
           label: traduction('HOME_TEEOS_FIRMWARE_VERSION'),
           value: deviceData.TEEOSVersion || '--',
           hide: !biosSupported
         },
-        ...(deviceData.CCAVersion.flatMap((item: any) => [
+        ...(deviceData.CCA.flatMap((item: any) => [
         {
           id: `cca-${item.SystemId}`,
           label: traduction('HOME_CCA_FIRMWARE_VERSION', {systemId: item.SystemId}),
@@ -120,7 +120,7 @@ const ccaInfoItems =
         {
           id: 'cca',
           label: traduction('HOME_CCA_FIRMWARE_VERSION'),
-          value: deviceData?.CCAVersion?.[0]?.Version || '--'
+          value: deviceData?.CCA?.[0]?.Version || '--'
         }
       ];
 const productinfoArr = [...hostInfoWithPadding, ...(biosSupported ? biosInfoItems : []), ...ccaInfoItems];
