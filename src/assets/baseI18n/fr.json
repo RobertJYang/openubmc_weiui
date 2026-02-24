@@ -2198,6 +2198,8 @@
   "IBMC_VERSION_LIST": "Détails de la version",
   "IBMC_VERSION_CURRENT": "Version actuelle",
   "IBMC_VERSION_BMC": "{softwareName}",
+  "IBMC_VERSION_COMPONMENT": "Nom",
+  "IBMC_VERSION_NAME": "Version",
   "IBMC_VERSION_PRODUCT": "Produit",
   "IBMC_VERSION_RISER": "Carte Riser",
   "IBMC_VERSION_DISK_BP": "Fond de panier HDD",

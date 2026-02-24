@@ -2204,6 +2204,8 @@
   "IBMC_VERSION_LIST": "Version Details",
   "IBMC_VERSION_CURRENT": "Current Version",
   "IBMC_VERSION_BMC": "{softwareName}",
+  "IBMC_VERSION_COMPONMENT": "Name",
+  "IBMC_VERSION_NAME": "Version",
   "IBMC_VERSION_PRODUCT": "Product",
   "IBMC_VERSION_RISER": "Riser Card",
   "IBMC_VERSION_DISK_BP": "HDD Backplane",

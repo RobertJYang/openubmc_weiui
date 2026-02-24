@@ -2202,6 +2202,8 @@
   "IBMC_VERSION_LIST": "Подробная информация о версии",
   "IBMC_VERSION_CURRENT": "Текущая версия",
   "IBMC_VERSION_BMC": "{softwareName}",
+  "IBMC_VERSION_COMPONMENT": "Имя",
+  "IBMC_VERSION_NAME": "Версия",
   "IBMC_VERSION_PRODUCT": "Продукт",
   "IBMC_VERSION_RISER": "Райзер-карта",
   "IBMC_VERSION_DISK_BP": "Объединительная плата HDD",

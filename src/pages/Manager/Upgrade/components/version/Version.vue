@@ -10,8 +10,16 @@ import { showElMessage, getMessageId } from '@/utils/utils';
 import { useRouter } from 'vue-router';
 import { clearCurrentLoginInfo } from '@/utils/common-service';
 import { setStoreData } from '@/utils/composition';
-import VersionCard from './VersionCard.vue';
+import VersionDetail from './VersionDetail.vue';
 
+interface Item {
+  currentVersion: string;
+  name: string;
+  type: string;
+}
+interface VersionMap {
+  [version: string]: Item[];
+}
 const router = useRouter();
 const store = useStore();
 const CURMSG = 'current status';
@@ -27,6 +35,73 @@ const isPrivileges = checkPrivil(UserPrivil.baseConfig);
 const isActive = computed(() => {
   return store.state.glob.isActive;
 });
+// 固件版本type和详情的对应关系
+const versionToMap: any = ref({});
+const activeName = ref('BMC');
+const tabList: any = ref([
+  {
+    name: 'BMC',
+    label: traduction('IBMC_VERSION_BMC', {
+      softwareName: store.state.loct.sn,
+    }),
+  },
+  {
+    name: 'Product',
+    label: traduction('IBMC_VERSION_PRODUCT'),
+  },
+  {
+    name: 'Riser',
+    label: traduction('IBMC_VERSION_RISER'),
+  },
+  {
+    name: 'DiskBP',
+    label: traduction('IBMC_VERSION_DISK_BP'),
+  },
+  {
+    name: 'CpuBoard',
+    label: traduction('IBMC_VERSION_CPU_BOARD'),
+  },
+  {
+    name: 'ExpBoard',
+    label: traduction('IBMC_VERSION_EXP_BOARD'),
+  },
+  {
+    name: 'FanBoard',
+    label: traduction('IBMC_VERSION_FAN_BOARD'),
+  },
+  {
+    name: 'NIC',
+    label: traduction('IBMC_VERSION_NIC'),
+  },
+  {
+    name: 'Power',
+    label: traduction('IBMC_VERSION_POWER'),
+  },
+  {
+    name: 'PeuBoard',
+    label: traduction('IBMC_VERSION_PEU'),
+  },
+  {
+    name: 'SDI',
+    label: traduction('IBMC_VERSION_SDI'),
+  },
+  {
+    name: 'LCN',
+    label: traduction('IBMC_VERSION_LCN'),
+  },
+  {
+    name: 'NpuBoard',
+    label: traduction('IBMC_VERSION_NPU_BOARD'),
+  },
+  {
+    name: 'Drive',
+    label: traduction('HOME_HDD'),
+  },
+  {
+    name: 'RAID',
+    label: traduction('OTHER_RAID_CARD'),
+  },
+]);
 
 const dialogRef = ref();
 const props = defineProps({
@@ -244,6 +319,27 @@ watch(
     npuVersion.value = getVersionList(props.versionList, 'NpuBoard');
     diskVersion.value = getVersionList(props.versionList, 'Drive');
     raidVersion.value = getVersionList(props.versionList, 'RAID');
+    versionToMap.value = {
+      Product: productVersion.value,
+      Riser: riserCardVersion.value,
+      DiskBP: hddVersion.value,
+      CpuBoard: cpuVersion.value,
+      ExpBoard: expVersion.value,
+      FanBoard: fanVersion.value,
+      PeuBoard: peuVersion.value,
+      NIC: nicVersion.value,
+      Power: powerVersion.value,
+      SDI: sdiVersion.value,
+      LCN: lcnVersion.value,
+      NpuBoard: npuVersion.value,
+      Drive: diskVersion.value,
+      RAID: raidVersion.value,
+    };
+    Object.entries(versionToMap.value as VersionMap).forEach(([key, value]) => {
+      if (!value.length) {
+        tabList.value = tabList.value.filter((item: any) => item.name !== key);
+      }
+    });
   },
   { deep: true },
 );
@@ -272,27 +368,34 @@ watch(
     <div id="versionTab" class="version-list">
       <div class="version-title">{{ $t('IBMC_VERSION_LIST') }}</div>
       <div class="card-container">
-        <VersionCard :title="bmcVersionLabel.label" :version-list="bmcVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_PRODUCT')" :version-list="productVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_RISER')" :version-list="riserCardVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_DISK_BP')" :version-list="hddVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_CPU_BOARD')" :version-list="cpuVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_EXP_BOARD')" :version-list="expVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_FAN_BOARD')" :version-list="fanVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_NIC')" :version-list="nicVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_POWER')" :version-list="powerVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_PEU')" :version-list="peuVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_SDI')" :version-list="sdiVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_LCN')" :version-list="lcnVersion" />
-        <VersionCard :title="$t('IBMC_VERSION_NPU_BOARD')" :version-list="npuVersion" />
-        <VersionCard :title="$t('HOME_HDD')" :version-list="diskVersion" />
-        <VersionCard :title="$t('OTHER_RAID_CARD')" :version-list="raidVersion" />
+        <el-tabs v-model="activeName">
+          <el-tab-pane v-for="tab in tabList" :key="tab.name" :label="tab.label" :name="tab.name">
+            <template v-if="activeName === 'BMC'"><VersionDetail :list="bmcVersion" /></template>
+            <template v-if="activeName === 'Product'"><VersionDetail :list="productVersion" /></template>
+            <template v-if="activeName === 'Riser'"><VersionDetail :list="riserCardVersion" /></template>
+            <template v-if="activeName === 'DiskBP'"><VersionDetail :list="hddVersion" /></template>
+            <template v-if="activeName === 'CpuBoard'"><VersionDetail :list="cpuVersion" /></template>
+            <template v-if="activeName === 'ExpBoard'"><VersionDetail :list="expVersion" /></template>
+            <template v-if="activeName === 'FanBoard'"><VersionDetail :list="fanVersion" /></template>
+            <template v-if="activeName === 'NIC'"><VersionDetail :list="nicVersion" /></template>
+            <template v-if="activeName === 'Power'"><VersionDetail :list="powerVersion" /></template>
+            <template v-if="activeName === 'PeuBoard'"><VersionDetail :list="peuVersion" /></template>
+            <template v-if="activeName === 'SDI'"><VersionDetail :list="sdiVersion" /></template>
+            <template v-if="activeName === 'LCN'"><VersionDetail :list="lcnVersion" /></template>
+            <template v-if="activeName === 'NpuBoard'"><VersionDetail :list="npuVersion" /></template>
+            <template v-if="activeName === 'Drive'"><VersionDetail :list="diskVersion" /></template>
+            <template v-if="activeName === 'RAID'"><VersionDetail :list="raidVersion" /></template>
+          </el-tab-pane>
+        </el-tabs>
       </div>
     </div>
   </div>
 </template>
 <style lang="scss" scoped>
 .page-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   .btn-group {
     margin-bottom: 16px;
 
@@ -302,19 +405,40 @@ watch(
   }
 
   .version-list {
-    margin-top: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
   }
 
   .version-title {
+    display: inline-block;
     margin-bottom: 16px;
     font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
     color: var(--o-text-color-primary);
   }
 
   .card-container {
-    flex-direction: row;
+    flex-direction: column;
     display: flex;
-    flex-wrap: wrap;
+    flex: 1;
+    :deep(.el-tabs) {
+      flex: 1;
+      .el-tabs__header {
+        margin-top: 8;
+      }
+      .el-tabs__content {
+        display: flex;
+        .el-tab-pane {
+          flex: 1;
+          display: flex;
+        }
+      }
+      .el-tabs__item {
+        font-weight: 600;
+      }
+    }
   }
 }
 </style>
