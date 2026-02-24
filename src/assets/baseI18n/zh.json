@@ -2210,6 +2210,8 @@
   "IBMC_VERSION_LIST": "版本详情",
   "IBMC_VERSION_CURRENT": "当前版本",
   "IBMC_VERSION_BMC": "{softwareName}",
+  "IBMC_VERSION_COMPONMENT": "名称",
+  "IBMC_VERSION_NAME": "版本",
   "IBMC_VERSION_PRODUCT": "产品",
   "IBMC_VERSION_RISER": "Riser卡",
   "IBMC_VERSION_DISK_BP": "硬盘背板",

@@ -2198,6 +2198,8 @@
   "IBMC_VERSION_LIST": "バージョン詳細",
   "IBMC_VERSION_CURRENT": "現在のバージョン",
   "IBMC_VERSION_BMC": "{softwareName}",
+  "IBMC_VERSION_COMPONMENT": "名称",
+  "IBMC_VERSION_NAME": "バージョン",
   "IBMC_VERSION_PRODUCT": "製品",
   "IBMC_VERSION_RISER": "ライザーカード",
   "IBMC_VERSION_DISK_BP": "HDDバックプレーン",
