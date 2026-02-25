@@ -34,6 +34,22 @@ export interface IRadio {
   id: string;
 }
 
+export interface IFirmwarePackage {
+  FileName: string;
+  Firmware: string;
+}
+
+export interface IUpgradeTaskRaw {
+  TaskState: string;
+  FileName: string;
+  Component: string;
+  ErrorCode: number;
+  Percentage: string;
+  EstimatedRemainingTime: string | number;
+  FirmwareId: string;
+  firmwareList?: IUpgradeTaskRaw[];
+}
+
 export interface ITableStep2 {
   index: number;
   name: string;
