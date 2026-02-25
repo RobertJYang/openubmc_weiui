@@ -86,6 +86,9 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.serialPortDataSupported = data.SerialPortDataSupported;
       result.nmiSupported = data.NMISupported;
       result.snmpTrapBobSupported = data.SNMPTrapBobSupported;
+      result.globalDomainPowerState = data.GlobalDomainPowerState;
+      result.powerCtrlCapabilities = data.PowerCtrlCapabilities;
+      result.superPodSupported = data.SuperPodSupported;
       resolve(result);
     });
   });

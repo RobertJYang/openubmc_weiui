@@ -3044,5 +3044,22 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"Выбранный хост отличается от активного. Переключение повлияет на существующие подключения. Продолжить?",
   "VNC_CONNECTION_TIMEOUT":"Время ожидания подключения истекло, автоматически отключено",
   "VNC_CONNECTION_FAILED":"Ошибка подключения, проверьте пароль или сетевое соединение",
-  "NET_RELATED_PROCESSOR": "Связанный процессор"
+  "NET_RELATED_PROCESSOR": "Связанный процессор",
+  "POD_NUMBER": "ID SuperPoD",
+  "POD_SCALE": "Размер SuperPoD",
+  "POD_FRAME": "ID шкaфa",
+  "POD_TOPOLOGY": "Топология SuperPoD",
+  "POD_MODE": "Тип подключения SuperPoD",
+  "POD_DPU_NUMBER": "Количество DPU в шкaфe",
+  "POD_OS_NUMBER": "ID OC",
+  "POD_BOOT_MODE": "Способ загрузки NPU",
+  "POD_UB_MODE": "Режим управления UB",
+  "POD_RESET_TIP": "Восстановить настройки по умолчанию?",
+  "POD_BOOT_MODE0": "Загрузки UB с помощью CDMA",
+  "POD_BOOT_MODE1": "Загрузки по PCIe",
+  "POD_BOOT_MODE2": "Загрузки UB с помощью HTTP",
+  "POD_INNER_MANAGE": "Внутреннее управление",
+  "POD_OUTER_MANAGE": "Внеполосное управление",
+  "POD_CONFIG": "Настройки SuperPoD",
+  "POD_SUPERPOD_SIZE_TIP": "Значение от 16 до 8192 или 65535"
 }

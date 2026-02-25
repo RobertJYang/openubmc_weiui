@@ -3040,5 +3040,22 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"選択中のホストはアクティブなホストと異なります。ホストを切り替えると既存の接続に影響します。続行しますか？",
   "VNC_CONNECTION_TIMEOUT":"接続タイムアウト、自動的に切断されました",
   "VNC_CONNECTION_FAILED":"接続失敗、パスワードを確認してください",
-  "NET_RELATED_PROCESSOR": "関連するプロセッサ"
+  "NET_RELATED_PROCESSOR": "関連するプロセッサ",
+  "POD_NUMBER": "SuperPoD ID",
+  "POD_SCALE": "SuperPoDサイズ",
+  "POD_FRAME": "キャビネットID",
+  "POD_TOPOLOGY": "SuperPoDトポロジー",
+  "POD_MODE": "SuperPoD相互接続タイプ",
+  "POD_DPU_NUMBER": "キャビネット内のDPU数",
+  "POD_OS_NUMBER": "OS ID",
+  "POD_BOOT_MODE": "NPUブートオプション",
+  "POD_UB_MODE": "UB管理モード",
+  "POD_RESET_TIP": "デフォルト設定に復元しますか？",
+  "POD_BOOT_MODE0": "UB CDMAブート",
+  "POD_BOOT_MODE1": "PCIeブート",
+  "POD_BOOT_MODE2": "UB HTTPブート",
+  "POD_INNER_MANAGE": "インバンド管理",
+  "POD_OUTER_MANAGE": "アウトオブバンド管理",
+  "POD_CONFIG": "SuperPoD設定",
+  "POD_SUPERPOD_SIZE_TIP": "値の範囲：16 ～ 8192 または 65535"
 }

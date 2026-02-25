@@ -68,6 +68,14 @@ const systemSecondMenu: Array<ISecondMenu> = [
     router: '/navigate/system/fusion-par',
     iconClass: 'icon-partity',
   },
+  {
+    id: SysId.Pod,
+    navId: 'secSysPod',
+    hide: false,
+    label: 'POD_CONFIG',
+    router: '/navigate/system/pod',
+    iconClass: 'icon-pod',
+  },
 ];
 // 维护诊断子菜单
 const maintanceSecondMenu: Array<ISecondMenu> = [

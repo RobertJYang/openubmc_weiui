@@ -37,6 +37,7 @@ const dialogConfig = reactive({
 const dialogRef = ref();
 const buttonRef = ref();
 const divFullscreenRef = ref();
+const powerCtrlCapabilities = computed(() => getStoreData('loct', 'powerCtrlCapabilities'));
 
 const language = computed(() => {
   return getStoreData('loct', 'locale');
@@ -674,19 +675,19 @@ watch(capsLockState, initCapsLock);
                       <li>
                         <span reskey="NORMAL_POWERON_EX">{{ $t('HOME_POWER_UP') }}</span>
                       </li>
-                      <li>
+                      <li v-if="powerCtrlCapabilities && powerCtrlCapabilities.ForceOff">
                         <span reskey="FORCE_POWEROFF_EX">{{ $t('HOME_FORCED_POWER_DOWN') }}</span>
                       </li>
                       <li>
                         <span reskey="NORMAL_POWEROFF_EX">{{ $t('POWER_OFF') }}</span>
                       </li>
-                      <li>
+                      <li v-if="powerCtrlCapabilities && powerCtrlCapabilities.ForceRestart">
                         <span reskey="COLD_START">{{ $t('HOME_FORCED_RESTART') }}</span>
                       </li>
-                      <li>
+                      <li v-if="powerCtrlCapabilities && powerCtrlCapabilities.PowerCycle">
                         <span reskey="SAFE_RESTART">{{ $t('POWER_SAFE_RESTART') }}</span>
                       </li>
-                      <li>
+                      <li v-if="powerCtrlCapabilities && powerCtrlCapabilities.ForcePowerCycle">
                         <span reskey="SAFE_RESET">{{ $t('HEADER_POWER_FORECE_OFF_ON') }}</span>
                       </li>
                     </ul>

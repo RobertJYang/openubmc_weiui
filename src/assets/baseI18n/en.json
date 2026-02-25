@@ -3041,5 +3041,22 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"The selected host is different from the active host. Switching will affect existing connections. Continue?",
   "VNC_CONNECTION_TIMEOUT":"Connection timeout, automatically disconnected",
   "VNC_CONNECTION_FAILED":"Connection failed, please check the password or network connection",
-  "NET_RELATED_PROCESSOR": "Associated Processor"
+  "NET_RELATED_PROCESSOR": "Associated Processor",
+  "POD_NUMBER": "SuperPoD ID",
+  "POD_SCALE": "SuperPoD Size",
+  "POD_FRAME": "Cabinet ID",
+  "POD_TOPOLOGY": "SuperPoD Topology",
+  "POD_MODE": "SuperPoD Interconnection Type",
+  "POD_DPU_NUMBER": "DPU Count in Cabinet",
+  "POD_OS_NUMBER": "OS ID",
+  "POD_BOOT_MODE": "NPU Boot Option",
+  "POD_UB_MODE": "UB Management Mode",
+  "POD_RESET_TIP": "Are you sure you want to restore the default settings?",
+  "POD_BOOT_MODE0": "UB CDMA boot",
+  "POD_BOOT_MODE1": "PCIe boot",
+  "POD_BOOT_MODE2": "UB HTTP boot",
+  "POD_INNER_MANAGE": "In-band management",
+  "POD_OUTER_MANAGE": "Out-of-band management",
+  "POD_CONFIG": "SuperPoD Settings",
+  "POD_SUPERPOD_SIZE_TIP": "Range: 16 ~ 8192 or 65535"
 }

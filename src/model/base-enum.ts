@@ -90,7 +90,8 @@ export enum SysId {
   Power = 'leftSysPower',
   Fans = 'leftSysFans',
   Bios = 'leftSysBios',
-  Partity = 'leftSysPartity'
+  Partity = 'leftSysPartity',
+  Pod = 'leftSysPod'
 }
 
 export enum MaintanceId {

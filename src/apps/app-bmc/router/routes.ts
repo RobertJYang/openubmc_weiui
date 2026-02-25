@@ -134,6 +134,9 @@ const routeList = {
   '/navigate/system/asset': {
     access: ['QueryEnabled'],
   },
+  '/navigate/system/pod': {
+    access: ['QueryEnabled'],
+  },
 
   // 维护诊断
   '/navigate/maintenance/alarm': {
