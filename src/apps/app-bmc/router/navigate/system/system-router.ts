@@ -15,6 +15,7 @@ import fansRoutes from './fans/fans-router';
 import { fansGuard, partityGuard, biosGuard, infoGuard } from '@/apps/app-bmc/guard';
 import { storageSupportedGuard } from '@/apps/app-bmc/guard/support.guard';
 import { monitorGuard } from '@/apps/app-bmc/guard/support.guard';
+import { podGuard } from '@/apps/app-bmc/guard/pod.guard';
 
 const systemRoutes: Array<RouteRecordRaw> = [
   {
@@ -56,6 +57,11 @@ const systemRoutes: Array<RouteRecordRaw> = [
     path: '/navigate/system/fusion-par',
     component: () => import('@/pages/System/Partity/Partity.vue'),
     beforeEnter: partityGuard,
+  },
+  {
+    path: '/navigate/system/pod',
+    component: () => import('@/pages/System/Pod/Pod.vue'),
+    beforeEnter: podGuard,
   },
 ];
 export default systemRoutes;

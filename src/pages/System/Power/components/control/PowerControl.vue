@@ -24,6 +24,8 @@ const nmiSupported = computed(() => { return getStoreData('loct', 'nmiSupported'
 const multihost = getStoreData('loct', 'multihost');
 const computeDomain = getStoreData('loct', 'computeDomain');
 const isPrivileges = checkPrivil(UserPrivil.powerControl);
+const globalDomainPowerState = computed(() => getStoreData('loct', 'globalDomainPowerState'));
+const powerCtrlCapabilities = computed(() => getStoreData('loct', 'powerCtrlCapabilities'));
 
 const saveBtn = ref(true);
 
@@ -433,11 +435,8 @@ function dataFactory2() {
   }
   systemState.value = powerS;
   powerType.value = status ? 'success' : 'info';
-  const offShowLists = ['on'];
-  let onShowLists = ['off', 'forcedOff', 'forcedCycle', 'powerCycle', 'forcedRestart', 'acCycle'];
-  if (computeDomain) {
-    onShowLists = ['off', 'forcedOff', 'forcedCycle', 'powerCycle', 'forcedRestart', 'acCycle', 'computeOff', 'computeReset', 'computeCycle'];
-  }
+  let onShowLists = setShowList();
+  let offShowLists = setOffShowList();
   virtualKeyLists.forEach(item => {
     item.show =
       (status && onShowLists.includes(item.id)) ||
@@ -450,6 +449,55 @@ function dataFactory2() {
     information: 'NMI',
     helpTips: 'POWER_NMI_TIP',
   });
+}
+
+function setShowList(): any {
+  const targetObj = {
+    forcedOff: 'ForceOff',
+    forcedCycle: 'ForcePowerCycle',
+    powerCycle: 'PowerCycle',
+    forcedRestart: 'ForceRestart',
+    computeOff: 'GlobalPowerOff',
+    computeReset: 'GlobalRestart',
+    computeCycle: 'GlobalPowerCycle',
+  };
+  let onShowLists = ['off', 'forcedOff', 'forcedCycle', 'powerCycle', 'forcedRestart', 'acCycle'];
+  if (computeDomain) {
+    onShowLists = ['off', 'forcedOff', 'forcedCycle', 'powerCycle', 'forcedRestart', 'acCycle', 'computeOff', 'computeReset', 'computeCycle'];
+  }
+  for (let key in targetObj) {
+    if (Object.prototype.hasOwnProperty.call(targetObj, key) && powerCtrlCapabilities.value && !powerCtrlCapabilities.value[targetObj[key]]) {
+      let targetIndex = onShowLists.findIndex(item => item === key);
+      if (targetIndex > -1) {
+        onShowLists.splice(targetIndex, 1);
+      }
+    }
+  }
+  return onShowLists;
+}
+
+function setOffShowList(): any {
+  const targetObj = {
+    computeOff: 'GlobalPowerOff',
+    computeReset: 'GlobalRestart',
+    computeCycle: 'GlobalPowerCycle',
+  };
+  let offShowLists = ['on'];
+  if (computeDomain) {
+    if (globalDomainPowerState.value && globalDomainPowerState.value === 'On') {
+      offShowLists = ['on', 'computeOff', 'computeReset', 'computeCycle'];
+    }
+    for (let key in targetObj) {
+      if (Object.prototype.hasOwnProperty.call(targetObj, key) &&
+        powerCtrlCapabilities.value && !powerCtrlCapabilities.value[targetObj[key]]) {
+        let targetIndex = offShowLists.findIndex(item => item === key);
+        if (targetIndex > -1) {
+          offShowLists.splice(targetIndex, 1);
+        }
+      }
+    }
+  }
+  return offShowLists;
 }
 
 function init(needLoading?: boolean) {

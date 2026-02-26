@@ -288,6 +288,9 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'serialPortDataSupported', res.serialPortDataSupported ?? false);
   setStoreData('loct', 'nmiSupported', res.nmiSupported ?? false);
   setStoreData('loct', 'snmpTrapBobSupported', res.snmpTrapBobSupported ?? false);
+  setStoreData('loct', 'globalDomainPowerState', res.globalDomainPowerState);
+  setStoreData('loct', 'powerCtrlCapabilities', res.powerCtrlCapabilities);
+  setStoreData('loct', 'superPodSupported', res.superPodSupported || false);
   saveStoreToLocal();
 }
 
@@ -339,6 +342,7 @@ function updateMenu(res: IGeneric) {
   toggleMenu(serviceMenu, [ServiceId.Vnc], res.vncSupported);
   toggleMenu(serviceMenu, [ServiceId.Snmp], res.snmpSupported);
   toggleMenu(systemMenu, [SysId.Bios], res.biosSupported);
+  toggleMenu(systemMenu, [SysId.Pod], res.superPodSupported);
   // 监控页面显示条件：CPU 支持 或 (有内存/磁盘/网卡数据 且 ibma 支持)
   const hasMonitorData = res.memorySupported || res.storageSupported || res.networkAdapterSupported;
   const monitorSupported = res.processorSupported?.CPU || (hasMonitorData && res.ibmaSupport);

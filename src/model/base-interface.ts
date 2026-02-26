@@ -107,6 +107,17 @@ export interface IGeneric {
   serialPortDataSupported: boolean;
   nmiSupported: boolean;
   snmpTrapBobSupported: boolean;
+  globalDomainPowerState: string;
+  powerCtrlCapabilities: Partial<{
+    ForceRestart: boolean;
+    ForceOff: boolean;
+    PowerCycle: boolean;
+    ForcePowerCycle: boolean;
+    GlobalPowerOff: boolean;
+    GlobalRestart: boolean;
+    GlobalPowerCycle: boolean;
+  }>;
+  superPodSupported: boolean;
 }
 
 export interface IUserInfo {

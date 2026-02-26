@@ -12,6 +12,8 @@ import { showFWMessage } from '@/pages/System/Power/utils/common';
 
 const multihost = computed(() => getStoreData('loct', 'multihost'));
 const computeDomain = computed(() => getStoreData('loct', 'computeDomain'));
+const globalDomainPowerState = computed(() => getStoreData('loct', 'globalDomainPowerState'));
+const powerCtrlCapabilities = computed(() => getStoreData('loct', 'powerCtrlCapabilities'));
 
 const props = defineProps({
   state: {
@@ -161,29 +163,10 @@ function setOptions(state: string) {
     } else {
       list = powerOptions.slice(2);
     }
-    if (computeDomain.value) {
-      list.push({
-        id: 'powerStateComputeOff',
-        label: 'HEADER_POWER_COMPUTE_OFF',
-        value: 'GracefulShutdown_4',
-        state: 'On',
-      });
-      list.push({
-        id: 'powerStateComputeReset',
-        label: 'HEADER_POWER_COMPUTE_RESET',
-        value: 'ForceRestart_4',
-        state: 'On/Off',
-      });
-      list.push({
-        id: 'powerStateComputePowerCycle',
-        label: 'HEADER_POWER_COMPUTE_CYCLE',
-        value: 'PowerCycle_4',
-        state: 'On/Off',
-      });
-    }
   } else {
     list = powerOptions.slice(0, 1);
   }
+  setComputeOptions(list, state);
   // 除了arm机型，任何时候都有
   const isArm = getStoreData('loct', 'armspt');
   if (!isArm) {
@@ -195,6 +178,46 @@ function setOptions(state: string) {
     });
   }
   options.value = list;
+}
+
+function setComputeOptions(list: any, state: any) {
+  const operatorArr = ['ForceRestart', 'ForceOff', 'PowerCycle', 'ForcePowerCycle'];
+  for (let i = 0; i < operatorArr.length; i++) {
+    if (powerCtrlCapabilities.value && !powerCtrlCapabilities.value[operatorArr[i]]) {
+      let forceRestartIndex = list.findIndex((item: any) => item.value === operatorArr[i]);
+      if (forceRestartIndex > -1) {
+        list.splice(forceRestartIndex, 1);
+      }
+    }
+  }
+  if (computeDomain.value) {
+    if (state === 'On' || (globalDomainPowerState.value && globalDomainPowerState.value === 'On')) {
+      if (!powerCtrlCapabilities.value || powerCtrlCapabilities.value.GlobalPowerOff) {
+        list.push({
+          id: 'powerStateComputeOff',
+          label: 'HEADER_POWER_COMPUTE_OFF',
+          value: 'GracefulShutdown_4',
+          state: 'On'
+        });
+      }
+      if (!powerCtrlCapabilities.value || powerCtrlCapabilities.value.GlobalRestart) {
+        list.push({
+          id: 'powerStateComputeReset',
+          label: 'HEADER_POWER_COMPUTE_RESET',
+          value: 'ForceRestart_4',
+          state: 'On/Off'
+        });
+      }
+      if (!powerCtrlCapabilities.value || powerCtrlCapabilities.value.GlobalPowerCycle) {
+        list.push({
+          id: 'powerStateComputePowerCycle',
+          label: 'HEADER_POWER_COMPUTE_CYCLE',
+          value: 'PowerCycle_4',
+          state: 'On/Off'
+        });
+      }
+    }
+  }
 }
 
 // 关闭确认弹出框

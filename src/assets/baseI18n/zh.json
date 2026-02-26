@@ -3049,5 +3049,22 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"当前选择主机与已激活主机不同，切换主机会影响已有连接，是否继续？",
   "VNC_CONNECTION_TIMEOUT":"连接超时，已自动断开",
   "VNC_CONNECTION_FAILED":"连接失败，请检查密码或网络连接",
-  "NET_RELATED_PROCESSOR": "关联处理器"
+  "NET_RELATED_PROCESSOR": "关联处理器",
+  "POD_NUMBER": "超节点编号",
+  "POD_SCALE": "超节点规模",
+  "POD_FRAME": "此设备所属机柜编号",
+  "POD_TOPOLOGY": "超节点拓扑",
+  "POD_MODE": "超节点互联模式",
+  "POD_DPU_NUMBER": "此设备所属机柜内DPU数量",
+  "POD_OS_NUMBER": "此设备所属OS编号",
+  "POD_BOOT_MODE": "NPU启动模式",
+  "POD_UB_MODE": "UB管理模式",
+  "POD_RESET_TIP": "是否确认恢复默认？",
+  "POD_BOOT_MODE0": "UB CDMA启动",
+  "POD_BOOT_MODE1": "PCIe启动",
+  "POD_BOOT_MODE2": "UB HTTP启动",
+  "POD_INNER_MANAGE": "带内管理",
+  "POD_OUTER_MANAGE": "带外管理",
+  "POD_CONFIG": "超节点配置",
+  "POD_SUPERPOD_SIZE_TIP": "取值范围：16 ～ 8192或65535。"
 }

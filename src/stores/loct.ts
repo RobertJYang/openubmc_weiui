@@ -98,6 +98,17 @@ const DEFAULT_USER_INFO = {
   serialPortDataSupported: null,
   nmiSupported: null,
   snmpTrapBobSupported: null,
+  globalDomainPowerState: 'Off',
+  powerCtrlCapabilities: {
+    ForceRestart: true,
+    ForceOff: true,
+    PowerCycle: true,
+    ForcePowerCycle: true,
+    GlobalPowerOff: true,
+    GlobalRestart: true,
+    GlobalPowerCycle: true,
+  },
+  superPodSupported: null,
 };
 
 function createStore() {

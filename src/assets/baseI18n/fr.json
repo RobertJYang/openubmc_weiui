@@ -3040,5 +3040,22 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"L'hôte sélectionné est différent de l'hôte actif. Changer d'hôte affectera les connexions existantes. Continuer ?",
   "VNC_CONNECTION_TIMEOUT":"Délai d'expiration de la connexion, déconnecté automatiquement",
   "VNC_CONNECTION_FAILED":"Échec de la connexion, veuillez vérifier le mot de passe ou le réseau",
-  "NET_RELATED_PROCESSOR": "Processeur associé"
+  "NET_RELATED_PROCESSOR": "Processeur associé",
+  "POD_NUMBER": "ID de SuperPoD",
+  "POD_SCALE": "Taille de SuperPoD",
+  "POD_FRAME": "ID de l'armoire",
+  "POD_TOPOLOGY": "Topologie de SuperPoD",
+  "POD_MODE": "Type d'interconnexion de SuperPoD",
+  "POD_DPU_NUMBER": "Nombre de DPU dans l'armoire",
+  "POD_OS_NUMBER": "ID du système d'exploitation",
+  "POD_BOOT_MODE": "Option de démarrage du NPU",
+  "POD_UB_MODE": "Mode de gestion UB",
+  "POD_RESET_TIP": "Souhaitez-vous vraiment rétablir les paramètres par défaut ?",
+  "POD_BOOT_MODE0": "Démarrage UB CDMA",
+  "POD_BOOT_MODE1": "Démarrage PCIe",
+  "POD_BOOT_MODE2": "Démarrage UB HTTP",
+  "POD_INNER_MANAGE": "Gestion intrabande",
+  "POD_OUTER_MANAGE": "Gestion hors bande",
+  "POD_CONFIG": "Paramètres de SuperPoD",
+  "POD_SUPERPOD_SIZE_TIP": "Plage : 16 à 8192 ou 65535"
 }
