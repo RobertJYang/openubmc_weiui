@@ -267,6 +267,10 @@ export const opticalModuleFieldsInfo: IFields[] = [
     key: 'Indentifier',
     lable: traduction('INDENTIFIER'),
   },
+  {
+    key: 'SilkText',
+    lable: traduction('MEMORY_POSITION'),
+  },
 ];
 
 export const ipv4Columns: IColumns[] = [

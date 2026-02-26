@@ -1320,6 +1320,7 @@
   "POWER_MODE_PROP": "Proportional",
   "POWER_CAPPING_INFO": "Power Info",
   "NET_NIC": "Ethernet NICs",
+  "UB_NIC": "UB NICs",
   "NET_NAME": "NIC Name",
   "NET_TYPE": "Model",
   "NET_CHIP_VENDOR": "Chip Vendor",
@@ -1400,6 +1401,8 @@
   "WORK_MODE_NON_LOOP": "Non-loop",
   "NET_OPTICAL_INFO": "Optical Module Information",
   "NET_OPTICAL": "Optical Modules",
+  "NET_NIC_PORT": "NIC Port",
+  "NET_OPTICAL_TOPOLOGY": "Association Topology",
   "NET_CABLE_INFO": "Cable Information",
   "NET_CABLE": "Cable",
   "THRESHOLD_INFO": "Alarm Thresholds",
@@ -3041,7 +3044,6 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"The selected host is different from the active host. Switching will affect existing connections. Continue?",
   "VNC_CONNECTION_TIMEOUT":"Connection timeout, automatically disconnected",
   "VNC_CONNECTION_FAILED":"Connection failed, please check the password or network connection",
-  "NET_RELATED_PROCESSOR": "Associated Processor",
   "POD_NUMBER": "SuperPoD ID",
   "POD_SCALE": "SuperPoD Size",
   "POD_FRAME": "Cabinet ID",
@@ -3058,5 +3060,6 @@
   "POD_INNER_MANAGE": "In-band management",
   "POD_OUTER_MANAGE": "Out-of-band management",
   "POD_CONFIG": "SuperPoD Settings",
-  "POD_SUPERPOD_SIZE_TIP": "Range: 16 ~ 8192 or 65535"
+  "POD_SUPERPOD_SIZE_TIP": "Range: 16 ~ 8192 or 65535",
+  "NET_RELATED_PROCESSOR": "Associated Processor Port"
 }

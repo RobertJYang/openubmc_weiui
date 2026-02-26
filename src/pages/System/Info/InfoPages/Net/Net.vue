@@ -20,6 +20,7 @@ import './net-card-style/index.scss';
 const globalStoreService = new GlobalStoreService();
 const errorMsg = traduction('COMMON_FAILED');
 const netCadText = traduction('NET_NIC');
+const cardNameMapping = new Map([['UBLink', traduction('UB_NIC')]]);
 
 const defaultExpandedKeys: string[] = reactive([]);
 const currentNodeKey = ref('');
@@ -37,7 +38,7 @@ const dialogConfig = reactive({
   content: '',
 });
 
-const rootKeys = ['NetCard', 'FCCard', 'Team', 'Bridge', 'IBCard'];
+const rootKeys = ['NetCard', 'FCCard', 'Team', 'Bridge', 'IBCard', 'UBLink'];
 const treeData: Ref<Array<INetData>> = ref([]);
 
 let showComponent = shallowRef();
@@ -255,7 +256,7 @@ function initData(data: any) {
       arr.push({
         type: 'root',
         key: key,
-        name: key,
+        name: cardNameMapping.get(key) ?? key,
         id: key,
         children: data[key].map((item: any, index: number) => {
           return {

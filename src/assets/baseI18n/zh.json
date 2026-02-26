@@ -1216,6 +1216,7 @@
   "NTP_SAVE_TIP": "修改NTP设置可能会导致链接断开，确认保存？",
   "NTP_UPLOAD_TYPE": "仅支持.keys格式，且文件名不能为空。",
   "NET_NIC": "以太网卡",
+  "UB_NIC": "UB网卡",
   "NET_NAME": "网卡名称",
   "NET_TYPE": "型号",
   "NET_CHIP_VENDOR": "芯片厂商",
@@ -1295,6 +1296,8 @@
   "WORK_MODE_LOOP": "loop模式",
   "WORK_MODE_NON_LOOP": "非loop模式",
   "NET_OPTICAL_INFO": "光模块信息",
+  "NET_NIC_PORT": "网卡端口",
+  "NET_OPTICAL_TOPOLOGY": "关联拓扑图",
   "NET_OPTICAL": "光模块",
   "NET_CABLE_INFO": "电缆信息",
   "NET_CABLE": "电缆",
@@ -3049,7 +3052,6 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"当前选择主机与已激活主机不同，切换主机会影响已有连接，是否继续？",
   "VNC_CONNECTION_TIMEOUT":"连接超时，已自动断开",
   "VNC_CONNECTION_FAILED":"连接失败，请检查密码或网络连接",
-  "NET_RELATED_PROCESSOR": "关联处理器",
   "POD_NUMBER": "超节点编号",
   "POD_SCALE": "超节点规模",
   "POD_FRAME": "此设备所属机柜编号",
@@ -3066,5 +3068,6 @@
   "POD_INNER_MANAGE": "带内管理",
   "POD_OUTER_MANAGE": "带外管理",
   "POD_CONFIG": "超节点配置",
-  "POD_SUPERPOD_SIZE_TIP": "取值范围：16 ～ 8192或65535。"
+  "POD_SUPERPOD_SIZE_TIP": "取值范围：16 ～ 8192或65535。",
+  "NET_RELATED_PROCESSOR": "关联处理器端口"
 }

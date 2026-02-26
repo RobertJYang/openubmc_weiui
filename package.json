@@ -28,6 +28,7 @@
     "pinia": "2.2.2"
   },
   "devDependencies": {
+    "@antv/x6": "3.1.0",
     "vitest": "0.28.5",
     "happy-dom": "^10.11.2",
     "@vitest/coverage-c8": "0.28.5",

@@ -19,7 +19,8 @@ import { PropType, reactive, Ref, ref, watch } from 'vue';
 import DataList from '@/components/DataList/DataList.vue';
 import CanOpenRowTable from '@/pages/System/Info/InfoPages/Net/NetPages/components/CanOpenRowTable.vue';
 import { initExpendTableData, initOpticalData } from '../components/initExpendData';
-import { getNetDataPort, getTx } from '@/pages/System/Info/InfoPages/Net/net.server';
+import { getNetDataPort, getTx, getPortMapping } from '@/pages/System/Info/InfoPages/Net/net.server';
+import OpticalTopo from '../components/OpticalTopo.vue';
 
 const props = defineProps({
   showData: {
@@ -45,6 +46,7 @@ const nicDeviceData: ILabelValue[] = reactive([]);
 const tableData: Ref<any[]> = ref([]);
 const splitPortInfo = ref(false);
 const txTableData = ref<any[]>([]);
+const topologyData = ref<any[]>([]);
 let openRow = reactive([] as any[]);
 
 const columns: IColumns[] = [
@@ -228,6 +230,20 @@ function initTx(data: any): void {
   }
 }
 
+async function initTopo(): Promise<void> {
+  if (!splitPortInfo.value) {
+    return;
+  }
+  const adapterId = props.showData.AdapterId;
+  try {
+    const data = await getPortMapping(adapterId);
+    topologyData.value.splice(0);
+    topologyData.value.push(...data.PortMappings);
+  } catch {
+    topologyData.value.splice(0);
+  }
+}
+
 // 初始化数据
 function initData() {
   nicDeviceData.splice(0);
@@ -247,6 +263,7 @@ function initData() {
   initShowData(data, nicFields, nicDeviceData);
   ubDataList();
   initTx(data);
+  initTopo();
 
   // 端口属性
   if (data.PortProperties && data.PortProperties.length > 0) {
@@ -257,7 +274,8 @@ function initData() {
       // 介质类型：电口或者光口
       item.MediaType = initMediaType(item.MediaType);
       const checkItem = openRow.find((i: any) => i.PhysicalPortNumber === item.PhysicalPortNumber);
-      item.RelatedProcessor = item.RelatedProcessorPorts?.[0]?.ProcessorSilkText ?? '--';
+      const relatedPorts = item.RelatedProcessorPorts?.[0];
+      item.RelatedProcessor = relatedPorts ? `${relatedPorts.ProcessorSilkText} IODie ${relatedPorts.IODieId}` :  '--';
       if (checkItem) {
         tableData.value.push({ ...checkItem, ...item, adapterId: data.adapterId});
       } else {
@@ -411,6 +429,14 @@ initData();
             />
           </div>
         </el-tab-pane>
+        <el-tab-pane :label="$t('NET_OPTICAL_TOPOLOGY')">
+          <OpticalTopo
+            v-if="topologyData.length > 0"
+            :adapter-id="props.showData.AdapterId"
+            :topo-data="topologyData"
+            :tx-data="txTableData"
+          />
+        </el-tab-pane>
       </el-tabs>
     </div>
   </div>
@@ -454,4 +480,10 @@ initData();
   padding-top: 24px;
 }
 
+:deep(.port-attributes .info-tabs) {
+  flex: 1;
+  .el-tab-pane {
+    height: 100%;
+  }
+}
 </style>

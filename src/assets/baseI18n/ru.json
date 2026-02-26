@@ -1208,6 +1208,7 @@
   "NTP_SAVE_TIP": "Изменение настроек NTP может привести к отключению связи. Сохранить новые настройки?",
   "NTP_UPLOAD_TYPE": "Поддерживается только формат .keys. Имя файла не может быть пустым.",
   "NET_NIC": "Сетевые платы Ethernet",
+  "UB_NIC": "Сетевые платы UB",
   "NET_NAME": "Имя NIC",
   "NET_TYPE": "Модель",
   "NET_CHIP_VENDOR": "Поставщик чипа",
@@ -1287,6 +1288,8 @@
   "WORK_MODE_LOOP": "Loop",
   "WORK_MODE_NON_LOOP": "Non-loop",
   "NET_OPTICAL_INFO": "Данные об оптическом модуле",
+  "NET_NIC_PORT": "Порт NIC",
+  "NET_OPTICAL_TOPOLOGY": "Топология ассоциации",
   "NET_OPTICAL": "Оптические модули",
   "NET_CABLE_INFO": "Информация о кабеле",
   "NET_CABLE": "Кабель",
@@ -3044,7 +3047,6 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"Выбранный хост отличается от активного. Переключение повлияет на существующие подключения. Продолжить?",
   "VNC_CONNECTION_TIMEOUT":"Время ожидания подключения истекло, автоматически отключено",
   "VNC_CONNECTION_FAILED":"Ошибка подключения, проверьте пароль или сетевое соединение",
-  "NET_RELATED_PROCESSOR": "Связанный процессор",
   "POD_NUMBER": "ID SuperPoD",
   "POD_SCALE": "Размер SuperPoD",
   "POD_FRAME": "ID шкaфa",
@@ -3061,5 +3063,6 @@
   "POD_INNER_MANAGE": "Внутреннее управление",
   "POD_OUTER_MANAGE": "Внеполосное управление",
   "POD_CONFIG": "Настройки SuperPoD",
-  "POD_SUPERPOD_SIZE_TIP": "Значение от 16 до 8192 или 65535"
+  "POD_SUPERPOD_SIZE_TIP": "Значение от 16 до 8192 или 65535",
+  "NET_RELATED_PROCESSOR": "Связанный порт процессора"
 }

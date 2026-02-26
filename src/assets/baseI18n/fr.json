@@ -1186,6 +1186,7 @@
   "WORKNOTE_EDIT": "Modifier les documents de travail",
   "ONLINE_CONTENT_INFO": "Contenu",
   "NET_NIC": "Cartes réseau",
+  "UB_NIC": "Carts UB",
   "NET_NAME": "Nom du NIC",
   "NET_TYPE": "Modèle",
   "NET_CHIP_VENDOR": "Vendeur de la puce",
@@ -1265,6 +1266,8 @@
   "WORK_MODE_LOOP": "Boucle",
   "WORK_MODE_NON_LOOP": "Sans boucle",
   "NET_OPTICAL_INFO": "Infos sur le module optique",
+  "NET_NIC_PORT": "Port NIC",
+  "NET_OPTICAL_TOPOLOGY": "Topologie d'association",
   "NET_OPTICAL": "Modules optiques",
   "NET_CABLE_INFO": "Informations sur le câble",
   "NET_CABLE": "Câble",
@@ -3040,7 +3043,6 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"L'hôte sélectionné est différent de l'hôte actif. Changer d'hôte affectera les connexions existantes. Continuer ?",
   "VNC_CONNECTION_TIMEOUT":"Délai d'expiration de la connexion, déconnecté automatiquement",
   "VNC_CONNECTION_FAILED":"Échec de la connexion, veuillez vérifier le mot de passe ou le réseau",
-  "NET_RELATED_PROCESSOR": "Processeur associé",
   "POD_NUMBER": "ID de SuperPoD",
   "POD_SCALE": "Taille de SuperPoD",
   "POD_FRAME": "ID de l'armoire",
@@ -3057,5 +3059,6 @@
   "POD_INNER_MANAGE": "Gestion intrabande",
   "POD_OUTER_MANAGE": "Gestion hors bande",
   "POD_CONFIG": "Paramètres de SuperPoD",
-  "POD_SUPERPOD_SIZE_TIP": "Plage : 16 à 8192 ou 65535"
+  "POD_SUPERPOD_SIZE_TIP": "Plage : 16 à 8192 ou 65535",
+  "NET_RELATED_PROCESSOR": "Port de processeur associé"
 }
