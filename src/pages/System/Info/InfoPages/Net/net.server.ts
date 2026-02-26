@@ -99,3 +99,16 @@ export function getTx(url: string): Promise<any> {
       });
   });
 }
+
+export function getPortMapping(adapterId: string): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .get(`${reqPath.net.getNetData}/${adapterId}/PortMappings`)
+      .then((res: any) => {
+        resolve(res.data);
+      })
+      .catch((err: any) => {
+        reject(err);
+      });
+  });
+}

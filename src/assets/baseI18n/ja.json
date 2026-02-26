@@ -1190,6 +1190,7 @@
   "POWER_MODE_PROP": "比例",
   "POWER_CAPPING_INFO": "電力情報",
   "NET_NIC": "イーサネットNIC",
+  "UB_NIC": "UB NIC",
   "NET_NAME": "NIC名称",
   "NET_TYPE": "モデル",
   "NET_CHIP_VENDOR": "チップベンダー",
@@ -1269,6 +1270,8 @@
   "WORK_MODE_LOOP": "ループ",
   "WORK_MODE_NON_LOOP": "非ループ",
   "NET_OPTICAL_INFO": "光モジュール情報",
+  "NET_NIC_PORT": "NICポート",
+  "NET_OPTICAL_TOPOLOGY": "アソシエーショントポロジー",
   "NET_OPTICAL": "光モジュール",
   "NET_CABLE_INFO": "ケーブル情報",
   "NET_CABLE": "ケーブル",
@@ -3040,7 +3043,6 @@
   "VNC_HOST_DIFFERENT_CONFIRM":"選択中のホストはアクティブなホストと異なります。ホストを切り替えると既存の接続に影響します。続行しますか？",
   "VNC_CONNECTION_TIMEOUT":"接続タイムアウト、自動的に切断されました",
   "VNC_CONNECTION_FAILED":"接続失敗、パスワードを確認してください",
-  "NET_RELATED_PROCESSOR": "関連するプロセッサ",
   "POD_NUMBER": "SuperPoD ID",
   "POD_SCALE": "SuperPoDサイズ",
   "POD_FRAME": "キャビネットID",
@@ -3057,5 +3059,6 @@
   "POD_INNER_MANAGE": "インバンド管理",
   "POD_OUTER_MANAGE": "アウトオブバンド管理",
   "POD_CONFIG": "SuperPoD設定",
-  "POD_SUPERPOD_SIZE_TIP": "値の範囲：16 ～ 8192 または 65535"
+  "POD_SUPERPOD_SIZE_TIP": "値の範囲：16 ～ 8192 または 65535",
+  "NET_RELATED_PROCESSOR": "関連するプロセッサポート"
 }

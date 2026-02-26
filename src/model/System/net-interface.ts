@@ -31,7 +31,7 @@ export interface IAny {
 interface IRelatedProcessorPort {
   ProcessorSilkText: string;
   PortId: string;
-  IODDieId: number;
+  IODieId: number;
 }
 
 // 表格数据
@@ -165,6 +165,7 @@ export interface IOpticalModule {
   RXPower?: Array<IRXPowerTXPower>;
   RxLosState?: string | number;
   SerialNumber?: string | null;
+  SilkText?: string | null;
   SupportedSpeedsMbps?: Array<any> | string | null;
   TXBiasCurrent?: Array<ITXBiasCurrent>;
   TXPower?: Array<IRXPowerTXPower>;
