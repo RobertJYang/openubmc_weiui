@@ -265,7 +265,7 @@ import { ref, reactive, onMounted, nextTick, computed, onUnmounted } from 'vue';
 import useStore from '@/stores';
 import { traduction } from '@/utils/language';
 import { getVmm, getVmmActiveSession, queryTask, setVmmService } from './vmm.services';
-import { getMessageId } from '@/utils/utils';
+import { getMessageId, deepClone } from '@/utils/utils';
 import { rangeVerification } from '@/validators/validation-functions';
 import { loading, showFailedMessage, showSuccessMessage } from '@/utils/composition';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
@@ -305,6 +305,8 @@ const form = reactive({
   vmmActiveSession1: 0,
   vmmActiveSession2: 0,
 });
+// 保存初始值
+let oldData: any;
 const rules = reactive({
   vmmPortValue1: {
     type: 'number',
@@ -359,6 +361,30 @@ function getPort(port: string | number): number | null {
   }
   return parseInt(port, 10);
 }
+function deepEqual(obj1: any, obj2: any) {
+  // 获取对象的键
+  const keys1 = Object.keys(obj1);
+  const keys2 = Object.keys(obj2);
+  // 如果键的数量不同，对象不同
+  if (keys1.length !== keys2.length) {
+    return false;
+  }
+  // 检查每个键值对
+  for (let key of keys1) {
+    const val1 = obj1[key];
+    const val2 = obj2[key];
+    // 如果值是对象，递归比较
+    let flag = typeof val1 === 'object' && val1 !== null && typeof val2 === 'object' && val2 !== null;
+    if (flag) {
+      if (!deepEqual(val1, val2)) {
+        return false;
+      }
+    } else if (val1 != val2) {
+      return false;
+    }
+  }
+  return true;
+}
 // 设置保存按钮状态&存储参数
 function setSaveBtnState() {
   queryParams = {};
@@ -369,8 +395,14 @@ function setSaveBtnState() {
       return;
     }
   }
+  const compareRes = deepEqual(form,oldData);
   // 校验成功后，进行初始值和修改值的对比，看是否发生修改
-  let flag = form.vmmEnabbleState1 !== tempData.VirtualMediaConfig[0].Enabled || form.vmmPortValue1 !== tempData.VirtualMediaConfig[0].Port || form.vmmEnabbleState2 !== tempData.VirtualMediaConfig[1].Enabled || form.vmmPortValue2 !== tempData.VirtualMediaConfig[1].Port;
+  let flag = false;
+  if (virtualMediaConfig.value !== 2) {
+    flag = form.vmmEnabbleState1 !== tempData.VirtualMediaConfig[0].Enabled || form.vmmPortValue1 !== tempData.VirtualMediaConfig[0].Port.toString();
+  } else {
+    flag = form.vmmEnabbleState1 !== tempData.VirtualMediaConfig[0].Enabled || form.vmmPortValue1 !== tempData.VirtualMediaConfig[0].Port.toString() || form.vmmEnabbleState2 !== tempData.VirtualMediaConfig[1].Enabled || form.vmmPortValue2 !== tempData.VirtualMediaConfig[1].Port.toString();
+  }
   if (flag) {
     if (virtualMediaConfig.value !== 2) {
       queryParams['VirtualMediaConfig'] = [
@@ -395,7 +427,7 @@ function setSaveBtnState() {
       ];
     }
   }
-  buttonDisabled.value = JSON.stringify(queryParams) === '{}';
+  buttonDisabled.value = JSON.stringify(queryParams) === '{}' || compareRes;
 }
 
 function vmmEnabledChange() {
@@ -512,6 +544,8 @@ function initData(vmmData1: vmmData) {
     form.vmmActiveSession2 = vmmData1.VirtualMediaConfig[1].NumberOfActiveSessions;
   }
   tempData = { ...vmmData1 };
+  // 复制初始数据用于比较
+  oldData = deepClone(form);
   buttonDisabled.value = true;
   vmnAuthority();
 }
