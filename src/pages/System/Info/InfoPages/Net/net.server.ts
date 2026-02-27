@@ -112,3 +112,16 @@ export function getPortMapping(adapterId: string): Promise<any> {
       });
   });
 }
+
+export function savePortCount(adapterId: string, portCount: number): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .patch(`${reqPath.net.getNetData}/${adapterId}`, { PreloadPortCount: portCount })
+      .then((res: any) => {
+        resolve(res.data);
+      })
+      .catch((err: any) => {
+        reject(err);
+      });
+  });
+}
