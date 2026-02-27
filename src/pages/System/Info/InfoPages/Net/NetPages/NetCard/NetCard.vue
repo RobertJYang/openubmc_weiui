@@ -13,14 +13,16 @@ import {
   initShowData,
   processArrayField,
 } from '@/pages/System/Info/InfoPages/Net/netFunctions';
-import { traduction } from '@/utils/language';
+import { getErrorTranslate, traduction } from '@/utils/language';
 import { PropType, reactive, Ref, ref, watch } from 'vue';
 
 import DataList from '@/components/DataList/DataList.vue';
 import CanOpenRowTable from '@/pages/System/Info/InfoPages/Net/NetPages/components/CanOpenRowTable.vue';
 import { initExpendTableData, initOpticalData } from '../components/initExpendData';
-import { getNetDataPort, getTx, getPortMapping } from '@/pages/System/Info/InfoPages/Net/net.server';
+import { getNetDataPort, getTx, getPortMapping, savePortCount } from '@/pages/System/Info/InfoPages/Net/net.server';
 import OpticalTopo from '../components/OpticalTopo.vue';
+import { getMessageId, showElMessage } from '@/utils/utils';
+import { showFailedMessage } from '@/utils/composition';
 
 const props = defineProps({
   showData: {
@@ -47,6 +49,9 @@ const tableData: Ref<any[]> = ref([]);
 const splitPortInfo = ref(false);
 const txTableData = ref<any[]>([]);
 const topologyData = ref<any[]>([]);
+const countConfigDialogShow = ref(false);
+const countConfigFormRef = ref();
+const countConfigCount = ref();
 let openRow = reactive([] as any[]);
 
 const columns: IColumns[] = [
@@ -247,6 +252,7 @@ async function initTopo(): Promise<void> {
 // 初始化数据
 function initData() {
   nicDeviceData.splice(0);
+  countConfigCount.value = `${props.showData.PreloadPortCount}`;
   tableData.value = [];
   const data = JSON.parse(JSON.stringify(props.showData));
 
@@ -351,6 +357,22 @@ function resetPort(adapterId: string) {
   });
 }
 
+async function savePortCountConfig(): Promise<void> {
+  try {
+    await savePortCount(props.showData.AdapterId, parseInt(countConfigCount.value, 10));
+    countConfigDialogShow.value = false;
+    showElMessage('success', traduction('COMMON_SUCCESS'));
+    resetPort(props.showData.AdapterId);
+  } catch (error: any) {
+    const errors = getMessageId(error.data);
+    if (error && errors?.length > 0) {
+      const errorId = errors[0].code;
+      const errorMsg = getErrorTranslate(errorId as string);
+      showFailedMessage(errorMsg);
+    }
+  }
+}
+
 defineExpose({
   resetPort,
 });
@@ -399,6 +421,13 @@ initData();
       </div>
 
       <div v-if="!splitPortInfo" class="table-box">
+        <el-button
+          v-if="props.showData.PortCount"
+          class="config-btn"
+          @click="countConfigDialogShow = true"
+        >
+          {{ $t('NET_PORT_COUNT_CONFIG') }}
+        </el-button>
         <CanOpenRowTable
           id="netCardPort"
           :columns="columns"
@@ -438,6 +467,39 @@ initData();
           />
         </el-tab-pane>
       </el-tabs>
+      <el-dialog id="countConfigDialog" v-model="countConfigDialogShow" :title="$t('NET_PORT_COUNT_CONFIG')">
+        <el-alert :title="$t('NET_PORT_COUNT_CONFIG_TIP')" :closable="false" show-icon />
+        <el-form ref="countConfigFormRef">
+          <el-form-item :label="$t('NET_PORT_CURRENT_COUNT')">
+            {{ props.showData.PortCount }}
+          </el-form-item>
+          <el-form-item :label="$t('NET_PORT_ENABLE_COUNT')">
+            <el-radio-group
+              v-model="countConfigCount"
+            >
+              <el-radio 
+                v-for="count in props.showData.PreloadPortCountAllowableValues"
+                v-addId.radio="count"
+                :value="`${count}`"
+              >
+                {{ count }}
+              </el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button
+            :disabled="String(props.showData.PreloadPortCount) === countConfigCount"
+            type="primary"
+            @click="savePortCountConfig"
+          >
+            {{ $t('COMMON_SAVE') }}
+          </el-button>
+          <el-button @click="countConfigDialogShow = false; countConfigCount = `${props.showData.PreloadPortCount}`">
+            {{ $t('ALARM_CANCEL') }}
+          </el-button>
+        </template>
+      </el-dialog>
     </div>
   </div>
 </template>
@@ -467,7 +529,7 @@ initData();
     border-color: var(--o-button-color_disabled) !important;
   }
 }
- 
+
 .n-i-c-device{
   min-height: 184px;
 }
@@ -478,6 +540,24 @@ initData();
 
 .table-box {
   padding-top: 24px;
+}
+
+.config-btn {
+  margin-bottom: 16px;
+  height: 32px;
+}
+
+:deep(#countConfigDialog form) {
+  margin-top: 8px !important;
+}
+
+:deep(#countConfigDialog .el-form-item) {
+  margin-bottom: 0 !important;
+}
+
+:deep(#countConfigDialog .el-dialog__body) {
+  padding-top: 16px !important;
+  padding-bottom: 8px !important;
 }
 
 :deep(.port-attributes .info-tabs) {
