@@ -36,15 +36,15 @@ const webVncPort = ref(6100);
 const systemIds: any = ref([]);
 const rfb = ref(null);
 const isConnected = ref(false);
-const dataReceiveTimeout = ref<ReturnType<typeof setTimeout> | null>(null);
-const websocketMessageHandler = ref<((event: MessageEvent) => void) | null>(null);
-const websocketTimeout = 10000;
 const vncToolBar = reactive({
   fullscreenTitle: 'REMOTE_FULL_TIP',
   infoTitle: 'VNC_INFO',
   settings: 'VNC_WEB_SETTING',
 });
+const isExpand = ref(false);
+const isFixed = ref(true);
 const isFullscreen = ref(false);
+const floatTimer = ref(null as any);
 const infoDialogVisible = ref(false);
 const dialogRef = ref();
 const dialogConfig = reactive({
@@ -111,6 +111,22 @@ const toggleFullscreen = async () => {
   }
 };
 
+const bindFullscreenMouseMove = () => {
+  const divFullscreen = document.getElementById('divFullscreen') as HTMLElement;
+  if (divFullscreen) {
+    divFullscreen.onmousemove = (e: MouseEvent) => {
+      areaDetection(e);
+    };
+  }
+};
+
+const unbindFullscreenMouseMove = () => {
+  const divFullscreen = document.getElementById('divFullscreen') as HTMLElement;
+  if (divFullscreen) {
+    divFullscreen.onmousemove = null;
+  }
+};
+
 const handleFullscreenChange = () => {
   const isFsNow = !!(
     document.fullscreenElement ||
@@ -133,10 +149,14 @@ const handleFullscreenChange = () => {
         screenHeight.value = finalHeight;
       }
     }
+    nextTick(() => {
+      bindFullscreenMouseMove();
+    });
   } else {
     vncToolBar.fullscreenTitle = 'REMOTE_FULL_TIP';
     screenWidth.value = cachedWidth.value;
     screenHeight.value = cachedHeight.value;
+    unbindFullscreenMouseMove();
   }
   if (rfb.value) {
     nextTick(() => {
@@ -149,7 +169,6 @@ const doConnectVnc = () => {
     return;
   }
   loading(true);
-  stopDataReceiveMonitor();
   if (rfb.value) {
     rfb.value.removeAllEventListeners();
     rfb.value.disconnect();
@@ -220,63 +239,50 @@ const connectedToServer = () => {
   isConnected.value = true;
   localStorage.setItem('vncConnected', JSON.stringify(true));
   loading(false);
-  startDataReceiveMonitor();
+  // 重写cursor.clear方法,支持双鼠标显示
+  const rfbObj = rfb.value as any;
+  if (rfbObj?._cursor && typeof rfbObj._cursor.clear === 'function') {
+    const cursorObj = rfbObj._cursor;
+    const display = rfbObj.getDisplay?.();
+    const targetElement = cursorObj._target || display?.canvas?.parentElement || screen.value;
+    if (targetElement) {
+      targetElement.style.cursor = 'auto';
+    }
+  }
+  nextTick(() => {
+    const display = rfbObj.getDisplay?.();
+    const canvas = display?.canvas;
+    if (canvas) {
+      (canvas as HTMLElement).onmousemove = (e: MouseEvent) => {
+        areaDetection(e);
+      };
+    } else {
+      const screenElement = screen.value as HTMLElement;
+      if (screenElement) {
+        const canvasElement = screenElement.querySelector('canvas');
+        if (canvasElement) {
+          (canvasElement as HTMLElement).onmousemove = (e: MouseEvent) => {
+            areaDetection(e);
+          };
+        }
+      }
+    }
+    if (isFullscreen.value) {
+      bindFullscreenMouseMove();
+    }
+  });
 };
 const disconnectedFromServer = () => {
   isConnected.value = false;
   localStorage.removeItem('vncConnected');
   loading(false);
-  stopDataReceiveMonitor();
 };
 const handleSecurityFailure = (e: any) => {
   isConnected.value = false;
   loading(false);
   ElMessage.error(traduction('VNC_SECURITY_FAILURE'));
-  stopDataReceiveMonitor();
 };
 
-const startDataReceiveMonitor = () => {
-  stopDataReceiveMonitor();
-  if (!rfb.value || !rfb.value._sock || !rfb.value._sock._websocket) {
-    return;
-  }
-  const websocket = rfb.value._sock._websocket;
-  
-  const resetTimeout = () => {
-    if (dataReceiveTimeout.value) {
-      clearTimeout(dataReceiveTimeout.value);
-    }
-    
-    dataReceiveTimeout.value = setTimeout(() => {
-      if (isConnected.value && rfb.value) {
-        ElMessage.warning(traduction('VNC_CONNECTION_TIMEOUT'));
-        (rfb.value as any).disconnect();
-      }
-    }, websocketTimeout);
-  };
-  
-  websocketMessageHandler.value = (event: MessageEvent) => {
-    resetTimeout();
-  };
-  websocket.addEventListener('message', websocketMessageHandler.value);
-  resetTimeout();
-};
-
-const stopDataReceiveMonitor = () => {
-  if (dataReceiveTimeout.value) {
-    clearTimeout(dataReceiveTimeout.value);
-    dataReceiveTimeout.value = null;
-  }
-  const canRemoveWebSocketHandler =
-    rfb.value &&
-    rfb.value._sock &&
-    rfb.value._sock._websocket &&
-    websocketMessageHandler.value;
-  if (canRemoveWebSocketHandler) {
-    rfb.value._sock._websocket.removeEventListener('message', websocketMessageHandler.value);
-    websocketMessageHandler.value = null;
-  }
-};
 const resizeback = (e: any) => {
   let originalWidth = e.detail.width;
   let originalHeight = e.detail.height;
@@ -292,9 +298,77 @@ const resizeback = (e: any) => {
     cachedHeight.value = targetHeight;
   }
   if (rfb.value) {
-    nextTick(() => {
-      rfb.value!.scaleViewport = true;
-    });
+    rfb.value!.scaleViewport = true;
+  }
+};
+
+const calculatedCoordinate = (e: MouseEvent) => {
+  if (typeof (e as any).offsetX !== 'undefined' && typeof (e as any).offsetY !== 'undefined') {
+    return {
+      offsetX: (e as any).offsetX,
+      offsetY: (e as any).offsetY,
+    };
+  }
+  const target = e.target || (e as any).srcElement;
+  const rect = (target as HTMLElement).getBoundingClientRect();
+  return {
+    offsetX: e.clientX - rect.left,
+    offsetY: e.clientY - rect.top,
+  };
+};
+
+const areaDetection = (e: MouseEvent) => {
+  if (!isConnected.value || isFixed.value) {
+    return;
+  }
+  
+  const coords = calculatedCoordinate(e);
+  
+  const toolbarWidth = 240;
+  const xStart = (screenWidth.value - toolbarWidth) / 2;
+  const xEnd = ((screenWidth.value - toolbarWidth) / 2) + toolbarWidth;
+  const xStartFull = (window.innerWidth - toolbarWidth) / 2;
+  const xEndFull = ((window.innerWidth - toolbarWidth) / 2) + toolbarWidth;
+  
+  if (isFullscreen.value) {
+    const isInFullscreenToolbarX = e.clientX > xStartFull && e.clientX < xEndFull;
+    const isInFullscreenToolbarY = e.clientY > 0 && e.clientY < 24;
+    if (isInFullscreenToolbarX && isInFullscreenToolbarY) {
+      const floatToolbar = document.getElementById('toolbar') as HTMLElement;
+      if (floatToolbar) {
+        floatToolbar.style.display = 'block';
+      }
+    }
+  } else {
+    const isInToolbarX = coords.offsetX > xStart && coords.offsetX < xEnd;
+    const isInToolbarY = coords.offsetY > 0 && coords.offsetY < 4;
+    if (isInToolbarX && isInToolbarY) {
+      const floatToolbar = document.getElementById('toolbar') as HTMLElement;
+      if (floatToolbar) {
+        floatToolbar.style.display = 'block';
+      }
+    }
+  }
+};
+
+
+const handleToolbarMouseOut = () => {
+  if (!isFixed.value) {
+    floatTimer.value = setTimeout(() => {
+      const toolbar = document.getElementById('toolbar') as HTMLElement;
+      if (toolbar) {
+        toolbar.style.display = 'none';
+      }
+    }, 1000);
+  }
+};
+
+const handleToolbarMouseOver = () => {
+  if (!isFixed.value) {
+    if (floatTimer.value) {
+      clearTimeout(floatTimer.value);
+      floatTimer.value = null;
+    }
   }
 };
 const calculateProportionalSize = (
@@ -466,7 +540,11 @@ onBeforeUnmount(() => {
   document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
   document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
   document.removeEventListener('MSFullscreenChange', handleFullscreenChange);
-  stopDataReceiveMonitor();
+  unbindFullscreenMouseMove();
+  if (floatTimer.value) {
+    clearTimeout(floatTimer.value);
+    floatTimer.value = null;
+  }
   if (rfb.value) {
     rfb.value.removeAllEventListeners();
     rfb.value.disconnect();
@@ -545,9 +623,34 @@ onBeforeUnmount(() => {
         ref="divFullscreen"
         :class="{ 'fullscreen-mode': isFullscreen }"
       >
-        <div id="toolbar" class="float-toolbar">
+        <div 
+          id="toolbar" 
+          class="float-toolbar"
+          @mouseout="handleToolbarMouseOut"
+          @mouseover="handleToolbarMouseOver"
+        >
           <div class="float-toolbar-panel">
             <ul class="main-menu">
+              <li id="btn_float" @click="isFixed = !isFixed">
+                <el-tooltip
+                  :content="$t('REMOTE_BUTTION_FLOAT')"
+                  placement="bottom"
+                  :append-to-body="false"
+                  :hide-after="0"
+                  transition="none"
+                  trigger-keys
+                >
+                  <el-icon class="main-menu-item" size="16">
+                    <i v-if="isFixed" class="html5-icon-uniE901"></i>
+                    <i v-else class="html5-icon-2"></i>
+                  </el-icon>
+                </el-tooltip>
+                <span
+                  v-if="isExpand"
+                  v-t="'REMOTE_BUTTION_FLOAT'"
+                  class="expand-title"
+                ></span>
+              </li>
               <li
                 id="btn_fullscreen"
                 :disabled="vncToolBar.fullscreenTitle === 'REMOTE_FULL_TIP_NOT_SUPPORT'"
@@ -603,7 +706,11 @@ onBeforeUnmount(() => {
             </ul>
           </div>
         </div>
-        <div ref="screen" class="screen" :style="{ height: screenHeight + 'px', width: screenWidth + 'px' }"></div>
+        <div 
+          ref="screen" 
+          class="screen" 
+          :style="{ height: screenHeight + 'px', width: screenWidth + 'px' }"
+        ></div>
       </div>
     </div>
     <el-dialog
@@ -656,21 +763,24 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .vnc-container {
   width: 100%;
-  height: 100%;
-  background: var(--o-border-color-light);
+  min-height: 100%;
 }
 .screen-container {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
+  padding: 24px;
   #divFullscreen {
     border: 1px solid #ffffff;
     border-radius: 4px;
     background: var(--o-bg-color-light);
+    box-sizing: border-box;
     padding: 24px;
+    display: inline-block;
+    position: relative;
     &.fullscreen-mode {
       border: none;
       padding: 0;
@@ -680,6 +790,7 @@ onBeforeUnmount(() => {
   }
   .screen {
     background:var(--o-bg-color-light);
+    display: block;
   }
   .screen-tip {
     font-family: 'Source Sans Pro', 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -766,10 +877,10 @@ onBeforeUnmount(() => {
   }
   .float-toolbar {
     position: absolute;
-    left: calc((100% - 208px) / 2);
+    left: calc((100% - 240px) / 2);
     padding-left: 16px;
     padding-right: 16px;
-    width: 208px;
+    width: 240px;
     border-radius: 4px;
     border-top: 40px solid #3e4551;
     border-right: 40px solid transparent;
