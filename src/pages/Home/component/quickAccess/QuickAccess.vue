@@ -159,7 +159,7 @@ const accesses: any = ref([
     lock: false,
   },
   {
-    show:remoteControl && WEBVNC_PAGE_ENABLED,
+    show: WEBVNC_PAGE_ENABLED,
     title: 'HOME_WEB_VNC',
     id: 'WebVNC',
     imgClass: 'home-style-icon-HTML',
