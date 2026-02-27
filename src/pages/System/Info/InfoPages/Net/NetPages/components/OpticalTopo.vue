@@ -609,7 +609,7 @@ async function showInfoPanel(node: Node, type: 'port' | 'optical'): Promise<void
   if (type === 'port') {
     infoData = await getNetDataPort(props.adapterId, parseInt(portId));
   } else {
-    const url = props.txData.filter((item: any) => item.OpticalID === `${parseInt(portId, 10) - 1}`)[0]?.url;
+    const url = props.txData.filter((item: any) => item.OpticalID === portId)[0]?.url;
     infoData = await getTx(url);
   }
   
@@ -930,7 +930,7 @@ onMounted(() => {
   opticalNodeManager.nodes.forEach(node => {
     hidePortsAndEdges(node.nodeRect);
     Array(8).fill(true).forEach((_, i) => {
-      graph.value?.on(`node:${node.label}|${i + 1}:click`, ({ clickedNode, e }: any) => {
+      graph.value?.on(`node:${node.label}|${i + 1}:click`, ({ node: clickedNode, e }: any) => {
         const portIndex = e.target.getAttribute('event').split('|')[1].split(':')[0];
         const targetPort = clickedNode.getPorts()[parseInt(portIndex) - 1];
         showPortsAndEdges(clickedNode);

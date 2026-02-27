@@ -275,7 +275,7 @@ function initData() {
       item.MediaType = initMediaType(item.MediaType);
       const checkItem = openRow.find((i: any) => i.PhysicalPortNumber === item.PhysicalPortNumber);
       const relatedPorts = item.RelatedProcessorPorts?.[0];
-      item.RelatedProcessor = relatedPorts ? `${relatedPorts.ProcessorSilkText} IODie ${relatedPorts.IODieId}` :  '--';
+      item.RelatedProcessor = relatedPorts ? `${relatedPorts.ProcessorSilkText} IODie ${relatedPorts.IODieId} ${relatedPorts.PortId}` :  '--';
       if (checkItem) {
         tableData.value.push({ ...checkItem, ...item, adapterId: data.adapterId});
       } else {
