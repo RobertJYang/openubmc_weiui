@@ -1016,6 +1016,10 @@ watch(
       display: none;
     }
   }
+
+  #npuSelect {
+    width: 100px;
+  }
 }
 </style>
 
