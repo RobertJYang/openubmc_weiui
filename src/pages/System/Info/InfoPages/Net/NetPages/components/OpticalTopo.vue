@@ -11,8 +11,8 @@ const graph = ref<Graph>();
 const selectedNode = ref<Node>();
 const hiddenEdgesData = ref<Map<string, any>>(new Map());
 const infoPanelNode = ref<Node | null>(null);
-const portLaneMapping = ref<Map<number, [number, number, number][]>>(new Map());
-const opticalLaneMapping = ref<Map<number, [number, number, number][]>>(new Map());
+const portLaneMapping = ref<Map<number, [number, string, number][]>>(new Map());
+const opticalLaneMapping = ref<Map<number, [number, string, number][]>>(new Map());
 
 const props = defineProps<{
   adapterId: string;
@@ -97,8 +97,8 @@ class PortNodeManager extends NodeManager {
     return super.getNewPosition();
   }
 
-  public newNode(label: string): PortNode {
-    const node = new PortNode(label);
+  public newNode(label: string, nodeId: number): PortNode {
+    const node = new PortNode(label, nodeId);
     this.addNode(node);
     return node;
   }
@@ -125,8 +125,8 @@ class OpticalNodeManager extends NodeManager {
     return super.getNewPosition();
   }
 
-  public newNode(label: string): OpticalNode {
-    const node = new OpticalNode(label);
+  public newNode(label: string, nodeId: number): OpticalNode {
+    const node = new OpticalNode(label, nodeId);
     this.addNode(node);
     return node;
   }
@@ -136,7 +136,7 @@ const PORT_NODE_WIDTH = 108;
 const PORT_NODE_HEIGHT = 36;
 const PORT_NODE_ICON_URL = '/UI/Static/src/assets/common/image/port.svg';
 class PortNode extends sizedNode(PORT_NODE_WIDTH, PORT_NODE_HEIGHT) {
-  constructor(label: string) {
+  constructor(label: string, nodeId: number) {
     const manager = PortNodeManager.getInstance();
     super(
       label,
@@ -213,6 +213,7 @@ class PortNode extends sizedNode(PORT_NODE_WIDTH, PORT_NODE_HEIGHT) {
       },
       data: {
         type: 'port',
+        nodeId,
       }
     });
   }
@@ -222,7 +223,7 @@ const OPTICAL_NODE_WIDTH = 234;
 const OPTICAL_NODE_HEIGHT = 72;
 const OPTICAL_NODE_ICON_URL = '/UI/Static/src/assets/common/image/optical.svg';
 class OpticalNode extends sizedNode(OPTICAL_NODE_WIDTH, OPTICAL_NODE_HEIGHT) {
-  constructor(label: string) {
+  constructor(label: string, nodeId: number) {
     const manager = OpticalNodeManager.getInstance();
     super(
       label,
@@ -339,6 +340,7 @@ class OpticalNode extends sizedNode(OPTICAL_NODE_WIDTH, OPTICAL_NODE_HEIGHT) {
       },
       data: {
         type: 'optical',
+        nodeId,
       }
     });
   }
@@ -604,12 +606,12 @@ async function showInfoPanel(node: Node, type: 'port' | 'optical'): Promise<void
 
   const nodePosition = node.position();
   const nodeSize = node.size();
-  const portId = (node.attrs?.label.text as string).split(' ')[1];
+  const portId = node.getData().nodeId;
   let infoData;
   if (type === 'port') {
-    infoData = await getNetDataPort(props.adapterId, parseInt(portId));
+    infoData = await getNetDataPort(props.adapterId, portId + 1);
   } else {
-    const url = props.txData.filter((item: any) => item.OpticalID === portId)[0]?.url;
+    const url = props.txData.filter((item: any) => item.OpticalID === `${portId}`)[0]?.url;
     infoData = await getTx(url);
   }
   
@@ -624,7 +626,7 @@ async function showInfoPanel(node: Node, type: 'port' | 'optical'): Promise<void
       type,
       nodeData: {
         label: node.attr('label/text'),
-        id: node.id,
+        id: node.getData().nodeId,
         ports: node.getPorts().length,
         connections: getNodeEdges(node).length,
       },
@@ -674,7 +676,6 @@ function opticalInfoTemplate(infoData: any): string {
 
 function associatedLane(type: 'port' | 'optical', id: number): string {
   const list: string[] = [];
-  const labelPrefix = type === 'port' ? 'OSFP' : 'Port';
   const mapping = type === 'port' ? portLaneMapping : opticalLaneMapping;
   mapping.value.get(id)?.forEach(([sourceLane, targetNode, targetLane]) => {
     list.push(`
@@ -682,7 +683,7 @@ function associatedLane(type: 'port' | 'optical', id: number): string {
         <span style="width: 102px; color: #4e5865">Lane&nbsp;${sourceLane}</span>
         <div style="display: flex; align-items: center; gap: 8px">
           <div style="width: 64px">
-            <span style="padding: 0 8px; height: 16px; border-radius: 10px; background: #dfe5ef">${labelPrefix}&nbsp;${targetNode}</span>
+            <span style="padding: 0 8px; height: 16px; border-radius: 10px; background: #dfe5ef">${targetNode}</span>
           </div>
           <span>Lane&nbsp;${targetLane}</span>
         </div>
@@ -701,7 +702,7 @@ onMounted(() => {
       html(cell) {
         const data = cell.getData();
         const type = data.type;
-        const id = parseInt((data.nodeData.label as string).split(' ')[1], 10);
+        const id = data.nodeData.id;
         const container = document.createElement('div');
         container.className = 'x6-info-panel';
         container.style.background = '#FDFEFFB3';
@@ -730,7 +731,7 @@ onMounted(() => {
             ${type === 'port' ? portInfoTemplate(data.infoData) : opticalInfoTemplate(data.infoData)}
           </div>
           <div style="padding: 0 16px; margin-top: 24px">
-            <h3 style="margin: 0; font-size: 16px; color: #000;">${traduction('NET_OPTICAL_RELATED')}</h3>
+            <h3 style="margin: 0; font-size: 16px; color: #000;">${traduction(type === 'port' ? 'NET_OPTICAL_RELATED' : 'NET_PORT_RELATED')}</h3>
           </div>
           <div style="padding: 0 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 8px">
             ${associatedLane(type, id)}
@@ -863,30 +864,31 @@ onMounted(() => {
 
   const portNodeManager = PortNodeManager.getInstance();
   const opticalNodeManager = OpticalNodeManager.getInstance();
-  const opticalTransceiverNameSet = new Set<string>();
+  const opticalTransceiverNameMap = new Map<number, string>();
 
   props.topoData.forEach((item: any) => {
-    portNodeManager.newNode(`Port ${item.PortId + 1}`);
+    portNodeManager.newNode(`Port ${item.PortId + 1}`, item.PortId);
     item.LaneMap.forEach((mapping: any) => {
-      if (!opticalTransceiverNameSet.has(mapping.Transceiver.Id)) {
-        opticalTransceiverNameSet.add(mapping.Transceiver.Id);
+      if (!opticalTransceiverNameMap.has(mapping.Transceiver.Id)) {
+        opticalTransceiverNameMap.set(mapping.Transceiver.Id, mapping.Transceiver.SilkText);
       }
     });
   });
 
-  const transceviers = [...opticalTransceiverNameSet].map(item => parseInt(item, 10)).sort((a, b) => a - b);
-  transceviers.forEach(item => opticalNodeManager.newNode(`OSFP ${item}`));
+  const transceviers = [...opticalTransceiverNameMap.entries()]
+    .sort((a, b) => a[0] - b[0]);
+  transceviers.forEach(item => opticalNodeManager.newNode(item[1], item[0]));
 
   props.topoData.forEach((item: any) => {
-    if (!portLaneMapping.value.has(item.PortId + 1)) {
-      portLaneMapping.value.set(item.PortId + 1, []);
+    if (!portLaneMapping.value.has(item.PortId)) {
+      portLaneMapping.value.set(item.PortId, []);
     }
     item.LaneMap.forEach((mapping: any) => {
       const sourcePortNodeRect = portNodeManager.nodes[item.PortId].nodeRect;
       const sourceNodeId = sourcePortNodeRect.id;
       const sourcePortId = sourcePortNodeRect.getPorts()[mapping.PortLaneId - 1].id;
       const targetOpticalNodeRect = opticalNodeManager.nodes.find(node => 
-        parseInt(node.label.split(' ')[1] ?? '', 10) === mapping.Transceiver.Id)!.nodeRect;
+        node.nodeRect.getData().nodeId === mapping.Transceiver.Id)!.nodeRect;
       const targetNodeId = targetOpticalNodeRect.id;
       const targetPortId = targetOpticalNodeRect.getPorts()[mapping.Transceiver.LaneId - 1]?.id;
       
@@ -894,8 +896,8 @@ onMounted(() => {
         opticalLaneMapping.value.set(mapping.Transceiver.Id, []);
       }
 
-      portLaneMapping.value.get(item.PortId + 1)!.push([mapping.PortLaneId, mapping.Transceiver.Id, mapping.Transceiver.LaneId]);
-      opticalLaneMapping.value.get(mapping.Transceiver.Id)!.push([mapping.Transceiver.LaneId, item.PortId + 1, mapping.PortLaneId]);
+      portLaneMapping.value.get(item.PortId)!.push([mapping.PortLaneId, mapping.Transceiver.SilkText, mapping.Transceiver.LaneId]);
+      opticalLaneMapping.value.get(mapping.Transceiver.Id)!.push([mapping.Transceiver.LaneId, `Port ${item.PortId + 1}`, mapping.PortLaneId]);
       
       graph.value?.addEdge({
         source: { 

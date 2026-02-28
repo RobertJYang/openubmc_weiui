@@ -3018,6 +3018,7 @@
   "NET_OPTICAL_RESOURCE": "Optical Module Resources",
   "NET_OPTICAL_ID": "Optical Module ID",
   "NET_OPTICAL_RELATED": "Associated Optical Module Lane",
+  "NET_PORT_RELATED": "Associated Port Lane",
   "NET_PORT_DETAIL": "NIC Details",
 	"HOME_WEB_VNC": "HTML5 VNC",
 	"VNC_WELCOME": "Welcome to use",
