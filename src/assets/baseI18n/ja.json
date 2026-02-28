@@ -3013,6 +3013,7 @@
   "NET_OPTICAL_RESOURCE": "光モジュールリソース",
   "NET_OPTICAL_ID": "光モジュールID",
   "NET_OPTICAL_RELATED": "関連する光モジュールレーン",
+  "NET_PORT_RELATED": "関連するポートレーン",
   "NET_PORT_COUNT_CONFIG": "ポート数の設定",
   "NET_PORT_COUNT_CONFIG_TIP": "NICの再起動後に有効になるポート数",
   "NET_PORT_CURRENT_COUNT": "アクティブなポート数",

@@ -3021,6 +3021,7 @@
   "NET_OPTICAL_RESOURCE": "Ресурсы оптического модуля",
   "NET_OPTICAL_ID": "ID оптического модуля",
   "NET_OPTICAL_RELATED": "Привязка каналов оптического модуля",
+  "NET_PORT_RELATED": "Привязка линий порта",
   "NET_PORT_DETAIL": "Сведения сетевой карты",
 	"HOME_WEB_VNC": "HTML5 VNC",
 	"VNC_WELCOME": "Добро пожаловать",

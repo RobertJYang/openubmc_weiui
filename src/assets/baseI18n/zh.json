@@ -3022,6 +3022,7 @@
   "NET_OPTICAL_RESOURCE": "光模块资源",
   "NET_OPTICAL_ID": "光模块ID",
   "NET_OPTICAL_RELATED": "关联光模块通道",
+  "NET_PORT_RELATED": "关联网口通道",
   "NET_PORT_COUNT_CONFIG": "端口数量设置",
   "NET_PORT_COUNT_CONFIG_TIP": "重启网卡后生效本次启用端口数量",
   "NET_PORT_CURRENT_COUNT": "当前已生效端口数量",

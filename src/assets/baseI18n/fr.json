@@ -3017,6 +3017,7 @@
   "NET_OPTICAL_RESOURCE": "Ressources du module optique",
   "NET_OPTICAL_ID": "ID du module optique",
   "NET_OPTICAL_RELATED": "Voie de module optique associé",
+  "NET_PORT_RELATED": "Voie de port associé",
   "NET_PORT_DETAIL": "Informations détaillées sur la carte réseau",
 	"HOME_WEB_VNC": "HTML5 VNC",
 	"VNC_WELCOME": "Bienvenue",
