@@ -36,6 +36,7 @@ import './static/style/html5-font.css';
 import './static/style/icon-alarm.css';
 import './static/style/home-font.css';
 import './static/style/style.css';
+import './static/style/x6.css';
 import './static/style/keyboard-virtual-font.css';
 import './static/style/icon-caps-lock.css';
 // 自定义 全局样式
