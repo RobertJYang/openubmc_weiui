@@ -614,7 +614,7 @@ async function showInfoPanel(node: Node, type: 'port' | 'optical'): Promise<void
     const url = props.txData.filter((item: any) => item.OpticalID === `${portId}`)[0]?.url;
     infoData = await getTx(url);
   }
-  
+
   const panel = graph.value?.addNode({
     shape: 'info-panel',
     x: nodePosition.x + nodeSize.width + 20,
@@ -650,8 +650,8 @@ function portInfoTemplate(infoData: any): string {
   initShowData(infoData.NetworkAttribute, netFields, processedData);
   processedData.forEach(item => {
     list.push(`
-      <div style="display: flex; gap: 24px; align-items: center; font-size: 12px">
-        <span style="width: 102px; color: #4e5865">${item.label}</span>
+      <div class="infoTemplate">
+        <span class="infoTemplateLabel">${item.label}</span>
         <span>${item.value}</span>
       </div>
     `);
@@ -665,8 +665,8 @@ function opticalInfoTemplate(infoData: any): string {
   initShowData(infoData, opticalModuleFieldsInfo, processedData);
   processedData.forEach(item => {
     list.push(`
-      <div style="display: flex; gap: 24px; align-items: center; font-size: 12px">
-        <span style="width: 102px; color: #4e5865">${item.label}</span>
+      <div class="infoTemplate">
+        <span class="infoTemplateLabel">${item.label}</span>
         <span>${item.value}</span>
       </div>
     `);
@@ -679,11 +679,11 @@ function associatedLane(type: 'port' | 'optical', id: number): string {
   const mapping = type === 'port' ? portLaneMapping : opticalLaneMapping;
   mapping.value.get(id)?.forEach(([sourceLane, targetNode, targetLane]) => {
     list.push(`
-      <div style="display: flex; gap: 24; align-items: center; font-size: 12px">
-        <span style="width: 102px; color: #4e5865">Lane&nbsp;${sourceLane}</span>
-        <div style="display: flex; align-items: center; gap: 8px">
-          <div style="width: 64px">
-            <span style="padding: 0 8px; height: 16px; border-radius: 10px; background: #dfe5ef">${targetNode}</span>
+      <div class="infoTemplate">
+        <span class="infoTemplateLabel">Lane&nbsp;${sourceLane}</span>
+        <div class="infoTemplateTag">
+          <div>
+            <span class="infoTemplateTagSpan">${targetNode}</span>
           </div>
           <span>Lane&nbsp;${targetLane}</span>
         </div>
@@ -713,27 +713,17 @@ onMounted(() => {
         container.style.overflowY = 'auto';
         const title = type === 'port' ? traduction('NET_NIC_PORT') : traduction('NET_OPTICAL');
         container.innerHTML = `
-          <div style="padding: 16px; display: flex; justify-content: space-between; align-items: center">
-            <h3 style="margin: 0; font-size: 16px; color: #000;">${title}</h3>
-            <button class="close-btn" style="
-              background: none;
-              border: none;
-              font-size: 20px;
-              cursor: pointer;
-              color: #999;
-              padding: 0;
-              width: 24px;
-              height: 24px;
-              line-height: 24px;
-            ">×</button>
+          <div class="infoPanel">
+            <h3 class="infoPanelTitle">${title}</h3>
+            <button class="close-btn">×</button>
           </div>
-          <div style="padding: 0 16px; display: flex; flex-direction: column; gap: 8px">
+          <div class="detailInfo">
             ${type === 'port' ? portInfoTemplate(data.infoData) : opticalInfoTemplate(data.infoData)}
           </div>
-          <div style="padding: 0 16px; margin-top: 24px">
-            <h3 style="margin: 0; font-size: 16px; color: #000;">${traduction(type === 'port' ? 'NET_OPTICAL_RELATED' : 'NET_PORT_RELATED')}</h3>
+          <div class="associateInfoTitle">
+            <h3 class="infoPanelTitle">${traduction(type === 'port' ? 'NET_OPTICAL_RELATED' : 'NET_PORT_RELATED')}</h3>
           </div>
-          <div style="padding: 0 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 8px">
+          <div class="associateInfo">
             ${associatedLane(type, id)}
           </div>
         `;
@@ -963,6 +953,71 @@ onMounted(() => {
 
   body {
     min-width: unset !important;
+  }
+}
+
+.infoPanel {
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.infoPanelTitle {
+  margin: 0;
+  font-size: 16px;
+  color: #000;
+}
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #999;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+}
+.detailInfo {
+  padding: 0 16px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px; 
+}
+.associateInfo {
+  padding: 0 16px;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.associateInfoTitle {
+  padding: 0 16px;
+  margin-top: 24px;
+}
+
+.infoTemplate {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  font-size: 12px;
+  .infoTemplateLabel {
+    width: 102px;
+    color: #4e5865;
+  }
+  .infoTemplateTag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    & > div {
+      width: 64px;
+    }
+    .infoTemplateTagSpan {
+      padding: 0 8px;
+      height: 16px;
+      border-radius: 10px;
+      background: #dfe5ef;
+    }
   }
 }
 </style>
