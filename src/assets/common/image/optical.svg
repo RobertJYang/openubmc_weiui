@@ -1,0 +1,12 @@
+<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16.000000" height="16.000000" fill="none" customFrame="
+#000000">
+    <rect id="光模块" width="16.000000" height="16.000000" x="0.000000" y="0.000000" />
+    <g id="组合 96" opacity="0">
+        <path id="矩形 18" d="M8 8.5L8 15L2.76057 12.1421C2.59994 12.0545 2.5 11.8862 2.5 11.7032L2.5 5.5L8 8.5Z" fill-rule="evenodd" stroke="currentColor" stroke-linejoin="round" stroke-width="1" />
+        <path id="矩形 20" d="M5.5 3L5.5 9.5L0.260574 6.64213C0.0999435 6.55451 0 6.38616 0 6.20318L0 0L5.5 3Z" fill-rule="evenodd" stroke="currentColor" stroke-linejoin="round" stroke-width="1" transform="matrix(-1,0,0,1,13.5,5.5)" />
+        <path id="矩形 19" d="M7.77817 0L6.01041 6.01041L0 7.77817L1.66406 2.00599C1.71168 1.84081 1.84081 1.71168 2.00599 1.66406L7.77817 0Z" fill-rule="evenodd" stroke="currentColor" stroke-linejoin="round" stroke-width="1" transform="matrix(0.707107,0.707107,-0.707107,0.707107,8,0)" />
+    </g>
+    <path id="多边形 1" d="M7.03109 9.75L7.03109 13.25L4 15L0.968911 13.25L0.968911 9.75L4 8L7.03109 9.75Z" fill-rule="evenodd" stroke="currentColor" stroke-linejoin="round" stroke-width="1" />
+    <path id="多边形 3" d="M15.0311 9.75L15.0311 13.25L12 15L8.96891 13.25L8.96891 9.75L12 8L15.0311 9.75Z" fill-rule="evenodd" stroke="currentColor" stroke-linejoin="round" stroke-width="1" />
+    <path id="多边形 2" d="M11.0311 2.75L11.0311 6.25L8 8L4.96891 6.25L4.96891 2.75L8 1L11.0311 2.75Z" fill-rule="evenodd" stroke="currentColor" stroke-linejoin="round" stroke-width="1" />
+</svg>
