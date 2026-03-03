@@ -470,7 +470,7 @@
   "IBMC_UP_FILE_FORMAT_ERROR": "Le fichier de mise à niveau doit être au format .hpm ou .zip, et le nom du fichier ne peut pas être vide.",
   "IBMC_UPLOAD_FILE_110M_ERROR": "Le fichier ne peut pas dépasser 110 Mo.",
   "IBMC_UPLOAD_FILE_120M_ERROR": "Le fichier ne peut pas dépasser 120 Mo.",
-  "IBMC_SELECT_FIRMWARE_PACKAGE": "Sélection du firmware",
+  "IBMC_SELECT_FIRMWARE_PACKAGE": "Sélection de firmware",
   "IBMC_FIRMWARE_PACKAGE_SELECT_TIP": "Plusieurs packages de firmware sont détectés. Sélectionnez le firmware à mettre à niveau.",
   "IBMC_FIRMWARE_PACKAGE_LIST": "Liste des firmwares",
   "IBMC_SELECTED_PACKAGES_COUNT": "Sélectionnés: {count}",
