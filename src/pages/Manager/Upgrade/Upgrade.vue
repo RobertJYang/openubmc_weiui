@@ -37,10 +37,9 @@ function transformName(name: string) {
     .replace(/\bDiskBP(?<idx>\d*)(?<tail>.*?)$/g, '硬盘背板$<idx>$<tail>')
     .replace(/\bExpBoard(?<idx>\d*)(?<tail>.*?)$/g, '扩展板$<idx>$<tail>')
     .replace(/\bFanBoard(?<idx>\d*)(?<tail>.*?)$/g, '风扇板$<idx>$<tail>')
+    .replace(/\bPeuBoard(?<idx>\d*)(?<tail>.*?)$/g, '电源扩展组件$<idx>$<tail>')
+    .replace(/\bPowerConverter(?<idx>\d*)(?<tail>.*?)$/g, '电源转换器$<idx>$<tail>')
     .replace(/\bNIC\s*(?<idx>\d*)(?<tail>.*?)$/g, '网络接口控制器$<idx>$<tail>')
-    .replace(/\bCSR\b/g, '组件自描述')
-    .replace(/\bPSR\b/g, '产品自描述文件')
-    .replace(/\bRiser(?<idx>\d*)\s*CSR\b/g, 'Riser卡$<idx> 组件自描述')
     .replace(/\bNpuBoard(?<idx>\d*)(?<tail>.*?)$/g, '模组$<idx>$<tail>');
 }
 getUpgradeInfo().then(res => {
