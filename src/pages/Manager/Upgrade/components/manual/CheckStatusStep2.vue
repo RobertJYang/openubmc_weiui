@@ -355,6 +355,19 @@ const handleCurrentChange = (val: number) => {
   pageChange();
 };
 
+function checkBoxChange(value: boolean, optionValue: string) {
+  switch (optionValue) {
+    case 'PowerOn':
+      radioList[1].disabled = value; 
+      break;
+    case 'PowerOff':
+      radioList[2].disabled = value; 
+      break;
+    default:
+      break;
+  }
+}
+
 onMounted(() => {
   init();
 });
@@ -382,6 +395,7 @@ function back() {
               :label="item.label"
               :value="item.value"
               :disabled="item.disabled"
+              @change="checkBoxChange($event, item.value)"
             />
           </el-checkbox-group>
         </div>
