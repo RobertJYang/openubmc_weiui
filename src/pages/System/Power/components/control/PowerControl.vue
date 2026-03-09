@@ -123,6 +123,13 @@ const virtualKeyLists: Array<IVirtualKeyInfo> = reactive([
     promptMessage: 'POWER_COMPUTE_CYCLE_TIP',
     promptId: 'computedPowerCycle',
   },
+  {
+    id: 'nmi',
+    show: false,
+    className: 'nmi',
+    information: 'NMI',
+    helpTips: 'POWER_NMI_TIP',
+  },
 ]);
 
 function powerOffTimeChange(val: boolean) {
@@ -442,13 +449,6 @@ function dataFactory2() {
       (status && onShowLists.includes(item.id)) ||
       (targetData.powerState === 'Off' && offShowLists.includes(item.id));
   });
-  virtualKeyLists.push({
-    id: 'nmi',
-    show: nmiSupported.value,
-    className: 'nmi',
-    information: 'NMI',
-    helpTips: 'POWER_NMI_TIP',
-  });
 }
 
 function setShowList(): any {
@@ -464,6 +464,9 @@ function setShowList(): any {
   let onShowLists = ['off', 'forcedOff', 'forcedCycle', 'powerCycle', 'forcedRestart', 'acCycle'];
   if (computeDomain) {
     onShowLists = ['off', 'forcedOff', 'forcedCycle', 'powerCycle', 'forcedRestart', 'acCycle', 'computeOff', 'computeReset', 'computeCycle'];
+  }
+  if (nmiSupported.value) {
+    onShowLists.push('nmi');
   }
   for (let key in targetObj) {
     if (Object.prototype.hasOwnProperty.call(targetObj, key) && powerCtrlCapabilities.value && !powerCtrlCapabilities.value[targetObj[key]]) {
