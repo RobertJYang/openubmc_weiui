@@ -60,6 +60,7 @@ const submitDisabled = ref(true);
 const uploadDisabled = ref(false);
 const progress = ref(0);
 // 升级进度查询
+let checkClearTimeout: ReturnType<typeof setTimeout> | null = null;
 let taskInterval: any = null;
 
 let bmcUpdating = false;
@@ -744,7 +745,7 @@ async function queryParallelTask() {
   if (modeDisabled.value) {
     showUpgradingNotification();
     taskInterval = setTimeout(queryParallelTask, 2000);
-  } else if (tableData.every(item => item.state === 'Completed')) {
+  } else if (tableData.length > 0 && tableData.every(item => item.state === 'Completed')) {
     if (res.data?.UpgradeMode === 'FullImageUnpacking') {
       handleFullImageCompleted(res);
     } else {
@@ -752,6 +753,14 @@ async function queryParallelTask() {
     }
   } else {
     resetUpgradeUI();
+  }
+
+  if (tableData.some(item => ['Completed', 'Exception'].includes(item.state))) {
+    checkClearTimeout = setTimeout(async () => {
+      await queryParallelTask();
+      clearTimeout(checkClearTimeout!);
+      checkClearTimeout = null;
+    }, 15000);
   }
 }
 
@@ -842,6 +851,11 @@ onBeforeUnmount(() => {
 onUnmounted(() => {
   clearQueryProgress();
   elNotification.closeAll();
+
+  if (checkClearTimeout) {
+    clearTimeout(checkClearTimeout);
+    checkClearTimeout = null;
+  }
 });
 </script>
 
