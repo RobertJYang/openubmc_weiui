@@ -756,6 +756,10 @@ async function queryParallelTask() {
   }
 
   if (tableData.some(item => ['Completed', 'Exception'].includes(item.state))) {
+    if (checkClearTimeout) {
+      clearTimeout(checkClearTimeout);
+      checkClearTimeout = null;
+    }
     checkClearTimeout = setTimeout(async () => {
       await queryParallelTask();
       clearTimeout(checkClearTimeout!);
