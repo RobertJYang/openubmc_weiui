@@ -94,6 +94,13 @@ const virtualKeyLists: Array<IVirtualKeyInfo> = reactive([
     promptId: 'forcePowerToggle',
     helpTips: 'POWER_FORCED_CYCLE_TIP',
   },
+  {
+    id: 'nmi',
+    show: false,
+    className: 'nmi',
+    information: 'NMI',
+    helpTips: 'POWER_NMI_TIP',
+  },
 ]);
 
 const tableData = reactive<any>([
@@ -410,12 +417,17 @@ function dataFactory2() {
     }
   }
 
-  virtualKeyLists.push({
-    id: 'nmi',
-    show: nmiSupported.value,
-    className: 'nmi',
-    information: 'NMI',
-    helpTips: 'POWER_NMI_TIP',
+  const isAnyOn = multiState.some((item: any) => item.State === 'On');
+  const isAllOff = multiState.every((item: any) => item.State === 'Off');
+
+  virtualKeyLists.forEach(item => {
+    if (item.id === 'nmi') {
+      item.show = nmiSupported.value && isAnyOn;
+    } else if (item.id === 'on') {
+      item.show = true;
+    } else {
+      item.show = !isAllOff;
+    }
   });
 }
 
