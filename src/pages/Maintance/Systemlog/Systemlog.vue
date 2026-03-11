@@ -345,7 +345,7 @@ function handleBlackBoxDownload(item: any) {
       // 避免重复添加
       if (!arr.some((p: any) => p.title === item.title)) {
         arr.push({ url: data.url, title: item.title });
-        sessionStorage.setItem('blackBoxLogProgress', JSON.stringify(arr));
+        sessionStorage.setItem('blackBoxLogProgress', safeStringify(arr));
       }
       taskService(data.url, item);
     })
@@ -413,7 +413,7 @@ function hostLogDownload(item: hostItemT) {
       const arr = stored ? JSON.parse(stored) : [];
       if (!arr.some((p: any) => p.title === item.title)) {
         arr.push({ url: data.url, title: item.title });
-        sessionStorage.setItem('hostLogProgress', JSON.stringify(arr));
+        sessionStorage.setItem('hostLogProgress', safeStringify(arr));
       }
       taskService(data.url, item);
     })
@@ -460,7 +460,7 @@ function closeNPUModal(reason: boolean) {
             targetArr.push(item);
             sessionStorage.setItem('npuLogProgressItem', safeStringify(targetArr));
           } else {
-            sessionStorage.setItem('npuLogProgressItem', JSON.stringify([item]));
+            sessionStorage.setItem('npuLogProgressItem', safeStringify([item]));
           }
           taskService(data.url, item);
         })
@@ -628,7 +628,7 @@ function clearDownloadTask(item: any, storageKey: string, isNpu = false) {
     if (updated.length === 0) {
       sessionStorage.removeItem(storageKey);
     } else {
-      sessionStorage.setItem(storageKey, JSON.stringify(updated));
+      sessionStorage.setItem(storageKey, safeStringify(updated));
     }
   }
   const timerItem = setTimeout(() => {
