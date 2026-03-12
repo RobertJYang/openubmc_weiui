@@ -24,6 +24,7 @@ import {
   opticalModuleFieldsInfo,
   statisticsFieldsReceived,
   statisticsFieldsTransmitted,
+  cableFields,
 } from './OpenRowDataFunctions';
 
 // 严重告警阈值(上限|下限)
@@ -516,6 +517,15 @@ function initLinkView(data: INetDataPortProperties): void {
   }
 }
 
+function initCableData(data: INetDataPortProperties): void {
+  if (!data.OpticalModule) {
+    return;
+  }
+  const cableData: ILabelValue[] = [];
+  initShowData(data.OpticalModule, cableFields, cableData);
+  data.showExpendData.cableData = cableData;
+}
+
 export function initExpendTableData(data: INetDataPortProperties, linkStatus: string): void {
   data.showExpendData = {};
   // 网络属性
@@ -550,5 +560,9 @@ export function initExpendTableData(data: INetDataPortProperties, linkStatus: st
   // 光模块
   if (data?.OpticalModule) {
     initOpticalData(data);
+  }
+  // 电缆
+  if (data?.OpticalModule) {
+    initCableData(data);
   }
 }

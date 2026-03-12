@@ -134,6 +134,29 @@ export const linkViewFields: IFields[] = [
   },
 ];
 
+export const cableFields: IFields[] = [
+  {
+    key: 'Manufacturer',
+    lable: traduction('COMMON_MANUFACTURER'),
+  },
+  {
+    key: 'SerialNumber',
+    lable: traduction('COMMON_SERIALNUMBER'),
+  },
+  {
+    key: 'PartNumber',
+    lable: traduction('PART_NAME'),
+  },
+  {
+    key: 'DeviceType',
+    lable: traduction('COMMON_DEVICE_TYPE'),
+  },
+  {
+    key: 'ConnectorType',
+    lable: traduction('CONNECTOR_TYPE'),
+  },
+];
+
 export const statisticsFieldsTransmitted: IFields[] = [
   {
     key: 'TotalBytesTransmitted',
