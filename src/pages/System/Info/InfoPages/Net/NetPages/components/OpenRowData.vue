@@ -41,7 +41,7 @@ const opticalModuleDataThreshold: ILabelValue[] = reactive([]);
 
 const ipv4TableData: ILabelValue[] = reactive([]);
 const ipv6TableData: ILabelValue[] = reactive([]);
-
+const cableDataInfo: ILabelValue[] = reactive([]);
 const opticalType: any = ref(0);
 
 watch(
@@ -81,6 +81,8 @@ function init() {
   opticalModuleDataThreshold.splice(0);
   opticalModuleDataInfo.push(...(showExpendData.opticalModuleDataInfo || []));
   opticalModuleDataThreshold.push(...(showExpendData.opticalModuleDataThreshold || []));
+  cableDataInfo.splice(0);
+  cableDataInfo.push(...(showExpendData.cableData || []));
 }
 
 function attrIsShow(attrName: keyof INetDataPortProperties): boolean {
@@ -162,7 +164,7 @@ onMounted(() => {
     <!-- 光模块 -->
     <div
       v-if="data.OpticalModule && opticalModuleDataInfo.length &&
-        attrIsShow('OpticalModule')" class="part"
+        attrIsShow('OpticalModule') && data.OpticalModule.DeviceType === 'Optical'" class="part"
     >
       <div class="title">
         {{ $t('NET_OPTICAL') }}
@@ -202,6 +204,21 @@ onMounted(() => {
             {{ `Lane ${laneMap.RelatedTransceiverLane.TransceiverLaneId}` }}
           </span>
         </div>
+      </div>
+    </div>
+    <!-- 电缆 -->
+    <div
+      v-if="data.OpticalModule && opticalModuleDataInfo.length && attrIsShow('OpticalModule') && data.OpticalModule.DeviceType === 'Copper'"
+      class="part"
+    >
+      <div class="title">
+        {{ $t('NET_CABLE') }}
+      </div>
+      <div class="part part-inner">
+        <div class="title">
+          {{ $t('NET_CABLE_INFO') }}
+        </div>
+        <DataList id="opticalModule" :data-list="cableDataInfo" />
       </div>
     </div>
   </div>
