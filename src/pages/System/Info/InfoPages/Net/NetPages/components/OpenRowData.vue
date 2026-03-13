@@ -164,7 +164,7 @@ onMounted(() => {
     <!-- 光模块 -->
     <div
       v-if="data.OpticalModule && opticalModuleDataInfo.length &&
-        attrIsShow('OpticalModule') && data.OpticalModule.DeviceType === 'Optical'" class="part"
+        attrIsShow('OpticalModule') && data.OpticalModule.DeviceType !== 'Copper'" class="part"
     >
       <div class="title">
         {{ $t('NET_OPTICAL') }}
