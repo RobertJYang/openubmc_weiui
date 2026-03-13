@@ -2,7 +2,7 @@
 import useStore from '@/stores';
 import { deepClone, showElMessage } from '@/utils/utils';
 import { traduction } from '@/utils/language';
-import { onMounted, ref, reactive, computed } from 'vue';
+import { onBeforeMount, ref, reactive, computed } from 'vue';
 import LocaluserService from '../../../services/localuser.service';
 
 import { useTable } from '@/hooks/web/useTable';
@@ -76,6 +76,12 @@ let trapDialogConfig = reactive({
 });
 const passwordDialog = ref();
 const uploadSshDialog = ref();
+
+const computedDisplayData = computed(() => {
+  return displayedTableData.value.map((item: any) => {
+    return { ...item, roleI18n: traduction(`COMMON_ROLE_${item.roleId.toUpperCase()}`)};
+  });
+});
 
 // 抽屉发生表单校验
 function validate(key: string, value: boolean) {}
@@ -248,7 +254,7 @@ function queryAccounts() {
     });
 }
 
-onMounted(() => {
+onBeforeMount(() => {
   queryAccounts();
 });
 </script>
@@ -280,7 +286,7 @@ onMounted(() => {
       </div>
 
       <!-- 表格数据 -->
-      <el-table v-addId.table="id" :data="displayedTableData" border resizable>
+      <el-table v-addId.table="id" :data="computedDisplayData" border resizable>
         <el-table-column class="expand" type="expand" width="35">
           <template #default="scope">
             <div class="box">
@@ -370,7 +376,7 @@ onMounted(() => {
           <template #default="scope">
             <template v-if="col.content === 'roleId'">
               <span :id="col?.content + scope.row.id">
-                {{ $t(`COMMON_ROLE_${scope.row['roleId'].toUpperCase()}`) }}
+                {{ scope.row.roleI18n }}
               </span>
             </template>
             <template v-else-if="col.content === 'loginInterface'">
