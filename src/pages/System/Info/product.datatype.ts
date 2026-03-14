@@ -526,6 +526,7 @@ export interface ISDICard {
   MRCLogLevel?: string;
   UEFILogLevel?: string;
   powerState?: string;
+  independentPowerControlEnabled?: boolean;
   vrdFirmwareVersion?: string;
   ossUpported?: boolean;
 }

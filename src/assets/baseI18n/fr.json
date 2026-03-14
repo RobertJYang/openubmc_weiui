@@ -1832,6 +1832,7 @@
   "OTHER_SDI_POWER_ON": "Mise sous tension",
   "OTHER_SDI_POWER_OFF": "Éteindre",
   "OTHER_SDI_RESET": "Réinitialisation",
+  "OTHER_INDEPENDENT_POWER_CONTROL": "Contrôle indépendant de l'alimentation",
   "OTHER_DPU_TYPE": "Type de DPU",
   "OTHER_DPU_CORES": "Cœurs",
   "OTHER_DPU_STANDARD_REGISTER_VERSION": "Version du registre standard",
