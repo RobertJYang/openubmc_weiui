@@ -188,6 +188,10 @@ export function setPower(param: any): any {
   return $http.post('/UI/Rest/System/PCIeDevices/SetSDICardPowerState', param);
 }
 
+export function setIndependentPower(param: any): any {
+  return $http.post('/UI/Rest/System/PCIeDevices/Actions/PCIeDevices.SetIndependentPowerControlEnabled', param);
+}
+
 export function resetPower(param: any): any {
   return $http.post('/UI/Rest/System/PCIeDevices/ResetSDICard', param);
 }

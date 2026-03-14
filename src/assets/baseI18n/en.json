@@ -1921,6 +1921,7 @@
   "OTHER_SDI_POWER_ON": "Power On",
   "OTHER_SDI_POWER_OFF": "Power Off",
   "OTHER_SDI_RESET": "Reset",
+  "OTHER_INDEPENDENT_POWER_CONTROL": "Independent Power Control",
   "OTHER_DPU_TYPE": "DPU Type",
   "OTHER_DPU_CORES": "Cores",
   "OTHER_DPU_STANDARD_REGISTER_VERSION": "Standard Register Version",

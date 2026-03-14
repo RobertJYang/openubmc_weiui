@@ -22,7 +22,7 @@ import {
   ISDIExtendCard,
   IStorageCard,
 } from '../../product.datatype';
-import { getBoard, sendNmi, setLevel, resetPower, setPower } from '../../service/system.service';
+import { getBoard, sendNmi, setLevel, resetPower, setPower, setIndependentPower } from '../../service/system.service';
 import { isOtherEmptyProperty, checkAndClearArray } from '../../utils/system.util';
 import { checkPrivil } from '@/apps/app-bmc/router/routes';
 import { UserPrivil } from '@/model/base-enum';
@@ -851,10 +851,13 @@ function initSDICard(bodyData: any): ISDICard {
   if (Object.prototype.hasOwnProperty.call(bodyData?.ExtendInfo, 'PowerState')) {
     sDICard.powerState = isOtherEmptyProperty(bodyData?.ExtendInfo?.PowerState);
   }
+  if (Object.prototype.hasOwnProperty.call(bodyData?.ExtendInfo, 'IndependentPowerControlEnabled')) {
+    sDICard.independentPowerControlEnabled = bodyData?.ExtendInfo?.IndependentPowerControlEnabled;
+  }
   let titleArr = deepClone(sDICardExtendTitleArr);
   if (dpuType === '4.0') {
     const allExtendInfo = Object.fromEntries(Object.entries(
-      bodyData?.ExtendInfo ?? {}
+      bodyData?.ExtendInfo ?? {},
     ).map(([k, v]) => [k.toLowerCase(), v]));
     dpuExtraExtendTitleArr.forEach((element: any) => {
       const propName = element.content as keyof ISDICard;
@@ -1186,6 +1189,28 @@ function clickPower(id: number, type: string) {
   PowerRef.value.show();
 }
 
+const independentPowerLoadingIds = reactive(new Set<string>());
+
+function clickSetIndependentPower(row: any, state: boolean) {
+  if (independentPowerLoadingIds.has(row.id)) {
+    return;
+  }
+  independentPowerLoadingIds.add(row.id);
+  setIndependentPower({ SlotId: Number(row.id), IndependentPowerControlEnabled: state })
+    .then((res: any) => {
+      row.extendAttr.independentPowerControlEnabled = state;
+      showElMessage('success', traduction('COMMON_SUCCESS'));
+    })
+    .catch((error: any) => {
+      row.extendAttr.independentPowerControlEnabled = !state;
+      showElMessage('error', traduction('COMMON_FAILED'));
+    })
+    .finally(() => {
+      independentPowerLoadingIds.delete(row.id);
+      nextTick(() => tableRef.value.toggleRowExpansion(row, true));
+    });
+}
+
 function powerDialogClose(value: boolean) {
   if (value) {
     if (Powerinfo.content === traduction('OTHER_POWER_ON_TIP')) {
@@ -1407,6 +1432,18 @@ const expandOpen = (row: any, expand: any) => {
             >
               {{ $t('OTHER_SDI_RESET') }}
             </el-button>
+            <div
+              v-if="scope.row.extendAttr.independentPowerControlEnabled !== undefined"
+              class="independent-power-control"
+            >
+              <el-checkbox
+                :model-value="scope.row.extendAttr.independentPowerControlEnabled"
+                :disabled="isSystemLock || independentPowerLoadingIds.has(scope.row.id)"
+                @click.stop="clickSetIndependentPower(scope.row, !scope.row.extendAttr.independentPowerControlEnabled)"
+              >
+                {{ $t('OTHER_INDEPENDENT_POWER_CONTROL') }}
+              </el-checkbox>
+            </div>
           </div>
           <span v-t="'OTHER_EXTEND_INFO'" class="module-title" />
           <TableExtendData
@@ -1519,7 +1556,7 @@ const expandOpen = (row: any, expand: any) => {
     </el-table>
     <el-pagination
       v-if="tableData.length != 0"
-      v-model:currentPage="currentPage"
+      v-model:current-page="currentPage"
       v-addId.pagination="'pciePagination'"
       :page-sizes="[10, 15, 30, 50]"
       :page-size="pageSize"
@@ -1538,7 +1575,6 @@ const expandOpen = (row: any, expand: any) => {
           <el-form-item :label="LevelParams.isMRC ? $t('OTHER_LOG_MRC_LEVEL') : $t('OTHER_LOG_UEFI_LEVEL')" class="small-item">
             <!-- 打印类型 -->
             <el-radio-group v-if="LevelParams.isMRC" v-model="LevelParams.MRCValue">
-              
               <el-radio
                 v-for="item in printList"
                 :id="item.label"
@@ -1670,6 +1706,12 @@ const expandOpen = (row: any, expand: any) => {
     .port-icon {
       top: 4px;
     }
+  }
+
+  .independent-power-control {
+    display: inline-block;
+    margin-left: 18px;
+    vertical-align: bottom;
   }
 }
 .small-item{

@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "node --max_old_space_size=4096 ./node_modules/vite/bin/vite.js build && npm run post-build",
+    "build:dev": "node --max_old_space_size=4096 ./node_modules/vite/bin/vite.js build",
     "build:test": "vue-tsc --noEmit && node --max_old_space_size=4096 ./node_modules/vite/bin/vite.js build --mode test",
     "build:custom": "vue-tsc --noEmit && node --max_old_space_size=4096 ./node_modules/vite/bin/vite.js build --mode custom",
     "post-build": "npm run gzip && node post-build.config.js",
