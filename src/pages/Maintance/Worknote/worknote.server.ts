@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import { reqPath } from '@/api/reqPath';
 import $http from '@/utils/http-service';
+import { getStoreData } from '@/utils/composition';
 
 // 获取规则记录数据
 export function getWorknoteData() {
@@ -54,9 +55,12 @@ export function editWorknote(params: any) {
 
 // 删除工作记录
 export function delWorknote(id: string) {
+  const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
   return new Promise((resolve, reject) => {
-    $http
-      .post(reqPath.maintance.worknote.workRecord, { RequestMethod: 'DELETE', Id: id })
+    const request = allowHttpDelete
+      ? $http.delete(`${reqPath.maintance.worknote.workRecord}/${id}`)
+      : $http.post(reqPath.maintance.worknote.workRecord, { RequestMethod: 'DELETE', Id: id });
+    request
       .then((res: any) => {
         resolve(res.data);
       })

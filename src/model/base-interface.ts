@@ -118,6 +118,7 @@ export interface IGeneric {
     GlobalPowerCycle: boolean;
   }>;
   superPodSupported: boolean;
+  allowHttpDelete: boolean;
 }
 
 export interface IUserInfo {

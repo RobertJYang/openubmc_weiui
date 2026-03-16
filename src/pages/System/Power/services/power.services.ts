@@ -12,6 +12,7 @@ import $http from '@/utils/http-service';
 import { traduction } from '@/utils/language';
 import imgUrl from '@/assets/common/image/line.png';
 import { reauthHandler } from '@/utils/sensitive';
+import { getStoreData } from '@/utils/composition';
 
 export interface PowerSupplyMode {
   operateState: SwitchStatus;
@@ -91,14 +92,16 @@ export function resetPowerCapping(): Promise<any> {
 }
 
 export function clearHistoryData(dataType: string, id?: string): Promise<any> {
+  const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
   let params = {
     DataType: dataType,
-    RequestMethod: 'DELETE',
   } as any;
   if (id && dataType !== 'System') {
     params.SystemId = Number(id.slice(6));
   }
-  return $http.post('/UI/Rest/System/Power/History', params);
+  return allowHttpDelete
+    ? $http.delete('/UI/Rest/System/Power/History', params)
+    : $http.post('/UI/Rest/System/Power/History', { ...params, RequestMethod: 'DELETE' });
 }
 
 export function setPowerOnOff(param: any, id?: string): Promise<any> {
@@ -120,7 +123,6 @@ export function setPowerOnOff(param: any, id?: string): Promise<any> {
 export function downLoadHistory(dataType: string, id?: string): Promise<any> {
   let params = {
     DataType: dataType,
-    RequestMethod: 'POST',
   } as any;
   if (id && dataType !== 'System') {
     params.SystemId = Number(id.slice(6));

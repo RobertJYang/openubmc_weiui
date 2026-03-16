@@ -57,6 +57,7 @@ const store = useStore();
 const router = useRouter();
 const timeoutRef = ref();
 const timeoutMessage = ref('');
+const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
 
 const timeoutConfig = reactive({
   title: traduction('COMMON_INFORMATION'),
@@ -143,7 +144,10 @@ onMounted(() => {
         case RouterChangeReason.noPermission: {
           const rn = getStoreData('loct', 'rn');
           if (rn) {
-            $http.post(UI_RESET_SESSIONS, { RequestMethod: 'DELETE', SessionId: rn }).finally(() => {
+            const request = allowHttpDelete
+              ? $http.delete(urlReplace(UI_RESET_SESSIONS, { sid: rn }))
+              : $http.post(UI_RESET_SESSIONS, { RequestMethod: 'DELETE', SessionId: rn });
+            request.finally(() => {
               clearCurrentLoginInfo();
             });
           }

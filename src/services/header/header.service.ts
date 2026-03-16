@@ -15,12 +15,19 @@ import $http from '@/utils/http-service';
 import { urlReplace } from '@/utils/utils';
 import { getStoreData, loading, setStoreData } from '@/utils/composition';
 import { computed } from 'vue';
+import { createPinia, setActivePinia } from 'pinia';
+const pinia = createPinia();
+setActivePinia(pinia);
 
 const multihost = computed(() => getStoreData('loct', 'multihost'));
 
 // 退出会话
 export function deleteSession(sid: string) {
-  return $http.post(UI_RESET_SESSIONS, { RequestMethod: 'DELETE', SessionId: sid });
+  const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
+  const request = allowHttpDelete
+    ? $http.delete(urlReplace(UI_RESET_SESSIONS, { sid }))
+    : $http.post(UI_RESET_SESSIONS, { RequestMethod: 'DELETE', SessionId: sid });
+  return request;
 }
 
 // 查询 GenericInfo 请求
@@ -89,6 +96,7 @@ export function getGenericInfo(): Promise<IGeneric> {
       result.globalDomainPowerState = data.GlobalDomainPowerState;
       result.powerCtrlCapabilities = data.PowerCtrlCapabilities;
       result.superPodSupported = data.SuperPodSupported;
+      result.allowHttpDelete = data.AllowHttpDelete;
       resolve(result);
     });
   });

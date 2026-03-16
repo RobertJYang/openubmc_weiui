@@ -9,6 +9,7 @@
 //  See the Mulan PSL v2 for more details.
 import { reqPath } from '@/api/reqPath';
 import $http from '@/utils/http-service';
+import { getStoreData } from '@/utils/composition';
 
 // 获取在线用户数据
 export function getOnlineUserData() {
@@ -26,9 +27,12 @@ export function getOnlineUserData() {
 
 // 注销在线用户
 export function deleteOnlineUser(id: string) {
+  const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
   return new Promise((resolve, reject) => {
-    $http
-      .post(reqPath.onlineUser.sessions, { RequestMethod: 'DELETE', SessionId: id })
+    const request = allowHttpDelete
+      ? $http.delete(`${reqPath.onlineUser.sessions}/${id}`)
+      : $http.post(reqPath.onlineUser.sessions, { RequestMethod: 'DELETE', SessionId: id });
+    request
       .then((res: any) => {
         resolve(res.data);
       })
