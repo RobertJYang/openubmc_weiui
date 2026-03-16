@@ -526,7 +526,7 @@
   "OTHER_SDI_POWER_ON": "Включено",
   "OTHER_SDI_POWER_OFF": "Выключение",
   "OTHER_SDI_RESET": "Сброс настроек",
-  "OTHER_INDEPENDENT_POWER_CONTROL": "Независимое управление питанием",
+  "OTHER_INDEPENDENT_POWER_CONTROL": "Независимое управление энергопотреблением",
   "OTHER_DPU_TYPE": "Тип DPU",
   "OTHER_DPU_CORES": "Количество ядер",
   "OTHER_DPU_STANDARD_REGISTER_VERSION": "Версия в стандартном регистре",
