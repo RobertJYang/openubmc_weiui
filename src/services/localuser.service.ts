@@ -8,7 +8,7 @@
 //  MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 //  See the Mulan PSL v2 for more details.
 import $http from '@/utils/http-service';
-import $sensitive from '@/utils/sensitive';
+import $sensitive, { reauthHandler } from '@/utils/sensitive';
 import {
   IUserInfo,
   ILoginRule,
@@ -45,6 +45,7 @@ const idList = [
 ];
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
 import { importRsaPublicKey, rsaEncrypt, arrayBufferToHexStr } from '@/utils/crypto';
+import { getStoreData } from '@/utils/composition';
 
 export default class LocaluserService {
   public static userInfo: UserInfoService = new UserInfoService();
@@ -490,9 +491,14 @@ export default class LocaluserService {
   }
 
   public static async deleteUserSensitive(userId: string, password: string): Promise<any> {
-    const encryptedPaths = ['ReauthKey'];
-    return await $sensitive(encryptedPaths, key =>
-      LocaluserService.deleteUserParamGen(key, password, userId)).post('/UI/Rest/AccessMgnt/Accounts');
+    const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
+    const extraParams = {
+      RequestMethod: 'DELETE',
+      ID: userId,
+    };
+    return await allowHttpDelete
+      ? reauthHandler({ ReauthKey: btoa(password )}).delete(`/UI/Rest/AccessMgnt/Accounts/${userId}`)
+      : reauthHandler({ ReauthKey: btoa(password), ...extraParams }).post('/UI/Rest/AccessMgnt/Accounts', { ReauthKey: btoa(password), ...extraParams });
   }
 
   // 删除用户
@@ -592,8 +598,10 @@ export default class LocaluserService {
 
   // 删除SSH公钥
   public static deleteSSHKey(userId: string, password: string): Promise<ICustError> {
+    const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
     return new Promise((resolve, reject) => {
       const url = `/UI/Rest/AccessMgnt/Accounts/${userId}/DeleteSSHPublicKey`;
+      const httpMethod = allowHttpDelete ? 'delete' : 'post';
       $sensitive(['ReauthKey'], async (key) => {
         let params = {};
         if (password !== '') {
@@ -603,7 +611,7 @@ export default class LocaluserService {
           };
         }
         return params;
-      }).post(url)
+      })[httpMethod](url)
         .then(() => {
           resolve({
             type: 'success',

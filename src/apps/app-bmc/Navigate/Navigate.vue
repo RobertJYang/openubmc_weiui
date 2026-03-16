@@ -291,6 +291,7 @@ function saveBaseGenericInfo(res: IGeneric) {
   setStoreData('loct', 'globalDomainPowerState', res.globalDomainPowerState);
   setStoreData('loct', 'powerCtrlCapabilities', res.powerCtrlCapabilities);
   setStoreData('loct', 'superPodSupported', res.superPodSupported || false);
+  setStoreData('loct', 'allowHttpDelete', res.allowHttpDelete ?? false);
   saveStoreToLocal();
 }
 

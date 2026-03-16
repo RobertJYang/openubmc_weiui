@@ -11,6 +11,7 @@ import $http from '@/utils/http-service';
 import { IResponseUserData, ICustError } from '../pages/User/models/type';
 import { UI_REST_FIRMWAREINVENTORY } from '@/api/api';
 import { mapReauth } from '@/utils/sensitive';
+import { getStoreData } from '@/utils/composition';
 
 export default class CaCertificateService {
   // 查询证书列表
@@ -29,11 +30,12 @@ export default class CaCertificateService {
 
   // 删除证书
   public static deletedCaCertificate(certificateType: string, id: string): Promise<ICustError> {
+    const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
     return new Promise((resolve, reject) => {
       const url = '/UI/Rest/AccessMgnt/CertMgnt/DeleteCert';
       let params = { CertificateType: Number(certificateType), ID: Number(id) };
-      $http
-        .post(url, params)
+      const httpMethod = allowHttpDelete ? 'delete' : 'post';
+      $http[httpMethod](url, params)
         .then((res: any) => {
           resolve(res);
         })

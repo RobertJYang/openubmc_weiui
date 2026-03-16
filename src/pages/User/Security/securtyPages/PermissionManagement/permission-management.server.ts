@@ -10,6 +10,7 @@
 import { reqPath } from '@/api/reqPath';
 import $http from '@/utils/http-service';
 import { reauthHandler } from '@/utils/sensitive';
+import { getStoreData } from '@/utils/composition';
 
 // 获取权限管理数据
 export function getPermissionManagementData() {
@@ -53,9 +54,12 @@ export function addCustomRoleHandler(params: any): Promise<any> {
 }
 
 export function deleteCustomRoleHandler(id: number, params: any): Promise<any> {
+  const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
   return new Promise((resolve, reject) => {
-    reauthHandler({ ...params, RequestMethod: 'DELETE', ID: id })
-      .post(reqPath.userAndSecurity.permissionManagement, params)
+    const request = allowHttpDelete
+      ? reauthHandler(params).delete(`${reqPath.userAndSecurity.permissionManagement}/${id}`, params)
+      : reauthHandler({ ...params, RequestMethod: 'DELETE', ID: id }).post(reqPath.userAndSecurity.permissionManagement, params);
+    request
       .then((res: any) => {
         resolve(res.data);
       })

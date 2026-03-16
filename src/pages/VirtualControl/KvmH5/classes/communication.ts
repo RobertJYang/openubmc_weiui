@@ -11,6 +11,7 @@ import $http from '@/utils/http-service';
 import { reqPath } from '@/api/reqPath';
 import { CmdType } from '@/model/base-enum';
 import { packed } from './packData';
+import { getStoreData } from '@/utils/composition';
 
 export class Communication {
   public _ip;
@@ -111,9 +112,12 @@ export class Communication {
 
   // 注销kvm用户
   deleteKvmUser(id: string) {
+    const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
     return new Promise((resolve, reject) => {
-      $http
-        .post(`${reqPath.onlineUser.sessions}`, { RequestMethod: 'DELETE', SessionId: id })
+      const request = allowHttpDelete
+        ? $http.delete(`${reqPath.onlineUser.sessions}/${id}`)
+        : $http.post(`${reqPath.onlineUser.sessions}`, { RequestMethod: 'DELETE', SessionId: id });
+      request
         .then((res: any) => {
           resolve(res.data);
         })

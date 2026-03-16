@@ -10,6 +10,7 @@
 import { reqPath } from '@/api/reqPath';
 import $http from '../utils/http-service';
 import { UI_REST_GENERALDOWNLOAD } from '@/api/api';
+import { getStoreData } from '@/utils/composition';
 
 export function videoScreenCapture(): Promise<any> {
   return new Promise((resolve, reject) => {
@@ -78,7 +79,9 @@ export function capturescreenshot(params: any) {
 
 // 删除截屏
 export function deletescreenshot(params: any) {
-  return $http.post(reqPath.maintance.video.deleteScreenshot, params);
+  const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
+  const httpMethod = allowHttpDelete ? 'delete' : 'post';
+  return $http[httpMethod](reqPath.maintance.video.deleteScreenshot, params);
 }
 
 // 下载

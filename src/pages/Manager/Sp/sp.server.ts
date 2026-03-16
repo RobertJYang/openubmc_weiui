@@ -10,6 +10,7 @@
 import { reqPath } from '@/api/reqPath';
 import $http from '@/utils/http-service';
 import { reauthHandler } from '@/utils/sensitive';
+import { getStoreData } from '@/utils/composition';
 
 // 获取SP管理数据
 export function getSpData() {
@@ -69,9 +70,12 @@ export function getSPRestore() {
 
 // 删除SP恢复出厂设置配置
 export function deleteSPRestore() {
+  const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
   return new Promise((resolve, reject) => {
-    $http
-      .post('/UI/Rest/BMCSettings/SPService/SystemErase/Actions/SystemErase.Delete', {})
+    const request = allowHttpDelete
+      ? $http.delete(reqPath.manager.sp.SPRestore)
+      : $http.post('/UI/Rest/BMCSettings/SPService/SystemErase/Actions/SystemErase.Delete', {});
+    request
       .then((res: any) => {
         resolve(res.data);
       })

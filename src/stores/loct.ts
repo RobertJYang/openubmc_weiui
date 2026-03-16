@@ -109,6 +109,7 @@ const DEFAULT_USER_INFO = {
     GlobalPowerCycle: true,
   },
   superPodSupported: null,
+  allowHttpDelete: true,
 };
 
 function createStore() {
