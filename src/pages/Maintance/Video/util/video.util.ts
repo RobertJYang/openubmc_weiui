@@ -133,16 +133,16 @@ function getOption(playId: string) {
 }
 
 // 下载文件步骤二 查询创建文件目录进度  Completed 为完成
-export function taskService(url: string, item: any, activeName: string) {
+export function taskService(url: string, item: any, activeName: string, systemIds: string) {
   queryTask(url)
     .then((res: any) => {
       const taskData = res.data;
       if (taskData.prepare_progress === 100 && taskData.state === 'Completed') {
         // 下载
-        restDownloadFile(item, activeName);
+        restDownloadFile(item, activeName, systemIds);
       } else if (taskData.prepare_progress <= 100) {
         setTimeout(() => {
-          taskService(url, item, activeName);
+          taskService(url, item, activeName, systemIds);
         }, 3000);
       }
     })
@@ -151,13 +151,25 @@ export function taskService(url: string, item: any, activeName: string) {
     });
 }
 
-export function restDownloadFile(item: any, activeName: string) {
+export function restDownloadFile(item: any, activeName: string, systemIds: string) {
   if (item.downloadId === 'cpuErrorId') {
-    item.fileName = activeName === 'host1' ? 'video_caterror.rep' : 'system2_video_caterror.rep';
+    if (systemIds.length === 2) {
+      item.fileName = activeName === 'host1' ? 'system1_video_caterror.rep' : 'system2_video_caterror.rep';
+    } else {
+      item.fileName = 'video_caterror.rep';
+    }
   } else if (item.downloadId === 'downOffId') {
-    item.fileName = activeName === 'host1' ? 'video_poweroff.rep' : 'system2_video_poweroff.rep';
+    if (systemIds.length === 2) {
+      item.fileName = activeName === 'host1' ? 'system1_video_poweroff.rep' : 'system2_video_poweroff.rep';
+    } else {
+      item.fileName = 'video_poweroff.rep';
+    }
   } else {
-    item.fileName = activeName === 'host1' ? 'video_osreset.rep' : 'system2_video_osreset.rep';
+    if (systemIds.length === 2) {
+      item.fileName = activeName === 'host1' ? 'system1_video_osreset.rep' : 'system2_video_osreset.rep';
+    } else {
+      item.fileName = 'video_osreset.rep';
+    }
   }
   downloadData(item.fileName)
     .then((res: any) => {

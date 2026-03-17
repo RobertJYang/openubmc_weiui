@@ -104,11 +104,14 @@ function init() {
     loading(false);
   });
 }
+function changeActId(data: number) {
+  activatedSystemId.value = data;
+}
 </script>
 
 <template>
   <div id="videoCaptureviewID">
-    <VideoShot v-if="isShow" :enabled="videoRecordingEnabled" :activated-system-id="activatedSystemId" :tab-player-group="tabPlayerGroup" :system-ids="systemIds"></VideoShot>
+    <VideoShot v-if="isShow" :enabled="videoRecordingEnabled" :activated-system-id="activatedSystemId" :tab-player-group="tabPlayerGroup" :system-ids="systemIds" @changeActId="changeActId"></VideoShot>
     <div id="videoPicViewId" class="video-capture">
       <LastCapture
         v-if="isShow"

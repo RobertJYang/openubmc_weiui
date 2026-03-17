@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, toRefs } from 'vue';
+import { computed, reactive, ref, toRefs, watch } from 'vue';
 import { imgSort } from '../util/video.util';
 import { IconHelpCircle, IconAlertCircle } from '@computing/opendesign-icons';
 import { setOnOffVal } from '@/services/video-service';
@@ -48,9 +48,15 @@ const dialogConfig = reactive({
 });
 const dialogRef = ref();
 
-initData(data.value);
+watch(
+  () => props.systemIds,
+  newVal => {
+    initData(data.value);
+  },
+  { deep: true },
+);
 function initData(iData: any) {
-  props.tabScreenShot.forEach((ele: any) => {
+  props.tabScreenShot.forEach((ele: any, idx: number) => {
     if (ele.data && JSON.stringify(ele.data) !== '{}') {
       const count = 3;
       const arrNew = [];
@@ -60,7 +66,7 @@ function initData(iData: any) {
       const videoImgSort = imgSort(Array.from(arrNew));
       for (let i = 0; i < videoImgSort.length; i++) {
         if (videoImgSort[i].value !== '' && videoImgSort[i].value !== null) {
-          ele.screenGroup[i].img = `/tmp/web/img${videoImgSort[i].key}.jpeg`;
+          ele.screenGroup[i].img = props.systemIds.length === 2 ? `/tmp/web/system${idx + 1}_img${videoImgSort[i].key}.jpeg` : `/tmp/web/img${videoImgSort[i].key}.jpeg`;
           ele.screenGroup[i].date = videoImgSort[i].value;
           ele.screenGroup[i].status = true;
         }
