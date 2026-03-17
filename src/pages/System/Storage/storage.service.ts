@@ -10,7 +10,7 @@
 import $http from '@/utils/http-service';
 import { DriverNode, VolumeNode, RaidNode, StorageTree, HotSpareNode, SpanNode, RaidType, VolumeStaticModel } from './models';
 import { sortBy } from './utils';
-
+import { getStoreData } from '@/utils/composition';
 export function factory() {
   const url = '/UI/Rest/System/Storage/ViewsSummary';
   return new Promise((resolve, reject) => {
@@ -230,7 +230,11 @@ export function getData(url: string) {
 }
 
 export function deleteVolumn(logicalID: string, raidId: string) {
-  return $http.post(`/UI/Rest/System/Storage/${raidId}/Volumes`, { VolumeIds: [logicalID], RequestMethod: 'DELETE'});
+  const allowHttpDelete = getStoreData('loct', 'allowHttpDelete');
+  const request = allowHttpDelete
+    ? $http.delete(`/UI/Rest/System/Storage/${raidId}/Volumes/${logicalID}`)
+    : $http.post(`/UI/Rest/System/Storage/${raidId}/Volumes`, { VolumeIds: [logicalID], RequestMethod: 'DELETE'});
+  return request;
 }
 
 export function deleteBatchVolumnFun(nodeArr: any) {
