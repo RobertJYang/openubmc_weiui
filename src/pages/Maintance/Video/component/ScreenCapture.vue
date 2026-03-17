@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, reactive, ref, toRefs } from 'vue';
+import { onUnmounted, reactive, ref, toRefs, watch } from 'vue';
 import { IconDelete, IconAlertCircle } from '@computing/opendesign-icons';
 import Dialog from '../../../../components/Dialog/Dialog.vue';
 import { traduction } from '@/utils/language';
@@ -37,11 +37,13 @@ const props = defineProps({
     default: () => [],
   },
 });
-const { data, tabScreenShot, activatedSystemId } = toRefs(props);
+const { data, tabScreenShot, activatedSystemId, systemIds } = toRefs(props);
 const activeSystemId = ref(activatedSystemId.value);
+const systemId = ref(systemIds.value);
 const picDisable = ref(false);
 const dialogRef = ref();
-const imageUrl1 = '/tmp/web/manualscreen.jpeg';
+const imageUrl0 = '/tmp/web/manualscreen.jpeg';
+const imageUrl1 = '/tmp/web/system1_manualscreen.jpeg';
 const imageUrl2 = '/tmp/web/system2_manualscreen.jpeg';
 const activeName = ref('host1');
 const tabScreenShotData: any = ref(tabScreenShot.value);
@@ -53,10 +55,18 @@ const dialogConfig = reactive({
   okButton: { id: 'capScreen_ok_btn' },
   cancelButton: { id: 'capScreen_cancel_btn' },
 });
-initData();
+watch(
+  () => props,
+  newVal => {
+    activeSystemId.value = newVal.activatedSystemId;
+    systemId.value = newVal.systemIds;
+    initData();
+  },
+  { deep: true },
+);
 function initData() {
   if (tabScreenShotData.value[0].data['Time3'] !== '' && tabScreenShotData.value[0].data['Time3'] !== undefined && tabScreenShotData.value[0].data['Time3'] !== null) {
-    getImg1(imageUrl1);
+    systemId.value.length === 2 ? getImg1(imageUrl1) : getImg1(imageUrl0);
   } else {
   }
   if (tabScreenShotData.value[1].data['Time3'] !== '' && tabScreenShotData.value[1].data['Time3'] !== undefined && tabScreenShotData.value[1].data['Time3'] !== null) {
@@ -72,7 +82,7 @@ function getImg1(url: string) {
   xmlhttp.responseType = 'blob';
   xmlhttp.onload = () => {
     if (xmlhttp.status === 200) {
-      tabScreenShotData.value[0].src = imageUrl1;
+      tabScreenShotData.value[0].src = systemId.value.length === 2 ? imageUrl1 : imageUrl0;
       picDisable.value = false;
       tabScreenShotData.value[0].screenShotTime = tabScreenShot.value[0].data['Time3'];
     }
@@ -127,7 +137,8 @@ function taskFn(url: string) {
       if (taskData !== undefined) {
         if (taskData.state === 'Completed') {
           if (activeSystemId.value !== 2) {
-            tabScreenShotData.value[0].src = imageUrl1 + '?a=' + Date.now();
+            const img = systemId.value.length === 2 ? imageUrl1 : imageUrl0;
+            tabScreenShotData.value[0].src = img + '?a=' + Date.now();
             tabScreenShotData.value[0].screenShotTime = taskData.ScreenshotCreateTime;
           } else {
             tabScreenShotData.value[1].src = imageUrl2 + '?a=' + Date.now();

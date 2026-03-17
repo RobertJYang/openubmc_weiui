@@ -16,7 +16,7 @@ import Dialog from '../../../../components/Dialog/Dialog.vue';
 import { showElMessage } from '@/utils/utils';
 import { showFailedMessage } from '@/utils/composition';
 
-
+const emits = defineEmits(['change-act-id']);
 const store = useStore();
 
 const props = defineProps({
@@ -176,7 +176,7 @@ function downloadVideo(item: any) {
 function downloadFN(params: any, item: any) {
   downloadVideoFile(params).then(
     (res: any) => {
-      taskService(res.data.url, item, activeName.value);
+      taskService(res.data.url, item, activeName.value, props.systemIds);
     },
     error => {
       const errorCode = error.data.error[0].code;
@@ -205,6 +205,7 @@ function dialogClose(reason: boolean) {
       } else {
         params.ActivatedSystemId = 1;
       }
+      emits('change-act-id', params.ActivatedSystemId);
       setOnOffVal(params).then(
         (res: any) => {
           store.state.event.setEventState({
