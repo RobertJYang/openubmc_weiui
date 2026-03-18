@@ -664,7 +664,7 @@ function parseUpgradeTasks(tasks: any[]) {
       firmwareId: item.FirmwareId ?? '',
     };
     if (task.state === 'Completed') {
-      task.description = traduction(getSuccessMessage(task.name));
+      task.description = errCode === 0 ? traduction(getSuccessMessage(task.name)) : getErrMsg(errCode);
     }
     tableData.push(task);
   });
@@ -823,7 +823,9 @@ const errMsgMap: Record<number, string> = {
   70: 'IBMC_UP_COMM_FILE_TOO_EARLY',
   72: 'IBMC_UP_BIOS_POST',
   73: 'IBMC_UP_STAGE_FAILED',
+  74: 'IBMC_UP_STAGE_SUCCEED',
   75: 'IBMC_UP_DELETE_STAGE_FAILED',
+  76: 'IBMC_UP_DELETE_STAGE_SUCCEED',
   205: 'IBMC_UP_POWER_SUPPLY_INSUFFICIENT',
   248: 'IBMC_UP_VRD_UPGRADE_IS_IN_PROGRESS',
 };
