@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { getSecurityInfo } from '@/services/security-enhance.service';
 import { traduction } from '@/utils/language';
-import { reactive, ref, computed, watch, nextTick, onMounted } from 'vue';
+import { reactive, ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import useStore from '@/stores';
 import {
   IAuthorityEnum,
@@ -26,7 +26,6 @@ import { UserPrivil } from '@/model/base-enum';
 import PullDownTriangle from '@/components/PullDownTriangle/PullDownTriangle.vue';
 import { LDAP_PAGE_ENABLED } from '@/model/configure';
 
-loading(true);
 const store = useStore();
 const dialogRef = ref();
 const MaxAccountLockoutThreshold = ref(0);
@@ -874,6 +873,17 @@ function init() {
 }
 onMounted(() => {
   init();
+});
+
+onBeforeUnmount(() => {
+  const inputs = document.querySelectorAll('#securty-box input');
+  inputs.forEach((inputEl) => {
+    const clonedInput = inputEl.cloneNode(true);
+    if (inputEl.parentNode) {
+      inputEl.parentNode.replaceChild(clonedInput, inputEl);
+      clonedInput.parentNode?.removeChild(clonedInput);
+    }
+  });
 });
 
 function initValue(authData: any) {

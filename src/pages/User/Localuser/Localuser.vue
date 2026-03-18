@@ -239,7 +239,6 @@ function queryAccounts() {
     return;
   }
 
-  globalStoreService.setValue('isLoading', true);
   LocaluserService.getUserList()
     .then((res: any) => {
       setTableData(res.length, res);
