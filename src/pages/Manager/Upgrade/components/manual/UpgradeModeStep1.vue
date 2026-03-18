@@ -61,7 +61,10 @@ const uploadDisabled = ref(false);
 const progress = ref(0);
 // 升级进度查询
 let checkClearTimeout: ReturnType<typeof setTimeout> | null = null;
+// 延迟重查进行中标志，防止回调执行期间递归创建新的定时器
+let isDelayedRequery = false;
 let taskInterval: any = null;
+let isUnmounted = false;
 
 let bmcUpdating = false;
 const upgradeResult = reactive({
@@ -458,7 +461,7 @@ async function stagedFirmwareOperation(reason: boolean): Promise<void> {
 }
 
 function startToUpload(key?: string) {
-  // 点击确定后，开始升级，并将进度清0, 升级状态复位, 升级失败次数重置
+  // 点击确定后，开始升级，并将进度清0, 升级状态复位
   progress.value = 10;
   upgradeResult.result = '';
   upgradeResult.msg = '';
@@ -677,9 +680,12 @@ function resetUpgradeUI() {
   forceUpdateDisabled.value = false;
   retainedDisabled.value = false;
   configRadioDisabled.value = false;
-  uploadDisabled.value = false;
-  uploadConfig.disabled = isSystemLock.value;
-  uploadRef.value.clear();
+  // 如果当前没有上传进行中，才重置上传组件状态
+  if (!onUpgrade.value) {
+    uploadDisabled.value = false;
+    uploadConfig.disabled = isSystemLock.value;
+    uploadRef.value.clear();
+  }
 }
 
 // 整包解压完成：清理相关状态 + 弹出固件选择对话框
@@ -711,6 +717,31 @@ function showUpgradingNotification() {
   bmcUpdating = true;
 }
 
+// 升级完成/失败后，15秒延迟重新查询一次任务状态（防抖：轮询期间每次重置计时器，仅触发一次）
+function scheduleDelayedRequery() {
+  if (isDelayedRequery) {
+    return;
+  }
+  const hasFinishedTask = tableData.some(item => ['Completed', 'Exception'].includes(item.state));
+  if (!hasFinishedTask) {
+    return;
+  }
+  // 取消上一次的延迟查询，避免重复请求
+  if (checkClearTimeout) {
+    clearTimeout(checkClearTimeout);
+    checkClearTimeout = null;
+  }
+  checkClearTimeout = setTimeout(async () => {
+    checkClearTimeout = null;
+    if (isUnmounted) {
+      return;
+    }
+    isDelayedRequery = true;
+    await queryParallelTask();
+    isDelayedRequery = false;
+  }, 15000);
+}
+
 async function queryParallelTask() {
   await getTipResult();
   let res: any;
@@ -722,6 +753,7 @@ async function queryParallelTask() {
   try {
     res = await queryParallelUpdateProgress(source);
     clearTimeout(timeoutId);
+    failCount.value = 0;
   } catch (err) {
     handleReqError(err);
     return;
@@ -754,18 +786,7 @@ async function queryParallelTask() {
   } else {
     resetUpgradeUI();
   }
-
-  if (tableData.some(item => ['Completed', 'Exception'].includes(item.state))) {
-    if (checkClearTimeout) {
-      clearTimeout(checkClearTimeout);
-      checkClearTimeout = null;
-    }
-    checkClearTimeout = setTimeout(async () => {
-      await queryParallelTask();
-      clearTimeout(checkClearTimeout!);
-      checkClearTimeout = null;
-    }, 15000);
-  }
+  scheduleDelayedRequery();
 }
 
 // 记录升级失败日志
@@ -855,6 +876,7 @@ onBeforeUnmount(() => {
   }
 });
 onUnmounted(() => {
+  isUnmounted = true;
   clearQueryProgress();
   elNotification.closeAll();
 
