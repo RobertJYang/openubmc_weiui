@@ -2982,6 +2982,7 @@
   "UPDATE_ACTIVATE": "Activate",
   "UPDATE_POWER_OFF": "Power off the entire system",
   "UPDATE_POWER_ON": "Power on the entire system",
+  "UPDATE_REBOOT_TARGET_DEVICE": "Restart Target Device",
   "UPDATE_FIRMWARE_ACTIVE_STATUS": "Firmware Activation Status",
   "UPDATE_ACTIVE_STATUS": "Status",
   "UPDATE_ACTIVE_OPERATION": "Operation",
