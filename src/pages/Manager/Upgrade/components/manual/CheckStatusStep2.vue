@@ -80,6 +80,11 @@ const radioList = reactive([
     label: traduction('UPDATE_POWER_ON'),
     disabled: !hasPowerControlPrivil,
   },
+  {
+    id: '3',
+    value: 'ResetTargetDevice',
+    label: traduction('UPDATE_REBOOT_TARGET_DEVICE'),
+  }
 ]);
 
 const productLabel = store.state.loct.sn;
@@ -471,6 +476,9 @@ function back() {
               </span>
               <span v-else-if="scope.row[item.content] === 'PowerOn'">
                 {{ $t('UPDATE_POWER_ON') }}
+              </span>
+              <span v-else-if="scope.row[item.content] === 'ResetTargetDevice'">
+                {{ $t('UPDATE_REBOOT_TARGET_DEVICE') }}
               </span>
               <span v-else-if="scope.row[item.content] === 'ACCycle'">
                 {{ $t('IBMC_AC_CYCLE', { softwareName: store.state.loct.sn }) }}

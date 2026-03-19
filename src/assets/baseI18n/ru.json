@@ -2985,6 +2985,7 @@
   "UPDATE_ACTIVATE": "Активировать",
   "UPDATE_POWER_OFF": "Выключение всей системы",
   "UPDATE_POWER_ON": "Включение системы",
+  "UPDATE_REBOOT_TARGET_DEVICE": "Перезагрузить целевое устройство",
   "UPDATE_FIRMWARE_ACTIVE_STATUS": "Статус активации встроенного ПО",
   "UPDATE_ACTIVE_STATUS": "Статус",
   "UPDATE_ACTIVE_OPERATION": "Действие",

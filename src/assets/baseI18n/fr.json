@@ -2981,6 +2981,7 @@
   "UPDATE_ACTIVATE": "Activer",
   "UPDATE_POWER_OFF": "Éteindre tout le système",
   "UPDATE_POWER_ON": "Mettre sous tension l'ensemble du système",
+  "UPDATE_REBOOT_TARGET_DEVICE": "Redémarrer l'appareil cible",
   "UPDATE_FIRMWARE_ACTIVE_STATUS": "Statut d'activation du micrologiciel",
   "UPDATE_ACTIVE_STATUS": "Statut",
   "UPDATE_ACTIVE_OPERATION": "Opération",
