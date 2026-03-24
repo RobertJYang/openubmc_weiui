@@ -39,7 +39,6 @@ const props = defineProps({
 });
 const { data, tabScreenShot, activatedSystemId, systemIds } = toRefs(props);
 const activeSystemId = ref(activatedSystemId.value);
-const systemId = ref(systemIds.value);
 const picDisable = ref(false);
 const dialogRef = ref();
 const imageUrl0 = '/tmp/web/manualscreen.jpeg';
@@ -56,17 +55,26 @@ const dialogConfig = reactive({
   cancelButton: { id: 'capScreen_cancel_btn' },
 });
 watch(
-  () => props,
+  () => props.systemIds,
   newVal => {
-    activeSystemId.value = newVal.activatedSystemId;
-    systemId.value = newVal.systemIds;
-    initData();
+    if (newVal.length) {
+      initData();
+    }
   },
-  { deep: true },
+  { deep: true, immediate: true },
+);
+watch(
+  () => props.activatedSystemId,
+  newVal => {
+    if (newVal) {
+      activeSystemId.value = newVal;
+    }
+  },
+  { deep: true, immediate: true },
 );
 function initData() {
   if (tabScreenShotData.value[0].data['Time3'] !== '' && tabScreenShotData.value[0].data['Time3'] !== undefined && tabScreenShotData.value[0].data['Time3'] !== null) {
-    systemId.value.length === 2 ? getImg1(imageUrl1) : getImg1(imageUrl0);
+    props.systemIds.length === 2 ? getImg1(imageUrl1) : getImg1(imageUrl0);
   } else {
   }
   if (tabScreenShotData.value[1].data['Time3'] !== '' && tabScreenShotData.value[1].data['Time3'] !== undefined && tabScreenShotData.value[1].data['Time3'] !== null) {
@@ -82,7 +90,7 @@ function getImg1(url: string) {
   xmlhttp.responseType = 'blob';
   xmlhttp.onload = () => {
     if (xmlhttp.status === 200) {
-      tabScreenShotData.value[0].src = systemId.value.length === 2 ? imageUrl1 : imageUrl0;
+      tabScreenShotData.value[0].src = props.systemIds.length === 2 ? imageUrl1 : imageUrl0;
       picDisable.value = false;
       tabScreenShotData.value[0].screenShotTime = tabScreenShot.value[0].data['Time3'];
     }
@@ -137,7 +145,7 @@ function taskFn(url: string) {
       if (taskData !== undefined) {
         if (taskData.state === 'Completed') {
           if (activeSystemId.value !== 2) {
-            const img = systemId.value.length === 2 ? imageUrl1 : imageUrl0;
+            const img = props.systemIds.length === 2 ? imageUrl1 : imageUrl0;
             tabScreenShotData.value[0].src = img + '?a=' + Date.now();
             tabScreenShotData.value[0].screenShotTime = taskData.ScreenshotCreateTime;
           } else {
