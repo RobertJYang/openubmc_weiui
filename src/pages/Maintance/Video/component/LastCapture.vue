@@ -51,9 +51,11 @@ const dialogRef = ref();
 watch(
   () => props.systemIds,
   newVal => {
-    initData(data.value);
+    if (newVal.length) {
+      initData(data.value);
+    }
   },
-  { deep: true },
+  { deep: true, immediate: true },
 );
 function initData(iData: any) {
   props.tabScreenShot.forEach((ele: any, idx: number) => {
