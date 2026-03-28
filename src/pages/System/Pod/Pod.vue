@@ -152,23 +152,19 @@ const nodeMode = reactive({
 const modeOptions = [
     {
         value: 3,
-        label: traduction('RoCE over CPU')
+        label: traduction('UBoE(CPU)')
     },
     {
         value: 0,
-        label: traduction('UBoE over SWITCH')
+        label: traduction('UBoE(SWITCH)')
     },
     {
         value: 2,
-        label: traduction('UBoE over NPU')
+        label: traduction('UBoE(NPU)')
     },
     {
         value: 1,
-        label: traduction('RoCE over DPU')
-    },
-    {
-        value: 4,
-        label: traduction('UBoE over DPU')
+        label: traduction('RoCE(NPU)')
     },
 ];
 
