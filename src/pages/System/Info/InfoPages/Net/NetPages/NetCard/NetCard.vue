@@ -422,7 +422,7 @@ initData();
 
       <div v-if="!splitPortInfo" class="table-box">
         <el-button
-          v-if="props.showData.PortCount"
+          v-if="props.showData.PortCount && props.showData.PreloadPortCountAllowableValues"
           class="config-btn"
           @click="countConfigDialogShow = true"
         >
