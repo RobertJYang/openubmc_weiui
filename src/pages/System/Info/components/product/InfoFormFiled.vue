@@ -398,4 +398,8 @@ const hasBasicConfig = checkPrivil(UserPrivil.baseConfig);
 #lifespan .el-input__inner {
   width: 56px;
 }
+.el-date-picker {
+  max-width: inherit !important;
+  width: 322px !important;
+}
 </style>
