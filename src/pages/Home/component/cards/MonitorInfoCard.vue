@@ -14,9 +14,9 @@ import { Resolution, useHome, WebStyleType } from '../../hooks/useHome';
 import { getStoreData } from '@/utils/composition';
 
 const { getResolution, getWebStyle } = useHome();
-const processorSupported = computed(() => getStoreData('loct', 'processorspt'));
-const memorySupported = computed(() => getStoreData('loct', 'memoriespt'));
-const storageSupported = computed(() => getStoreData('loct', 'storagespt'));
+const processorSupported = computed(() => getStoreData('loct', 'processorSupported'));
+const memorySupported = computed(() => getStoreData('loct', 'memorySupported'));
+const storageSupported = computed(() => getStoreData('loct', 'storageSupported'));
 const fanSupported = computed(() => getStoreData('loct', 'fanspt'));
 const resolution = getResolution;
 const webStyle = getWebStyle();
