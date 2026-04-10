@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import useStore from '@/stores';
 import { Router, useRouter } from 'vue-router';
-import { traduction } from '@/utils/language';
+import { traduction, getErrorTranslate } from '@/utils/language';
 import $http from '@/utils/http-service';
 import { openKvm } from './classes/kvmclient';
 import { ElMessage as elMessage } from 'element-plus';
@@ -21,6 +21,7 @@ import { UploadFile } from 'element-plus/es/components/upload/src/upload';
 import VirtualKeyboard from './virtualKeyboard/index.vue';
 import { AxiosResponse } from 'axios';
 import { getStoreData } from '@/utils/composition';
+import { getMessageId } from '@/utils/utils';
 const store = useStore();
 const router: Router = useRouter();
 const canvasRef = ref();
@@ -404,9 +405,14 @@ onMounted(() => {
           router.push('/login');
         }
       },
-      () => {
-        localStorage.setItem('ssoError', 'error');
-        router.push('/navigate/home');
+      (error: any) => {
+        const firstCode = error?.status !== 401 && getMessageId(error?.data)?.[0]?.code;
+        if (firstCode) {
+          showMessage(getErrorTranslate(firstCode), '', traduction('COMMON_ERROR'), 'error', true);
+        } else {
+          localStorage.setItem('ssoError', 'error');
+          router.push('/navigate/home');
+        }
       },
     );
   } else {

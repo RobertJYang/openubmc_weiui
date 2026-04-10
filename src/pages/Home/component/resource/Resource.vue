@@ -30,19 +30,19 @@ let resourceData = data?.value?.data;
 let memResource = [
   {
     label: 'OTHER_RAID_CARD',
-    value: resourceData.Storage?.RaidControllerNum ?? '--'
+    value: resourceData.Storage?.RaidControllerNum ?? '--',
   },
   {
     label: 'HOME_LOGICAL_DISK',
-    value: resourceData.Storage?.LogicalDriveNum ?? '--'
+    value: resourceData.Storage?.LogicalDriveNum ?? '--',
   },
   {
     label: 'HOME_PHYSICAL_DISK',
-    value: resourceData.Storage?.PhysicalDriveNum ?? '--'
+    value: resourceData.Storage?.PhysicalDriveNum ?? '--',
   },
   {
     label: 'HOME_DISK_COUNT',
-    value: resourceData.Storage?.PhysicalDriveSlotTotalNum ?? '--'
+    value: resourceData.Storage?.PhysicalDriveSlotTotalNum ?? '--',
   },
 ];
 
@@ -62,7 +62,6 @@ let resources = reactive([
         value: resourceData.Processor?.CurrentNum ?? '--',
       },
     ],
-    hide: !processorSupported.value?.CPU && !processorSupported.value?.NPU,
   },
   {
     title: 'HOME_MEMORY',
@@ -83,22 +82,23 @@ let resources = reactive([
         value: (resourceData.Memory?.CapacityGiB ?? '--') + 'GB',
       },
     ],
-    hide: !memorySupported.value,
   },
   {
     title: 'HOME_STORE',
     backgroundClassName: webStyle === WebStyleType.DEFAULT ? 'store-img' : 'home-style-icon-4',
     id: 'Store',
     targetNav: '/navigate/system/storage',
-    hide: !storageSupported.value,
-    details: resourceData?.Storage?.PhysicalDriveSlotTotalNum || resourceData?.Storage?.PhysicalDriveSlotTotalNum === 0 ? memResource : memResource.splice(0, 3),
+    details:
+      resourceData?.Storage?.PhysicalDriveSlotTotalNum ||
+      resourceData?.Storage?.PhysicalDriveSlotTotalNum === 0
+        ? memResource
+        : memResource.splice(0, 3),
   },
   {
     title: 'HOME_POWER',
     backgroundClassName: webStyle === WebStyleType.DEFAULT ? 'power-img' : 'home-style-icon-5',
     id: 'Power',
     targetNav: '/navigate/system/power',
-    hide: false,
     details: [
       {
         label: 'HOME_HEALTH_TOTALNUM',
@@ -115,7 +115,6 @@ let resources = reactive([
     backgroundClassName: webStyle === WebStyleType.DEFAULT ? 'fan-img' : 'home-style-icon-uniE902',
     id: 'Fan',
     targetNav: '/navigate/system/fans',
-    hide: !resourceData.Fan?.MaxNum  || !fanSupported.value,
     details: [
       {
         label: 'HOME_HEALTH_TOTALNUM',
@@ -142,23 +141,25 @@ let resources = reactive([
         value: resourceData.Netadapter?.CurrentNum ?? '--',
       },
     ],
-    hide: !networkAdapterSupported.value,
   },
 ]);
 
-// 响应式判断资源项是否应该隐藏
-function shouldHide(item: any): boolean {
+function isShow(item: any): boolean {
   switch (item.id) {
     case 'Cpu':
-      return !processorSupported.value?.CPU && !processorSupported.value?.NPU;
+      return processorSupported.value?.CPU || processorSupported.value?.NPU;
     case 'Memory':
-      return !memorySupported.value;
+      return memorySupported.value;
     case 'Store':
-      return !storageSupported.value;
+      return storageSupported.value;
     case 'Internet':
-      return !networkAdapterSupported.value;
+      return networkAdapterSupported.value;
+    case 'Fan':
+      return resourceData?.Fan?.MaxNum && fanSupported.value;
+    case 'Power':
+      return true;
     default:
-      return item.hide ?? false;
+      return true;
   }
 }
 
@@ -172,11 +173,14 @@ function navigatorToResource(url: string) {
     <div class="dashboard-overview-com-data">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
       <div class="resouce-content">
-        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" class="resource-container" :class="{
-          'special-fan-content': locale === 'ru' && item.title === 'HOME_FAN',
-          'special-power-content': locale === 'fr' && item.title === 'HOME_PROCESSOR',
-          'special-fan1-content': locale === 'fr' && item.title === 'HOME_FAN',
-        }" @click="navigatorToResource(item.targetNav)" v-show="!shouldHide(item)">
+        <div
+          v-for="item in resources" v-show="isShow(item)" :id="'homeResource' + item.id" :key="item.id"
+          class="resource-container" :class="{
+            'special-fan-content': locale === 'ru' && item.title === 'HOME_FAN',
+            'special-power-content': locale === 'fr' && item.title === 'HOME_PROCESSOR',
+            'special-fan1-content': locale === 'fr' && item.title === 'HOME_FAN',
+          }" @click="navigatorToResource(item.targetNav)"
+        >
           <span v-t="item.title" class="detail-title"></span>
           <div class="resource-details">
             <div class="img-background">
@@ -199,8 +203,10 @@ function navigatorToResource(url: string) {
     <div class="dashboard-overview-com-data-standard">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
       <div v-if="resolution === Resolution.SMALL" class="resouce-content-small">
-        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!shouldHide(item)"
-          class="resource-container" @click="navigatorToResource(item.targetNav)">
+        <div
+          v-for="item in resources" v-show="isShow(item)" :id="'homeResource' + item.id" :key="item.id"
+          class="resource-container" @click="navigatorToResource(item.targetNav)"
+        >
           <span v-t="item.title" class="detail-title"></span>
           <div class="resource-details">
             <div class="img-background">
@@ -218,8 +224,10 @@ function navigatorToResource(url: string) {
         </div>
       </div>
       <div v-else class="resouce-content">
-        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!shouldHide(item)"
-          class="resource-container" @click="navigatorToResource(item.targetNav)">
+        <div
+          v-for="item in resources" v-show="isShow(item)" :id="'homeResource' + item.id" :key="item.id"
+          class="resource-container" @click="navigatorToResource(item.targetNav)"
+        >
           <span v-t="item.title" class="detail-title"></span>
           <div class="resource-details">
             <div class="img-background">
@@ -241,10 +249,14 @@ function navigatorToResource(url: string) {
   <template v-if="webStyle === WebStyleType.IBMA">
     <div class="dashboard-overview-com-data-ibma">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
-      <div v-if="resolution === Resolution.SMALL || resolution === Resolution.MID" class="resouce-content-small"
-        :class="{ 'resouce-content-mid': resolution === Resolution.MID }">
-        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!shouldHide(item)"
-          class="resource-container" @click="navigatorToResource(item.targetNav)">
+      <div
+        v-if="resolution === Resolution.SMALL || resolution === Resolution.MID" class="resouce-content-small"
+        :class="{ 'resouce-content-mid': resolution === Resolution.MID }"
+      >
+        <div
+          v-for="item in resources" v-show="isShow(item)" :id="'homeResource' + item.id" :key="item.id"
+          class="resource-container" @click="navigatorToResource(item.targetNav)"
+        >
           <div class="mid-content">
             <div class="detail-top">
               <span v-t="item.title" class="detail-title"></span>
@@ -266,8 +278,10 @@ function navigatorToResource(url: string) {
         </div>
       </div>
       <div v-else class="resouce-content">
-        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!shouldHide(item)"
-          class="resource-container" @click="navigatorToResource(item.targetNav)">
+        <div
+          v-for="item in resources" v-show="isShow(item)" :id="'homeResource' + item.id" :key="item.id"
+          class="resource-container" @click="navigatorToResource(item.targetNav)"
+        >
           <div class="mid-content">
             <div class="detail-top">
               <span v-t="item.title" class="detail-title"></span>
@@ -294,8 +308,10 @@ function navigatorToResource(url: string) {
     <div class="dashboard-overview-com-data-simple">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
       <div v-if="resolution === Resolution.SMALL" class="resouce-content-small">
-        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!shouldHide(item)"
-          class="resource-container" @click="navigatorToResource(item.targetNav)">
+        <div
+          v-for="item in resources" v-show="isShow(item)" :id="'homeResource' + item.id" :key="item.id"
+          class="resource-container" @click="navigatorToResource(item.targetNav)"
+        >
           <div class="mid-content">
             <div class="detail-top">
               <span v-t="item.title" class="detail-title"></span>
@@ -317,8 +333,10 @@ function navigatorToResource(url: string) {
         </div>
       </div>
       <div v-else class="resouce-content">
-        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!shouldHide(item)"
-          class="resource-container" @click="navigatorToResource(item.targetNav)">
+        <div
+          v-for="item in resources" v-show="isShow(item)" :id="'homeResource' + item.id" :key="item.id"
+          class="resource-container" @click="navigatorToResource(item.targetNav)"
+        >
           <div class="mid-content">
             <div class="detail-top">
               <span v-t="item.title" class="detail-title"></span>
@@ -345,8 +363,10 @@ function navigatorToResource(url: string) {
     <div class="dashboard-overview-com-data-beautiful">
       <span v-t="'HOME_RESOURCE_TITLE'" class="title"></span>
       <div v-if="resolution !== Resolution.DEFAULT" class="resouce-content-small">
-        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!shouldHide(item)"
-          class="resource-container" @click="navigatorToResource(item.targetNav)">
+        <div
+          v-for="item in resources" v-show="isShow(item)" :id="'homeResource' + item.id" :key="item.id"
+          class="resource-container" @click="navigatorToResource(item.targetNav)"
+        >
           <div class="mid-content">
             <div class="detail-top">
               <div v-t="item.title" class="detail-title"></div>
@@ -368,8 +388,10 @@ function navigatorToResource(url: string) {
         </div>
       </div>
       <div v-else class="resouce-content">
-        <div v-for="item in resources" :id="'homeResource' + item.id" :key="item.id" v-show="!shouldHide(item)"
-          class="resource-container" @click="navigatorToResource(item.targetNav)">
+        <div
+          v-for="item in resources" v-show="isShow(item)" :id="'homeResource' + item.id" :key="item.id"
+          class="resource-container" @click="navigatorToResource(item.targetNav)"
+        >
           <div class="mid-content">
             <div class="detail-top">
               <div v-t="item.title" class="detail-title"></div>
