@@ -190,8 +190,23 @@ function getTpcmbasicData() {
     .then((res: any) => {
       basicResInfoData.value = res.data;
       tpcmBasicInfo.forEach(item => {
-        if (!['LicenseType', 'ExpiredTime'].includes(item.id)) {
-          item.content = basicResInfoData.value[item.id];
+        if (['LicenseType', 'ExpiredTime'].includes(item.id)) {
+          return;
+        }
+
+        const content = basicResInfoData.value[item.id];
+        if (item.id === 'ProductName') {
+          item.content = traduction('TPCM_BMC_PRODUCT_NAME');
+        } else if (item.id === 'ProductManufacturer') {
+          item.content = traduction('TPCM_VENDOR_HUAWEI');
+        } else if (item.id === 'TCMManufacturer') {
+          const TCM_VENDOR_I18N_MAP = {
+            国民技术: 'TPCM_VENDOR_NATIONS',
+            华为: 'TPCM_VENDOR_HUAWEI'
+          };
+          item.content = traduction(TCM_VENDOR_I18N_MAP[content] || 'TPCM_UNKNOWN');
+        } else {
+          item.content = content;
         }
       });
       loading(false);
