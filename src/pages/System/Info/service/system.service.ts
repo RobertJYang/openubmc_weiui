@@ -195,3 +195,23 @@ export function setIndependentPower(param: any): any {
 export function resetPower(param: any): any {
   return $http.post('/UI/Rest/System/PCIeDevices/ResetSDICard', param);
 }
+
+const UB_CARD_BASE = '/UI/Rest/System/Boards/UBInterfaceCard';
+
+export function getUBCardPort(cardId: string, portNum: number): Promise<any> {
+  return $http
+    .get(`${UB_CARD_BASE}/${cardId}/Ports/${portNum}`)
+    .then((res: any) => res.data);
+}
+
+export function getUBCardTransceiver(url: string): Promise<any> {
+  return $http
+    .get(url)
+    .then((res: any) => res.data);
+}
+
+export function getUBCardPortMappings(cardId: string): Promise<any> {
+  return $http
+    .get(`${UB_CARD_BASE}/${cardId}/PortMappings`)
+    .then((res: any) => res.data);
+}

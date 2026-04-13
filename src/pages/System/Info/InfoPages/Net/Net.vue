@@ -20,7 +20,7 @@ import './net-card-style/index.scss';
 const globalStoreService = new GlobalStoreService();
 const errorMsg = traduction('COMMON_FAILED');
 const netCadText = traduction('NET_NIC');
-const cardNameMapping = new Map([['UBLink', traduction('UB_NIC')]]);
+const cardNameMapping = new Map<string, string>();
 
 const defaultExpandedKeys: string[] = reactive([]);
 const currentNodeKey = ref('');
@@ -38,7 +38,7 @@ const dialogConfig = reactive({
   content: '',
 });
 
-const rootKeys = ['NetCard', 'FCCard', 'Team', 'Bridge', 'IBCard', 'UBLink'];
+const rootKeys = ['NetCard', 'FCCard', 'Team', 'Bridge', 'IBCard'];
 const treeData: Ref<Array<INetData>> = ref([]);
 
 let showComponent = shallowRef();
@@ -50,7 +50,6 @@ let netCardData: any[] = [];
 let currentHotplugCardId: string = '';
 let firstEntry = true;
 
-// 确认热插拔操作 或者 点击弹窗的取消按钮
 function sureSetting(value: boolean) {
   if (value) {
     let param = {};
@@ -86,7 +85,6 @@ function sureSetting(value: boolean) {
   }
 }
 
-// 修改弹窗显示状态
 function changeDialogShow(val: boolean) {
   if (val) {
     getNetworkSettings()
@@ -121,7 +119,6 @@ function changeDialogShow(val: boolean) {
   }
 }
 
-// 点击左边导航数据项
 function handleNodeClick(item: INetData | IPerCartData) {
   cancelRequests();
   if (rootKeys.includes(item.id) ) {
@@ -136,7 +133,6 @@ function handleNodeClick(item: INetData | IPerCartData) {
   getNetDetail(item.adapterId, item);
 }
 
-// 修改展示组件 - 和设置展示数据
 function changeShowComponent(item?: undefined | INetData | IPerCartData, treeNode?: any) {
   let key = '';
   let resShowData: any = {};
@@ -191,7 +187,6 @@ function updateShowData(sData: object, resShowData: object): void {
   Object.assign(sData, deepClone(resShowData));
 }
 
-// 根据rootKeys顺序排序展示数据
 function changeSort(arr: any) {
   const temp: any[] = [];
   rootKeys.forEach((key: string) => {
@@ -218,13 +213,11 @@ function getNetCardData(data: any[], key: string) {
   });
 }
 
-// 加工数据
 function initData(data: any) {
   const arr: any = [];
   netCardData = [];
   for (const key in data) {
     if (key === 'NetCard' && data[key].length > 0 && rootKeys.includes(key)) {
-      // 因为卡的名称可能存在重复的，可能导致多个卡同时处于选择状态，所以这里使用唯一的id属性，而不是name来作为currentNodeKey
       const ibCardData = data.NetCard.filter((card: any) => card.NetDevFuncCapabilities === 32);
       data.NetCard = data.NetCard.filter((card: any) => !ibCardData.includes(card));
       arr.push({
@@ -283,7 +276,6 @@ function setTreeCurrentNodeKey(children: any[], cNodeKey: Ref<string>): void {
   cNodeKey.value = children[0].id;
 }
 
-// 获取数据
 function getData() {
   treeData.value = [];
   defaultExpandedKeys.splice(0);
@@ -418,7 +410,6 @@ function checkHotPluginComplete() {
 }
 
 function checkHasNetCardAllComplete(): void {
-  // 只有不存在卸载中和卸载完成状态时，才不需要继续请求
   const hasNetCardNotComplete = netCardData.find(e =>
     ['Uninstalling', 'Uninstalled'].includes(e.orderlyHotplugCtrlStatus),
   );
@@ -460,7 +451,6 @@ onUnmounted(() => {
 
     <div class="right-content">
       <component ref="showRef" :is="showComponent" :show-data="showData" @change-dialog-show="changeDialogShow" />
-      <!-- 点击热插拔操作的弹窗 -->
       <Dialog ref="dialog" :config="dialogConfig" @close="sureSetting" />
     </div>
   </div>

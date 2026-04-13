@@ -590,7 +590,14 @@ export interface IUpdateBody {
   DigitalWarranty?: Record<string, unknown>;
 }
 
+export interface IRelatedProcessorPort {
+  ProcessorSilkText: string;
+  PortId: string;
+  IODieId: number;
+}
+
 export interface IUBCard {
+  Id: string;
   Name: string;
   Position: string;
   UID: string;
@@ -600,6 +607,7 @@ export interface IUBCard {
   PCBVersion: string;
   SerialNumber: string;
   SRVersion: string;
+  TransceiverUrls?: string[];
   UBPorts?: Array<IPortData>;
 }
 
@@ -620,6 +628,9 @@ export interface IPortData {
   PortId: number;
   LinkStatus: string;
   CableConnection: number;
+  InterfaceType?: string | null;
+  MediaType?: string | null;
+  RelatedProcessorPorts?: IRelatedProcessorPort[];
 }
 
 export interface ITranPortData {

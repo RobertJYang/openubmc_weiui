@@ -94,23 +94,33 @@ function expandChange(row: any, expandedRows: any[]) {
         <template #default="scope">
           <span v-if="item.key === 'PhysicalPortNumber'" :id="'port' + scope.$index">{{ scope.row[item.key] }}</span>
           <div v-else-if="item.key === 'LinkStatus'">
-            <span v-if="scope.row[item.key] === 'N/A' || scope.row[item.key] === null">{{ linkStatus[scope.row[item.key]] || '--' }}</span>
-            <el-tooltip v-else placement="top" :content="linkStatus[scope.row[item.key]] || scope.row[item.key]">
+            <span v-if="scope.row.LinkStatus === 'N/A' || scope.row.LinkStatus === null">{{ linkStatus[scope.row.LinkStatus as keyof typeof linkStatus] || '--' }}</span>
+            <el-tooltip v-else placement="top" :content="linkStatus[scope.row.LinkStatus as keyof typeof linkStatus] || scope.row.LinkStatus">
             <el-tag
               :id="'status' + scope.$index"
               size="small"
               :type="
-                ['Connected', 'LinkUp', 'Up'].includes(scope.row[item.key])
+                ['Connected', 'LinkUp', 'Up'].includes(scope.row.LinkStatus)
                   ? 'success'
                   : 'info'
               "
             >
-              {{ linkStatus[scope.row[item.key]] || scope.row[item.key] }}
+              {{ linkStatus[scope.row.LinkStatus as keyof typeof linkStatus] || scope.row.LinkStatus }}
             </el-tag>
             </el-tooltip>
           </div>
-          <span 
-            v-else-if="item.key==='InterfaceType'" 
+          <div v-else-if="item.key === 'CableStatus'">
+            <span v-if="scope.row[item.key] === null || scope.row[item.key] === undefined">--</span>
+            <el-tag
+              v-else
+              size="small"
+              :type="scope.row[item.key] === 0 ? 'success' : 'warning'"
+            >
+              {{ scope.row[item.key] === 0 ? $t('ALARM_EVENT_NORMAL') : $t('OTHER_FAULTY') }}
+            </el-tag>
+          </div>
+          <span
+            v-else-if="item.key==='InterfaceType'"
             :id="'interfaceType' + scope.$index"
           >
             {{ $t(scope.row[item.key]) }}
