@@ -2974,6 +2974,7 @@
   "UPDATE_STATUS": "状態",
   "UPDATE_PROGRESS": "進行状況",
   "UPDATE_PACKAGE_NAME": "ファームウェアパッケージの名前",
+  "UPDATE_VERSION": "バージョン",
   "UPDATE_RESULT_DETAIL": "結果の詳細",
   "UPDATE_BE_UPGRADED": "アップグレード待ち",
   "UPDATE_NEXT": "次ヘ",

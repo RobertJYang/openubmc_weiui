@@ -2982,6 +2982,7 @@
   "UPDATE_STATUS": "Статус",
   "UPDATE_PROGRESS": "Прогресс",
   "UPDATE_PACKAGE_NAME": "Имя пакета встроенного ПО",
+  "UPDATE_VERSION": "версия",
   "UPDATE_RESULT_DETAIL": "Сведения о результате",
   "UPDATE_BE_UPGRADED": "Ожидает обновления",
   "UPDATE_NEXT": "Далее",
