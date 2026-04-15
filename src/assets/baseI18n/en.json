@@ -2979,6 +2979,7 @@
   "UPDATE_STATUS": "Status",
   "UPDATE_PROGRESS": "Progress",
   "UPDATE_PACKAGE_NAME": "Firmware Package Name",
+  "UPDATE_VERSION": "Version",
   "UPDATE_RESULT_DETAIL": "Result Details",
   "UPDATE_BE_UPGRADED": "To be upgraded",
   "UPDATE_NEXT": "Next",

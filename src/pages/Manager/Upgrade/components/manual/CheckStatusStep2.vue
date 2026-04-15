@@ -46,12 +46,17 @@ const columns: ITableColumns[] = [
   {
     title: 'UPDATE_FIRMWARE_TYPE',
     width: '35%',
-    content: 'firmwareType'
+    content: 'firmwareType',
+  },
+  {
+    title: 'UPDATE_VERSION',
+    width: '20%',
+    content: 'version',
   },
   {
     title: 'UPDATE_ACTIVE_STATUS',
     width: '35%',
-    content: 'activeStatus'
+    content: 'activeStatus',
   },
   {
     title: 'UPDATE_ACTIVE_OPERATION',
@@ -183,7 +188,8 @@ function getTableInfo(res: any) {
       id: index + 1,
       firmwareType: tempData[index].FirmwareType,
       activeStatus: tempData[index].ActiveStatus,
-      activeAction: tempData[index].ActiveAction
+      activeAction: tempData[index].ActiveAction,
+      version: tempData[index].Version ?? '--',
     });
   }
   let arr = tempData.filter((item: any) => item.ActiveStatus === 'Activating');

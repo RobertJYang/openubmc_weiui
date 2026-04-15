@@ -2983,6 +2983,7 @@
   "UPDATE_STATUS": "升级状态",
   "UPDATE_PROGRESS": "升级进度",
   "UPDATE_PACKAGE_NAME": "固件包名称",
+  "UPDATE_VERSION": "版本号",
   "UPDATE_RESULT_DETAIL": "结果详情",
   "UPDATE_BE_UPGRADED": "待升级",
   "UPDATE_NEXT": "下一步",

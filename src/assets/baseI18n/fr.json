@@ -2978,6 +2978,7 @@
   "UPDATE_STATUS": "Statut",
   "UPDATE_PROGRESS": "Progression",
   "UPDATE_PACKAGE_NAME": "Nom du paquet micrologiciel",
+  "UPDATE_VERSION": "Version",
   "UPDATE_RESULT_DETAIL": "Détails du résultat",
   "UPDATE_BE_UPGRADED": "À mettre à niveau",
   "UPDATE_NEXT": "Suivant",

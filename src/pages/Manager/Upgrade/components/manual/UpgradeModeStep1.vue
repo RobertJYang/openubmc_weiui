@@ -129,6 +129,11 @@ const columns: ITableColumns[] = [
     content: 'firmwareName',
   },
   {
+    title: 'UPDATE_VERSION',
+    width: '10%',
+    content: 'version',
+  },
+  {
     title: 'UPDATE_RESULT_DETAIL',
     width: '10%',
     content: 'description',
@@ -662,6 +667,7 @@ function parseUpgradeTasks(tasks: any[]) {
       description: errCode ? getErrMsg(errCode) : '--',
       eta: item.EstimatedRemainingTime,
       firmwareId: item.FirmwareId ?? '',
+      version: item.Version ?? '--',
     };
     if (task.state === 'Completed') {
       task.description = errCode === 0 ? traduction(getSuccessMessage(task.name)) : getErrMsg(errCode);
