@@ -656,6 +656,10 @@
     "type": "error",
     "errorMessage": "当前账户已锁定"
   },
+  "PropertyValueExternalConflict": {
+    "type": "error",
+    "errorMessage": "操作失败，IPv6地址冲突。"
+  },
   "IPv4AddressConflict": {
     "type": "error",
     "errorMessage": "IPv4地址网段与其他网络冲突。"
