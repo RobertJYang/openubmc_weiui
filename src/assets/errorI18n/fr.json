@@ -612,6 +612,10 @@
     "type": "error",
     "errorMessage": "Le redémarrage forcé n\"est pas valable lorsque la fonction d\"alimentation de secours est activée."
   },
+  "PropertyValueExternalConflict": {
+    "type": "error",
+    "errorMessage": "Échec de l\"opération, conflit d\"adresse IPv6."
+  },
   "IPv4AddressConflict": {
     "type": "error",
     "errorMessage": "Le segment d\"adresse IPv4 est en conflit avec un autre réseau."

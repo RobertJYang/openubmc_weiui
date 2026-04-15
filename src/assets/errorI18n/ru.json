@@ -656,6 +656,10 @@
     "type": "error",
     "errorMessage": "Аккаунт заблокирован."
   },
+  "PropertyValueExternalConflict": {
+    "type": "error",
+    "errorMessage": "Ошибка операции. Конфликт IPv6-адресов."
+  },
   "IPv4AddressConflict": {
     "type": "error",
     "errorMessage": "Сегмент IPv4-адреса конфликтует с другой сетью."

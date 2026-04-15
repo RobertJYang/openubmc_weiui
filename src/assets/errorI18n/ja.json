@@ -612,6 +612,10 @@
     "type": "error",
     "errorMessage": "バックアップバッテリ機能が有効なため、強制リセットは無効です。"
   },
+  "PropertyValueExternalConflict": {
+    "type": "error",
+    "errorMessage": "操作に失敗しました。IPv 6アドレスが競合しています。"
+  }, 
   "IPv4AddressConflict": {
     "type": "error",
     "errorMessage": "IPv4アドレスセグメントは他のネットワークと競合しました。"

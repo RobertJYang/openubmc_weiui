@@ -656,6 +656,10 @@
     "type": "error",
     "errorMessage": "The account has been locked."
   },
+  "PropertyValueExternalConflict": {
+    "type": "error",
+    "errorMessage": "Operation failed. An IPv6 address conflict occurs."
+  },
   "IPv4AddressConflict": {
     "type": "error",
     "errorMessage": "The IPv4 address segment conflicts with another network."
