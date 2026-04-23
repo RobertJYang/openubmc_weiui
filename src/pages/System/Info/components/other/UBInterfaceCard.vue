@@ -94,6 +94,23 @@ function buildTxTableData(board: IUBCard): any[] {
     }));
 }
 
+function computeVisiblePortColumns(portRows: any[]): any[] {
+  if (!portRows.length) {
+    return portColumns;
+  }
+  const showCable = portRows.some(r => r.CableStatus !== null && r.CableStatus !== undefined);
+  const showProcessor = portRows.some(r => r.RelatedProcessor !== '--');
+  return portColumns.filter(col => {
+    if (col.key === 'CableStatus') {
+      return showCable;
+    }
+    if (col.key === 'RelatedProcessor') {
+      return showProcessor;
+    }
+    return true;
+  });
+}
+
 function parseBasicRow(board: IUBCard) {
   return {
     adapterId: board.Id,
@@ -106,6 +123,7 @@ function parseBasicRow(board: IUBCard) {
     srVersion: isOtherEmptyProperty(board.SRVersion),
     nicDeviceData: buildNicDeviceData(board),
     portRows: [] as any[],
+    visiblePortColumns: portColumns,
     txTableData: [] as any[],
     topologyData: [] as any[],
     detailFetched: false,
@@ -136,6 +154,7 @@ function handleCardExpand(row: any, expandedRows: any[]) {
       .then((boardDetail: any) => {
         const board = boardDetail.data;
         row.portRows = buildPortRows(board);
+        row.visiblePortColumns = computeVisiblePortColumns(row.portRows);
         row.txTableData = buildTxTableData(board);
         row.detailFetched = true;
       })
@@ -276,7 +295,7 @@ onMounted(() => {
                   <div class="ub-card-table-box">
                     <CanOpenRowTable
                       :id="`ubPortTable-${scope.row.adapterId}`"
-                      :columns="portColumns"
+                      :columns="scope.row.visiblePortColumns"
                       :table-data="scope.row.portRows"
                       :selected-attrs="['OpticalModule']"
                       @expand-change="(obj) => handlePortExpand(scope.row, obj)"
