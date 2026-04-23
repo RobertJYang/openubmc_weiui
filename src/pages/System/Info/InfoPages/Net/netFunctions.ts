@@ -87,6 +87,10 @@ export function initInterfaceType(e?: string | null | number): any {
   return e === 'Physical' ? 'NET_PHYSICAL_PORT' : 'NET_VITURL_PORT';
 }
 
+export function initUBInterfaceType(e?: string | null | number): string {
+  return e === 'Physical' ? 'NET_PHYSICAL_PORT' : 'NET_UB_VIRTUAL_PORT';
+}
+
 // 加工ipv4/ipv6|掩码/前缀|网关
 function initIpv4Ipv6(e: Array<IIpv4 | IIpv6>, keyList: Array<string>): string {
   let str = '';

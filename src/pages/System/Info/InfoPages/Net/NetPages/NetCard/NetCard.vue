@@ -18,9 +18,8 @@ import { PropType, reactive, Ref, ref, watch } from 'vue';
 
 import DataList from '@/components/DataList/DataList.vue';
 import CanOpenRowTable from '@/pages/System/Info/InfoPages/Net/NetPages/components/CanOpenRowTable.vue';
-import { initExpendTableData, initOpticalData } from '../components/initExpendData';
-import { getNetDataPort, getTx, getPortMapping, savePortCount } from '@/pages/System/Info/InfoPages/Net/net.server';
-import OpticalTopo from '../components/OpticalTopo.vue';
+import { initExpendTableData } from '../components/initExpendData';
+import { getNetDataPort, savePortCount } from '@/pages/System/Info/InfoPages/Net/net.server';
 import { getMessageId, showElMessage } from '@/utils/utils';
 import { showFailedMessage } from '@/utils/composition';
 
@@ -46,9 +45,6 @@ watch(
 
 const nicDeviceData: ILabelValue[] = reactive([]);
 const tableData: Ref<any[]> = ref([]);
-const splitPortInfo = ref(false);
-const txTableData = ref<any[]>([]);
-const topologyData = ref<any[]>([]);
 const countConfigDialogShow = ref(false);
 const countConfigFormRef = ref();
 const countConfigCount = ref();
@@ -70,21 +66,6 @@ const columns: IColumns[] = [
   {
     title: traduction('NET_MEDIUM_TYPE'),
     key: 'MediaType',
-  },
-];
-
-const columnsWRelated: IColumns[] = [
-  ...columns,
-  {
-    title: traduction('NET_RELATED_PROCESSOR'),
-    key: 'RelatedProcessor',
-  },
-];
-
-const opticalColumns: IColumns[] = [
-  {
-    title: traduction('NET_OPTICAL_ID'),
-    key: 'OpticalID',
   },
 ];
 
@@ -151,7 +132,6 @@ const nicFields: IFields[] = [
   },
 ];
 
-// 修改弹窗显示状态
 function changeDialogShow(val: boolean) {
   emits('changeDialogShow', val);
 }
@@ -170,21 +150,11 @@ function getVlan(vlanInfo: any) {
   return `${portData.vlanId}|${portData.vlanEnable}|${portData.prEnable}`;
 }
 
-// 初始化表格展开的数据
-function initExpandData(): void {
-  tableData.value.forEach(item => {
-    if (item && item.extendData) {
-      initExpendTableData(item.extendData, item.LinkStatus || '');
-    }
-  });
-}
-
 function initNetworkAttribute(item: IBasicAttribute): void {
   if (item.NetworkAttribute.Name === 'System Ethernet Interface') {
     item.NetworkAttribute.Name = '';
   }
 
-  // VLAN(ID|使能|优先级)
   let vlan: string = '';
   const vlans: any = item.NetworkAttribute.VLAN || [];
   if (vlans && vlans.length > 0) {
@@ -218,38 +188,6 @@ function ubDataList(): void {
   }
 }
 
-function initTx(data: any): void {
-  splitPortInfo.value = data.CardName?.includes('Ethernet Adapter Board');
-  txTableData.value.splice(0);
-  if (splitPortInfo.value && data.TransceiverUrls) {
-    data.TransceiverUrls.forEach((url: string) => {
-      if (!url) {
-        return;
-      }
-      txTableData.value.push({
-        ['OpticalID']: url.slice(url.lastIndexOf('/') + 1),
-        url,
-        extendData: { showExpendData: {} },
-      });
-    });
-  }
-}
-
-async function initTopo(): Promise<void> {
-  if (!splitPortInfo.value) {
-    return;
-  }
-  const adapterId = props.showData.AdapterId;
-  try {
-    const data = await getPortMapping(adapterId);
-    topologyData.value.splice(0);
-    topologyData.value.push(...data.PortMappings);
-  } catch {
-    topologyData.value.splice(0);
-  }
-}
-
-// 初始化数据
 function initData() {
   nicDeviceData.splice(0);
   countConfigCount.value = `${props.showData.PreloadPortCount}`;
@@ -265,23 +203,15 @@ function initData() {
   if (data?.AssociatedResources) {
     processArrayField(data, 'AssociatedResources');
   }
-  // 网卡设备
   initShowData(data, nicFields, nicDeviceData);
   ubDataList();
-  initTx(data);
-  initTopo();
 
-  // 端口属性
   if (data.PortProperties && data.PortProperties.length > 0) {
     data.PortProperties.forEach((item: IBasicAttribute) => {
       item.PhysicalPortNumber = haveDataJudgments(item.PhysicalPortNumber, 'Port');
-      // 网口类型：物理网口或者虚拟网口
       item.InterfaceType = initInterfaceType(item.InterfaceType);
-      // 介质类型：电口或者光口
       item.MediaType = initMediaType(item.MediaType);
       const checkItem = openRow.find((i: any) => i.PhysicalPortNumber === item.PhysicalPortNumber);
-      const relatedPorts = item.RelatedProcessorPorts?.[0];
-      item.RelatedProcessor = relatedPorts ? `${relatedPorts.ProcessorSilkText} IODie ${relatedPorts.IODieId} ${relatedPorts.PortId}` :  '--';
       if (checkItem) {
         tableData.value.push({ ...checkItem, ...item, adapterId: data.adapterId});
       } else {
@@ -304,18 +234,6 @@ function expandChange(obj: any) {
       obj.row,
       obj,
     );
-  }
-}
-
-function txExpandChange(obj: any) {
-  openRow = JSON.parse(JSON.stringify(obj.expandedRows));
-  const checkItem = openRow.find((item: any) => item.OpticalID === obj.row.OpticalID);
-  if (checkItem) {
-    getTx(obj.row.url)
-      .then((res) => {
-        obj.row.extendData.OpticalModule = res;
-        initOpticalData(obj.row.extendData);
-      });
   }
 }
 
@@ -417,10 +335,9 @@ initData();
 
     <div class="port-attributes">
       <div class="title">
-        {{ $t(splitPortInfo ? 'NET_PORT_DETAIL' : 'OTHER_PORT_ATTR') }}
+        {{ $t('OTHER_PORT_ATTR') }}
       </div>
-
-      <div v-if="!splitPortInfo" class="table-box">
+      <div class="table-box">
         <el-button
           v-if="props.showData.PortCount && props.showData.PreloadPortCountAllowableValues"
           class="config-btn"
@@ -435,38 +352,6 @@ initData();
           @expand-change="expandChange"
         />
       </div>
-      <el-tabs v-else class="info-tabs">
-        <el-tab-pane :label="$t('OTHER_PORT_ATTR')">
-          <div class="table-box">
-            <CanOpenRowTable
-              id="netCardPort"
-              :columns="columnsWRelated"
-              :table-data="tableData"
-              :selected-attrs="['OpticalModule']"
-              @expand-change="expandChange"
-            />
-          </div>
-        </el-tab-pane>
-        <el-tab-pane v-if="txTableData.length" :label="$t('NET_OPTICAL_RESOURCE')">
-          <div class="table-box">
-            <CanOpenRowTable
-              id="opticalResource"
-              row-key="OpticalID"
-              :columns="opticalColumns"
-              :table-data="txTableData"
-              @expand-change="txExpandChange"
-            />
-          </div>
-        </el-tab-pane>
-        <el-tab-pane :label="$t('NET_OPTICAL_TOPOLOGY')">
-          <OpticalTopo
-            v-if="topologyData.length > 0"
-            :adapter-id="props.showData.AdapterId"
-            :topo-data="topologyData"
-            :tx-data="txTableData"
-          />
-        </el-tab-pane>
-      </el-tabs>
       <el-dialog id="countConfigDialog" v-model="countConfigDialogShow" :title="$t('NET_PORT_COUNT_CONFIG')">
         <el-alert :title="$t('NET_PORT_COUNT_CONFIG_TIP')" :closable="false" show-icon />
         <el-form ref="countConfigFormRef">
@@ -520,7 +405,6 @@ initData();
     cursor: not-allowed;
   }
 
-  // 禁用按钮背景填充色
   &.is-disabled,
   &.is-disabled:hover,
   &.is-disabled:active,
@@ -532,10 +416,6 @@ initData();
 
 .n-i-c-device{
   min-height: 184px;
-}
-
-.info-tabs {
-  margin-top: 16px;
 }
 
 .table-box {
@@ -558,12 +438,5 @@ initData();
 :deep(#countConfigDialog .el-dialog__body) {
   padding-top: 16px !important;
   padding-bottom: 8px !important;
-}
-
-:deep(.port-attributes .info-tabs) {
-  flex: 1;
-  .el-tab-pane {
-    height: 100%;
-  }
 }
 </style>

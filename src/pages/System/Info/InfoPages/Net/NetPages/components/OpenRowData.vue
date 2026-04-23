@@ -161,6 +161,12 @@ onMounted(() => {
       </div>
     </div>
 
+    <!-- UBLink 统计信息 -->
+    <div v-if="data.UBLinkStatData" class="part">
+      <div class="title">{{ $t('NET_UBLINK_STATISTIC') }}</div>
+      <DataList id="UBLinkStatData" :data-list="data.UBLinkStatData" />
+    </div>
+
     <!-- 光模块 -->
     <div
       v-if="data.OpticalModule && opticalModuleDataInfo.length &&

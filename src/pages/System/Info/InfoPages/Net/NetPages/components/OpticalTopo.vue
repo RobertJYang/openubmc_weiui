@@ -1,16 +1,16 @@
 <script lang="ts" setup>
 import { traduction } from '@/utils/language';
 import { Edge, Graph, Node, Shape } from '@antv/x6';
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, shallowRef } from 'vue';
 import { getNetDataPort, getTx } from '../../net.server';
 import { netFields, opticalModuleFieldsInfo } from './OpenRowDataFunctions';
 import { initShowData } from '../../netFunctions';
 
-const containerRef = ref<HTMLDivElement>();
-const graph = ref<Graph>();
-const selectedNode = ref<Node>();
+const containerRef = shallowRef<HTMLDivElement>();
+const graph = shallowRef<Graph>();
+const selectedNode = shallowRef<Node>();
 const hiddenEdgesData = ref<Map<string, any>>(new Map());
-const infoPanelNode = ref<Node | null>(null);
+const infoPanelNode = shallowRef<Node | null>(null);
 const portLaneMapping = ref<Map<number, [number, string, number][]>>(new Map());
 const opticalLaneMapping = ref<Map<number, [number, string, number][]>>(new Map());
 
@@ -18,6 +18,8 @@ const props = defineProps<{
   adapterId: string;
   topoData: any;
   txData: any;
+  fetchPortData?: (adapterId: string, portId: number) => Promise<any>;
+  formatPortData?: (raw: any) => { label: string; value?: any }[];
 }>();
 
 interface Position {
@@ -408,24 +410,41 @@ function getEdgePortInfo(edge: Edge) {
   };
 }
 
+function setPortStyle(node: Node | null | undefined, portId: string | null | undefined, path: string, value: any): void {
+  if (!node || !portId || !node.getPort(portId)) {
+    return;
+  }
+  node.setPortProp(portId, path, value);
+}
+
+function resolveLaneIndex(laneId: number, portCount: number): number {
+  if (laneId >= 1 && laneId <= portCount) {
+    return laneId - 1;
+  }
+  if (laneId >= 0 && laneId < portCount) {
+    return laneId;
+  }
+  return -1;
+}
+
 function highlightEdge(edge: Edge): void {
   edge.attr('line/stroke', '#0077ff');
   edge.attr('line/stroke-width', 2);
   const { sourceNode, targetNode, sourcePortId, targetPortId } = getEdgePortInfo(edge);
-  sourceNode.setPortProp(sourcePortId, 'attrs/circle/fill', '#0077ff');
-  sourceNode.setPortProp(sourcePortId, 'attrs/circle/stroke', '#0077ff');
-  targetNode.setPortProp(targetPortId, 'attrs/circle/fill', '#0077ff');
-  targetNode.setPortProp(targetPortId, 'attrs/circle/stroke', '#0077ff');
+  setPortStyle(sourceNode, sourcePortId, 'attrs/circle/fill', '#0077ff');
+  setPortStyle(sourceNode, sourcePortId, 'attrs/circle/stroke', '#0077ff');
+  setPortStyle(targetNode, targetPortId, 'attrs/circle/fill', '#0077ff');
+  setPortStyle(targetNode, targetPortId, 'attrs/circle/stroke', '#0077ff');
 }
 
 function dehighlightEdge(edge: Edge): void {
   edge.attr('line/stroke', '#7AB8FF');
   edge.attr('line/stroke-width', 1);
   const { sourceNode, targetNode, sourcePortId, targetPortId } = getEdgePortInfo(edge);
-  sourceNode.setPortProp(sourcePortId, 'attrs/circle/fill', '#7AB8FF');
-  sourceNode.setPortProp(sourcePortId, 'attrs/circle/stroke', '#7AB8FF');
-  targetNode.setPortProp(targetPortId, 'attrs/circle/fill', '#7AB8FF');
-  targetNode.setPortProp(targetPortId, 'attrs/circle/stroke', '#7AB8FF');
+  setPortStyle(sourceNode, sourcePortId, 'attrs/circle/fill', '#7AB8FF');
+  setPortStyle(sourceNode, sourcePortId, 'attrs/circle/stroke', '#7AB8FF');
+  setPortStyle(targetNode, targetPortId, 'attrs/circle/fill', '#7AB8FF');
+  setPortStyle(targetNode, targetPortId, 'attrs/circle/stroke', '#7AB8FF');
 }
 
 function getRelatedNodes(node: Node): Node[] {
@@ -528,16 +547,18 @@ function secondaryHighlightRelatedNodes(node: Node): void {
       edges.forEach(edge => {
         const info = getEdgePortInfo(edge);
         if (info.sourceNode && info.sourcePortId) {
-          info.sourceNode.setPortProp(info.sourcePortId, 'attrs/circle/visibility', 'visible');
+          setPortStyle(info.sourceNode, info.sourcePortId, 'attrs/circle/visibility', 'visible');
         }
         if (info.targetNode && info.targetPortId) {
-          info.targetNode.setPortProp(info.targetPortId, 'attrs/circle/visibility', 'visible');
+          setPortStyle(info.targetNode, info.targetPortId, 'attrs/circle/visibility', 'visible');
           if (info.targetNode.getData()?.type === 'optical') {
             const targetPortIndex = info.targetNode.getPorts().findIndex(port => port.id === info.targetPortId);
-            info.targetNode.attr(`portLabel${(Math.floor(targetPortIndex / 2) * 2) + 1}/fill`, '#0077ff');
-            info.targetNode.attr(`portLabel${(Math.floor(targetPortIndex / 2) * 2) + 2}/fill`, '#0077ff');
-            info.targetNode.attr(`portLabel${targetPortIndex + 1}/stroke-width`, 2);
-            info.targetNode.attr(`portGroup${Math.ceil((targetPortIndex + 1) / 2)}/stroke`, '#0077ff');
+            if (targetPortIndex >= 0) {
+              info.targetNode.attr(`portLabel${(Math.floor(targetPortIndex / 2) * 2) + 1}/fill`, '#0077ff');
+              info.targetNode.attr(`portLabel${(Math.floor(targetPortIndex / 2) * 2) + 2}/fill`, '#0077ff');
+              info.targetNode.attr(`portLabel${targetPortIndex + 1}/stroke-width`, 2);
+              info.targetNode.attr(`portGroup${Math.ceil((targetPortIndex + 1) / 2)}/stroke`, '#0077ff');
+            }
           }
         }
       });
@@ -599,9 +620,14 @@ function getPanelHeight(type: 'port' | 'optical'): number {
   }
 }
 
+let panelGeneration = 0;
+
 async function showInfoPanel(node: Node, type: 'port' | 'optical'): Promise<void> {
+  const generation = ++panelGeneration;
+
   if (infoPanelNode.value) {
     graph.value?.removeNode(infoPanelNode.value.id);
+    infoPanelNode.value = null;
   }
 
   const nodePosition = node.position();
@@ -609,10 +635,15 @@ async function showInfoPanel(node: Node, type: 'port' | 'optical'): Promise<void
   const portId = node.getData().nodeId;
   let infoData;
   if (type === 'port') {
-    infoData = await getNetDataPort(props.adapterId, portId + 1);
+    const portFetcher = props.fetchPortData ?? getNetDataPort;
+    infoData = await portFetcher(props.adapterId, portId + 1);
   } else {
     const url = props.txData.filter((item: any) => item.OpticalID === `${portId}`)[0]?.url;
     infoData = await getTx(url);
+  }
+
+  if (generation !== panelGeneration) {
+    return;
   }
 
   const panel = graph.value?.addNode({
@@ -646,9 +677,15 @@ function closeInfoPanel() {
 
 function portInfoTemplate(infoData: any): string {
   const list: string[] = [];
-  const processedData: any[] = [];
-  initShowData(infoData.NetworkAttribute, netFields, processedData);
-  processedData.forEach(item => {
+  let items: { label: string; value?: any }[] = [];
+  if (props.formatPortData) {
+    items = props.formatPortData(infoData);
+  } else {
+    const processedData: any[] = [];
+    initShowData(infoData.NetworkAttribute, netFields, processedData);
+    items = processedData;
+  }
+  items.forEach(item => {
     list.push(`
       <div class="infoTemplate">
         <span class="infoTemplateLabel">${item.label}</span>
@@ -711,7 +748,7 @@ onMounted(() => {
         container.style.height = '100%';
         container.style.borderRadius = '4px';
         container.style.overflowY = 'auto';
-        const title = type === 'port' ? traduction('NET_NIC_PORT') : traduction('NET_OPTICAL');
+        const title = type === 'port' ? traduction('OTHER_BOARD_UB_PORT') : traduction('NET_OPTICAL');
         container.innerHTML = `
           <div class="infoPanel">
             <h3 class="infoPanelTitle">${title}</h3>
@@ -789,7 +826,7 @@ onMounted(() => {
       label1: {
         refX: 18,
         refY: 26,
-        text: traduction('NET_NIC_PORT'),
+        text: traduction('OTHER_BOARD_UB_PORT'),
         fontSize: 16,
         'text-anchor': 'start',
         fill: '#4e5865',
@@ -810,13 +847,14 @@ onMounted(() => {
     if (node.shape === 'info-panel' || !nodeType) {
       return;
     }
-    if (selectedNode.value && selectedNode.value !== node) {
-      dehighlightNode(selectedNode.value);
+    const prevSelected = selectedNode.value;
+    selectedNode.value = node;
+    if (prevSelected && prevSelected !== node) {
+      dehighlightNode(prevSelected);
     }
-    clearSecondaryHighlight(selectedNode.value!);
+    clearSecondaryHighlight(prevSelected!);
     highlightNode(node);
     dehighlightAllEdges();
-    selectedNode.value = node;
 
     showInfoPanel(node, nodeType);
   });
@@ -876,11 +914,20 @@ onMounted(() => {
     item.LaneMap.forEach((mapping: any) => {
       const sourcePortNodeRect = portNodeManager.nodes[item.PortId].nodeRect;
       const sourceNodeId = sourcePortNodeRect.id;
-      const sourcePortId = sourcePortNodeRect.getPorts()[mapping.PortLaneId - 1].id;
+      const sourcePortIndex = resolveLaneIndex(mapping.PortLaneId, sourcePortNodeRect.getPorts().length);
       const targetOpticalNodeRect = opticalNodeManager.nodes.find(node => 
         node.nodeRect.getData().nodeId === mapping.Transceiver.Id)!.nodeRect;
       const targetNodeId = targetOpticalNodeRect.id;
-      const targetPortId = targetOpticalNodeRect.getPorts()[mapping.Transceiver.LaneId - 1]?.id;
+      const targetPortIndex = resolveLaneIndex(
+        mapping.Transceiver.LaneId,
+        targetOpticalNodeRect.getPorts().length,
+      );
+      const sourcePortId = sourcePortNodeRect.getPorts()[sourcePortIndex]?.id;
+      const targetPortId = targetOpticalNodeRect.getPorts()[targetPortIndex]?.id;
+
+      if (!sourcePortId || !targetPortId) {
+        return;
+      }
       
       if (!opticalLaneMapping.value.has(mapping.Transceiver.Id)) {
         opticalLaneMapping.value.set(mapping.Transceiver.Id, []);
