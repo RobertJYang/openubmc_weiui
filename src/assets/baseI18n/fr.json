@@ -1523,6 +1523,7 @@
   "CONFIG_UPGRADE_EXPORT_SHORT": "Exporter",
   "CONFIG_UPGRADE_FILETYPE_ERROR": "Le fichier de configuration doit être au format .json, et le nom du fichier ne peut pas être vide.",
   "CONFIG_UPGRADE_FILESIZE_1M": "Le fichier ne peut pas dépasser 1 Mo.",
+  "CONFIG_UPGRADE_FILESIZE_50M": "Le fichier ne peut pas dépasser 50 Mo.",
   "CONFIG_UPGRADE_EFFECTRESTART": "L'importation a réussi. La configuration du BIOS ne prend effet qu'après le redémarrage du système de service.",
   "CONFIG_UPGRADE_RESET_NOW": "Redémarrer maintenant",
   "CONFIG_UPGRADE_RESET_LATER": "Redémarrer ultérieurement",

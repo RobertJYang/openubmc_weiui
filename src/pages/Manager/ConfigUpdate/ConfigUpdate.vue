@@ -76,7 +76,7 @@ const data = reactive({
   name: 'imgfile',
   data: { Type: 'URI' } as any,
   isAutoUpload: false,
-  accept: '.json',
+  accept: '.json,.zip',
   disabled: isSystemLocked.value,
   onAddItem: (file: UploadFile, list: UploadFile[], msg?: any, upload?: any): boolean => {
     importProgress.errorMsg = '';
@@ -92,10 +92,16 @@ const data = reactive({
       msg.value = traduction('CONFIG_UPGRADE_FILETYPE_ERROR');
       return false;
     }
-    // 文件大小超出限制
-    if (1024 * 1024 < size) {
+    // JSON 文件大小超出限制
+    if (subfix === 'json' && 1024 * 1024 < size) {
       importState.value = true;
       msg.value = traduction('CONFIG_UPGRADE_FILESIZE_1M');
+      return false;
+    }
+    // ZIP 文件大小超出限制
+    if (subfix === 'zip' && 50 * 1024 * 1024 < size) {
+      importState.value = true;
+      msg.value = traduction('CONFIG_UPGRADE_FILESIZE_50M');
       return false;
     }
 
@@ -121,6 +127,7 @@ const data = reactive({
       list.push(file);
     } else {
       secondRef.value.hide();
+      setButtonsState(false);
       // 文件上传失败报错
       importCtrlRef.value.setError(traduction('CONFIG_UPGRADE_IMPORT_FAIL'));
       store.state.event.setEventState({
@@ -168,7 +175,9 @@ async function importFile(param: { reason: boolean; password: string }) {
 }
 
 function startImportLogic() {
-  importConfig(`/tmp/web/${fileName}`, secondPwd.value)
+  const ext = fileName.split('.').reverse()[0];
+  const importConfigurationType: 'Profile' | 'Bundle' = ext === 'zip' ? 'Bundle' : 'Profile';
+  importConfig(`/tmp/web/${fileName}`, secondPwd.value, importConfigurationType)
     .then(res => {
       getImportTask(res.data.url);
       secondRef.value.hide();
@@ -187,10 +196,12 @@ function startImportLogic() {
         if (errorId[0].code === 'ReauthFailed' || errorId[0].code === 'AuthorizationFailed') {
           secondRef.value.setErrorId(errorId[0].code);
         } else {
+          setButtonsState(false);
           showElMessage('error', errorMsg);
           secondRef.value.hide();
         }
       } else {
+        setButtonsState(false);
         showElMessage('error', traduction('COMMON_FAILED'));
         secondRef.value.hide();
       }
