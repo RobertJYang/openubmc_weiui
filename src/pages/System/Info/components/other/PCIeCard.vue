@@ -846,6 +846,7 @@ function initSDICard(bodyData: any): ISDICard {
     UEFILogLevel,
     vrdFirmwareVersion,
     ossUpported,
+    isDpuCard,
   };
   const dpuType = isDpuCard ? bodyData?.ExtendInfo?.DPUType : '';
   if (Object.prototype.hasOwnProperty.call(bodyData?.ExtendInfo, 'PowerState')) {
@@ -1433,7 +1434,7 @@ const expandOpen = (row: any, expand: any) => {
               {{ $t('OTHER_SDI_RESET') }}
             </el-button>
             <div
-              v-if="scope.row.extendAttr.independentPowerControlEnabled !== undefined"
+              v-if="scope.row.extendAttr.independentPowerControlEnabled !== undefined && scope.row.extendAttr.isDpuCard"
               class="independent-power-control"
             >
               <el-checkbox
