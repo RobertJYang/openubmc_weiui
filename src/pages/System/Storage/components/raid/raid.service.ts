@@ -66,8 +66,11 @@ function setbbuModel(bodyData: any): BBUModel | null {
       'STORE_NO_IN_POSITION' : 
       'STORE_IN_POSITION';
   }
+  if (bodyData?.BBU?.State === null) {
+    position = 'STORE_NO_IN_POSITION';
+  }
   let bbuHealth = bodyData.BBU.Health;
-  if (bodyData.BBU.State === 'Absent' || bodyData.BBU.State === 255) {
+  if (bodyData.BBU.State === 'Absent' || bodyData.BBU.State === 255 || bodyData.BBU.State === null) {
     bbuHealth = null;
   } else if (!bbuHealth) {
     bbuHealth = empty;
