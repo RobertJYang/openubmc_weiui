@@ -529,6 +529,7 @@ export interface ISDICard {
   independentPowerControlEnabled?: boolean;
   vrdFirmwareVersion?: string;
   ossUpported?: boolean;
+  isDpuCard?: boolean;
 }
 
 export interface ISDIExtendCard {
