@@ -15,10 +15,11 @@ export function queryProgress(url?: string) {
   return $http.get(url ?? UI_REST_IMPORT_PROGRESS);
 }
 
-export function importConfig(path: string, password: string) {
+export function importConfig(path: string, password: string, configurationType: 'Profile' | 'Bundle' = 'Profile') {
   const params = {
     Content: path,
     ReauthKey: window.btoa(password),
+    ConfigurationType: configurationType,
   };
   return reauthHandler(params).post(UI_REST_IMPORTCONFIG, params);
 }

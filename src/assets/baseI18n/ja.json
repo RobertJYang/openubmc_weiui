@@ -1523,6 +1523,7 @@
   "CONFIG_UPGRADE_EXPORT_SHORT": "エクスポート",
   "CONFIG_UPGRADE_FILETYPE_ERROR": "構成ファイルは.json形式である必要があり、ファイル名を空白にすることはできません。",
   "CONFIG_UPGRADE_FILESIZE_1M": "ファイルサイズは1MBを超えてはいけません",
+  "CONFIG_UPGRADE_FILESIZE_50M": "ファイルサイズは50MBを超えてはいけません",
   "CONFIG_UPGRADE_EFFECTRESTART": "インポートしました。BIOS構成の有効化にはサービスシステムを再起動する必要があります。",
   "CONFIG_UPGRADE_RESET_NOW": "今すぐ再起動",
   "CONFIG_UPGRADE_RESET_LATER": "後で再起動",
