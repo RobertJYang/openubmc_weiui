@@ -21,6 +21,7 @@ import PumpInfoCard from './component/PumpInfoCard.vue';
 import useStore from '@/stores';
 import { setStoreData } from '@/utils/composition';
 import FanHeatDissipation from './component/FanHeatDissipation.vue';
+import CalcModelManage from './component/CalcModelManage.vue';
 import { getGenericInfo } from '@/services/header/header.service';
 import { getErrorTranslate, traduction } from '@/utils/language';
 import * as echarts from 'echarts/core';
@@ -125,7 +126,7 @@ const refreshStatus = ref(false);
 const refreshPumpStatus = ref(false);
 const refreshDate = ref('');
 const refreshPumpDate = ref('');
-const viewPump = ref<1 | 2 | 3>(1); // 1为风扇信息，2为LAAC泵信息，3为风扇设置
+const viewPump = ref<1 | 2 | 3 | 4>(1); // 1为风扇信息，2为LAAC泵信息，3为风扇设置， 4为模型配置
 const tempRefreshState = ref(false);
 const fanInfoList = ref([] as IFanInfo[]);
 const pumpInfoList = ref([] as IPumpInfo[]);
@@ -409,6 +410,11 @@ onUnmounted(() => {
         :class="[viewPump === 3 ? 'tabActive' : 'changeTab', ENERGY_PAGE_ENABLED ? '' : 'tabMargin']"
         @click="viewPump = 3"
       >{{ $t('FAN_SET_TAB') }}</span>
+      <span
+        v-t="'CALC_MODEL_MANAGEMENT'"
+        :class="[viewPump === 4 ? 'tabActive' : 'changeTab', ENERGY_PAGE_ENABLED ? '' : 'tabMargin']"
+        @click="viewPump = 4"
+      />
     </div>
     <div class="fan-info" v-if="viewPump === 1">
       <span v-t="'FAN_INFO'" class="title" />
@@ -450,9 +456,12 @@ onUnmounted(() => {
         />
       </div>
     </div>
-    <div class="fan-info" v-else>
+    <div class="fan-info" v-else-if="viewPump === 3">
       <span class="title">{{ $t('FAN_SET_TITLE') }}</span>
       <FanHeatDissipation @updateFanInfo="handleUpdateFanInfo" :fanInfoList="fanInfoList" />
+    </div>
+    <div class="fan-info" v-else>
+      <CalcModelManage />
     </div>
   </div>
   <Dialog ref="dialogRef" :config="dialogConfig" @close="dialogClose" />
@@ -550,7 +559,7 @@ onUnmounted(() => {
     margin-top: 4px;
     background: var(--o-bg-color-base);
     border-radius: 4px;
-    padding: 24px 24px 24px 24px;
+    padding: 16px 24px 24px 24px;
   }
 
   .card-blank {

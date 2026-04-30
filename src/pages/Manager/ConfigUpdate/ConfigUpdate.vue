@@ -89,7 +89,7 @@ const data = reactive({
     // 文件格式错误
     if (data.accept.indexOf(subfix) < 0) {
       importState.value = true;
-      msg.value = traduction('CONFIG_UPGRADE_FILETYPE_ERROR');
+      msg.value = traduction('CONFIG_UPGRADE_FILETYPE_ERROR', { type: '.json,.zip' });
       return false;
     }
     // JSON 文件大小超出限制
