@@ -13,6 +13,7 @@ import {
   importAlgorithmsEngineFile,
   resetToDefault,
 } from '../../Info/service/system.service';
+import NoDataAvailable from '@/components/NoDataAvailable/NoDataAvailable.vue';
 
 const isNoPwd = getStoreData('loct', 'nopwd');
 const currentLang: string = getStoreData('loct', 'locale');
@@ -24,11 +25,12 @@ const labelWidthConfig: any = {
   ru: { width: '200px' },
 };
 let btnIdx = ref(0);
+let algorithmsList = ref(null);
 
 // MPC算法状态
 const MPCCalcStatusMap: any = {
   Disabled: traduction('MCP_DISABLED_STATUS'),
-  Initilized: traduction('MCP_INITILIZED_STATUS'),
+  Initialized: traduction('MCP_INITILIZED_STATUS'),
   Training: traduction('MCP_TRAINING_STATUS'),
   Available: traduction('MCP_AVAILABLE_STATUS'),
   Unavailable: traduction('MCP_UNAVAILABLE_STATUS'),
@@ -293,14 +295,17 @@ const currentLabelConfig = computed(() => {
 });
 function getAlgorithmsEngineFun() {
   getAlgorithmsEngine().then((res: any) => {
-    buttonList.value = res.AlgorithmsList.map((item: any, index: number) => ({
-      idx: index,
-      id: item.AlgorithmType,
-      label: item.AlgorithmType,
-      algorithmStatus: item.AlgorithmStatus,
-      status: item.CustomConfigurations.TrainSet,
-    }));
-    buttonList.value[0].active = true;
+    algorithmsList.value = res.AlgorithmsList;
+    buttonList.value = res?.AlgorithmsList?.map((item: any, index: number) => ({
+        idx: index,
+        id: item.AlgorithmType,
+        label: item.AlgorithmType,
+        algorithmStatus: item.AlgorithmStatus,
+        status: item.CustomConfigurations.TrainSet,
+      })) || [];
+    if (buttonList.value.length) {
+      buttonList.value[0].active = true;
+    }
   });
 }
 onMounted(() => {
@@ -309,7 +314,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="calc-model-mamage">
+  <div class="calc-model-mamage" :class="{ 'no-data': algorithmsList === null }">
+    <div v-if="algorithmsList !== null">
     <div>
       <div class="btn-group">
         <el-button-group>
@@ -347,7 +353,7 @@ onMounted(() => {
                 class="circle middle"
               ></span>
               <el-icon
-                v-if="buttonList[btnIdx]?.algorithmStatus === 'Initilized'"
+                v-if="buttonList[btnIdx]?.algorithmStatus === 'Initialized'"
                 class="mode-icon middle"
                 :size="16"
               >
@@ -422,6 +428,9 @@ onMounted(() => {
         </el-form-item>
       </el-form>
     </div>
+    </div>
+    <!-- 无数据 -->
+    <NoDataAvailable v-else />
   </div>
 
   <ImportDialog
@@ -440,6 +449,13 @@ onMounted(() => {
 </style>
 <style lang="scss" scoped>
 .calc-model-mamage {
+  &.no-data {
+    display: flex;
+    position: relative;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+  }
   .bc-alert {
     display: flex;
     background: var(--o-color-state-primary-secondary);
