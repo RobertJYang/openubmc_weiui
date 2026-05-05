@@ -1,11 +1,20 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, PropType } from 'vue';
 import { traduction } from '@/utils/language';
 import { SecondAuthorityFail } from '@/model/base-enum';
 import ErrorIcon from '@/components/ErrorIcon/ErrorIcon.vue';
 import ClearableIcon from '@/components/ClearableIcon/ClearableIcon.vue';
 import { getStoreData } from '@/utils/composition';
-
+import { IDialogConfig } from '@/model/base-interface';
+const props = defineProps({
+  config: {
+    type: Object as PropType<IDialogConfig>,
+    required: true,
+    default: () => {
+      return {};
+    },
+  },
+});
 defineExpose({
   setErrorId(errId?: string) {
     // errId表示错误ID，当前仅支持 ReauthFailed 与 UserLocked ，若不传该参数，则默认使用 ReauthFailed, AuthorizationFailed主要是兼容其他分支未修改为ReauthFailed的情况
@@ -78,6 +87,27 @@ function sendCloseReason(reason: boolean) {
       @open="initModal"
       @close="sendCloseReason(false)"
     >
+      <div v-if="config.content !== undefined" style="margin-bottom: 16px;">
+        <slot name="default">
+          <div class="content-item">
+            <el-icon v-if="config.type === 'success'" :size="24">
+              <IconSuccess />
+            </el-icon>
+            <el-icon v-if="config.type === 'warning'" :size="24">
+              <IconAlarm />
+            </el-icon>
+            <el-icon v-if="config.type === 'error'" :size="24">
+              <IconError />
+            </el-icon>
+          </div>
+          <div v-if="typeof config.content === 'string'" class="content-item text">
+            {{ config.content }}
+          </div>
+          <div v-if="Array.isArray(config.content)" class="content-item text">
+            <div v-for="item in config.content" :key="item" class="content-item-li">{{ item }}</div>
+          </div>
+        </slot>
+      </div>
       <div class="dialog-contain">
         <el-form class="second-form">
           <el-form-item :error="errorMsg">

@@ -215,3 +215,32 @@ export function getUBCardPortMappings(cardId: string): Promise<any> {
     .get(`${UB_CARD_BASE}/${cardId}/PortMappings`)
     .then((res: any) => res.data);
 }
+// 展示当前能效智能调速算法配置生效列表
+export function getAlgorithmsEngine(): Promise<any> {
+  return new Promise((resolve, reject) => {
+    $http
+      .get('/UI/Rest/System/Thermal/AlgorithmsEngine')
+      .then(res => {
+        resolve(res.data);
+      })
+      .catch(error => {
+        reject(error);
+      });
+  });
+}
+
+// 用于能效智能调速算法相关配置导入
+export function importAlgorithmsEngineFile(params: any): Promise<any> {
+  return $http.post(
+    '/UI/Rest/System/Thermal/AlgorithmsEngine/Actions/AlgorithmsEngine.Import',
+    params,
+  );
+}
+
+// 恢复指定算法对应配置的默认值
+export function resetToDefault(param: any): Promise<any> {
+  return $http.post(
+    '/UI/Rest/System/Thermal/AlgorithmsEngine/Actions/AlgorithmsEngine.ResetToDefaults',
+    param,
+  );
+}
