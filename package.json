@@ -19,7 +19,7 @@
   "dependencies": {
     "@computing/opendesign-icons": "file:opendesign-icons-1.0.5.tgz",
     "@computing/opendesign2": "file:opendesign2-2.0.23.tgz",
-    "axios": "1.13.5",
+    "axios": "1.15.2",
     "echarts": "5.5.1",
     "echarts-gl": "2.0.8",
     "element-plus": "2.8.1",
