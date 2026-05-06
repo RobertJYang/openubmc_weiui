@@ -850,8 +850,8 @@ function chartsOptions() {
       itemHeight: '0',
     },
     grid: {
-      left: 0,
-      right: 0,
+      left: 10,
+      right: 40,
       top: '40px',
       bottom: '0px',
       containLabel: true,
