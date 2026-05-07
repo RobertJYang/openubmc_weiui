@@ -1884,6 +1884,7 @@
   "CONFIG_UPGRADE_FILETYPE_ERROR": "Файл конфигурации должен быть в формате {type}, и имя файла не может быть пустым.",
   "CONFIG_UPGRADE_FILESIZE_1M": "Размер файла не должен превышать 1 МБ",
   "CONFIG_UPGRADE_FILESIZE_50M": "Размер файла не должен превышать 50 МБ",
+  "CONFIG_UPGRADE_FILESIZE_90M": "Размер файла не должен превышать 90 МБ",
   "CONFIG_UPGRADE_EFFECTRESTART": "Импорт выполнен. Для применения настроек перезагрузите систему.",
   "CONFIG_UPGRADE_RESET_NOW": "Перезагрузить сейчас",
   "CONFIG_UPGRADE_RESET_LATER": "Перезагрузить позже",

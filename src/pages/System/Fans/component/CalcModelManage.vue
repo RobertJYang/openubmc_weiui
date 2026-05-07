@@ -218,7 +218,6 @@ function getImportTask(url: string) {
         if (curPercent !== null) {
           importDataProgress.value = parseInt(curPercent);
         }
-        getAlgorithmsEngineFun(); // 查询MPC算法/配置状态
         setTimeout(() => getImportTask(url), 3000);
       } else {
         importDisabled.value = false;
