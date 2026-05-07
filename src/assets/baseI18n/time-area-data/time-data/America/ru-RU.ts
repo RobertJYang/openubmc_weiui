@@ -52,6 +52,7 @@ export default {
   AMERICA_CORAL_HARBOUR: 'Корал-Харбор',
   AMERICA_CORDOBA: 'Кордова',
   AMERICA_COSTA_RICA: 'Коста-Рика',
+  AMERICA_COYHAIQUE: 'Койяке',
   AMERICA_CRESTON: 'Крестон',
   AMERICA_CUIABA: 'Куяба',
   AMERICA_CURACAO: 'Кюрасао',

@@ -185,6 +185,10 @@ export default [
     value: 'America/Costa_Rica',
   },
   {
+    content: 'AMERICA_COYHAIQUE',
+    value: 'America/Coyhaique',
+  },
+  {
     content: 'AMERICA_CRESTON',
     value: 'America/Creston',
   },
