@@ -60,8 +60,8 @@ const uploadFileConfig: any = reactive({
       return false;
     }
     // 文件大小超出限制
-    if (1024 * 1024 < size) {
-      msg.value = traduction('CONFIG_UPGRADE_FILESIZE_1M');
+    if (90 * 1024 * 1024 < size) {
+      msg.value = traduction('CONFIG_UPGRADE_FILESIZE_90M');
       return false;
     }
     // 文件名超出限制长度（linux限制长度为255-/temp/web/的固定长度，前端限制为246）
