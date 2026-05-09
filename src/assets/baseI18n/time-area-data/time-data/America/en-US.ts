@@ -52,6 +52,7 @@ export default {
   AMERICA_CORAL_HARBOUR: 'Coral Harbour',
   AMERICA_CORDOBA: 'Cordoba',
   AMERICA_COSTA_RICA: 'Costa Rica',
+  AMERICA_COYHAIQUE: 'Coyhaique',
   AMERICA_CRESTON: 'Creston',
   AMERICA_CUIABA: 'Cuiaba',
   AMERICA_CURACAO: 'Curacao',

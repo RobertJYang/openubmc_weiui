@@ -124,12 +124,12 @@ function sendCloseReason(reason: boolean) {
 </script>
 
 <template>
-  <div v-reqKeepAlive.dialog class="second-container">
+  <div v-reqKeepAlive.dialog class="import-container">
     <el-dialog
       v-model="show"
       :close-on-click-modal="false"
       :title="$t('CONFIG_UPGRADE_IMPORT_SHORT')"
-      class="second-pwd"
+      class="import-pwd"
       @open="initModal"
       @close="sendCloseReason(false)"
     >
@@ -146,7 +146,7 @@ function sendCloseReason(reason: boolean) {
         </div>
       </div>
       <div class="dialog-contain">
-        <el-form class="second-form">
+        <el-form class="import-form">
           <el-form-item :error="errorMsg">
             <template #label>
               {{ $t('CUSTOM_TRAIN_DATA') }}
@@ -157,7 +157,7 @@ function sendCloseReason(reason: boolean) {
       </div>
       <div class="center footer">
         <el-button
-          id="secondOk"
+          id="importOk"
           type="primary"
           :disabled="disabled"
           size="small"
@@ -165,7 +165,7 @@ function sendCloseReason(reason: boolean) {
         >
           {{ $t('COMMON_OK') }}
         </el-button>
-        <el-button id="secondCancel" size="small" @click="sendCloseReason(false)">
+        <el-button id="importCancel" size="small" @click="sendCloseReason(false)">
           {{ $t('COMMON_CANCEL') }}
         </el-button>
       </div>
@@ -174,7 +174,7 @@ function sendCloseReason(reason: boolean) {
 </template>
 
 <style lang="scss" scoped>
-.second-container {
+.import-container {
   :deep(.el-dialog) {
     width: 432px;
   }
@@ -182,7 +182,7 @@ function sendCloseReason(reason: boolean) {
     font-size: 20px;
   }
 }
-.second-form {
+.import-form {
   width: 100%;
 }
 .import-tip {
@@ -203,12 +203,6 @@ function sendCloseReason(reason: boolean) {
 }
 .dialog-contain {
   display: flex;
-  .second-password-input {
-    flex: 1;
-    .el-input {
-      width: 100%;
-    }
-  }
 }
 
 .center {
