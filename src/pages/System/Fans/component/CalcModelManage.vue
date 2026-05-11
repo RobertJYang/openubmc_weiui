@@ -25,7 +25,7 @@ const labelWidthConfig: any = {
   ru: { width: '200px' },
 };
 let btnIdx = ref(0);
-let algorithmsList = ref(null);
+let algorithmsList: any = ref(null);
 
 // MPC算法状态
 const MPCCalcStatusMap: any = {
@@ -313,8 +313,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="calc-model-mamage" :class="{ 'no-data': algorithmsList === null }">
-    <div v-if="algorithmsList !== null">
+  <div class="calc-model-mamage" :class="{ 'no-data': algorithmsList === null || !algorithmsList.length }">
+    <div v-if="algorithmsList !== null && algorithmsList.length">
     <div>
       <div class="btn-group">
         <el-button-group>
